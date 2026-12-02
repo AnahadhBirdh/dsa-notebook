@@ -5,8 +5,9 @@
 // 3. Bad step number (0, 99, "abc"...) → redirect to step 1 (replace, so Back skips the bad URL).
 // 4. Draw the step. ← / → keys move between steps; a hidden live region announces the new step.
 // 5. Mark the step as seen (progress); on the last step, show the practice questions.
+// 6. Notes only mode: `extraOnly` steps are skipped by Back / Next / ← → and hidden in the timeline.
 
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
 import { ProgressBar } from '../components/lesson/ProgressBar';
@@ -14,6 +15,7 @@ import { StepPanel } from '../components/lesson/StepPanel';
 import { StepTimeline } from '../components/lesson/StepTimeline';
 import { PracticeSection } from '../components/practice/PracticeSection';
 import { APP_NAME } from '../config';
+import { CodeHighlightContext, type CodeHighlight } from '../lib/codeHighlight';
 import { loadLessons } from '../lib/loadLessons';
 import { countSeen, markStepSeen, useLessonProgress } from '../lib/progress';
 import { useSettings } from '../lib/settings/settingsContext';
@@ -49,29 +51,67 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const progress = useLessonProgress(lesson.id);
   const { notesOnly } = useSettings();
   const homePath = `/${search}`;
-  const isLast = current === steps.length;
 
-  const prevPath = current !== null && current > 1 ? stepPath(lesson.id, current - 1, search) : null;
-  const nextPath =
-    current !== null && current < steps.length ? stepPath(lesson.id, current + 1, search) : null;
+  // The steps a reader can move between: in Notes only mode, whole-Extra steps are skipped.
+  const reachable = useMemo(
+    () => (notesOnly ? steps.filter((f) => !f.step.extraOnly) : steps),
+    [steps, notesOnly],
+  );
+  const hiddenNumbers = useMemo(
+    () => new Set(steps.filter((f) => !reachable.includes(f)).map((f) => f.number)),
+    [steps, reachable],
+  );
+  const prevStep = current === null ? undefined : reachable.filter((f) => f.number < current).at(-1);
+  const nextStep = current === null ? undefined : reachable.find((f) => f.number > current);
+  const prevPath = prevStep ? stepPath(lesson.id, prevStep.number, search) : null;
+  const nextPath = nextStep ? stepPath(lesson.id, nextStep.number, search) : null;
+  const isLast = current !== null && nextStep === undefined;
+  /** This step is whole-Extra and Notes only is on: show a notice instead of its content. */
+  const hiddenByNotesOnly = notesOnly && flat?.step.extraOnly === true;
+
+  // Code line highlighted by an animated diagram (factor-scan codeSync). Reset on every step.
+  const [codeLine, setCodeLine] = useState<{ stepId: string; line: number | null } | null>(null);
+  const currentId = flat?.step.id;
+  const setLine = useCallback(
+    (line: number | null) => {
+      if (currentId) setCodeLine({ stepId: currentId, line });
+    },
+    [currentId],
+  );
+  const codeHighlight = useMemo<CodeHighlight>(
+    () => ({ line: codeLine && codeLine.stepId === currentId ? codeLine.line : null, setLine }),
+    [codeLine, currentId, setLine],
+  );
 
   // ← / → keyboard navigation (ignored while typing in a field or with modifier keys held).
+  // The target is worked out at the moment of the key press, from the URL (which changes at
+  // once on navigate), not from the last render: so pressing ← twice quickly really moves
+  // two steps, even before React has redrawn the page.
+  const navData = useRef({ reachable, lessonId: lesson.id, search });
+  useEffect(() => {
+    navData.current = { reachable, lessonId: lesson.id, search };
+  });
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
-      if (event.key === 'ArrowLeft' && prevPath) {
-        event.preventDefault();
-        navigate(prevPath);
-      } else if (event.key === 'ArrowRight' && nextPath) {
-        event.preventDefault();
-        navigate(nextPath);
-      }
+      const { reachable: list, lessonId, search: query } = navData.current;
+      const match = /\/lesson\/[^/]+\/(\d+)/.exec(window.location.hash);
+      if (!match) return;
+      const now = Number(match[1]);
+      const to =
+        event.key === 'ArrowLeft'
+          ? list.filter((f) => f.number < now).at(-1)
+          : list.find((f) => f.number > now);
+      if (!to) return;
+      event.preventDefault();
+      navigate(stepPath(lessonId, to.number, query));
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [prevPath, nextPath, navigate]);
+  }, [navigate]);
 
   // Progress: this step has been seen; reaching the last step completes the lesson.
   const currentStepId = flat?.step.id;
@@ -110,8 +150,9 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         />
       </header>
 
+      <CodeHighlightContext.Provider value={codeHighlight}>
       <div className="lesson-layout">
-        <DiagramPanel lesson={lesson} step={flat.step} />
+        <DiagramPanel lesson={lesson} step={flat.step} hidden={hiddenByNotesOnly} />
 
         <StepPanel
           step={flat.step}
@@ -119,6 +160,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
           prevPath={prevPath}
           nextPath={nextPath}
           homePath={homePath}
+          hidden={hiddenByNotesOnly}
         />
 
         <div className="lesson-layout__timeline">
@@ -126,12 +168,14 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
             steps={steps}
             current={current}
             pathFor={(n) => stepPath(lesson.id, n, search)}
+            hidden={hiddenNumbers}
           />
           <p className="keys-hint" aria-hidden="true">
             Tip: use the <kbd>←</kbd> <kbd>→</kbd> keys to move between steps.
           </p>
         </div>
       </div>
+      </CodeHighlightContext.Provider>
 
       {isLast && lesson.practice && !notesOnly && <PracticeSection practice={lesson.practice} />}
       {isLast && lesson.practice && notesOnly && (

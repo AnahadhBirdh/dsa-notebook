@@ -14,6 +14,7 @@ export function ProgressBar({ seen, total, completed }: ProgressBarProps) {
       <div
         className="progress__track"
         role="progressbar"
+        aria-label="Lesson progress"
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={seen}

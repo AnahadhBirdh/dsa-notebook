@@ -378,3 +378,19 @@ kbd {
   font-size: var(--text-xs);
   overflow-wrap: anywhere;
 }
+
+/* Phones: less padding around the diagram, so it gets more of the narrow screen. */
+@media (max-width: 480px) {
+  .lesson-page {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+
+  .diagram-panel {
+    padding: var(--space-2);
+  }
+
+  .step-panel {
+    padding: var(--space-4);
+  }
+}

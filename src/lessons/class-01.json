@@ -1,0 +1,1108 @@
+{
+  "schemaVersion": 1,
+  "id": "class-01",
+  "classNumber": 1,
+  "title": "Intro to Algorithms & Data Structures, Count Factors",
+  "source": {
+    "file": "Class 1 Intro and Optimizations Copy 1.pdf",
+    "pages": 6,
+    "language": "cpp"
+  },
+  "conventions": {
+    "notes": "Mentor's text from the notes, lightly cleaned (spelling, grammar), meaning and order unchanged.",
+    "extra": "Added explanation, NOT in the notes. Always shown with the Extra label.",
+    "code": "Code is the mentor's code. The notes mark comments with '#'; they are written here as '//' comments so the code is valid C++.",
+    "diagrams": "Diagrams use the notes' own values. Animation frames that show something not in the notes are marked extra or filledByExtra."
+  },
+  "sections": [
+    {
+      "id": "agenda",
+      "title": "Today's Content",
+      "steps": [
+        {
+          "id": "agenda-1",
+          "title": "Today's content",
+          "tag": "INTRO",
+          "source": {
+            "page": 1
+          },
+          "notes": [
+            "1. Intro to Algo & Data Structure",
+            "2. Count Factors",
+            "3. Count Factors Optimization"
+          ],
+          "diagram": {
+            "type": "agenda",
+            "items": [
+              "Intro to Algo & Data Structure",
+              "Count Factors",
+              "Count Factors Optimization"
+            ],
+            "active": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "algo-ds",
+      "title": "Intro to Algo & Data Structure",
+      "steps": [
+        {
+          "id": "algo-1",
+          "title": "Algorithm",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "Algorithm: Step by step process to do a task.",
+            "Task: Get money from ATM.",
+            "Steps:"
+          ],
+          "extra": [
+            "The steps are all correct, but they are in a jumbled order. Can you put them in the right order before pressing Next?",
+            "Try it on the diagram: tap the cards in the order you would do them, then press Check."
+          ],
+          "diagram": {
+            "type": "card-sort",
+            "title": "Task: Get money from ATM",
+            "cards": [
+              "Enter Amount",
+              "Insert Debit Card",
+              "Press Cancel",
+              "Enter correct Pin",
+              "Exit ATM",
+              "Enter ATM",
+              "Collect Cash"
+            ],
+            "order": [
+              "Enter ATM",
+              "Insert Debit Card",
+              "Enter correct Pin",
+              "Enter Amount",
+              "Collect Cash",
+              "Press Cancel",
+              "Exit ATM"
+            ],
+            "state": "jumbled",
+            "interactive": true
+          }
+        },
+        {
+          "id": "algo-2",
+          "title": "Re-aligned steps",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "Re-aligned Steps:",
+            "Enter ATM",
+            "Insert Debit Card",
+            "Enter correct Pin",
+            "Enter Amount",
+            "Collect Cash",
+            "Press Cancel",
+            "Exit ATM"
+          ],
+          "extra": [
+            "Same steps, now in order. That is what makes it an algorithm: the right steps in the right order.",
+            "Order matters: you cannot enter the PIN before inserting the card. A program is the same: the right instructions in the wrong order give a wrong result."
+          ],
+          "diagram": {
+            "type": "card-sort",
+            "title": "Task: Get money from ATM",
+            "cards": [
+              "Enter Amount",
+              "Insert Debit Card",
+              "Press Cancel",
+              "Enter correct Pin",
+              "Exit ATM",
+              "Enter ATM",
+              "Collect Cash"
+            ],
+            "order": [
+              "Enter ATM",
+              "Insert Debit Card",
+              "Enter correct Pin",
+              "Enter Amount",
+              "Collect Cash",
+              "Press Cancel",
+              "Exit ATM"
+            ],
+            "state": "sorted",
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 500
+            }
+          }
+        },
+        {
+          "id": "ds-1",
+          "title": "Arranging a house",
+          "tag": "ANALOGY",
+          "source": {
+            "page": 3
+          },
+          "reviewFlag": "Room names CB1, CB2, MB and the boxed 'under this' in MB: mentor to confirm what they mean (Extra guesses CB = child's bedroom, MB = master bedroom).",
+          "notes": [
+            "Data Structure:",
+            "CB1: Toys",
+            "CB2: Toys2",
+            "Hall: Sanitizer",
+            "Kitchen: Spices",
+            "Dining: Plates",
+            "MB: [box] under this",
+            "We arrange stuff based on our use case so we can use efficiently."
+          ],
+          "extra": [
+            "CB1 and CB2 are probably the children's bedrooms, and MB the master bedroom.",
+            "Watch the diagram: things start in one messy pile. Finding the spices in that pile is slow. Once each thing goes to the room where it is used, you know exactly where to look."
+          ],
+          "diagram": {
+            "type": "grouping",
+            "pileLabel": "Everything in one pile",
+            "groups": [
+              {
+                "name": "CB1",
+                "items": [
+                  "Toys"
+                ]
+              },
+              {
+                "name": "Kitchen",
+                "items": [
+                  "Spices"
+                ]
+              },
+              {
+                "name": "CB2",
+                "items": [
+                  "Toys2"
+                ]
+              },
+              {
+                "name": "Dining",
+                "items": [
+                  "Plates"
+                ]
+              },
+              {
+                "name": "Hall",
+                "items": [
+                  "Sanitizer"
+                ]
+              },
+              {
+                "name": "MB",
+                "items": [
+                  "[box] under this"
+                ]
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 450
+            },
+            "columns": 2
+          }
+        },
+        {
+          "id": "ds-2",
+          "title": "What is a data structure?",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "Data structure: We arrange data in memory in different structures based on our use case, so we can use efficiently."
+          ],
+          "extra": [
+            "The house is the computer's memory, the rooms are the different structures, and the stuff is our data.",
+            "Different arrangements make different jobs fast. You will meet many of them in this course: arrays, linked lists, stacks, queues, trees, hash maps."
+          ],
+          "diagram": {
+            "type": "grouping",
+            "pileLabel": "Everything in one pile",
+            "groups": [
+              {
+                "name": "CB1",
+                "items": [
+                  "Toys"
+                ]
+              },
+              {
+                "name": "Kitchen",
+                "items": [
+                  "Spices"
+                ]
+              },
+              {
+                "name": "CB2",
+                "items": [
+                  "Toys2"
+                ]
+              },
+              {
+                "name": "Dining",
+                "items": [
+                  "Plates"
+                ]
+              },
+              {
+                "name": "Hall",
+                "items": [
+                  "Sanitizer"
+                ]
+              },
+              {
+                "name": "MB",
+                "items": [
+                  "[box] under this"
+                ]
+              }
+            ],
+            "startGrouped": true,
+            "legend": [
+              {
+                "from": "House",
+                "to": "Memory"
+              },
+              {
+                "from": "Rooms",
+                "to": "Different structures"
+              },
+              {
+                "from": "Stuff",
+                "to": "Data"
+              }
+            ],
+            "filledByExtra": true,
+            "columns": 2
+          }
+        },
+        {
+          "id": "stack-1",
+          "title": "Example data structure: Stack",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "Ex Data structure:",
+            "Insert & Delete from same side {Top}: stack"
+          ],
+          "extra": [
+            "Like a pile of plates: you put a new plate on top, and you also take a plate from the top.",
+            "Press Play: plates 4 and 5 go on top, then the top plate comes out first. The last plate in is the first plate out (called LIFO: Last In, First Out)."
+          ],
+          "diagram": {
+            "type": "stack",
+            "topLabel": "Top",
+            "frames": [
+              {
+                "items": [
+                  "1",
+                  "2",
+                  "3"
+                ],
+                "waiting": [
+                  "5",
+                  "4"
+                ],
+                "caption": "Plates 1, 2, 3 in the stack. 4 and 5 are waiting."
+              },
+              {
+                "items": [
+                  "1",
+                  "2",
+                  "3",
+                  "4"
+                ],
+                "waiting": [
+                  "5"
+                ],
+                "action": "push",
+                "actionItem": "4",
+                "caption": "Insert 4 at the top",
+                "extra": true
+              },
+              {
+                "items": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5"
+                ],
+                "waiting": [],
+                "action": "push",
+                "actionItem": "5",
+                "caption": "Insert 5 at the top",
+                "extra": true
+              },
+              {
+                "items": [
+                  "1",
+                  "2",
+                  "3",
+                  "4"
+                ],
+                "waiting": [],
+                "action": "pop",
+                "actionItem": "5",
+                "caption": "Delete: 5 comes out first, from the same side (Top)",
+                "extra": true
+              }
+            ],
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1200
+            }
+          }
+        },
+        {
+          "id": "stack-2",
+          "title": "Use cases of stack",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 3
+          },
+          "reviewFlag": "Use case 2 is written as '← →'. Extra assumes browser back / forward buttons: mentor to confirm.",
+          "notes": [
+            "Use cases of stack:",
+            "1. Undo / Redo",
+            "2. ← →",
+            "3. Expression Evaluation"
+          ],
+          "extra": [
+            "Undo: every action you make is put on top of a stack. Undo takes the most recent action off the top.",
+            "← →: most likely the browser's Back and Forward buttons. Each page you visit goes on a stack; Back takes the latest one off.",
+            "Expression Evaluation: calculators use stacks to work out things like 2 + 3 × 4 in the right order. Stacks get their own classes later in the course (DSA 2)."
+          ],
+          "diagram": {
+            "type": "agenda",
+            "items": [
+              "Undo / Redo",
+              "← →",
+              "Expression Evaluation"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "count-factors",
+      "title": "Count Factors",
+      "steps": [
+        {
+          "id": "cf-1",
+          "title": "Q1: Count the factors of N",
+          "tag": "PROBLEM",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "Q1: Given N > 0, return no. of factors of N.",
+            "Is 4 a factor of 24? Yes.",
+            "Check if i is a factor of N? if(N%i==0){ i is a factor of N }"
+          ],
+          "extra": [
+            "% gives the remainder after dividing. 24 % 4 = 0 because 24 = 4 × 6 exactly, so 4 is a factor.",
+            "24 % 5 = 4 (24 = 5 × 4 + 4). The remainder is not 0, so 5 is not a factor."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "Is 4 a factor of 24?"
+              },
+              {
+                "text": "24 ÷ 4 = 6, remainder 0"
+              },
+              {
+                "text": "24 % 4 == 0  →  4 is a factor ✓",
+                "highlight": "green"
+              },
+              {
+                "text": "24 % 5 == 4  →  5 is not a factor ✗",
+                "highlight": "red",
+                "note": "Extra example"
+              }
+            ],
+            "filledByExtra": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 800
+            }
+          }
+        },
+        {
+          "id": "cf-2",
+          "title": "N = 24 → 8 factors",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "N = 24 factors = 1 2 3 4 6 8 12 24; return 8;"
+          ],
+          "extra": [
+            "Watch i walk from 1 to 24. Each time 24 % i == 0, that number lights up and the count c goes up by 1."
+          ],
+          "diagram": {
+            "type": "factor-scan",
+            "n": 24,
+            "mode": "brute",
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 350
+            }
+          }
+        },
+        {
+          "id": "cf-3",
+          "title": "N = 10 → 4 factors, and {1, N}",
+          "tag": "OBSERVATION",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "N = 10 factors = 1 2 5 10; return 4;",
+            "Obs: Given N: {1, N}"
+          ],
+          "extra": [
+            "1 and N are always factors of N, for every N. In both examples they are the first and last factor (highlighted in the notes)."
+          ],
+          "diagram": {
+            "type": "factor-scan",
+            "n": 10,
+            "mode": "brute",
+            "highlightEnds": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 450
+            }
+          }
+        },
+        {
+          "id": "cf-4",
+          "title": "Code: countfactor",
+          "tag": "CODE",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "int countfactor(int N): try every i from 1 to N, and count the ones that divide N."
+          ],
+          "extra": [
+            "Press Play: the highlighted code line moves in step with the diagram, for N = 10."
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "int countfactor(int N){\n    int c=0; // Count factors\n    for(int i=1; i<=N; i++){\n        // Is i factor of N\n        if(N%i==0){ // i is factor\n            c++;\n        }\n    }\n    return c;\n}",
+            "source": "Class 1, page 4"
+          },
+          "diagram": {
+            "type": "factor-scan",
+            "n": 10,
+            "mode": "brute",
+            "codeSync": {
+              "init": 2,
+              "loop": 3,
+              "check": 5,
+              "count": 6,
+              "return": 9
+            },
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 600
+            }
+          }
+        },
+        {
+          "id": "cf-5",
+          "title": "Time taken",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "Time Taken: We need more info.",
+            "Online Servers = 10^8 iterations / sec → In future",
+            "10^8 iterations = 1 sec",
+            "1 iteration = 1/10^8 sec"
+          ],
+          "extra": [
+            "We can't give time in seconds without knowing how fast the machine is. So we assume a typical server does about 10^8 (100,000,000) loop iterations per second.",
+            "Then time = number of iterations × 1/10^8 sec."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "Online servers: 10^8 iterations / sec"
+              },
+              {
+                "text": "10^8 iterations = 1 sec"
+              },
+              {
+                "text": "1 iteration = 1/10^8 sec",
+                "highlight": "green"
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 900
+            }
+          }
+        },
+        {
+          "id": "cf-6",
+          "title": "Iterations in the code",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "Iterations in above code:",
+            "i=1; i<=N; i++;  # {1 2 3 4 .. N}",
+            "N iterations",
+            "Above code for input N = N iterations."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "for(int i=1; i<=N; i++)"
+              },
+              {
+                "text": "i takes the values {1, 2, 3, 4, … N}"
+              },
+              {
+                "text": "→ N iterations",
+                "highlight": "green"
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 900
+            }
+          }
+        },
+        {
+          "id": "cf-7",
+          "title": "Execution time for big N",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 4
+          },
+          "reviewFlag": "The red line '1st → 2nd → 3rd → 4th → 5th → 6th/7th' under 317 years: Extra reads it as generations of a family. Mentor to confirm.",
+          "notes": [
+            "N = 10^9: 10^9 iterations: 10^9 × (1/10^8) = 10 sec",
+            "N = 10^18: 10^18 iterations: 10^18 × (1/10^8) = 10^10 sec = 317 years",
+            "1st → 2nd → 3rd → 4th → 5th → 6th/7th",
+            "Basic Math: a^m / a^n = a^(m−n)"
+          ],
+          "extra": [
+            "10^10 seconds ÷ (about 3.15 × 10^7 seconds in a year) ≈ 317 years.",
+            "That is about 6 or 7 generations of a family waiting for one answer. We need a faster algorithm."
+          ],
+          "diagram": {
+            "type": "time-compare",
+            "rows": [
+              {
+                "input": "N = 10^9",
+                "iterations": "10^9 iterations",
+                "time": "10^9 × (1/10^8) = 10 sec",
+                "seconds": 10
+              },
+              {
+                "input": "N = 10^18",
+                "iterations": "10^18 iterations",
+                "time": "10^18 × (1/10^8) = 10^10 sec = 317 years",
+                "seconds": 10000000000,
+                "ladder": [
+                  "1st",
+                  "2nd",
+                  "3rd",
+                  "4th",
+                  "5th",
+                  "6th/7th"
+                ]
+              }
+            ],
+            "footnote": "Basic math: a^m / a^n = a^(m−n)",
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1200
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "optimization",
+      "title": "Count Factors Optimization",
+      "steps": [
+        {
+          "id": "opt-1",
+          "title": "If i is a factor, N/i is also a factor",
+          "tag": "OBSERVATION",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "Optimization observations:",
+            "Say i * j = N",
+            "i & j are factors of N",
+            "i * j = N → j = N/i",
+            "i & N/i are factors of N",
+            "If i is factor of N, N/i is also factor.",
+            "Ex: N = 36, i = 3, N/i = 36/3 = 12",
+            "Ex: N = 24, i = 6, N/i = 24/6 = 4"
+          ],
+          "extra": [
+            "Factors come in pairs. The arcs join each factor i with its partner N/i. Find one, and you get the other for free."
+          ],
+          "diagram": {
+            "type": "factor-pairs",
+            "n": 36,
+            "view": "arcs",
+            "focus": 3,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 700
+            }
+          }
+        },
+        {
+          "id": "opt-2",
+          "title": "All factors of N = 24 as pairs",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "For below N, let's write all factors.",
+            "N = 24",
+            "1 <= 24",
+            "2 <= 12",
+            "3 <= 8",
+            "4 <= 6",
+            "6 > 4",
+            "8 > 3",
+            "12 > 2",
+            "24 > 1"
+          ],
+          "extra": [
+            "After the green block, the pairs repeat in reverse: (6, 4) is the same pair as (4, 6). So we only need the rows where i <= N/i."
+          ],
+          "diagram": {
+            "type": "factor-pairs",
+            "n": 24,
+            "view": "table",
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 600
+            }
+          }
+        },
+        {
+          "id": "opt-3",
+          "title": "Observation in the green block",
+          "tag": "OBSERVATION",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "Obs: In green block",
+            "i = 1",
+            "i <= N/i",
+            "i * i <= N",
+            "i² <= N  # sqrt",
+            "i <= √N",
+            "i=1; i<=√N; i++",
+            "i=1; i*i<=N; i++"
+          ],
+          "extra": [
+            "Multiply both sides of i <= N/i by i (i is positive, so the sign stays the same): i × i <= N.",
+            "The notes highlight i*i <= N in green. It avoids computing √N, which uses decimals and can be slightly off for large numbers. For very large N, use long long so i*i does not overflow."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "i <= N/i"
+              },
+              {
+                "text": "i × i <= N"
+              },
+              {
+                "text": "i² <= N"
+              },
+              {
+                "text": "i <= √N"
+              },
+              {
+                "text": "i=1; i<=√N; i++",
+                "highlight": "orange"
+              },
+              {
+                "text": "i=1; i*i<=N; i++",
+                "highlight": "green"
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 900
+            }
+          }
+        },
+        {
+          "id": "opt-4",
+          "title": "All factors of N = 36 as pairs",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "N = 36",
+            "1 <= 36",
+            "2 <= 18",
+            "3 <= 12",
+            "4 <= 9",
+            "6 <= 6",
+            "9 > 4",
+            "12 > 3",
+            "18 > 2",
+            "36 > 1"
+          ],
+          "extra": [
+            "Look at 6 <= 6: here i and N/i are the same number. Keep this in mind, it matters in the code."
+          ],
+          "diagram": {
+            "type": "factor-pairs",
+            "n": 36,
+            "view": "table",
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 600
+            }
+          }
+        },
+        {
+          "id": "opt-5",
+          "title": "Dry run: N = 15",
+          "tag": "DRY RUN",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "N = 15, c = 0",
+            "i=1: 1*1 <= 15, 15%1==0: 1 & 15 are factors, c+=2",
+            "i=2: 2*2 <= 15, 15%2==0 is false",
+            "i=3: 3*3 <= 15, 15%3==0: 3 & 5 are factors, c+=2",
+            "i=4: 4*4 <= 15 is false: break",
+            "return c; # 4"
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "header": "N = 15, c = 0",
+            "columns": [
+              "i",
+              "i*i <= N",
+              "N%i==0",
+              "i & N/i"
+            ],
+            "rows": [
+              {
+                "cells": [
+                  "1",
+                  "1*1 <= 15",
+                  "15%1==0",
+                  "1 & 15 are factors, c+=2"
+                ],
+                "status": "ok"
+              },
+              {
+                "cells": [
+                  "2",
+                  "2*2 <= 15",
+                  "15%2==0",
+                  ""
+                ],
+                "status": "false",
+                "markCell": 2
+              },
+              {
+                "cells": [
+                  "3",
+                  "3*3 <= 15",
+                  "15%3==0",
+                  "3 & 5 are factors, c+=2"
+                ],
+                "status": "ok"
+              },
+              {
+                "cells": [
+                  "4",
+                  "4*4 <= 15",
+                  "",
+                  "break"
+                ],
+                "status": "break",
+                "markCell": 1
+              }
+            ],
+            "footer": "return c;  → 4",
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1000
+            }
+          }
+        },
+        {
+          "id": "opt-6",
+          "title": "Code: countFactorsOpt",
+          "tag": "CODE",
+          "source": {
+            "page": 6
+          },
+          "notes": [
+            "int countFactorsOpt(int N): loop while i*i <= N.",
+            "If i is a factor: i & N/i are factors.",
+            "if(i == N/i) { c = c+1; } else { c = c+2; }"
+          ],
+          "extra": [
+            "Press Play to run it for N = 36. Watch the last factor, 6: since 6 == 36/6, it adds only 1."
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "int countFactorsOpt(int N){\n    int c=0;\n    for(int i=1; i*i<=N; i++){\n        if(N%i==0){\n            // i & N/i are factor\n            if(i==N/i){ c=c+1; }\n            else{\n                c=c+2;\n            }\n        }\n    }\n    return c;\n}",
+            "source": "Class 1, page 6"
+          },
+          "diagram": {
+            "type": "factor-scan",
+            "n": 36,
+            "mode": "pairs",
+            "codeSync": {
+              "init": 2,
+              "loop": 3,
+              "check": 4,
+              "countOne": 6,
+              "countTwo": 8,
+              "return": 12
+            },
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 700
+            }
+          }
+        },
+        {
+          "id": "opt-7",
+          "title": "Dry run: N = 16, and why i == N/i matters",
+          "tag": "DRY RUN",
+          "source": {
+            "page": 6
+          },
+          "notes": [
+            "N = 16, c = 0",
+            "i=1: 1*1 <= 16, 16%1==0: 1 & 16, c+=2",
+            "i=2: 2*2 <= 16, 16%2==0: 2 & 8, c+=2",
+            "i=3: 3*3 <= 16, 16%3==0 is false",
+            "i=4: 4*4 <= 16, 16%4==0: 4 & 4, c+=2 ✗",
+            "if i == N/i : c = c+1"
+          ],
+          "extra": [
+            "The factors of 16 are 1, 2, 4, 8, 16: that is 5. Adding 2 for i = 4 would count 4 twice and give 6.",
+            "With the fix: 2 + 2 + 1 = 5. Correct."
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "header": "N = 16, c = 0",
+            "columns": [
+              "i",
+              "i*i <= N",
+              "N%i==0",
+              "i & N/i"
+            ],
+            "rows": [
+              {
+                "cells": [
+                  "1",
+                  "1*1 <= 16",
+                  "16%1==0",
+                  "1 & 16, c+=2"
+                ],
+                "status": "ok"
+              },
+              {
+                "cells": [
+                  "2",
+                  "2*2 <= 16",
+                  "16%2==0",
+                  "2 & 8, c+=2"
+                ],
+                "status": "ok"
+              },
+              {
+                "cells": [
+                  "3",
+                  "3*3 <= 16",
+                  "16%3==0",
+                  ""
+                ],
+                "status": "false",
+                "markCell": 2
+              },
+              {
+                "cells": [
+                  "4",
+                  "4*4 <= 16",
+                  "16%4==0",
+                  "4 & 4, c+=2"
+                ],
+                "status": "error",
+                "markCell": 3
+              }
+            ],
+            "fix": "if i == N/i : c = c+1",
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1000
+            }
+          }
+        },
+        {
+          "id": "opt-8",
+          "title": "Iterations: √N",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 6
+          },
+          "notes": [
+            "Iteration in above: i² <= N: apply sqrt on both sides: i <= √N",
+            "for(int i=1; i<=√N; i++){  # {1 2 3 4 … √N}  # √N iterations",
+            "Above code for input N = √N iterations."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "i² <= N"
+              },
+              {
+                "text": "apply √ on both sides → i <= √N"
+              },
+              {
+                "text": "i takes the values {1, 2, 3, 4, … √N}"
+              },
+              {
+                "text": "→ √N iterations",
+                "highlight": "green"
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 900
+            }
+          }
+        },
+        {
+          "id": "opt-9",
+          "title": "Execution time: N = 10^18",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 6
+          },
+          "notes": [
+            "N = 10^18: √10^18 = √((10^9)²) = 10^9 iterations",
+            "10^9 × (1/10^8) = 10 sec"
+          ],
+          "extra": [
+            "Same input as before. The first code needed 317 years (page 4). The optimized code needs 10 seconds."
+          ],
+          "diagram": {
+            "type": "time-compare",
+            "rows": [
+              {
+                "input": "N = 10^18",
+                "approach": "countfactor (N iterations)",
+                "iterations": "10^18 iterations",
+                "time": "10^10 sec = 317 years",
+                "seconds": 10000000000,
+                "source": 4
+              },
+              {
+                "input": "N = 10^18",
+                "approach": "countFactorsOpt (√N iterations)",
+                "iterations": "√10^18 = √((10^9)²) = 10^9 iterations",
+                "time": "10^9 × (1/10^8) = 10 sec",
+                "seconds": 10,
+                "source": 6
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1200
+            }
+          }
+        },
+        {
+          "id": "race-1",
+          "title": "Try it: race the two codes",
+          "tag": "TRY IT",
+          "extraOnly": true,
+          "source": {
+            "page": 6,
+            "note": "Interactive step added for practice; not in the notes."
+          },
+          "notes": [],
+          "extra": [
+            "Pick any N. Both codes count its factors side by side. Compare how many iterations each one needs.",
+            "For big N the diagram switches to numbers only, using 10^8 iterations per second from page 4."
+          ],
+          "diagram": {
+            "type": "algo-race",
+            "defaultN": 36,
+            "animateUpTo": 100,
+            "maxExponent": 18
+          }
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "label": "Extra",
+    "note": "Not in the notes. Added for practice; mentor may edit or remove.",
+    "questions": [
+      {
+        "level": "easy",
+        "q": "List all factors of 20 and count them.",
+        "answer": "1, 2, 4, 5, 10, 20 → 6 factors"
+      },
+      {
+        "level": "easy",
+        "q": "How many iterations does countfactor do for N = 1000? And countFactorsOpt?",
+        "answer": "1000, and 31 (i goes 1 to 31, since 31×31 = 961 <= 1000 and 32×32 = 1024 > 1000)"
+      },
+      {
+        "level": "medium",
+        "q": "Dry run countFactorsOpt for N = 49. What is returned?",
+        "answer": "i=1: 1 & 49, c=2. i=7: 7 == 49/7, c=3. Returns 3 (factors 1, 7, 49)."
+      },
+      {
+        "level": "medium",
+        "q": "N = 10^12. How long does each code take at 10^8 iterations per second?",
+        "answer": "countfactor: 10^12 / 10^8 = 10^4 sec (about 2.8 hours). countFactorsOpt: √10^12 = 10^6 iterations → 0.01 sec."
+      },
+      {
+        "level": "thinking",
+        "q": "Why do perfect squares (16, 36, 49) always have an odd number of factors, while other numbers have an even number?",
+        "answer": "Factors come in pairs (i, N/i). Only when N is a perfect square is there a pair where i == N/i, which counts once. So squares get an odd count."
+      }
+    ]
+  }
+}

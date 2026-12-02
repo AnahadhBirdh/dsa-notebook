@@ -27,6 +27,21 @@
   --highlighter: rgba(126, 222, 106, 0.55);
   --highlighter-strong: #7ede6a;
 
+  /* Highlighter pens for derivations (green = the result) */
+  --pen-green: rgba(126, 222, 106, 0.6);
+  --pen-orange: rgba(255, 176, 72, 0.55);
+  --pen-red: rgba(255, 120, 110, 0.5);
+  --pen-blue: rgba(110, 170, 255, 0.5);
+
+  /* Code */
+  --code-bg: #fbf8f1;
+  --code-line-active: rgba(126, 222, 106, 0.35);
+  --tok-keyword: #8a3ab9;
+  --tok-type: #17587d;
+  --tok-number: #94400f;
+  --tok-string: #2f7a3a;
+  --tok-comment: #5c6270;
+
   /* Status */
   --error-bg: #fdecea;
   --error-border: #e8a29c;
@@ -105,6 +120,19 @@
 
   --highlighter: rgba(110, 200, 95, 0.32);
   --highlighter-strong: #5fbf52;
+
+  --pen-green: rgba(110, 200, 95, 0.38);
+  --pen-orange: rgba(255, 166, 60, 0.36);
+  --pen-red: rgba(255, 110, 100, 0.36);
+  --pen-blue: rgba(110, 160, 255, 0.36);
+
+  --code-bg: #15161b;
+  --code-line-active: rgba(110, 200, 95, 0.22);
+  --tok-keyword: #d5a6ff;
+  --tok-type: #7cc7f2;
+  --tok-number: #f6a36b;
+  --tok-string: #93d99e;
+  --tok-comment: #b0b6c3;
 
   --error-bg: #3a1d1d;
   --error-border: #7a3a36;

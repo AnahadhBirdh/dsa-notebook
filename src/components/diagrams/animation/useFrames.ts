@@ -1,0 +1,117 @@
+// The shared animation engine (docs/LESSON_FORMAT.md, "Animation").
+//
+// An animated diagram turns its props into a list of frames (0 … frameCount-1) and draws
+// whichever frame `useFrames` says is current. This hook only owns WHICH frame is shown and
+// WHETHER it is playing; the diagram decides what each frame looks like.
+//
+//   const frames = useFrames(lines.length, diagram.animation);
+//   ... draw lines[0 … frames.frame] ...
+//   <AnimationControls frames={frames} />
+//
+// Rules implemented here:
+//   - autoplay (default true): play once from frame 1 and stop on the last frame.
+//     Otherwise show frame 1 and wait for Play.
+//   - prefers-reduced-motion: never autoplay; start on the LAST frame (the complete picture).
+//   - Play while on the last frame starts again from frame 1.
+//   - Prev / Next / Restart are manual: Prev and Next pause; Restart plays from frame 1.
+//   - speed 0.5× / 1× / 2× divides the time per frame (intervalMs, default 900).
+//   - Leaving the step unmounts the diagram, which clears the timer (stops it). Coming back
+//     mounts it again, so it starts fresh (restarts it).
+
+import type { Transition } from 'motion/react';
+import { useCallback, useEffect, useState } from 'react';
+import type { AnimationSettings } from '../../../types/lesson';
+import { usePrefersReducedMotion } from './usePrefersReducedMotion';
+
+export type Speed = 0.5 | 1 | 2;
+export const SPEEDS: readonly Speed[] = [0.5, 1, 2];
+export const DEFAULT_INTERVAL_MS = 900;
+
+export interface Frames {
+  /** Current frame, 0-based. */
+  frame: number;
+  count: number;
+  isFirst: boolean;
+  isLast: boolean;
+  playing: boolean;
+  speed: Speed;
+  /** The reader asked for reduced motion: diagrams should make transitions instant. */
+  reducedMotion: boolean;
+  play: () => void;
+  pause: () => void;
+  togglePlay: () => void;
+  next: () => void;
+  prev: () => void;
+  restart: () => void;
+  setSpeed: (speed: Speed) => void;
+}
+
+interface PlayState {
+  frame: number;
+  playing: boolean;
+}
+
+export function useFrames(frameCount: number, animation?: AnimationSettings): Frames {
+  const count = Math.max(1, Math.floor(frameCount));
+  const last = count - 1;
+  const reducedMotion = usePrefersReducedMotion();
+  const autoplay = animation?.autoplay ?? true;
+  const intervalMs = animation?.intervalMs ?? DEFAULT_INTERVAL_MS;
+
+  // Decided once, when the diagram appears (i.e. when the step opens).
+  const [state, setState] = useState<PlayState>(() =>
+    reducedMotion
+      ? { frame: last, playing: false }
+      : { frame: 0, playing: autoplay && count > 1 },
+  );
+  const [speed, setSpeed] = useState<Speed>(1);
+
+  // If the number of frames shrinks (props changed), never point past the end.
+  const frame = Math.min(state.frame, last);
+  const playing = state.playing && frame < last;
+
+  // The clock: while playing, wait one interval, then show the next frame.
+  // Stops by itself on the last frame. Cleared on pause, on any change, and on unmount.
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      setState((s) => {
+        const nextFrame = Math.min(s.frame + 1, last);
+        return { frame: nextFrame, playing: nextFrame < last };
+      });
+    }, intervalMs / speed);
+    return () => window.clearTimeout(timer);
+  }, [playing, frame, intervalMs, speed, last]);
+
+  const play = useCallback(
+    () => setState((s) => (s.frame >= last ? { frame: 0, playing: count > 1 } : { ...s, playing: true })),
+    [last, count],
+  );
+  const pause = useCallback(() => setState((s) => ({ ...s, playing: false })), []);
+  const togglePlay = useCallback(() => (playing ? pause() : play()), [playing, pause, play]);
+  const next = useCallback(() => setState((s) => ({ frame: Math.min(s.frame + 1, last), playing: false })), [last]);
+  const prev = useCallback(() => setState((s) => ({ frame: Math.max(s.frame - 1, 0), playing: false })), []);
+  const restart = useCallback(() => setState({ frame: 0, playing: count > 1 }), [count]);
+
+  return {
+    frame,
+    count,
+    isFirst: frame === 0,
+    isLast: frame === last,
+    playing,
+    speed,
+    reducedMotion,
+    play,
+    pause,
+    togglePlay,
+    next,
+    prev,
+    restart,
+    setSpeed,
+  };
+}
+
+/** A motion transition, or an instant one when the reader asked for reduced motion. */
+export function transitionFor(frames: Pick<Frames, 'reducedMotion'>, transition: Transition): Transition {
+  return frames.reducedMotion ? { duration: 0 } : transition;
+}

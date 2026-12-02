@@ -37,6 +37,7 @@ export interface StepSource {
 
 export interface CodeBlock {
   language: string;
+  /** Lines separated by "\n". */
   content: string;
   source?: string;
 }
@@ -47,10 +48,12 @@ export interface Step {
   /** INTRO, CONCEPT, THINK, ... Any string is allowed. */
   tag: string;
   source: StepSource;
-  /** Mentor's content. Render verbatim, one string per line. */
+  /** Mentor's content. Render verbatim, one string per line. Empty if and only if `extraOnly`. */
   notes: string[];
   /** Added content, NOT from the notes. Always render inside the labeled Extra box. */
   extra?: string[];
+  /** The whole step is added content (e.g. a "Try it" step). Labeled as Extra, hidden in Notes only. */
+  extraOnly?: boolean;
   /** Question for the mentor. Visible only in Review mode. */
   reviewFlag?: string;
   interaction?: Interaction;
@@ -154,6 +157,152 @@ export interface TimelineDiagram extends DiagramBase {
   type: 'timeline';
 }
 
+// ---------- Animated diagrams (docs/LESSON_FORMAT.md, "Animation") ----------
+
+export interface AnimationSettings {
+  /** Default true: play once when the step opens. */
+  autoplay?: boolean;
+  /** Default 900: time per frame at 1x speed. */
+  intervalMs?: number;
+}
+
+/** Fields every animated diagram may have. */
+interface AnimatedBase extends DiagramBase {
+  animation?: AnimationSettings;
+}
+
+export interface CardSortDiagram extends AnimatedBase {
+  type: 'card-sort';
+  title?: string;
+  /** The cards in their jumbled order, as in the notes. */
+  cards: string[];
+  /** The same cards in the correct order. */
+  order: string[];
+  state: 'jumbled' | 'sorted';
+  /** Only with `jumbled`: the reader taps cards to number them, then Check / Reset. */
+  interactive?: boolean;
+}
+
+export interface GroupingGroup {
+  name: string;
+  items: string[];
+}
+
+export interface LegendRow {
+  from: string;
+  to: string;
+}
+
+export interface GroupingDiagram extends AnimatedBase {
+  type: 'grouping';
+  pileLabel?: string;
+  groups: GroupingGroup[];
+  columns?: number;
+  startGrouped?: boolean;
+  legend?: LegendRow[];
+}
+
+export type StackAction = 'push' | 'pop';
+
+export interface StackFrame {
+  /** Bottom → top. */
+  items: string[];
+  waiting?: string[];
+  action?: StackAction;
+  actionItem?: string;
+  caption?: string;
+  /** This frame is not in the notes: show an "Extra" chip on it. */
+  extra?: boolean;
+}
+
+export interface StackDiagram extends AnimatedBase {
+  type: 'stack';
+  topLabel?: string;
+  frames: StackFrame[];
+}
+
+export type HighlightColor = 'green' | 'orange' | 'red' | 'blue';
+
+export interface DerivationLine {
+  text: string;
+  highlight?: HighlightColor;
+  note?: string;
+}
+
+export interface DerivationDiagram extends AnimatedBase {
+  type: 'derivation';
+  lines: DerivationLine[];
+}
+
+/** 1-based line numbers in the step's `code.content`, highlighted as the animation runs. */
+export interface CodeSync {
+  init?: number;
+  loop?: number;
+  check?: number;
+  count?: number;
+  countOne?: number;
+  countTwo?: number;
+  return?: number;
+}
+
+export interface FactorScanDiagram extends AnimatedBase {
+  type: 'factor-scan';
+  n: number;
+  mode: 'brute' | 'pairs';
+  highlightEnds?: boolean;
+  codeSync?: CodeSync;
+}
+
+export interface FactorPairsDiagram extends AnimatedBase {
+  type: 'factor-pairs';
+  n: number;
+  view: 'arcs' | 'table';
+  focus?: number;
+}
+
+export type TraceRowStatus = 'ok' | 'false' | 'break' | 'error';
+
+export interface TraceRow {
+  cells: string[];
+  status?: TraceRowStatus;
+  markCell?: number;
+}
+
+export interface TraceTableDiagram extends AnimatedBase {
+  type: 'trace-table';
+  header?: string;
+  columns: string[];
+  rows: TraceRow[];
+  footer?: string;
+  fix?: string;
+}
+
+export interface TimeCompareRow {
+  input: string;
+  iterations: string;
+  time: string;
+  /** Only used for the bar length (log scale). */
+  seconds: number;
+  approach?: string;
+  /** Page number, if the row comes from a different page than the step. */
+  source?: number;
+  ladder?: string[];
+}
+
+export interface TimeCompareDiagram extends AnimatedBase {
+  type: 'time-compare';
+  rows: TimeCompareRow[];
+  footnote?: string;
+}
+
+/** Interactive, with its own controls (for `extraOnly` steps). */
+export interface AlgoRaceDiagram extends DiagramBase {
+  type: 'algo-race';
+  defaultN: number;
+  animateUpTo: number;
+  maxExponent: number;
+}
+
 /** Every diagram type described in docs/LESSON_FORMAT.md. */
 export type KnownDiagram =
   | AgendaDiagram
@@ -161,7 +310,16 @@ export type KnownDiagram =
   | FactorColumnsDiagram
   | NumberLineDiagram
   | ModuleMapDiagram
-  | TimelineDiagram;
+  | TimelineDiagram
+  | CardSortDiagram
+  | GroupingDiagram
+  | StackDiagram
+  | DerivationDiagram
+  | FactorScanDiagram
+  | FactorPairsDiagram
+  | TraceTableDiagram
+  | TimeCompareDiagram
+  | AlgoRaceDiagram;
 
 export type KnownDiagramType = KnownDiagram['type'];
 

@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
 import { Outlet } from 'react-router';
+import { Footer } from './Footer';
 import { Header } from './Header';
 import { ReviewBanner } from './ReviewBanner';
 
@@ -21,6 +22,7 @@ export function AppShell() {
       <main id="main" tabIndex={-1}>
         <Outlet />
       </main>
+      <Footer />
     </>
   );
 }

@@ -349,7 +349,7 @@ button.poll-card:hover {
 
 .nl-label {
   fill: var(--ink-blue);
-  font-size: 22px;
+  font-size: calc(22px * var(--nl-k, 1));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -361,14 +361,14 @@ button.poll-card:hover {
 
 .nl-label--marker {
   fill: var(--ink-purple);
-  font-size: 28px;
+  font-size: calc(28px * var(--nl-k, 1));
   font-style: italic;
   font-weight: 800;
 }
 
 .nl-label--gap {
   fill: var(--ink-muted);
-  font-size: 28px;
+  font-size: calc(28px * var(--nl-k, 1));
 }
 
 .nl-label.is-highlighted {
@@ -384,7 +384,7 @@ button.poll-card:hover {
 
 .nl-pair-label {
   fill: var(--ink-green);
-  font-size: 20px;
+  font-size: calc(20px * var(--nl-k, 1));
   font-weight: 700;
   text-anchor: middle;
 }
@@ -402,7 +402,7 @@ button.poll-card:hover {
 
 .nl-arrow-label {
   fill: var(--ink-text);
-  font-size: 20px;
+  font-size: calc(20px * var(--nl-k, 1));
   font-style: italic;
   font-weight: 600;
   text-anchor: middle;
@@ -422,7 +422,7 @@ button.poll-card:hover {
 
 .nl-stamp-text {
   fill: var(--ink-red);
-  font-size: 22px;
+  font-size: calc(22px * var(--nl-k, 1));
   font-weight: 800;
   letter-spacing: 0.06em;
   text-anchor: middle;

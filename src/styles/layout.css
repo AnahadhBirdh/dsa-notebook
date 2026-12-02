@@ -120,3 +120,19 @@
     clip: rect(0, 0, 0, 0);
   }
 }
+
+/* ----- Footer ----- */
+
+.app-footer {
+  border-top: 1px solid var(--border);
+  background: var(--paper);
+}
+
+.app-footer p {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-align: center;
+}

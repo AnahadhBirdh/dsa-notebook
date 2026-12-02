@@ -24,12 +24,13 @@ export function Header() {
 function BrandMark() {
   return (
     <svg className="brand__mark" viewBox="0 0 28 28" aria-hidden="true">
-      <rect x="3" y="2" width="22" height="24" rx="4" fill="var(--paper-raised)"
-        stroke="var(--ink-purple)" strokeWidth="2" />
-      <path d="M9 2v24" stroke="var(--margin-line)" strokeWidth="2" />
-      <rect x="11" y="9" width="11" height="4" rx="1.5" fill="var(--highlighter-strong)" />
-      <path d="M12 11h9M12 17h9M12 21h6" stroke="var(--ink-blue)" strokeWidth="1.6"
-        strokeLinecap="round" />
+      {/* Colors via style (not attributes): CSS variables work reliably there in every browser. */}
+      <rect x="3" y="2" width="22" height="24" rx="4" strokeWidth="2"
+        style={{ fill: 'var(--paper-raised)', stroke: 'var(--ink-purple)' }} />
+      <path d="M9 2v24" strokeWidth="2" style={{ stroke: 'var(--margin-line)' }} />
+      <rect x="11" y="9" width="11" height="4" rx="1.5" style={{ fill: 'var(--highlighter-strong)' }} />
+      <path d="M12 11h9M12 17h9M12 21h6" strokeWidth="1.6" strokeLinecap="round"
+        style={{ stroke: 'var(--ink-blue)' }} />
     </svg>
   );
 }

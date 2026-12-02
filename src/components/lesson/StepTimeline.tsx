@@ -6,6 +6,8 @@ interface StepTimelineProps {
   current: number;
   /** Builds the link for a step number (keeps ?review=1 etc.). */
   pathFor: (stepNumber: number) => string;
+  /** Step numbers not shown (whole-Extra steps in Notes only mode). */
+  hidden?: ReadonlySet<number>;
 }
 
 interface SectionGroup {
@@ -24,23 +26,24 @@ function groupBySection(steps: FlatStep[]): SectionGroup[] {
 }
 
 /** All steps as numbered dots, grouped under their section titles. Click one to jump to it. */
-export function StepTimeline({ steps, current, pathFor }: StepTimelineProps) {
+export function StepTimeline({ steps, current, pathFor, hidden }: StepTimelineProps) {
   return (
     <nav className="timeline" aria-label="Steps in this lesson">
-      {groupBySection(steps).map((group) => (
+      {groupBySection(steps.filter((f) => !hidden?.has(f.number))).map((group) => (
         <div key={group.steps[0]?.number} className="timeline__group">
           <p className="timeline__section">{group.title}</p>
           <ol className="timeline__steps">
             {group.steps.map((flat) => {
               const isCurrent = flat.number === current;
+              const isExtra = flat.step.extraOnly === true;
               return (
                 <li key={flat.number}>
                   <Link
                     to={pathFor(flat.number)}
-                    className={`timeline__dot${isCurrent ? ' is-current' : ''}${flat.number < current ? ' is-before' : ''}`}
+                    className={`timeline__dot${isCurrent ? ' is-current' : ''}${flat.number < current ? ' is-before' : ''}${isExtra ? ' is-extra' : ''}`}
                     aria-current={isCurrent ? 'step' : undefined}
-                    aria-label={`Step ${flat.number}: ${flat.step.title}`}
-                    title={flat.step.title}
+                    aria-label={`Step ${flat.number}: ${flat.step.title}${isExtra ? ' (Extra)' : ''}`}
+                    title={isExtra ? `${flat.step.title} (Extra)` : flat.step.title}
                   >
                     {flat.number}
                   </Link>

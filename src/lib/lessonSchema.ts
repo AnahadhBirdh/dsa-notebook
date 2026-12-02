@@ -165,6 +165,205 @@ const TimelineDiagramSchema = z.strictObject({
   filledByExtra,
 });
 
+// ---------- animated diagrams ----------
+
+const animation = z
+  .strictObject({
+    autoplay: z.boolean().optional(),
+    intervalMs: z.number().int().positive().optional(),
+  })
+  .optional();
+
+/** Same strings, same number of times (order ignored). */
+function sameStrings(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && [...a].sort().join('\u0000') === [...b].sort().join('\u0000');
+}
+
+const CardSortDiagramSchema = z
+  .strictObject({
+    type: z.literal('card-sort'),
+    filledByExtra,
+    animation,
+    title: nonEmptyString.optional(),
+    cards: z.array(nonEmptyString).min(1),
+    order: z.array(nonEmptyString).min(1),
+    state: z.enum(['jumbled', 'sorted']),
+    interactive: z.boolean().optional(),
+  })
+  .superRefine((d, ctx) => {
+    if (!sameStrings(d.cards, d.order)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['order'],
+        message: '`order` must contain exactly the same strings as `cards`',
+      });
+    }
+    if (d.interactive && d.state !== 'jumbled') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['interactive'],
+        message: '`interactive` is only allowed with state "jumbled"',
+      });
+    }
+  });
+
+const GroupingDiagramSchema = z.strictObject({
+  type: z.literal('grouping'),
+  filledByExtra,
+  animation,
+  pileLabel: nonEmptyString.optional(),
+  groups: z
+    .array(z.strictObject({ name: nonEmptyString, items: z.array(nonEmptyString).min(1) }))
+    .min(1),
+  columns: z.number().int().positive().optional(),
+  startGrouped: z.boolean().optional(),
+  legend: z.array(z.strictObject({ from: nonEmptyString, to: nonEmptyString })).min(1).optional(),
+});
+
+const StackFrameSchema = z
+  .strictObject({
+    items: z.array(nonEmptyString),
+    waiting: z.array(nonEmptyString).optional(),
+    action: z.enum(['push', 'pop']).optional(),
+    actionItem: nonEmptyString.optional(),
+    caption: nonEmptyString.optional(),
+    extra: z.boolean().optional(),
+  })
+  .superRefine((f, ctx) => {
+    if (f.action !== undefined && f.actionItem === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['actionItem'],
+        message: '`actionItem` is required when `action` is set',
+      });
+    }
+  });
+
+const StackDiagramSchema = z.strictObject({
+  type: z.literal('stack'),
+  filledByExtra,
+  animation,
+  topLabel: nonEmptyString.optional(),
+  frames: z.array(StackFrameSchema).min(1),
+});
+
+const DerivationDiagramSchema = z.strictObject({
+  type: z.literal('derivation'),
+  filledByExtra,
+  animation,
+  lines: z
+    .array(
+      z.strictObject({
+        text: nonEmptyString,
+        highlight: z.enum(['green', 'orange', 'red', 'blue']).optional(),
+        note: nonEmptyString.optional(),
+      }),
+    )
+    .min(1),
+});
+
+const lineNumber = z.number().int().positive();
+
+const FactorScanDiagramSchema = z.strictObject({
+  type: z.literal('factor-scan'),
+  filledByExtra,
+  animation,
+  n: z.number().int().min(1).max(64),
+  mode: z.enum(['brute', 'pairs']),
+  highlightEnds: z.boolean().optional(),
+  // Checked against the step's code (it must exist, lines in range) at step level below.
+  codeSync: z
+    .strictObject({
+      init: lineNumber.optional(),
+      loop: lineNumber.optional(),
+      check: lineNumber.optional(),
+      count: lineNumber.optional(),
+      countOne: lineNumber.optional(),
+      countTwo: lineNumber.optional(),
+      return: lineNumber.optional(),
+    })
+    .optional(),
+});
+
+const FactorPairsDiagramSchema = z
+  .strictObject({
+    type: z.literal('factor-pairs'),
+    filledByExtra,
+    animation,
+    n: z.number().int().min(1).max(10_000),
+    view: z.enum(['arcs', 'table']),
+    focus: z.number().int().positive().optional(),
+  })
+  .superRefine((d, ctx) => {
+    if (d.focus !== undefined && d.n % d.focus !== 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['focus'],
+        message: `focus ${d.focus} does not divide n ${d.n}`,
+      });
+    }
+  });
+
+const TraceTableDiagramSchema = z
+  .strictObject({
+    type: z.literal('trace-table'),
+    filledByExtra,
+    animation,
+    header: nonEmptyString.optional(),
+    columns: z.array(nonEmptyString).min(1),
+    rows: z
+      .array(
+        z.strictObject({
+          cells: z.array(z.string()),
+          status: z.enum(['ok', 'false', 'break', 'error']).optional(),
+          markCell: index.optional(),
+        }),
+      )
+      .min(1),
+    footer: nonEmptyString.optional(),
+    fix: nonEmptyString.optional(),
+  })
+  .superRefine((d, ctx) => {
+    d.rows.forEach((row, r) => {
+      if (row.cells.length !== d.columns.length) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rows', r, 'cells'],
+          message: `row has ${row.cells.length} cells but there are ${d.columns.length} columns`,
+        });
+      }
+      checkIndex(ctx, row.markCell, d.columns.length, ['rows', r, 'markCell'], 'markCell');
+    });
+  });
+
+const TimeCompareDiagramSchema = z.strictObject({
+  type: z.literal('time-compare'),
+  filledByExtra,
+  animation,
+  rows: z
+    .array(
+      z.strictObject({
+        input: nonEmptyString,
+        iterations: nonEmptyString,
+        time: nonEmptyString,
+        seconds: z.number().positive(),
+        approach: nonEmptyString.optional(),
+        source: z.number().int().positive().optional(),
+        ladder: z.array(nonEmptyString).min(1).optional(),
+      }),
+    )
+    .min(1),
+  footnote: nonEmptyString.optional(),
+});
+
+const AlgoRaceDiagramSchema = z.strictObject({
+  type: z.literal('algo-race'),
+  filledByExtra,
+  defaultN: z.number().int().positive(),
+  animateUpTo: z.number().int().positive(),
+  maxExponent: z.number().int().positive(),
+});
+
 const KnownDiagramSchema = z.discriminatedUnion('type', [
   AgendaDiagramSchema,
   PollDiagramSchema,
@@ -172,6 +371,15 @@ const KnownDiagramSchema = z.discriminatedUnion('type', [
   NumberLineDiagramSchema,
   ModuleMapDiagramSchema,
   TimelineDiagramSchema,
+  CardSortDiagramSchema,
+  GroupingDiagramSchema,
+  StackDiagramSchema,
+  DerivationDiagramSchema,
+  FactorScanDiagramSchema,
+  FactorPairsDiagramSchema,
+  TraceTableDiagramSchema,
+  TimeCompareDiagramSchema,
+  AlgoRaceDiagramSchema,
 ]);
 
 export const KNOWN_DIAGRAM_TYPES: readonly KnownDiagramType[] = [
@@ -181,6 +389,15 @@ export const KNOWN_DIAGRAM_TYPES: readonly KnownDiagramType[] = [
   'number-line',
   'module-map',
   'timeline',
+  'card-sort',
+  'grouping',
+  'stack',
+  'derivation',
+  'factor-scan',
+  'factor-pairs',
+  'trace-table',
+  'time-compare',
+  'algo-race',
 ];
 
 function isKnownDiagramType(type: string): type is KnownDiagramType {
@@ -210,7 +427,8 @@ const DiagramSchema = z
 
 // ---------- step, section, practice, lesson ----------
 
-const StepSchema = z.strictObject({
+const StepSchema = z
+  .strictObject({
   id: nonEmptyString,
   title: nonEmptyString,
   tag: nonEmptyString,
@@ -218,8 +436,10 @@ const StepSchema = z.strictObject({
     page: z.number().int().positive(),
     note: nonEmptyString.optional(),
   }),
-  notes: z.array(z.string()).min(1),
+  // Empty if and only if extraOnly (checked below).
+  notes: z.array(z.string()),
   extra: z.array(z.string()).min(1).optional(),
+  extraOnly: z.boolean().optional(),
   reviewFlag: nonEmptyString.optional(),
   interaction: InteractionSchema.optional(),
   code: z
@@ -230,7 +450,38 @@ const StepSchema = z.strictObject({
     })
     .optional(),
   diagram: DiagramSchema,
-});
+})
+  .superRefine((step, ctx) => {
+    if (step.extraOnly === true && step.notes.length > 0) {
+      ctx.addIssue({ code: 'custom', path: ['notes'], message: '`notes` must be [] when `extraOnly` is true' });
+    }
+    if (step.extraOnly !== true && step.notes.length === 0) {
+      ctx.addIssue({ code: 'custom', path: ['notes'], message: '`notes` must have at least 1 line (or set `extraOnly`)' });
+    }
+
+    // factor-scan codeSync: needs the step's code, and every line number must exist in it.
+    const diagram = step.diagram;
+    if (diagram.type === 'factor-scan' && diagram.codeSync) {
+      if (!step.code) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['diagram', 'codeSync'],
+          message: '`codeSync` needs the step to have `code`',
+        });
+      } else {
+        const lineCount = step.code.content.split('\n').length;
+        for (const [key, line] of Object.entries(diagram.codeSync)) {
+          if (line !== undefined && line > lineCount) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['diagram', 'codeSync', key],
+              message: `line ${line} is past the end of the code (${lineCount} lines)`,
+            });
+          }
+        }
+      }
+    }
+  });
 
 const SectionSchema = z.strictObject({
   id: nonEmptyString,

@@ -8,12 +8,21 @@
 import { MotionConfig, motion } from 'motion/react';
 import type { Lesson, Step } from '../../types/lesson';
 import { AgendaDiagram } from './AgendaDiagram';
+import { AlgoRaceDiagram } from './AlgoRaceDiagram';
+import { CardSortDiagram } from './CardSortDiagram';
+import { DerivationDiagram } from './DerivationDiagram';
 import { DiagramPlaceholder } from './DiagramPlaceholder';
 import { FactorColumnsDiagram } from './FactorColumnsDiagram';
+import { FactorPairsDiagram } from './FactorPairsDiagram';
+import { FactorScanDiagram } from './FactorScanDiagram';
+import { GroupingDiagram } from './GroupingDiagram';
 import { ModuleMapDiagram } from './ModuleMapDiagram';
 import { NumberLineDiagram } from './NumberLineDiagram';
 import { PollDiagram } from './PollDiagram';
+import { StackDiagram } from './StackDiagram';
+import { TimeCompareDiagram } from './TimeCompareDiagram';
 import { TimelineDiagram } from './TimelineDiagram';
+import { TraceTableDiagram } from './TraceTableDiagram';
 
 /**
  * Diagram types that animate FROM the previous step instead of starting fresh, when two
@@ -64,6 +73,26 @@ function DiagramForType({ lesson, step }: DiagramRendererProps) {
     case 'timeline':
       // No props of its own: draws the step's notes lines, exactly as written.
       return <TimelineDiagram lines={step.notes} />;
+    // Animated types (each uses the shared engine: useFrames + AnimationControls).
+    case 'card-sort':
+      return <CardSortDiagram diagram={diagram} />;
+    case 'derivation':
+      return <DerivationDiagram diagram={diagram} />;
+    case 'trace-table':
+      return <TraceTableDiagram diagram={diagram} />;
+    case 'grouping':
+      return <GroupingDiagram diagram={diagram} />;
+    case 'stack':
+      return <StackDiagram diagram={diagram} />;
+    case 'time-compare':
+      return <TimeCompareDiagram diagram={diagram} />;
+    // Computed types: values calculated by src/lib/factors.ts.
+    case 'factor-scan':
+      return <FactorScanDiagram diagram={diagram} hasCode={step.code !== undefined} />;
+    case 'factor-pairs':
+      return <FactorPairsDiagram diagram={diagram} />;
+    case 'algo-race':
+      return <AlgoRaceDiagram diagram={diagram} />;
     // A type the app does not know: visible placeholder naming it.
     case 'unsupported':
       return <DiagramPlaceholder diagram={diagram} />;

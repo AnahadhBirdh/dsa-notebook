@@ -16,10 +16,15 @@
 //     "X"), motion slides the items that moved and fades in the new ones.
 //   - Vertical bands: arrow above the line, items on the line (LINE_Y), pair brackets below,
 //     verdict stamp in the bottom-right corner.
+//   - Phones: the drawing is scaled down to fit, which would make labels tiny. So the text
+//     size is multiplied by k = (wanted on-screen size) / (size after scaling), between 1 and
+//     1.35, through the CSS variable --nl-k. Positions never change, only the text grows.
 
 import { AnimatePresence, motion } from 'motion/react';
+import type { CSSProperties } from 'react';
 import type { NumberLineDiagram as NumberLineData, NumberLineItem } from '../../types/lesson';
 import { SvgDiagram } from './SvgDiagram';
+import { useElementWidth } from './useElementWidth';
 
 const S = 72;
 const PAD_X = 16;
@@ -32,6 +37,9 @@ const BRACKET_Y = LINE_Y + 46;
 
 const xAt = (i: number) => PAD_X + S * i + S / 2;
 const MOVE = { duration: 0.35, ease: 'easeInOut' } as const;
+/** Labels should appear at least this big on screen (CSS px). Base label size is 22 units. */
+const MIN_LABEL_PX = 14;
+const MAX_TEXT_BOOST = 1.35;
 
 /** Stable keys: the label, plus a counter if the same label appears more than once. */
 function itemKeys(items: NumberLineItem[]): string[] {
@@ -62,92 +70,97 @@ export function NumberLineDiagram({ diagram }: { diagram: NumberLineData }) {
   const { items, highlightRange, pairs, pairLabel, arrow, verdict } = diagram;
   const W = PAD_X * 2 + Math.max(MIN_SLOTS, items.length) * S;
   const keys = itemKeys(items);
+  const [ref, panelWidth] = useElementWidth<HTMLDivElement>();
+  const scale = panelWidth ? Math.min(1, panelWidth / W) : 1;
+  const k = Math.min(MAX_TEXT_BOOST, Math.max(1, MIN_LABEL_PX / 22 / scale));
 
   return (
-    <SvgDiagram width={W} height={H} label={describe(diagram)}>
-      {/* Blue band behind the "known" items. Kept mounted so it resizes smoothly. */}
-      <AnimatePresence>
-        {highlightRange && (
-          <motion.g
-            key="band"
-            initial={{ opacity: 0, x: xAt(highlightRange[0]) - S / 2 + 4 }}
-            animate={{ opacity: 1, x: xAt(highlightRange[0]) - S / 2 + 4 }}
-            exit={{ opacity: 0 }}
-            transition={MOVE}
-          >
-            <motion.rect
-              className="nl-band"
-              x={0}
-              y={LINE_Y - 42}
-              height={84}
-              rx={22}
-              initial={{ width: (highlightRange[1] - highlightRange[0] + 1) * S - 8 }}
-              animate={{ width: (highlightRange[1] - highlightRange[0] + 1) * S - 8 }}
-              transition={MOVE}
-            />
-          </motion.g>
-        )}
-      </AnimatePresence>
-
-      {/* The line itself */}
-      <line className="nl-axis" x1={PAD_X} y1={LINE_Y} x2={W - PAD_X} y2={LINE_Y} />
-
-      {/* Pair brackets under the line */}
-      <AnimatePresence>
-        {pairs?.map(([a, b]) => {
-          const x1 = xAt(Math.min(a, b));
-          const x2 = xAt(Math.max(a, b));
-          return (
+    <div ref={ref} className="diagram-fit" style={{ '--nl-k': k } as CSSProperties}>
+      <SvgDiagram width={W} height={H} label={describe(diagram)}>
+        {/* Blue band behind the "known" items. Kept mounted so it resizes smoothly. */}
+        <AnimatePresence>
+          {highlightRange && (
             <motion.g
-              key={`pair-${keys[a]}-${keys[b]}`}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
+              key="band"
+              initial={{ opacity: 0, x: xAt(highlightRange[0]) - S / 2 + 4 }}
+              animate={{ opacity: 1, x: xAt(highlightRange[0]) - S / 2 + 4 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.25, delay: 0.2 }}
+              transition={MOVE}
             >
-              <path className="nl-bracket" d={`M ${x1} ${BRACKET_Y - 12} V ${BRACKET_Y} H ${x2} V ${BRACKET_Y - 12}`} />
-              {pairLabel && (
-                <text className="nl-pair-label" x={(x1 + x2) / 2} y={BRACKET_Y + 28}>
-                  {pairLabel}
-                </text>
-              )}
+              <motion.rect
+                className="nl-band"
+                x={0}
+                y={LINE_Y - 42}
+                height={84}
+                rx={22}
+                initial={{ width: (highlightRange[1] - highlightRange[0] + 1) * S - 8 }}
+                animate={{ width: (highlightRange[1] - highlightRange[0] + 1) * S - 8 }}
+                transition={MOVE}
+              />
             </motion.g>
-          );
-        })}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
 
-      {/* Items: keyed by label, so items that stay keep their place and moved ones slide. */}
-      <AnimatePresence>
-        {items.map((item, i) => (
-          <motion.g
-            key={keys[i]}
-            initial={{ opacity: 0, x: xAt(i), y: -12 }}
-            animate={{ opacity: 1, x: xAt(i), y: 0 }}
-            exit={{ opacity: 0, transition: { duration: 0.15 } }}
-            transition={{
-              // Items that stay but change slot start sliding at once...
-              x: MOVE,
-              // ...new items fade in a bit later, once the items they push aside have
-              // made room (so e.g. "Ph" never appears on top of "X"). Total stays < 600ms.
-              opacity: { duration: 0.25, delay: 0.2 + Math.min(i * 0.025, 0.12) },
-              y: { duration: 0.25, delay: 0.2 + Math.min(i * 0.025, 0.12) },
-            }}
-          >
-            <Item item={item} />
-          </motion.g>
-        ))}
-      </AnimatePresence>
+        {/* The line itself */}
+        <line className="nl-axis" x1={PAD_X} y1={LINE_Y} x2={W - PAD_X} y2={LINE_Y} />
 
-      {/* Curved arrow above the line */}
-      <AnimatePresence>
-        {arrow && <Arrow key={`arrow-${keys[arrow.from]}-${keys[arrow.to]}`} from={arrow.from} to={arrow.to} label={arrow.label} />}
-      </AnimatePresence>
+        {/* Pair brackets under the line */}
+        <AnimatePresence>
+          {pairs?.map(([a, b]) => {
+            const x1 = xAt(Math.min(a, b));
+            const x2 = xAt(Math.max(a, b));
+            return (
+              <motion.g
+                key={`pair-${keys[a]}-${keys[b]}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25, delay: 0.2 }}
+              >
+                <path className="nl-bracket" d={`M ${x1} ${BRACKET_Y - 12} V ${BRACKET_Y} H ${x2} V ${BRACKET_Y - 12}`} />
+                {pairLabel && (
+                  <text className="nl-pair-label" x={(x1 + x2) / 2} y={BRACKET_Y + 28}>
+                    {pairLabel}
+                  </text>
+                )}
+              </motion.g>
+            );
+          })}
+        </AnimatePresence>
 
-      {/* Verdict stamp */}
-      <AnimatePresence>
-        {verdict && <Stamp key={`verdict-${verdict}`} text={verdict} canvasWidth={W} />}
-      </AnimatePresence>
-    </SvgDiagram>
+        {/* Items: keyed by label, so items that stay keep their place and moved ones slide. */}
+        <AnimatePresence>
+          {items.map((item, i) => (
+            <motion.g
+              key={keys[i]}
+              initial={{ opacity: 0, x: xAt(i), y: -12 }}
+              animate={{ opacity: 1, x: xAt(i), y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+              transition={{
+                // Items that stay but change slot start sliding at once...
+                x: MOVE,
+                // ...new items fade in a bit later, once the items they push aside have
+                // made room (so e.g. "Ph" never appears on top of "X"). Total stays < 600ms.
+                opacity: { duration: 0.25, delay: 0.2 + Math.min(i * 0.025, 0.12) },
+                y: { duration: 0.25, delay: 0.2 + Math.min(i * 0.025, 0.12) },
+              }}
+            >
+              <Item item={item} />
+            </motion.g>
+          ))}
+        </AnimatePresence>
+
+        {/* Curved arrow above the line */}
+        <AnimatePresence>
+          {arrow && <Arrow key={`arrow-${keys[arrow.from]}-${keys[arrow.to]}`} from={arrow.from} to={arrow.to} label={arrow.label} />}
+        </AnimatePresence>
+
+        {/* Verdict stamp */}
+        <AnimatePresence>
+          {verdict && <Stamp key={`verdict-${verdict}`} text={verdict} canvasWidth={W} textScale={k} />}
+        </AnimatePresence>
+      </SvgDiagram>
+    </div>
   );
 }
 
@@ -238,8 +251,8 @@ function Arrow({ from, to, label }: { from: number; to: number; label: string })
   );
 }
 
-function Stamp({ text, canvasWidth }: { text: string; canvasWidth: number }) {
-  const width = text.length * 14 + 44;
+function Stamp({ text, canvasWidth, textScale }: { text: string; canvasWidth: number; textScale: number }) {
+  const width = text.length * 14 * textScale + 44;
   const cx = canvasWidth - PAD_X - width / 2 - 6;
   const cy = H - 46;
   return (

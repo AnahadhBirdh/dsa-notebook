@@ -80,6 +80,18 @@ scripts/check-lessons.ts validates every lesson file from the command line
   `reviewFlag` as a yellow note, and shows an outline around content that came from `extra`.
   Normal readers never see review flags.
 
+## Animated diagrams
+
+Diagrams are how this app explains things better than paper. Rules:
+- One shared animation engine (`useFrames` hook + `AnimationControls` bar) used by every animated
+  type, as described in docs/LESSON_FORMAT.md ("Animation").
+- Computed diagrams (`factor-scan`, `factor-pairs`) calculate their values with real code
+  (`n % i`), never hard-coded, and must match the notes' examples (unit-test them).
+- Motion explains, never decorates: move things the way the idea works (an item travels to its new
+  place, a plate drops onto the top). Keep each transition 200–600 ms.
+- Respect `prefers-reduced-motion` (no autoplay, show the last frame).
+- Frames or values that are not from the notes are marked, as `extra` / `filledByExtra` say.
+
 ## Design direction
 
 Our own identity, inspired by the **mentor's notebook**: warm off-white paper background with faint
