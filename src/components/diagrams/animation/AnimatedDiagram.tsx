@@ -17,15 +17,21 @@ const START_HINT = 'Press ▶ to start, or use ▶| to go one step at a time.';
 export function AnimatedDiagram({ frames, narration, children }: AnimatedDiagramProps) {
   const context = useDiagramContext();
   const diagram = context?.step.diagram;
-  const hasIntro = diagram !== undefined && 'animation' in diagram && diagram.animation?.intro !== undefined;
-  // Frame 1 without an opening line and not playing by itself: tell the reader how to start.
-  const hint = frames.frame === 0 && !frames.playing && !frames.autoplays && !hasIntro && frames.count > 1;
-  const text = [hint ? START_HINT : '', narration ?? ''].filter(Boolean).join('\n');
+  const intro = diagram !== undefined && 'animation' in diagram ? diagram.animation?.intro : undefined;
+  // Frame 1: animation.intro is its own opening line (narrationFrames put it first, on its own line).
+  let opening: string | undefined;
+  let text = narration ?? '';
+  if (frames.frame === 0 && intro && text.startsWith(intro)) {
+    opening = intro;
+    text = text.slice(intro.length).replace(/^\n/, '');
+  }
+  // Frame 1 without an intro and not playing by itself: the opening line says how to start.
+  if (frames.frame === 0 && !intro && !frames.playing && !frames.autoplays && frames.count > 1) opening = START_HINT;
 
   return (
     <div className="anim">
       <div className="anim__stage">{children}</div>
-      {text && <NarrationBox text={text} flashKey={frames.frame} />}
+      {(text || opening) && <NarrationBox text={text} opening={opening} flashKey={frames.frame} />}
       {frames.count > 1 && <AnimationControls frames={frames} />}
     </div>
   );

@@ -2095,9 +2095,23 @@
   line-height: 1.5;
 }
 
-.narration__line.is-opening {
+/* Frame 1's opening line (animation.intro / how to start): muted, with a ▶, above the narration */
+.narration__opening {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 2px 0 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--guide-border);
+  font-size: var(--text-sm);
   font-style: italic;
-  opacity: 0.85;
+  color: color-mix(in srgb, var(--guide-ink) 75%, var(--guide-bg));
+}
+
+.narration__play {
+  flex: none;
+  color: var(--guide-label);
+  transform: translateY(1px);
 }
 
 /* Bold words name a value that just changed: they flash with it */
@@ -2482,4 +2496,12 @@
     gap: 0;
     font-size: var(--text-sm);
   }
+}
+
+/* steps mode: the neighbour being checked in this frame (dashed orange ring + its pipe highlighted) */
+.gf-check-ring {
+  fill: none;
+  stroke: var(--ink-orange);
+  stroke-width: 4;
+  stroke-dasharray: 6 4;
 }

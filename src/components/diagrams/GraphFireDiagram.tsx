@@ -9,8 +9,10 @@
 //              Frames = the story's events (src/lib/graph.ts fireEvents: start, fire sets out, faster
 //              / slower fire, blast, end), each narrated. On every event the clock holds for reading
 //              time, then runs on to the next event at a constant speed (1 km/min, scaled).
-//   steps      the notes' "# Steps": each frame (one round) blasts the unblasted bunk with the least
-//              time and updates its neighbours; every bunk keeps its history (b5: 45 37 30).
+//   steps      the notes' "# Steps", in short frames (src/lib/narration.ts graphStepFrames): per
+//              round, one frame blasts the waiting bunk with the least time, then one frame per
+//              neighbour (update / no change / already blasted), with that neighbour and its pipe
+//              highlighted; last, "every bunk is blasted". Each bunk keeps its history (b5: 45 37 30).
 //   distances  the final picture: labelPrefix + distance on each node, shortest-path tree drawn
 //              thick, sourceLabel on the source; frames reveal one node at a time in blast order.
 //
@@ -27,9 +29,9 @@
 
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { stepFrames, type DijkstraResult, type FireEvent } from '../../lib/graph';
+import type { DijkstraResult, FireEvent } from '../../lib/graph';
 import { pipeFire } from '../../lib/graph';
-import { graphDistances, graphFire, graphSteps } from '../../lib/narration';
+import { graphDistances, graphFire, graphStepFrames, type GraphStepFrame } from '../../lib/narration';
 import type { GraphFireDiagram as GraphFireData } from '../../types/lesson';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { MIN_INTERVAL_MS, useFrames, type Frames } from './animation/useFrames';
@@ -75,8 +77,10 @@ interface NodeState {
   blasted: boolean;
   /** steps mode: blasted in this frame. */
   current: boolean;
-  /** steps mode: its time went down in this frame. */
+  /** Its time was given / went down in this frame (the label flashes). */
   updated: boolean;
+  /** steps mode: the neighbour being checked in this frame. */
+  checking: boolean;
   /** distances mode: not revealed yet. */
   hidden: boolean;
 }
@@ -90,13 +94,13 @@ function GraphFireView({ diagram, source, onPickSource }: ViewProps) {
   const story = useMemo(() => graphFire(diagram, source), [diagram, source]);
   const result = story.result;
   const events = story.events;
-  const steps = useMemo(() => stepFrames(result, source), [result, source]);
+  const steps = useMemo(() => graphStepFrames(diagram, source), [diagram, source]);
   const lessonNarration = useNarration(diagram);
   const narration = useMemo(() => {
     // The lesson's narration (with its intro) is for the lesson's source; "Try it" recomputes.
     if (source === diagram.source) return lessonNarration;
-    return mode === 'fire' ? story.say : mode === 'steps' ? graphSteps(diagram, source) : graphDistances(diagram, source);
-  }, [source, diagram, lessonNarration, mode, story]);
+    return mode === 'fire' ? story.say : mode === 'steps' ? steps.map((f) => f.say) : graphDistances(diagram, source);
+  }, [source, diagram, lessonNarration, mode, story, steps]);
 
   const times = useMemo(() => events.map((e) => e.t), [events]);
   const maxT = times[times.length - 1] ?? 0;
@@ -136,7 +140,7 @@ function GraphFireView({ diagram, source, onPickSource }: ViewProps) {
   const focus = diagram.focusNode;
   const focusFires = focus ? focusRace(result, edges, focus) : [];
   const revealed = new Set(mode === 'distances' ? result.order.slice(0, frames.frame + 1) : []);
-  const stepRound = mode === 'steps' ? steps[frames.frame]?.round ?? null : null;
+  const stepFrame = mode === 'steps' ? (steps[frames.frame] ?? null) : null;
 
   return (
     <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
@@ -166,8 +170,9 @@ function GraphFireView({ diagram, source, onPickSource }: ViewProps) {
                 mode === 'distances' &&
                 ((result.parent[e.to] === e.from && revealed.has(e.to)) || (result.parent[e.from] === e.to && revealed.has(e.from)));
               const relaxed =
-                (stepRound !== null && stepRound.updates.some((u) =>
-                  (u.id === e.to && stepRound.blasted === e.from) || (u.id === e.from && stepRound.blasted === e.to))) ||
+                (stepFrame !== null && stepFrame.neighbour !== null &&
+                  ((stepFrame.blasting === e.from && stepFrame.neighbour === e.to) ||
+                    (stepFrame.blasting === e.to && stepFrame.neighbour === e.from))) ||
                 (event !== null && event.u !== null && event.kind !== 'blast' &&
                   ((event.u === e.from && event.v === e.to) || (event.u === e.to && event.v === e.from)));
               const towardFocus = focus !== undefined && (e.to === focus || e.from === focus);
@@ -201,7 +206,8 @@ function GraphFireView({ diagram, source, onPickSource }: ViewProps) {
               const cx = px(node.x), cy = py(node.y);
               const waiting = mode === 'steps' && s && !s.blasted && s.values.length === 0;
               return (
-                <g key={node.id} className={`gf-node${s?.blasted ? ' is-blasted' : ''}${s?.current ? ' is-current' : ''}${waiting ? ' is-waiting' : ''}${s?.hidden ? ' is-hidden' : ''}`}>
+                <g key={node.id} className={`gf-node${s?.blasted ? ' is-blasted' : ''}${s?.current ? ' is-current' : ''}${s?.checking ? ' is-checking' : ''}${waiting ? ' is-waiting' : ''}${s?.hidden ? ' is-hidden' : ''}`}>
+                  {s?.checking && <circle className="gf-check-ring" cx={cx} cy={cy} r={r + pipe * 0.9} />}
                   {s?.blasted && mode !== 'distances' && <circle className="gf-halo" cx={cx} cy={cy} r={r + pipe * 0.7} />}
                   {s?.blasted && mode === 'fire' && !frames.reducedMotion && (
                     <motion.circle
@@ -368,7 +374,7 @@ function useFireClock(enabled: boolean, frames: Frames, times: number[], msPerMi
 function nodeStates(
   mode: GraphFireData['mode'],
   result: DijkstraResult,
-  steps: ReturnType<typeof stepFrames>,
+  steps: GraphStepFrame[],
   event: FireEvent | null,
   frame: number,
   ids: string[],
@@ -384,20 +390,23 @@ function nodeStates(
         blasted: event?.blasted.includes(id) ?? false,
         current: event !== null && event.v === id && (event.kind === 'blast' || event.kind === 'start'),
         updated: changed,
+        checking: false,
         hidden: false,
       });
     } else if (mode === 'steps') {
       const f = steps[frame];
+      const before = steps[frame - 1]?.times[id]?.length ?? 0;
       map.set(id, {
         values: f?.times[id] ?? [],
         blasted: f?.blasted.includes(id) ?? false,
-        current: f?.round?.blasted === id,
-        updated: f?.round?.updates.some((u) => u.id === id) ?? false,
+        current: f?.blasting === id,
+        updated: f?.kind === 'neighbour' && f.neighbour === id && (f.times[id]?.length ?? 0) > before,
+        checking: f?.kind === 'neighbour' && f.neighbour === id,
         hidden: false,
       });
     } else {
       const shown = result.order.indexOf(id) <= frame;
-      map.set(id, { values: [dist], blasted: shown, current: false, updated: false, hidden: !shown });
+      map.set(id, { values: [dist], blasted: shown, current: false, updated: false, checking: false, hidden: !shown });
     }
   }
   return map;

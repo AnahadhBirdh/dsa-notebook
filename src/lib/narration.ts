@@ -251,39 +251,81 @@ export function graphFire(d: GraphFireDiagram, source = d.source): { result: Dij
   return { result, events, say: events.map((e) => graphFireText(e, name)) };
 }
 
-/** Steps mode: one frame per round (blast + its neighbours), the end sentence on the last one. */
-export function graphSteps(d: GraphFireDiagram, source = d.source): string[] {
+/** One frame of steps mode: what it says and what the picture shows. */
+export interface GraphStepFrame {
+  kind: 'blast' | 'neighbour' | 'end';
+  say: string;
+  /** Round number (1-based); 0 on the end frame. */
+  round: number;
+  /** The bunk blasted in this round. */
+  blasting: string | null;
+  /** neighbour frames: the neighbour being checked (its pipe is highlighted too). */
+  neighbour: string | null;
+  /** After this frame: the times each bunk has been given (old ones struck) and who has blasted. */
+  times: Record<string, number[]>;
+  blasted: string[];
+}
+
+/**
+ * Steps mode, one short frame at a time: per round, first a frame that lists the waiting bunks
+ * (smallest time first) and blasts the one with the least time, then one frame per neighbour
+ * (update / no change / already blasted). Last: "Every bunk is blasted."
+ */
+export function graphStepFrames(d: GraphFireDiagram, source = d.source): GraphStepFrame[] {
   const name = (id: string) => d.labels?.[id] ?? id;
   const result = dijkstra(d.nodes, d.edges, source);
   const adj = adjacency(d.edges);
+  const order = new Map(d.nodes.map((n, k) => [n.id, k]));
   const time: Record<string, number> = { [source]: 0 };
-  const blasted = new Set<string>();
-  const texts = result.rounds.map((round, k) => {
+  const times: Record<string, number[]> = { [source]: [0] };
+  const blasted: string[] = [];
+  const frames: GraphStepFrame[] = [];
+  const snapshot = () => ({
+    times: Object.fromEntries(Object.entries(times).map(([k, v]) => [k, [...v]])),
+    blasted: [...blasted],
+  });
+
+  result.rounds.forEach((round, k) => {
     const waiting = d.nodes
-      .filter((n) => !blasted.has(n.id) && time[n.id] !== undefined)
+      .filter((n) => !blasted.includes(n.id) && time[n.id] !== undefined)
+      .sort((a, b) => (time[a.id] ?? 0) - (time[b.id] ?? 0) || (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
       .map((n) => `${name(n.id)} (${time[n.id]})`);
     const v = round.blasted;
     const t = time[v] ?? round.time;
-    const parts = [`Round ${k + 1}. Waiting bunks and their times: ${list(waiting)}. The least time is **${name(v)} (${t})**, so we blast ${name(v)}.`];
-    blasted.add(v);
+    blasted.push(v);
+    frames.push({
+      kind: 'blast',
+      round: k + 1,
+      blasting: v,
+      neighbour: null,
+      say: `Round ${k + 1}. Waiting bunks and their times: ${list(waiting)}. The least time is **${name(v)} (${t})**, so we blast ${name(v)}.`,
+      ...snapshot(),
+    });
     for (const { to: x, w } of adj.get(v) ?? []) {
-      if (blasted.has(x)) {
-        parts.push(`Neighbour ${name(x)} is already blasted. Skip.`);
-        continue;
-      }
-      const t2 = t + w;
-      const old = time[x];
-      if (old === undefined || t2 < old) {
-        parts.push(`Neighbour ${name(x)}: ${t} + ${w} = ${t2}, better than ${old === undefined ? 'no time yet' : old} → update ${name(x)} to **${t2}**.`);
-        time[x] = t2;
+      let say: string;
+      if (blasted.includes(x)) {
+        say = `Neighbour ${name(x)} is already blasted. Skip.`;
       } else {
-        parts.push(`Neighbour ${name(x)}: ${t} + ${w} = ${t2}, not better than ${old} → no change.`);
+        const t2 = t + w;
+        const old = time[x];
+        if (old === undefined || t2 < old) {
+          say = `Neighbour ${name(x)}: ${t} + ${w} = ${t2}, better than ${old === undefined ? 'no time yet' : old} → update ${name(x)} to **${t2}**.`;
+          time[x] = t2;
+          (times[x] ??= []).push(t2);
+        } else {
+          say = `Neighbour ${name(x)}: ${t} + ${w} = ${t2}, not better than ${old} → no change.`;
+        }
       }
+      frames.push({ kind: 'neighbour', round: k + 1, blasting: v, neighbour: x, say, ...snapshot() });
     }
-    return parts.join(' ');
   });
-  if (texts.length > 0) texts[texts.length - 1] += ' Every bunk is blasted. Each time is now final.';
-  return texts;
+  frames.push({ kind: 'end', round: 0, blasting: null, neighbour: null, say: 'Every bunk is blasted. Each time is now final.', ...snapshot() });
+  return frames;
+}
+
+/** Steps mode narration, one string per frame (see graphStepFrames). */
+export function graphSteps(d: GraphFireDiagram, source = d.source): string[] {
+  return graphStepFrames(d, source).map((f) => f.say);
 }
 
 /** Distances mode: one node per frame, in blast order, with its shortest route. */

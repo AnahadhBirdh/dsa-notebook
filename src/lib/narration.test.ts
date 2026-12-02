@@ -10,6 +10,7 @@ import {
   factorScanPairs,
   graphDistances,
   graphFire,
+  graphStepFrames,
   graphSteps,
   narrationFrames,
   poll,
@@ -70,11 +71,34 @@ describe('graph-fire (Class 2)', () => {
     expect(say[0]).toBe('t = 0: **b1** blasts. Fire starts running into every pipe connected to it.');
     expect(say.at(-1)).toBe('All bunks have blasted. The table shows each blast time.');
   });
-  it('Example 3 steps: round 2 blasts b4 (5)', () => {
-    const rounds = graphSteps(fire('fire-6'));
-    expect(rounds[1]).toContain('Round 2. Waiting bunks and their times: b2 (10), b3 (15), b4 (5). The least time is **b4 (5)**, so we blast b4.');
-    expect(rounds[1]).toContain('Neighbour b2: 5 + 2 = 7, better than 10 → update b2 to **7**.');
-    expect(rounds.at(-1)).toMatch(/Every bunk is blasted\. Each time is now final\.$/);
+  it('Example 3 steps: short frames; round 2 blasts b4 (5), waiting bunks smallest first', () => {
+    const frames = graphStepFrames(fire('fire-6'));
+    const says = frames.map((f) => f.say);
+    // round 2 = the blast frame, then one frame per neighbour of b4
+    const r2 = frames.findIndex((f) => f.kind === 'blast' && f.round === 2);
+    expect(says[r2]).toBe('Round 2. Waiting bunks and their times: b4 (5), b2 (10), b3 (15). The least time is **b4 (5)**, so we blast b4.');
+    expect(frames[r2]?.blasting).toBe('b4');
+    expect(says.slice(r2 + 1, r2 + 4)).toEqual([
+      'Neighbour b1 is already blasted. Skip.',
+      'Neighbour b2: 5 + 2 = 7, better than 10 → update b2 to **7**.',
+      'Neighbour b5: 5 + 40 = 45, better than no time yet → update b5 to **45**.',
+    ]);
+    expect(frames[r2 + 2]?.neighbour).toBe('b2');
+    expect(frames[r2 + 2]?.times.b2).toEqual([10, 7]);
+    expect(says.at(-1)).toBe('Every bunk is blasted. Each time is now final.');
+  });
+  it('steps mode: a slower route gives a "no change" frame (test triangle, not lesson content)', () => {
+    const triangle: GraphFireDiagram = {
+      type: 'graph-fire',
+      mode: 'steps',
+      source: 'a',
+      nodes: [{ id: 'a', x: 0, y: 0 }, { id: 'b', x: 50, y: 0 }, { id: 'c', x: 25, y: 50 }],
+      edges: [{ from: 'a', to: 'b', w: 1 }, { from: 'a', to: 'c', w: 1 }, { from: 'b', to: 'c', w: 5 }],
+    };
+    expect(graphSteps(triangle)).toContain('Neighbour c: 1 + 5 = 6, not better than 1 → no change.');
+  });
+  it('steps mode: every frame says 1–3 short sentences', () => {
+    for (const t of graphSteps(fire('fire-6'))) expect(t.split(/(?<=\.)\s+(?=[A-Z])/).length).toBeLessThanOrEqual(3);
   });
   it('distances: shortest route of P3', () => {
     expect(graphDistances(fire('fire-7'))).toContain('d(P3) = **7**: shortest route P1 → P4 → P3 (5 + 2).');
