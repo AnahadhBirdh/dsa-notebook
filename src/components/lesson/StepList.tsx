@@ -13,8 +13,6 @@ interface StepListProps {
   steps: FlatStep[];
   current: number;
   pathFor: (stepNumber: number) => string;
-  /** Step numbers not listed (whole-Extra steps in Notes only mode). */
-  hidden?: ReadonlySet<number>;
   /** Called after a step is picked (the phone dropdown closes). */
   onPick?: () => void;
 }
@@ -34,7 +32,7 @@ function groupBySection(steps: FlatStep[]): Group[] {
   return groups;
 }
 
-export function StepList({ steps, current, pathFor, hidden, onPick }: StepListProps) {
+export function StepList({ steps, current, pathFor, onPick }: StepListProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const currentRef = useRef<HTMLAnchorElement>(null);
 
@@ -51,7 +49,7 @@ export function StepList({ steps, current, pathFor, hidden, onPick }: StepListPr
 
   return (
     <nav className="step-list" aria-label="Steps in this lesson" ref={listRef}>
-      {groupBySection(steps.filter((f) => !hidden?.has(f.number))).map((group) => (
+      {groupBySection(steps).map((group) => (
         <div key={group.steps[0]?.number} className="step-list__group">
           <p className="step-list__section">{group.title}</p>
           <ol className="step-list__steps">

@@ -57,7 +57,7 @@ export interface Step {
   notes: string[];
   /** Added content, NOT from the notes. Always render inside the labeled Extra box. */
   extra?: string[];
-  /** The whole step is added content (e.g. a "Try it" step). Labeled as Extra, hidden in Notes only. */
+  /** The whole step is added content (e.g. a "Try it" step). Labeled as Extra. */
   extraOnly?: boolean;
   /** Question for the mentor. Visible only in Review mode. */
   reviewFlag?: string;

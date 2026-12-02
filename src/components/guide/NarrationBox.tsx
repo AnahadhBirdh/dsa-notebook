@@ -1,9 +1,8 @@
 // The narration box under every animated / interactive diagram (above the controls): what is
-// happening in this frame and why, in plain words. Guide style; the aria-live region; hidden in
-// Notes only mode (the picture still animates); outlined in Review mode.
+// happening in this frame and why, in plain words. Guide style; the aria-live region; outlined in
+// Review mode.
 
 import { useReviewMode } from '../../lib/reviewMode';
-import { useSettings } from '../../lib/settings/settingsContext';
 import { GuideIcon } from './GuideIcon';
 import { GuideText } from './GuideText';
 
@@ -19,9 +18,7 @@ interface NarrationBoxProps {
 }
 
 export function NarrationBox({ text, opening, flashKey, live = true }: NarrationBoxProps) {
-  const { notesOnly } = useSettings();
   const review = useReviewMode();
-  if (notesOnly) return null;
   const lines = text.split('\n').filter((l) => l.trim() !== '');
 
   return (

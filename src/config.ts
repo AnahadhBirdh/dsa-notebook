@@ -16,7 +16,6 @@ export const FOOTER_TEXT = `Content from class notes by ${MENTOR_NAME}. Extras a
 
 /** localStorage keys. */
 export const STORAGE_KEYS = {
-  notesOnly: 'dsa-notebook:notes-only',
   /** + lesson id, e.g. "dsa-notebook:polls:class-00" → { "primes-2": "Infinite" } */
   pollsPrefix: 'dsa-notebook:polls:',
   /** + lesson id, e.g. "dsa-notebook:progress:class-00" → { seen: [step ids], completed } */

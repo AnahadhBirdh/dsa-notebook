@@ -37,40 +37,7 @@
   flex: none;
 }
 
-.header-tools {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-/* Shared look for the two header toggles */
-.tool-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 40px;
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--paper-raised);
-  color: var(--ink-text);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  cursor: pointer;
-  box-shadow: var(--shadow-sm);
-}
-
-.tool-toggle:hover {
-  border-color: var(--ink-purple);
-}
-
-.tool-toggle__icon {
-  width: 18px;
-  height: 18px;
-  flex: none;
-}
-
-/* Little on/off switch inside the Notes only button */
+/* Little on/off switch (used by the Step by step toggle) */
 .switch {
   position: relative;
   width: 30px;
@@ -93,23 +60,6 @@
   box-shadow: var(--shadow-sm);
   transition: transform 150ms ease;
 }
-
-.tool-toggle[aria-pressed='true'] .switch {
-  background: var(--ink-green);
-}
-
-.tool-toggle[aria-pressed='true'] .switch::after {
-  transform: translateX(12px);
-}
-
-/* The state word ("On"/"Off") so color is never the only signal */
-.tool-toggle__state {
-  color: var(--ink-muted);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
 
 /* ----- Footer ----- */
 

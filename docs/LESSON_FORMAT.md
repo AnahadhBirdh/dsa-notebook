@@ -33,12 +33,12 @@ This document is the source of truth. `src/types/lesson.ts` and `src/lib/lessonS
 |---|---|---|
 | `id` | string, unique in the lesson | Used by interactions to refer to steps |
 | `title` | string | Step heading. Also shown as the step's name in the step list |
-| `intro?` | string | One sentence: what this step is about ("Worked example: finding gcd(10, 20) by listing factors."). Shown right under the title in a softer "Guide" style. It is added content: hidden in Notes only mode, outlined in Review mode |
+| `intro?` | string | One sentence: what this step is about ("Worked example: finding gcd(10, 20) by listing factors."). Shown right under the title in a softer "Guide" style. It is added content: outlined in Review mode |
 | `tag` | string | Small chip: `INTRO`, `CONCEPT`, `THINK`, `PREREQUISITE`, `EXAMPLE`, `OBSERVATION`, `PROOF`, `CONCLUSION`, `OVERVIEW` (more may be added; render any string) |
 | `source` | `{ page: number, note?: string }` | Page in the original PDF. `note` explains anything special |
 | `notes` | string[] (at least 1, unless `extraOnly`) | **Mentor's content.** One string per line. Render verbatim |
 | `extra?` | string[] | **Added content, not in the notes.** Always render inside the labeled Extra box |
-| `extraOnly?` | boolean | The whole step is added content (e.g. an interactive "Try it" step). `notes` is `[]`. The app labels the whole step "Extra — not from class notes" and hides it in Notes only mode |
+| `extraOnly?` | boolean | The whole step is added content (e.g. an interactive "Try it" step). `notes` is `[]`. The app labels the whole step "Extra — not from class notes" |
 | `reviewFlag?` | string | Question for the mentor. Visible only in Review mode |
 | `interaction?` | Interaction | See below |
 | `code?` | `{ language: string, content: string, source?: string }` | Code from the notes. `content` uses `\n` for new lines. Shown with line numbers in the step panel; a diagram with `codeSync` highlights its lines |
@@ -104,8 +104,8 @@ happening and why**, frame by frame.
 - Pace: with narration, default `intervalMs` is at least 1800 ms, so there is time to read. Speed
   buttons still apply. A "Step by step" toggle (default ON for steps that have `code`) turns
   autoplay off so the reader presses ▶| for each frame.
-- Narration is part of the guide, not the mentor's notes: it is shown in the guide style, hidden in
-  Notes only mode (the picture still animates), and outlined in Review mode.
+- Narration is part of the guide, not the mentor's notes: it is shown in the guide style and
+  outlined in Review mode.
 - Screen readers: the narration box is the `aria-live` region.
 
 ### Variables panel (code steps)

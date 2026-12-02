@@ -3,14 +3,11 @@
 // through, "—" for a variable that does not exist yet. Part of the guide layer.
 
 import { useReviewMode } from '../../lib/reviewMode';
-import { useSettings } from '../../lib/settings/settingsContext';
 import type { VariableRow } from '../../lib/variables';
 import { GuideIcon } from '../guide/GuideIcon';
 
 export function VariablesPanel({ rows }: { rows: VariableRow[] }) {
-  const { notesOnly } = useSettings();
   const review = useReviewMode();
-  if (notesOnly) return null;
   return (
     <div className={`guide vars${review ? ' is-review' : ''}`}>
       <p className="guide__label">

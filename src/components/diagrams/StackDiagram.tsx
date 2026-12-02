@@ -7,15 +7,13 @@
 // moves the SAME plate:
 //   push  the plate goes from the waiting area up over the rim, then drops onto the top
 //   pop   the top plate lifts up out of the opening and fades away
-// A frame with `extra: true` is not in the notes: it gets an "Extra" chip. In Notes only mode
-// those frames are left out.
+// A frame with `extra: true` is not in the notes: it gets an "Extra" chip.
 //
 // Layout math (SVG units): plate k (0 = bottom) sits at y = FLOOR − PLATE_GAP·(k + ½); the
 // container is as tall as the most plates any frame holds, plus one free slot. Waiting plates
 // stand in a column to the right of the container, on the same floor.
 
 import { AnimatePresence, motion } from 'motion/react';
-import { useSettings } from '../../lib/settings/settingsContext';
 import type { StackDiagram as StackData, StackFrame } from '../../types/lesson';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
@@ -32,10 +30,7 @@ const WAIT_X = BOX_X + BOX_W + 90; // centre of the waiting column
 const TOP_SPACE = 92; // room above the opening for the label and lifted plates
 
 export function StackDiagram({ diagram }: { diagram: StackData }) {
-  const { notesOnly } = useSettings();
-  // Notes only: leave out frames that are not in the notes (never all of them).
-  const notesFrames = diagram.frames.filter((f) => !f.extra);
-  const shownFrames = notesOnly && notesFrames.length > 0 ? notesFrames : diagram.frames;
+  const shownFrames = diagram.frames;
   const frames = useFrames(shownFrames.length, diagram.animation);
   const frame = shownFrames[frames.frame] ?? shownFrames[0];
   const narration = useNarration(diagram);

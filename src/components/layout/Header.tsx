@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import { APP_NAME } from '../../config';
-import { NotesOnlyToggle } from './NotesOnlyToggle';
 
 export function Header() {
   return (
@@ -10,9 +9,6 @@ export function Header() {
           <BrandMark />
           <span>{APP_NAME}</span>
         </Link>
-        <div className="header-tools">
-          <NotesOnlyToggle />
-        </div>
       </div>
     </header>
   );

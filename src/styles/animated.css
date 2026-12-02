@@ -535,10 +535,6 @@
   outline-offset: 3px;
 }
 
-.step-hidden-note {
-  color: var(--ink-muted);
-}
-
 .timeline__dot.is-extra {
   border-style: dashed;
   border-color: var(--extra-border);

@@ -2,7 +2,6 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router';
 import App from './App';
-import { SettingsProvider } from './lib/settings/SettingsProvider';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/layout.css';
@@ -17,10 +16,8 @@ if (!root) throw new Error('Missing #root element in index.html');
 
 createRoot(root).render(
   <StrictMode>
-    <SettingsProvider>
-      <HashRouter>
-        <App />
-      </HashRouter>
-    </SettingsProvider>
+    <HashRouter>
+      <App />
+    </HashRouter>
   </StrictMode>,
 );

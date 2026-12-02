@@ -5,7 +5,6 @@
 // 3. Bad step number (0, 99, "abc"...) → redirect to step 1 (replace, so Back skips the bad URL).
 // 4. Draw the step. ← / → keys move between steps; a hidden live region announces the new step.
 // 5. Mark the step as seen (progress); on the last step, show the practice questions.
-// 6. Notes only mode: `extraOnly` steps are skipped by Back / Next / ← → and hidden in the timeline.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
@@ -19,7 +18,6 @@ import { CodeHighlightContext, type CodeHighlight } from '../lib/codeHighlight';
 import type { VariableRow } from '../lib/variables';
 import { loadLessons } from '../lib/loadLessons';
 import { countSeen, markStepSeen, useLessonProgress } from '../lib/progress';
-import { useSettings } from '../lib/settings/settingsContext';
 import { flattenSteps, parseStepNumber, stepPath } from '../lib/steps';
 import type { Lesson } from '../types/lesson';
 import { InvalidLessonPage } from './InvalidLessonPage';
@@ -50,25 +48,14 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const current = parseStepNumber(rawStepNumber, steps.length);
   const flat = current === null ? undefined : steps[current - 1];
   const progress = useLessonProgress(lesson.id);
-  const { notesOnly } = useSettings();
   const homePath = `/${search}`;
 
-  // The steps a reader can move between: in Notes only mode, whole-Extra steps are skipped.
-  const reachable = useMemo(
-    () => (notesOnly ? steps.filter((f) => !f.step.extraOnly) : steps),
-    [steps, notesOnly],
-  );
-  const hiddenNumbers = useMemo(
-    () => new Set(steps.filter((f) => !reachable.includes(f)).map((f) => f.number)),
-    [steps, reachable],
-  );
+  const reachable = steps;
   const prevStep = current === null ? undefined : reachable.filter((f) => f.number < current).at(-1);
   const nextStep = current === null ? undefined : reachable.find((f) => f.number > current);
   const prevPath = prevStep ? stepPath(lesson.id, prevStep.number, search) : null;
   const nextPath = nextStep ? stepPath(lesson.id, nextStep.number, search) : null;
   const isLast = current !== null && nextStep === undefined;
-  /** This step is whole-Extra and Notes only is on: show a notice instead of its content. */
-  const hiddenByNotesOnly = notesOnly && flat?.step.extraOnly === true;
 
   // Code line + Variables panel driven by an animated diagram (factor-scan codeSync).
   // Both belong to one step: a value left from another step is ignored.
@@ -163,7 +150,6 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
           current={current}
           total={steps.length}
           pathFor={(n) => stepPath(lesson.id, n, search)}
-          hidden={hiddenNumbers}
         />
         <ProgressBar
           seen={countSeen(progress, steps.map((f) => f.step.id))}
@@ -174,7 +160,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
 
       <CodeHighlightContext.Provider value={codeHighlight}>
       <div className="lesson-layout">
-        <DiagramPanel lesson={lesson} step={flat.step} hidden={hiddenByNotesOnly} />
+        <DiagramPanel lesson={lesson} step={flat.step} />
 
         <StepPanel
           step={flat.step}
@@ -182,7 +168,6 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
           prevPath={prevPath}
           nextPath={nextPath}
           homePath={homePath}
-          hidden={hiddenByNotesOnly}
         />
 
         <div className="lesson-layout__timeline">
@@ -190,8 +175,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
             steps={steps}
             current={current}
             pathFor={(n) => stepPath(lesson.id, n, search)}
-            hidden={hiddenNumbers}
-          />
+            />
           <p className="keys-hint" aria-hidden="true">
             Tip: use the <kbd>←</kbd> <kbd>→</kbd> keys to move between steps.
           </p>
@@ -199,10 +183,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       </div>
       </CodeHighlightContext.Provider>
 
-      {isLast && lesson.practice && !notesOnly && <PracticeSection practice={lesson.practice} />}
-      {isLast && lesson.practice && notesOnly && (
-        <p className="practice-hidden">Practice questions are hidden: they are Extra and Notes only is on.</p>
-      )}
+      {isLast && lesson.practice && <PracticeSection practice={lesson.practice} />}
 
       {/* Screen readers announce this whenever the step changes. */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">

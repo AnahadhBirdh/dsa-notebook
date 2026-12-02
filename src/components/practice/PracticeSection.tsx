@@ -1,6 +1,6 @@
 // Practice questions at the end of a lesson (lesson.practice). They are NOT from the class notes:
-// the section shows practice.label and practice.note, uses the Extra style, and is hidden in
-// Notes only mode. Answers stay hidden until "Show answer" is clicked.
+// the section shows practice.label and practice.note and uses the Extra style. Answers stay hidden
+// until "Show answer" is clicked.
 
 import { useId, useState } from 'react';
 import { useReviewMode } from '../../lib/reviewMode';

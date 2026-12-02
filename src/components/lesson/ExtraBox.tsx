@@ -15,8 +15,8 @@ export function ExtraLabel() {
 
 /**
  * Content that is NOT from the class notes. Always shown inside this labeled box so it can
- * never be confused with the mentor's notes (CLAUDE.md rule 4). Hidden in Notes only mode
- * by the parent. In Review mode it also gets a strong outline.
+ * never be confused with the mentor's notes (CLAUDE.md rule 4). In Review mode it also gets a
+ * strong outline.
  */
 export function ExtraBox({ lines, review = false }: { lines: string[]; review?: boolean }) {
   return (

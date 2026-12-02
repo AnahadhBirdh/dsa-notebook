@@ -45,7 +45,7 @@ src/
   lib/loadLessons.ts     loads all lessons via import.meta.glob, validates, sorts by classNumber
   lib/progress.ts        localStorage progress helpers
   components/
-    layout/              AppShell, Header, NotesOnlyToggle
+    layout/              AppShell, Header
     lesson/              LessonPage, StepPanel, StepTimeline, NavButtons, SourceBadge, ExtraBox
     diagrams/            DiagramRenderer + one component per diagram type
     practice/            PracticeSection
@@ -74,8 +74,6 @@ scripts/check-lessons.ts validates every lesson file from the command line
 
 ## Modes
 
-- **Notes only** toggle (in the header): hides all `extra` content. For readers who want the class
-  notes only.
 - **Review mode** (`?review=1`): for the mentor. Shows source badges prominently, shows every
   `reviewFlag` as a yellow note, and shows an outline around content that came from `extra`.
   Normal readers never see review flags.
@@ -99,7 +97,7 @@ Students are beginners. Besides the mentor's notes, every step has a **guide lay
 - The guide explains what is happening and why, in plain words, frame by frame (docs/LESSON_FORMAT.md
   "Narration", "Narration templates", "Variables panel").
 - It is never mixed up with the notes: one consistent "Guide" style (soft background, small compass
-  icon), hidden in Notes only mode, outlined in Review mode.
+  icon), outlined in Review mode.
 - The step list shows step **names** (titles), grouped by section, not only numbers: a list on
   desktop, a "Step 9 of 24 · Example 3 ▾" dropdown on phones.
 

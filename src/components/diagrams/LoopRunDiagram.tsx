@@ -15,7 +15,6 @@ import { useCodeHighlight } from '../../lib/codeHighlight';
 import type { LoopFrame } from '../../lib/loops';
 import { loopRun } from '../../lib/narration';
 import { useReviewMode } from '../../lib/reviewMode';
-import { useSettings } from '../../lib/settings/settingsContext';
 import { loopVariables } from '../../lib/variables';
 import type { Loop, LoopRunDiagram as LoopRunData, LoopSyncLines } from '../../types/lesson';
 import { GuideIcon } from '../guide/GuideIcon';
@@ -215,7 +214,6 @@ function NestedTable({ diagram, f, frames }: { diagram: LoopRunData; f: LoopFram
 
 /** The notes' "# Outer loop: / # Inner loop: / # Total:" slots: blank, then filled on the last frame. */
 function SummarySlots({ summary, filled }: { summary: NonNullable<LoopRunData['summary']>; filled: boolean }) {
-  const { notesOnly } = useSettings();
   const review = useReviewMode();
   const slots = [
     ['# Outer loop', summary.outer],
@@ -223,8 +221,8 @@ function SummarySlots({ summary, filled }: { summary: NonNullable<LoopRunData['s
     ['# Total', summary.total],
   ].filter((s): s is [string, string] => s[1] !== undefined);
   return (
-    <div className={`lrun__summary${filled && !notesOnly ? ` guide${review ? ' is-review' : ''}` : ''}`}>
-      {filled && !notesOnly && (
+    <div className={`lrun__summary${filled ? ` guide${review ? ' is-review' : ''}` : ''}`}>
+      {filled && (
         <p className="guide__label">
           <GuideIcon />
           Answer
@@ -233,7 +231,7 @@ function SummarySlots({ summary, filled }: { summary: NonNullable<LoopRunData['s
       {slots.map(([label, value]) => (
         <p key={label} className="lrun__slot">
           <span className="lrun__slot-label">{label}:</span>{' '}
-          <span className={filled && !notesOnly ? 'lrun__slot-value flash' : 'lrun__slot-blank'}>{filled && !notesOnly ? value : '____'}</span>
+          <span className={filled ? 'lrun__slot-value flash' : 'lrun__slot-blank'}>{filled ? value : '____'}</span>
         </p>
       ))}
     </div>
