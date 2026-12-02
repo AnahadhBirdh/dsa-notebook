@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "id": "class-00",
+  "classNumber": 0,
+  "title": "Prime Numbers Count & Course Intro",
+  "source": {
+    "file": "Class 0 2.pdf",
+    "pages": 6,
+    "language": "none (no code in this class)"
+  },
+  "conventions": {
+    "notes": "Text taken from the mentor's handwritten notes. Wording lightly cleaned (spelling, grammar) but meaning and order unchanged.",
+    "extra": "Added explanation for beginners, NOT in the notes. The app must always show it with a visible 'Extra' label.",
+    "source": "Page number in the original PDF, so the mentor can check every step."
+  },
+  "sections": [
+    {
+      "id": "agenda",
+      "title": "Today's Content",
+      "steps": [
+        {
+          "id": "agenda-1",
+          "title": "Today's content",
+          "tag": "INTRO",
+          "source": { "page": 1 },
+          "notes": [
+            "1. Prime Numbers Count",
+            "2. Overview of Content",
+            "3. My expectations"
+          ],
+          "diagram": {
+            "type": "agenda",
+            "items": ["Prime Numbers Count", "Overview of Content", "My expectations"],
+            "active": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "primes",
+      "title": "Prime Numbers Count",
+      "steps": [
+        {
+          "id": "primes-1",
+          "title": "What is a prime number?",
+          "tag": "CONCEPT",
+          "source": { "page": 2 },
+          "notes": ["Prime N: it has 2 factors: 1 and N."],
+          "extra": [
+            "Exactly 2 factors, no more and no less. That is why 1 is NOT prime: it has only one factor (1 itself).",
+            "Examples: 2, 3, 5, 7, 11, 13 are prime. 6 is not prime: its factors are 1, 2, 3, 6."
+          ],
+          "diagram": {
+            "type": "factor-columns",
+            "columns": [
+              { "number": 7, "factors": [1, 7], "label": "prime" },
+              { "number": 6, "factors": [1, 2, 3, 6], "label": "not prime" }
+            ],
+            "filledByExtra": true
+          }
+        },
+        {
+          "id": "primes-2",
+          "title": "How many primes are there?",
+          "tag": "THINK",
+          "source": { "page": 2 },
+          "notes": [
+            "Count no. of primes:",
+            "a. Infinite",
+            "b. Finite",
+            "c. We cannot say",
+            "What do you think?"
+          ],
+          "interaction": {
+            "type": "poll",
+            "options": ["Infinite", "Finite", "We cannot say"],
+            "revealAnswerAtStep": "proof-6"
+          },
+          "diagram": { "type": "poll" }
+        },
+        {
+          "id": "gcd-1",
+          "title": "Prerequisite: gcd / hcf",
+          "tag": "PREREQUISITE",
+          "source": { "page": 2 },
+          "notes": ["gcd(a, b) / hcf(a, b) = highest common factor between a and b."],
+          "extra": [
+            "Method used in the examples: list all factors of a, list all factors of b, then pick the largest number that appears in both lists."
+          ],
+          "diagram": { "type": "factor-columns", "columns": [] }
+        },
+        {
+          "id": "gcd-2",
+          "title": "gcd(10, 20) = 10",
+          "tag": "EXAMPLE",
+          "source": { "page": 2 },
+          "notes": ["Factors of 10: 1, 2, 5, 10", "Factors of 20: 1, 2, 4, 5, 10, 20", "Highest common factor: 10"],
+          "diagram": {
+            "type": "factor-columns",
+            "columns": [
+              { "number": 10, "factors": [1, 2, 5, 10] },
+              { "number": 20, "factors": [1, 2, 4, 5, 10, 20] }
+            ],
+            "highlight": 10,
+            "result": 10
+          }
+        },
+        {
+          "id": "gcd-3",
+          "title": "gcd(18, 24) = 6",
+          "tag": "EXAMPLE",
+          "source": { "page": 2 },
+          "notes": ["Factors of 18: 1, 2, 3, 6, 9, 18", "Factors of 24: 1, 2, 3, 4, 6, 8, 12, 24", "Highest common factor: 6"],
+          "diagram": {
+            "type": "factor-columns",
+            "columns": [
+              { "number": 18, "factors": [1, 2, 3, 6, 9, 18] },
+              { "number": 24, "factors": [1, 2, 3, 4, 6, 8, 12, 24] }
+            ],
+            "highlight": 6,
+            "result": 6
+          }
+        },
+        {
+          "id": "gcd-4",
+          "title": "gcd(17, 21) = 1",
+          "tag": "EXAMPLE",
+          "source": { "page": 2 },
+          "notes": ["Factors of 17: 1, 17", "Factors of 21: 1, 3, 7, 21", "Only common factor: 1"],
+          "diagram": {
+            "type": "factor-columns",
+            "columns": [
+              { "number": 17, "factors": [1, 17] },
+              { "number": 21, "factors": [1, 3, 7, 21] }
+            ],
+            "highlight": 1,
+            "result": 1
+          }
+        },
+        {
+          "id": "gcd-5",
+          "title": "gcd(15, 22) = 1",
+          "tag": "EXAMPLE",
+          "source": { "page": 2 },
+          "notes": ["Factors of 15: 1, 3, 5, 15", "Factors of 22: 1, 2, 11, 22", "Only common factor: 1"],
+          "extra": ["Neither 15 nor 22 is prime, yet their gcd is still 1. gcd = 1 does not require prime numbers."],
+          "diagram": {
+            "type": "factor-columns",
+            "columns": [
+              { "number": 15, "factors": [1, 3, 5, 15] },
+              { "number": 22, "factors": [1, 2, 11, 22] }
+            ],
+            "highlight": 1,
+            "result": 1
+          }
+        },
+        {
+          "id": "gcd-6",
+          "title": "gcd(17, 18) = 1",
+          "tag": "EXAMPLE",
+          "source": { "page": 2 },
+          "notes": ["Factors of 17: 1, 17", "Factors of 18: 1, 2, 3, 6, 9, 18", "Only common factor: 1"],
+          "diagram": {
+            "type": "factor-columns",
+            "columns": [
+              { "number": 17, "factors": [1, 17] },
+              { "number": 18, "factors": [1, 2, 3, 6, 9, 18] }
+            ],
+            "highlight": 1,
+            "result": 1
+          }
+        },
+        {
+          "id": "gcd-7",
+          "title": "gcd(20, 21) = 1",
+          "tag": "EXAMPLE",
+          "source": { "page": 2 },
+          "notes": ["gcd(20, 21) = 1"],
+          "extra": [
+            "The notes give only the answer. Factor lists: 20 → 1, 2, 4, 5, 10, 20 and 21 → 1, 3, 7, 21. Only 1 is common.",
+            "Look at the pairs (17, 18) and (20, 21): consecutive numbers. The next step turns this into a rule."
+          ],
+          "diagram": {
+            "type": "factor-columns",
+            "columns": [
+              { "number": 20, "factors": [1, 2, 4, 5, 10, 20] },
+              { "number": 21, "factors": [1, 3, 7, 21] }
+            ],
+            "highlight": 1,
+            "result": 1,
+            "filledByExtra": true
+          }
+        },
+        {
+          "id": "obs-1",
+          "title": "Observation 1: if gcd(a, b) = 1",
+          "tag": "OBSERVATION",
+          "source": { "page": 3 },
+          "notes": ["If gcd(a, b) = 1 → other than 1, none of the factors of a will divide b."],
+          "extra": [
+            "Why: if some factor f > 1 of a also divided b, then f would be a common factor, and the gcd would be at least f, not 1."
+          ],
+          "diagram": {
+            "type": "factor-columns",
+            "columns": [
+              { "number": 15, "factors": [1, 3, 5, 15] },
+              { "number": 22, "factors": [1, 2, 11, 22] }
+            ],
+            "highlight": 1,
+            "crossOut": { "column": 0, "factors": [3, 5, 15], "reason": "does not divide 22" },
+            "filledByExtra": true
+          }
+        },
+        {
+          "id": "obs-2",
+          "title": "Observation 2: gcd(a, a+1) = 1",
+          "tag": "OBSERVATION",
+          "source": { "page": 3 },
+          "notes": ["gcd(a, a+1) = 1 → gcd of 2 consecutive +ve numbers = 1."],
+          "extra": [
+            "Why: if a number d divides both a and a+1, it must also divide their difference, (a+1) − a = 1. The only positive number that divides 1 is 1 itself.",
+            "This is the key fact used in the proof that follows."
+          ],
+          "diagram": {
+            "type": "number-line",
+            "items": [
+              { "label": "17" }, { "label": "18" },
+              { "label": "…", "kind": "gap" },
+              { "label": "20" }, { "label": "21" }
+            ],
+            "pairs": [[0, 1], [3, 4]],
+            "pairLabel": "gcd = 1"
+          }
+        },
+        {
+          "id": "proof-1",
+          "title": "Proof: assume primes are finite",
+          "tag": "PROOF",
+          "source": { "page": 4 },
+          "notes": [
+            "Say in the entire universe there are N primes.",
+            "Assume primes = P1, P2, P3, …, PN"
+          ],
+          "extra": ["This is proof by contradiction: assume the opposite of what we want, and show it leads to something impossible."],
+          "diagram": {
+            "type": "number-line",
+            "items": [
+              { "label": "P1", "kind": "prime" }, { "label": "P2", "kind": "prime" }, { "label": "P3", "kind": "prime" },
+              { "label": "…", "kind": "gap" }, { "label": "PN", "kind": "prime" }
+            ],
+            "highlightRange": [0, 4]
+          }
+        },
+        {
+          "id": "proof-2",
+          "title": "Build X and Y",
+          "tag": "PROOF",
+          "source": { "page": 4 },
+          "notes": ["X = P1 × P2 × P3 × … × PN", "Y = X + 1"],
+          "extra": [
+            "Small example: if the only primes were 2, 3, 5 → X = 2 × 3 × 5 = 30, and Y = 31."
+          ],
+          "diagram": {
+            "type": "number-line",
+            "items": [
+              { "label": "P1", "kind": "prime" }, { "label": "P2", "kind": "prime" }, { "label": "P3", "kind": "prime" },
+              { "label": "…", "kind": "gap" }, { "label": "PN", "kind": "prime" },
+              { "label": "X", "kind": "marker" }, { "label": "Y", "kind": "marker" }
+            ],
+            "highlightRange": [0, 4]
+          }
+        },
+        {
+          "id": "proof-3",
+          "title": "X and Y are adjacent",
+          "tag": "PROOF",
+          "source": { "page": 4 },
+          "notes": ["X and Y are adjacent: gcd(X, Y) = 1"],
+          "extra": ["This is Observation 2: Y = X + 1, so X and Y are consecutive numbers."],
+          "diagram": {
+            "type": "number-line",
+            "items": [
+              { "label": "P1", "kind": "prime" }, { "label": "P2", "kind": "prime" }, { "label": "P3", "kind": "prime" },
+              { "label": "…", "kind": "gap" }, { "label": "PN", "kind": "prime" },
+              { "label": "X", "kind": "marker" }, { "label": "Y", "kind": "marker" }
+            ],
+            "highlightRange": [0, 4],
+            "pairs": [[5, 6]],
+            "pairLabel": "gcd(X, Y) = 1"
+          }
+        },
+        {
+          "id": "proof-4",
+          "title": "Case 1: Y itself is prime",
+          "tag": "PROOF",
+          "source": { "page": 4 },
+          "notes": [
+            "For Y, 2 cases can happen.",
+            "Case 1: Y itself is prime.",
+            "Total primes > N → Contradiction."
+          ],
+          "extra": ["Example: with primes 2, 3, 5 → Y = 31, which is prime, and it is not in our list. So the list was not complete."],
+          "diagram": {
+            "type": "number-line",
+            "items": [
+              { "label": "P1", "kind": "prime" }, { "label": "P2", "kind": "prime" }, { "label": "P3", "kind": "prime" },
+              { "label": "…", "kind": "gap" }, { "label": "PN", "kind": "prime" },
+              { "label": "X", "kind": "marker" }, { "label": "Y", "kind": "prime", "highlighted": true }
+            ],
+            "highlightRange": [0, 4],
+            "verdict": "Contradiction"
+          }
+        },
+        {
+          "id": "proof-5",
+          "title": "Case 2: Y itself is not prime",
+          "tag": "PROOF",
+          "source": { "page": 4 },
+          "notes": [
+            "Case 2: Y itself is not prime.",
+            "→ gcd(X, Y) = 1, as X and Y are adjacent elements.",
+            "→ Any factor other than 1 which can divide X cannot divide Y.",
+            "→ Y cannot be divided by {P1, P2, P3, …, PN}.",
+            "But Y is a composite number, so it should be divisible by some prime {Ph}.",
+            "Total primes > N → Contradiction."
+          ],
+          "extra": [
+            "Why P1…PN all divide X: X is their product.",
+            "This case really happens. With primes 2, 3, 5, 7, 11, 13 → X = 30030, Y = 30031 = 59 × 509. Y is not prime, but its prime factors 59 and 509 are not in the list.",
+            "Common mistake: thinking 'X + 1 is always prime'. It is not (30031 is not). The proof only needs Y to have a prime factor outside the list."
+          ],
+          "diagram": {
+            "type": "number-line",
+            "items": [
+              { "label": "P1", "kind": "prime" }, { "label": "P2", "kind": "prime" }, { "label": "P3", "kind": "prime" },
+              { "label": "…", "kind": "gap" }, { "label": "PN", "kind": "prime" },
+              { "label": "Ph", "kind": "prime", "highlighted": true },
+              { "label": "X", "kind": "marker" }, { "label": "Y", "kind": "marker" }
+            ],
+            "highlightRange": [0, 4],
+            "arrow": { "from": 5, "to": 7, "label": "divides" },
+            "verdict": "Contradiction"
+          }
+        },
+        {
+          "id": "proof-6",
+          "title": "Conclusion: primes are infinite",
+          "tag": "CONCLUSION",
+          "source": { "page": 4, "note": "Conclusion follows from the proof; not written as a separate line in the notes." },
+          "notes": ["Both cases give total primes > N → Contradiction."],
+          "extra": [
+            "So the assumption 'there are only N primes' is wrong, for every N. The number of primes is infinite: answer (a) to the earlier question."
+          ],
+          "interaction": { "type": "poll-reveal", "pollStep": "primes-2", "correct": "Infinite" },
+          "diagram": { "type": "poll" }
+        }
+      ]
+    },
+    {
+      "id": "overview",
+      "title": "Overview of Content",
+      "steps": [
+        {
+          "id": "overview-1",
+          "title": "About the mentor",
+          "tag": "INTRO",
+          "source": { "page": 5 },
+          "reviewFlag": "Personal details: mentor to confirm spelling and whether to show this in the app.",
+          "notes": [
+            "N. Satya Sai Siva Rama Krishna",
+            "2019",
+            "Smart Interviews: 1 year",
+            "Scaler: 4 years",
+            "PhysicsWallah: 1 year"
+          ],
+          "diagram": { "type": "timeline" }
+        },
+        {
+          "id": "overview-2",
+          "title": "Course overview",
+          "tag": "OVERVIEW",
+          "source": { "page": 5 },
+          "notes": [
+            "DSA 1: 1. Intro, 2. TC, 3. Problem Solving, 4. Array, 5. Bit Manipulation, 6. Recursion, 7. Sorting, 8. Binary Search, 9. 2 pointer, 10. Strings & Pattern Match, 11. Hashing, 12. Maths, 13. Linked List",
+            "DSA 2: 1. Stack / Queue / DeQue, 2. Trees: BT / BST / BBT / Heaps / Tries / Segment Trees, 3. Greedy Algorithm, 4. BackTracking, 5. Dynamic Programming, 6. Graphs"
+          ],
+          "extra": ["TC = Time Complexity. BT = Binary Tree, BST = Binary Search Tree, BBT = Balanced Binary Tree."],
+          "diagram": {
+            "type": "module-map",
+            "groups": [
+              {
+                "name": "DSA 1",
+                "items": ["Intro", "TC", "Problem Solving", "Array", "Bit Manipulation", "Recursion", "Sorting", "Binary Search", "2 pointer", "Strings & Pattern Match", "Hashing", "Maths", "Linked List"]
+              },
+              {
+                "name": "DSA 2",
+                "items": ["Stack / Queue / DeQue", "Trees: BT / BST / BBT / Heaps / Tries / Segment Trees", "Greedy Algorithm", "BackTracking", "Dynamic Programming", "Graphs"]
+              }
+            ]
+          }
+        },
+        {
+          "id": "overview-3",
+          "title": "Outcomes",
+          "tag": "OVERVIEW",
+          "source": { "page": 5 },
+          "notes": [
+            "1. Estimating TC & optimizations",
+            "2. Debugging",
+            "3. Fun",
+            "4. Interview Prep (end goal)"
+          ],
+          "diagram": {
+            "type": "agenda",
+            "items": ["Estimating TC & optimizations", "Debugging", "Fun", "Interview Prep"],
+            "highlightItem": 3,
+            "highlightLabel": "End goal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "expectations",
+      "title": "My Expectations",
+      "steps": [
+        {
+          "id": "expectations-1",
+          "title": "My expectations",
+          "tag": "INTRO",
+          "source": { "page": 6 },
+          "reviewFlag": "Mentor to confirm wording of (b).",
+          "notes": [
+            "a. At least 90% live classes",
+            "b. Solve without active backlogs",
+            "c. Stick with classes"
+          ],
+          "diagram": {
+            "type": "agenda",
+            "items": ["At least 90% live classes", "Solve without active backlogs", "Stick with classes"]
+          }
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "label": "Extra",
+    "note": "Not in the notes. Added for practice; mentor may edit or remove.",
+    "questions": [
+      { "level": "easy", "q": "Find gcd(12, 18) by listing factors.", "answer": "6" },
+      { "level": "easy", "q": "Is 1 a prime number? Why or why not?", "answer": "No. A prime has exactly 2 factors; 1 has only one." },
+      { "level": "medium", "q": "Without listing factors, what is gcd(999, 1000)?", "answer": "1 (consecutive numbers, Observation 2)" },
+      { "level": "medium", "q": "If the only primes were 2 and 3, what are X and Y? Which case of the proof applies?", "answer": "X = 6, Y = 7. Y is prime → Case 1." },
+      { "level": "thinking", "q": "In the proof, why is it NOT enough to say 'Y = X + 1 is a new prime'? What does the proof actually rely on?", "answer": "Y need not be prime (e.g. 30031 = 59 × 509). The proof relies on Y having some prime factor that is not in the list, because none of P1…PN divides Y." }
+    ]
+  }
+}

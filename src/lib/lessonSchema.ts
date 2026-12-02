@@ -1,0 +1,403 @@
+// zod schema for lesson files. Must match docs/LESSON_FORMAT.md and src/types/lesson.ts.
+//
+// TypeScript types only exist while compiling; they cannot check a JSON file at runtime.
+// This schema does that: it checks every lesson file's shape plus the "Validation rules"
+// section of the docs. Every object is strict, so an unknown (e.g. misspelled) field is an error.
+
+import { z } from 'zod';
+import type { Diagram, KnownDiagramType, Lesson } from '../types/lesson';
+
+// ---------- helpers ----------
+
+const nonEmptyString = z.string().min(1);
+const index = z.number().int().nonnegative();
+
+/** Adds an "index out of bounds" issue when `value` is not a valid index of an array of `length`. */
+function checkIndex(
+  ctx: z.RefinementCtx,
+  value: number | undefined,
+  length: number,
+  path: (string | number)[],
+  what: string,
+): void {
+  if (value !== undefined && value >= length) {
+    ctx.addIssue({
+      code: 'custom',
+      path,
+      message: `${what} ${value} is out of bounds (there are ${length} items, so the last index is ${length - 1})`,
+    });
+  }
+}
+
+// ---------- interaction ----------
+
+const PollInteractionSchema = z.strictObject({
+  type: z.literal('poll'),
+  options: z.array(nonEmptyString).min(1),
+  revealAnswerAtStep: nonEmptyString,
+});
+
+const PollRevealInteractionSchema = z.strictObject({
+  type: z.literal('poll-reveal'),
+  pollStep: nonEmptyString,
+  correct: nonEmptyString,
+});
+
+const InteractionSchema = z.discriminatedUnion('type', [
+  PollInteractionSchema,
+  PollRevealInteractionSchema,
+]);
+
+// ---------- diagrams ----------
+
+const filledByExtra = z.boolean().optional();
+
+const AgendaDiagramSchema = z
+  .strictObject({
+    type: z.literal('agenda'),
+    filledByExtra,
+    items: z.array(nonEmptyString).min(1),
+    active: index.optional(),
+    highlightItem: index.optional(),
+    highlightLabel: nonEmptyString.optional(),
+  })
+  .superRefine((d, ctx) => {
+    checkIndex(ctx, d.active, d.items.length, ['active'], 'active');
+    checkIndex(ctx, d.highlightItem, d.items.length, ['highlightItem'], 'highlightItem');
+  });
+
+const PollDiagramSchema = z.strictObject({
+  type: z.literal('poll'),
+  filledByExtra,
+});
+
+const FactorColumnSchema = z.strictObject({
+  number: z.number().int(),
+  factors: z.array(z.number().int()),
+  label: nonEmptyString.optional(),
+});
+
+const CrossOutSchema = z.strictObject({
+  column: index,
+  factors: z.array(z.number().int()).min(1),
+  reason: nonEmptyString,
+});
+
+const FactorColumnsDiagramSchema = z
+  .strictObject({
+    type: z.literal('factor-columns'),
+    filledByExtra,
+    columns: z.array(FactorColumnSchema),
+    highlight: z.number().int().optional(),
+    result: z.number().int().optional(),
+    crossOut: CrossOutSchema.optional(),
+  })
+  .superRefine((d, ctx) => {
+    if (d.highlight !== undefined) {
+      d.columns.forEach((col, i) => {
+        if (!col.factors.includes(d.highlight as number)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['columns', i, 'factors'],
+            message: `highlight ${d.highlight} is not in the factors of column ${i} (number ${col.number})`,
+          });
+        }
+      });
+    }
+    if (d.crossOut) {
+      checkIndex(ctx, d.crossOut.column, d.columns.length, ['crossOut', 'column'], 'crossOut.column');
+    }
+  });
+
+const NumberLineItemSchema = z.strictObject({
+  label: nonEmptyString,
+  kind: z.enum(['prime', 'marker', 'gap']).optional(),
+  highlighted: z.boolean().optional(),
+});
+
+const NumberLineDiagramSchema = z
+  .strictObject({
+    type: z.literal('number-line'),
+    filledByExtra,
+    items: z.array(NumberLineItemSchema).min(1),
+    highlightRange: z.tuple([index, index]).optional(),
+    pairs: z.array(z.tuple([index, index])).optional(),
+    pairLabel: nonEmptyString.optional(),
+    arrow: z
+      .strictObject({ from: index, to: index, label: nonEmptyString })
+      .optional(),
+    verdict: nonEmptyString.optional(),
+  })
+  .superRefine((d, ctx) => {
+    const n = d.items.length;
+    if (d.highlightRange) {
+      const [from, to] = d.highlightRange;
+      checkIndex(ctx, from, n, ['highlightRange', 0], 'highlightRange start');
+      checkIndex(ctx, to, n, ['highlightRange', 1], 'highlightRange end');
+      if (from > to) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['highlightRange'],
+          message: `highlightRange start (${from}) is after its end (${to})`,
+        });
+      }
+    }
+    d.pairs?.forEach(([a, b], i) => {
+      checkIndex(ctx, a, n, ['pairs', i, 0], 'pair index');
+      checkIndex(ctx, b, n, ['pairs', i, 1], 'pair index');
+    });
+    if (d.arrow) {
+      checkIndex(ctx, d.arrow.from, n, ['arrow', 'from'], 'arrow.from');
+      checkIndex(ctx, d.arrow.to, n, ['arrow', 'to'], 'arrow.to');
+    }
+  });
+
+const ModuleMapDiagramSchema = z.strictObject({
+  type: z.literal('module-map'),
+  filledByExtra,
+  groups: z
+    .array(z.strictObject({ name: nonEmptyString, items: z.array(nonEmptyString).min(1) }))
+    .min(1),
+});
+
+const TimelineDiagramSchema = z.strictObject({
+  type: z.literal('timeline'),
+  filledByExtra,
+});
+
+const KnownDiagramSchema = z.discriminatedUnion('type', [
+  AgendaDiagramSchema,
+  PollDiagramSchema,
+  FactorColumnsDiagramSchema,
+  NumberLineDiagramSchema,
+  ModuleMapDiagramSchema,
+  TimelineDiagramSchema,
+]);
+
+export const KNOWN_DIAGRAM_TYPES: readonly KnownDiagramType[] = [
+  'agenda',
+  'poll',
+  'factor-columns',
+  'number-line',
+  'module-map',
+  'timeline',
+];
+
+function isKnownDiagramType(type: string): type is KnownDiagramType {
+  return (KNOWN_DIAGRAM_TYPES as readonly string[]).includes(type);
+}
+
+/**
+ * A known diagram type is checked strictly. An unknown type does NOT fail the lesson:
+ * it becomes `{ type: 'unsupported', originalType }` so the app can draw a visible
+ * placeholder (CLAUDE.md). `npm run check:lessons` reports it as a warning.
+ */
+const DiagramSchema = z
+  .looseObject({ type: nonEmptyString, filledByExtra })
+  .transform((d, ctx): Diagram => {
+    if (!isKnownDiagramType(d.type)) {
+      return { type: 'unsupported', originalType: d.type, filledByExtra: d.filledByExtra };
+    }
+    const parsed = KnownDiagramSchema.safeParse(d);
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        ctx.addIssue({ code: 'custom', path: issue.path, message: issue.message });
+      }
+      return z.NEVER;
+    }
+    return parsed.data;
+  });
+
+// ---------- step, section, practice, lesson ----------
+
+const StepSchema = z.strictObject({
+  id: nonEmptyString,
+  title: nonEmptyString,
+  tag: nonEmptyString,
+  source: z.strictObject({
+    page: z.number().int().positive(),
+    note: nonEmptyString.optional(),
+  }),
+  notes: z.array(z.string()).min(1),
+  extra: z.array(z.string()).min(1).optional(),
+  reviewFlag: nonEmptyString.optional(),
+  interaction: InteractionSchema.optional(),
+  code: z
+    .strictObject({
+      language: nonEmptyString,
+      content: z.string(),
+      source: nonEmptyString.optional(),
+    })
+    .optional(),
+  diagram: DiagramSchema,
+});
+
+const SectionSchema = z.strictObject({
+  id: nonEmptyString,
+  title: nonEmptyString,
+  steps: z.array(StepSchema).min(1),
+});
+
+const PracticeSchema = z.strictObject({
+  label: nonEmptyString,
+  note: nonEmptyString,
+  questions: z
+    .array(
+      z.strictObject({
+        level: z.enum(['easy', 'medium', 'hard', 'thinking']),
+        q: nonEmptyString,
+        answer: nonEmptyString,
+      }),
+    )
+    .min(1),
+});
+
+export const LessonSchema = z
+  .strictObject({
+    schemaVersion: z.literal(1),
+    id: nonEmptyString,
+    classNumber: z.number().int().nonnegative(),
+    title: nonEmptyString,
+    source: z.strictObject({
+      file: nonEmptyString,
+      pages: z.number().int().positive(),
+      language: nonEmptyString,
+    }),
+    conventions: z.record(z.string(), z.string()).optional(),
+    sections: z.array(SectionSchema).min(1),
+    practice: PracticeSchema.optional(),
+  })
+  .superRefine((lesson, ctx) => {
+    // Section ids are unique.
+    const sectionIds = new Set<string>();
+    lesson.sections.forEach((section, si) => {
+      if (sectionIds.has(section.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['sections', si, 'id'],
+          message: `duplicate section id "${section.id}"`,
+        });
+      }
+      sectionIds.add(section.id);
+    });
+
+    // Step ids are unique (across the whole lesson).
+    const stepIds = new Set<string>();
+    lesson.sections.forEach((section, si) =>
+      section.steps.forEach((step, ti) => {
+        if (stepIds.has(step.id)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['sections', si, 'steps', ti, 'id'],
+            message: `duplicate step id "${step.id}"`,
+          });
+        }
+        stepIds.add(step.id);
+      }),
+    );
+
+    lesson.sections.forEach((section, si) =>
+      section.steps.forEach((step, ti) => {
+        const stepPath = ['sections', si, 'steps', ti];
+
+        // source.page is between 1 and lesson.source.pages.
+        if (step.source.page > lesson.source.pages) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [...stepPath, 'source', 'page'],
+            message: `page ${step.source.page} is outside the notes (they have ${lesson.source.pages} pages)`,
+          });
+        }
+
+        // Interactions refer to existing step ids.
+        const interaction = step.interaction;
+        if (interaction?.type === 'poll' && !stepIds.has(interaction.revealAnswerAtStep)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [...stepPath, 'interaction', 'revealAnswerAtStep'],
+            message: `no step has id "${interaction.revealAnswerAtStep}"`,
+          });
+        }
+        if (interaction?.type === 'poll-reveal' && !stepIds.has(interaction.pollStep)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [...stepPath, 'interaction', 'pollStep'],
+            message: `no step has id "${interaction.pollStep}"`,
+          });
+        }
+      }),
+    );
+  });
+
+// Compile-time guard: if the schema and src/types/lesson.ts drift apart, `npm run build` fails here.
+type SchemaLesson = z.output<typeof LessonSchema>;
+const schemaMatchesTypes: [SchemaLesson] extends [Lesson]
+  ? [Lesson] extends [SchemaLesson]
+    ? true
+    : false
+  : false = true;
+void schemaMatchesTypes;
+
+// ---------- validating one file ----------
+
+export type LessonValidationResult =
+  | { ok: true; lesson: Lesson; warnings: string[] }
+  | { ok: false; errors: string[] };
+
+/** Turns a zod path like ['sections', 1, 'steps', 3, 'source', 'page'] into "sections[1].steps[3].source.page". */
+function formatPath(path: readonly PropertyKey[]): string {
+  let out = '';
+  for (const key of path) {
+    if (typeof key === 'number') out += `[${key}]`;
+    else out += out === '' ? String(key) : `.${String(key)}`;
+  }
+  return out === '' ? '(top level)' : out;
+}
+
+/** If the path points inside a step, returns that step's id from the raw data, so errors name the step. */
+function stepIdAt(data: unknown, path: readonly PropertyKey[]): string | undefined {
+  const [s, si, t, ti] = path;
+  if (s !== 'sections' || t !== 'steps' || typeof si !== 'number' || typeof ti !== 'number') {
+    return undefined;
+  }
+  const raw = data as { sections?: { steps?: { id?: unknown }[] }[] } | null;
+  const id = raw?.sections?.[si]?.steps?.[ti]?.id;
+  return typeof id === 'string' ? id : undefined;
+}
+
+/**
+ * Validates the parsed JSON of one lesson file.
+ * @param fileId the file name without ".json" (e.g. "class-00"); the lesson `id` must equal it.
+ */
+export function validateLessonData(fileId: string, data: unknown): LessonValidationResult {
+  const result = LessonSchema.safeParse(data);
+  if (!result.success) {
+    const errors = result.error.issues.map((issue) => {
+      const stepId = stepIdAt(data, issue.path);
+      const where = formatPath(issue.path) + (stepId ? ` (step "${stepId}")` : '');
+      return `${where}: ${issue.message}`;
+    });
+    return { ok: false, errors };
+  }
+
+  const lesson = result.data;
+  if (lesson.id !== fileId) {
+    return {
+      ok: false,
+      errors: [`id: lesson id "${lesson.id}" must equal the file name "${fileId}"`],
+    };
+  }
+
+  const warnings: string[] = [];
+  lesson.sections.forEach((section, si) =>
+    section.steps.forEach((step, ti) => {
+      if (step.diagram.type === 'unsupported') {
+        warnings.push(
+          `sections[${si}].steps[${ti}].diagram.type (step "${step.id}"): unknown diagram type "${step.diagram.originalType}"; the app will show a placeholder`,
+        );
+      }
+    }),
+  );
+
+  return { ok: true, lesson, warnings };
+}
