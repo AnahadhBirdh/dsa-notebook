@@ -1982,10 +1982,6 @@
   white-space: nowrap;
 }
 
-[data-theme='dark'] .syl-master {
-  background: #3d3208;
-  color: #ffe08a;
-}
 
 .syl-app-link {
   padding: 0 var(--space-2);

@@ -14,9 +14,8 @@ export const MENTOR_NAME = 'our mentor';
 /** Footer line shown on every page. */
 export const FOOTER_TEXT = `Content from class notes by ${MENTOR_NAME}. Extras are marked.`;
 
-/** localStorage keys. The theme key is also used by the inline script in index.html. */
+/** localStorage keys. */
 export const STORAGE_KEYS = {
-  theme: 'dsa-notebook:theme',
   notesOnly: 'dsa-notebook:notes-only',
   /** + lesson id, e.g. "dsa-notebook:polls:class-00" → { "primes-2": "Infinite" } */
   pollsPrefix: 'dsa-notebook:polls:',

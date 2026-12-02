@@ -1,13 +1,8 @@
-// The shared settings (theme + Notes only) every component can read with useSettings().
+// The shared settings every component can read with useSettings().
 import { createContext, useContext } from 'react';
 
-export type Theme = 'light' | 'dark';
-
 export interface Settings {
-  /** The theme currently shown. */
-  theme: Theme;
-  toggleTheme: () => void;
-  /** When true, all `extra` content is hidden (class notes only). */
+  /** When true, all `extra` content (and the guide layer) is hidden (class notes only). */
   notesOnly: boolean;
   setNotesOnly: (value: boolean) => void;
 }

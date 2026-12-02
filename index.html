@@ -3,23 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <title>DSA Notebook</title>
-    <script>
-      // Set the theme before the page is drawn, so there is no flash of the wrong theme.
-      // Same rule as SettingsProvider: saved choice first, otherwise the system setting.
-      // The key must match STORAGE_KEYS.theme in src/config.ts.
-      (function () {
-        var theme = null;
-        try {
-          theme = localStorage.getItem('dsa-notebook:theme');
-        } catch (e) {}
-        if (theme !== 'light' && theme !== 'dark') {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
-        document.documentElement.dataset.theme = theme;
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>

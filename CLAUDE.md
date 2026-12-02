@@ -28,7 +28,7 @@ Working name: **DSA Notebook** (may change; keep the name in one constant: `src/
 
 - Vite + React 18 + TypeScript (strict mode)
 - React Router with `HashRouter` (static hosting on Vercel, no server config)
-- Plain CSS with CSS variables (one `src/styles/` folder); light and dark theme
+- Plain CSS with CSS variables (one `src/styles/` folder); one light theme (no dark mode)
 - SVG for all diagrams (no canvas, no images, no chart libraries)
 - `motion` (Framer Motion) for diagram transitions between steps
 - `zod` to validate lesson files
@@ -45,7 +45,7 @@ src/
   lib/loadLessons.ts     loads all lessons via import.meta.glob, validates, sorts by classNumber
   lib/progress.ts        localStorage progress helpers
   components/
-    layout/              AppShell, Header, ThemeToggle
+    layout/              AppShell, Header, NotesOnlyToggle
     lesson/              LessonPage, StepPanel, StepTimeline, NavButtons, SourceBadge, ExtraBox
     diagrams/            DiagramRenderer + one component per diagram type
     practice/            PracticeSection
