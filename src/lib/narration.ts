@@ -15,11 +15,14 @@
 
 import { bruteScan, factorPairs, factors, pairsScan, roundGroups, type Scan, type ScanStep } from './factors';
 import { adjacency, dijkstra, fireEvents, type DijkstraResult, type FireEvent } from './graph';
+import { simulateLoops, updateText, type LoopFrame, type LoopRunResult } from './loops';
 import type {
   CardSortDiagram,
   Diagram,
   FactorColumnsDiagram,
   GraphFireDiagram,
+  Loop,
+  LoopRunDiagram,
   Step,
 } from '../types/lesson';
 
@@ -361,6 +364,116 @@ export function algoRace(s: RaceState): string {
   return `countfactor has checked ${s.i1} numbers (c = ${s.c1}). countFactorsOpt has checked ${s.i2} (c = ${s.c2}).`;
 }
 
+// ---------- power-ladder ----------
+
+const SUBSCRIPT = '₀₁₂₃₄₅₆₇₈₉';
+/** The base as a subscript: log₂, log₁₀. */
+export const subscript = (n: number) => String(n).replace(/\d/g, (d) => SUBSCRIPT[Number(d)] ?? d);
+
+/** The powers climbed: base¹, base², … up to the first that reaches or passes the target. */
+export function ladderPowers(base: number, target: number): number[] {
+  const powers: number[] = [];
+  for (let v = base; ; v *= base) {
+    powers.push(v);
+    if (v >= target || powers.length > 60) return powers;
+  }
+}
+
+export function powerLadder(base: number, target: number): string[] {
+  const powers = ladderPowers(base, target);
+  return powers.map((value, i) => {
+    const k = i + 1;
+    if (value < target) return `${base}^${k} = **${value}**. Still less than ${target}, keep multiplying by ${base}.`;
+    if (value === target) {
+      return `${base}^${k} = ${target} exactly. So log${subscript(base)}(${target}) = **${k}**: we raise ${base} to ${k} to get ${target}.`;
+    }
+    const low = powers[i - 1] ?? 1;
+    return `${base}^${k - 1} = ${low} < ${target} < ${value} = ${base}^${k}. So log${subscript(base)}(${target}) is ${k - 1}.something, **≈ ${k - 1}**.`;
+  });
+}
+
+// ---------- pair-sum ----------
+
+/** The 8 frames of the pairing trick, for a number n or the letter "N". */
+export function pairSum(n: number | 'N'): string[] {
+  const N = n === 'N';
+  const minus = (k: number) => (N ? `(N − ${k})` : String((n as number) - k));
+  const plus1 = N ? 'N + 1' : String((n as number) + 1);
+  const product = N ? 'N × (N + 1)' : `${n} × ${plus1}`;
+  const nn = String(n);
+  return [
+    `Write the sum the normal way: S = 1 + 2 + 3 + … + ${nn}.`,
+    `Write the same sum backwards under it: S = ${nn} + ${minus(1)} + … + 1.`,
+    `Add the first column: 1 + ${nn} = **${plus1}**.`,
+    `Second column: 2 + ${minus(1)} = **${plus1}** again.`,
+    `Third column: 3 + ${minus(2)} = **${plus1}**. Every column gives the same total.`,
+    `Even the last columns: ${nn} + 1 = **${plus1}**.`,
+    `There are ${nn} columns, each worth ${plus1}. Adding both rows: **2S = ${product}**.`,
+    N ? 'Divide by 2: **S = N(N + 1) / 2**.' : `Divide by 2: **S = ${n} × ${plus1} / 2 = ${((n as number) * ((n as number) + 1)) / 2}**.`,
+  ];
+}
+
+// ---------- loop-run ----------
+
+function findLoop(loops: Loop[], name: string): Loop | undefined {
+  for (const l of loops) {
+    if (l.var === name) return l;
+    if (l.body) {
+      const inner = findLoop([l.body], name);
+      if (inner) return inner;
+    }
+  }
+  return undefined;
+}
+
+function startText(loop: Loop, value: number): string {
+  return typeof loop.start === 'number' ? `${loop.var} starts at **${value}**.` : `${loop.var} = ${loop.start} = **${value}**.`;
+}
+
+export function loopFrameText(d: LoopRunDiagram, f: LoopFrame, result: LoopRunResult): string {
+  const loop = d.loops[f.loop] as Loop;
+  const bound = String(loop.bound);
+  switch (f.kind) {
+    case 'start': {
+      const parts: string[] = [];
+      if (f.previousLoopCount !== null) parts.push(`The first loop is done after ${f.previousLoopCount} iterations. Now the next loop starts.`);
+      parts.push(startText(loop, f.value ?? 0));
+      if (loop.body?.declaredOutside) parts.push(startText(loop.body, f.vars[loop.body.var] ?? 0));
+      return parts.join(' ');
+    }
+    case 'iteration':
+      return `Iteration ${f.k}: is ${loop.var} ${loop.cond} ${bound}? ${f.value} ${loop.cond} ${f.boundValue} → yes, run the body. Then ${updateText(loop)} → ${loop.var} = **${f.next}**.`;
+    case 'gap':
+      return `… the same happens for ${f.skipped} more values of ${f.var} …`;
+    case 'stop':
+      return `Is ${loop.var} ${loop.cond} ${bound}? ${f.value} ${loop.cond} ${f.boundValue} → **no**, the loop stops. It ran **${f.k}** times.`;
+    case 'infinite':
+      return `${loop.var} is still **${f.value}**: ${updateText(loop)} does not change it, so ${loop.var} ${loop.cond} ${bound} stays true forever. **Infinite loop**.`;
+    case 'outer': {
+      const inner = loop.body as Loop;
+      const row = f.rows[f.rows.length - 1];
+      if (!row) return '';
+      if (row.count === 0 && inner.declaredOutside) {
+        return `${loop.var} = **${row.outer}**: ${inner.var} is already ${f.innerStart} (it was never reset), so the inner loop runs **0** times.`;
+      }
+      return `${loop.var} = **${row.outer}**: the inner loop runs ${inner.var} = ${list(row.inner)} → **${row.count}** iterations.`;
+    }
+    case 'summary': {
+      const outer = result.counts[f.loop] ?? 0;
+      const innerTotal = result.innerTotals[f.loop] ?? 0;
+      return `Outer loop: **${outer}**. Inner loop: **${innerTotal}** in total. Together: **${outer + innerTotal}** iterations.`;
+    }
+  }
+}
+
+/** loop-run: the simulated frames and one narration per frame. */
+export function loopRun(d: LoopRunDiagram): { result: LoopRunResult; say: string[] } {
+  const result = simulateLoops(d);
+  return { result, say: result.frames.map((f) => loopFrameText(d, f, result)) };
+}
+
+export { findLoop };
+
 // ---------- every animated diagram: one text per frame ----------
 
 /** The step's diagram shows code with codeSync: factor-scan goes one event per frame. */
@@ -405,6 +518,14 @@ export function baseNarration(diagram: Diagram, step: Pick<Step, 'code'>): strin
       return diagram.view === 'table' ? factorPairsTable(diagram.n) : factorPairsArcs(diagram.n);
     case 'graph-fire':
       return diagram.mode === 'fire' ? graphFire(diagram).say : diagram.mode === 'steps' ? graphSteps(diagram) : graphDistances(diagram);
+    case 'env-compare':
+      return diagram.rows.map((r) => r.say);
+    case 'power-ladder':
+      return powerLadder(diagram.base, diagram.target);
+    case 'pair-sum':
+      return pairSum(diagram.n);
+    case 'loop-run':
+      return loopRun(diagram).say;
     default:
       return null;
   }

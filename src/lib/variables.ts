@@ -3,7 +3,9 @@
 // frame flashes and shows its old value struck through; a variable that does not exist yet
 // (i before the loop, N % i before it is computed) shows "—".
 
+import type { Loop, LoopRunDiagram } from '../types/lesson';
 import type { ScanStep } from './factors';
+import type { LoopFrame } from './loops';
 
 export interface VariableRow {
   name: string;
@@ -39,6 +41,32 @@ export function scanVariables(n: number, mode: 'brute' | 'pairs', s: ScanStep, p
   return now.rows.map(([name, value]) => {
     const old = before ? (before.get(name) ?? null) : null;
     const changed = before !== null && old !== value && value !== null;
+    return { name, value, old: changed ? old : null, changed, tested: now.tested === name };
+  });
+}
+
+// ---------- loop-run ----------
+
+function loopRows(d: LoopRunDiagram, f: LoopFrame): { rows: [string, string | null][]; tested: string | null } {
+  const rows: [string, string | null][] = [['N', String(d.n)]];
+  if (d.m !== undefined) rows.push(['M', String(d.m)]);
+  for (const [name, value] of Object.entries(f.vars)) rows.push([name, value === null ? null : String(value)]);
+  const loop = d.loops[f.loop] as Loop;
+  if (f.value !== null && f.boundValue !== null && (f.kind === 'iteration' || f.kind === 'stop' || f.kind === 'infinite' || f.kind === 'outer')) {
+    const name = `${loop.var} ${loop.cond} ${loop.bound}`;
+    rows.push([name, `${f.value} ${loop.cond} ${f.boundValue}`]);
+    return { rows, tested: name };
+  }
+  return { rows, tested: null };
+}
+
+/** The Variables panel for loop-run: N (M), every loop variable, and the condition tested now. */
+export function loopVariables(d: LoopRunDiagram, f: LoopFrame, prev: LoopFrame | null): VariableRow[] {
+  const now = loopRows(d, f);
+  const before = prev ? new Map(loopRows(d, prev).rows) : null;
+  return now.rows.map(([name, value]) => {
+    const old = before ? (before.get(name) ?? null) : null;
+    const changed = before !== null && old !== value && value !== null && name !== now.tested;
     return { name, value, old: changed ? old : null, changed, tested: now.tested === name };
   });
 }

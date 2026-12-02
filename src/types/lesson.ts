@@ -145,8 +145,17 @@ export interface NumberLineScriptEntry {
   say: string;
 }
 
+/** A big bracket around items from..to; "[" / "]" include that end, "(" / ")" leave it out. */
+export interface NumberLineBracket {
+  from: number;
+  to: number;
+  left: '[' | '(';
+  right: ']' | ')';
+}
+
 export interface NumberLineDiagram extends AnimatedBase {
   type: 'number-line';
+  bracket?: NumberLineBracket;
   /** Makes the number line animated: one frame per entry. */
   script?: NumberLineScriptEntry[];
   items: NumberLineItem[];
@@ -398,6 +407,77 @@ export interface SyllabusDiagram extends DiagramBase {
   lessonLinks?: LessonLink[];
 }
 
+// ---------- Class 3: env-compare, power-ladder, pair-sum, loop-run ----------
+
+export interface EnvCell {
+  /** Big: "15 sec". */
+  time: string;
+  /** Under it, in braces: "{Windows XP}". */
+  env?: string;
+  /** Written on the arrow coming into this cell: "upgrading to Mac M5". */
+  change?: string;
+}
+
+export interface EnvCompareDiagram extends AnimatedBase {
+  type: 'env-compare';
+  columns: { name: string }[];
+  rows: { cells: EnvCell[]; say: string }[];
+}
+
+export interface PowerLadderDiagram extends AnimatedBase {
+  type: 'power-ladder';
+  base: number;
+  target: number;
+}
+
+export interface PairSumDiagram extends AnimatedBase {
+  type: 'pair-sum';
+  /** A number (≥ 7), or "N" for the general version. */
+  n: number | 'N';
+  /** Terms drawn at each end (default 3); the middle is "…". */
+  show?: number;
+}
+
+export type LoopCond = '<' | '<=' | '>' | '>=';
+export type LoopUpdate = '++' | '*2' | '/2';
+
+export interface Loop {
+  var: string;
+  kind?: 'for' | 'while';
+  /** A number, "N", "M", or an enclosing loop's variable. */
+  start: number | string;
+  cond: LoopCond;
+  bound: number | string;
+  update: LoopUpdate;
+  /** An inner loop that runs inside every iteration of this one. */
+  body?: Loop;
+  /** Inner loops only: the variable is created once before the outer loop and never reset. */
+  declaredOutside?: boolean;
+  /** What the body prints, shown next to the loop. */
+  label?: string;
+}
+
+/** Lines of step.code to highlight for one loop. */
+export interface LoopSyncLines {
+  check: number;
+  update?: number;
+  body?: number;
+}
+
+export interface LoopRunDiagram extends AnimatedBase {
+  type: 'loop-run';
+  /** Sample value for N (and M). */
+  n: number;
+  m?: number;
+  loops: Loop[];
+  /** Loops running more than this many times are shown compressed (default 12). */
+  compress?: number;
+  /** Per loop variable: its check / update / body lines; `end`: the line after the loops. */
+  codeSync?: Record<string, LoopSyncLines | number>;
+  /** Extra: the answers written into "# Outer loop / # Inner loop / # Total" on the last frame. */
+  summary?: { outer?: string; inner?: string; total?: string };
+}
+
 /** Every diagram type described in docs/LESSON_FORMAT.md. */
 export type KnownDiagram =
   | AgendaDiagram
@@ -416,7 +496,11 @@ export type KnownDiagram =
   | TimeCompareDiagram
   | AlgoRaceDiagram
   | GraphFireDiagram
-  | SyllabusDiagram;
+  | SyllabusDiagram
+  | EnvCompareDiagram
+  | PowerLadderDiagram
+  | PairSumDiagram
+  | LoopRunDiagram;
 
 export type KnownDiagramType = KnownDiagram['type'];
 

@@ -13,7 +13,9 @@ import {
   graphStepFrames,
   graphSteps,
   narrationFrames,
+  pairSum,
   poll,
+  powerLadder,
   pollReveal,
 } from './narration';
 
@@ -125,6 +127,29 @@ describe('other templates', () => {
     expect(pollReveal('Infinite', 'Finite', 3)).toBe('The answer is **Infinite**. You picked Finite; the proof above shows why it is Infinite.');
     expect(cardSortInteractive({ picked: [], checked: true, right: 5, total: 7 })).toBe('**5 of 7** are in the right place. Green ones are right; tap Reset and try again.');
     expect(algoRace({ n: 36, i1: 36, c1: 9, i2: 6, c2: 9, done1: true, done2: true })).toBe('Both found **9** factors. Rounds: 36 vs 6.');
+  });
+});
+
+describe('Class 3 templates', () => {
+  it('powerLadder(2, 64): climbs 2, 4 … 64 and ends with log₂(64) = 6', () => {
+    const t = powerLadder(2, 64);
+    expect(t).toHaveLength(6);
+    expect(t[0]).toBe('2^1 = **2**. Still less than 64, keep multiplying by 2.');
+    expect(t.at(-1)).toBe('2^6 = 64 exactly. So log₂(64) = **6**: we raise 2 to 6 to get 64.');
+  });
+  it('powerLadder(2, 10): stops between 8 and 16, ≈ 3', () => {
+    expect(powerLadder(2, 10).at(-1)).toBe('2^3 = 8 < 10 < 16 = 2^4. So log₂(10) is 3.something, **≈ 3**.');
+  });
+  it('pairSum(100) ends with S = 100 × 101 / 2 = 5050', () => {
+    const t = pairSum(100);
+    expect(t).toHaveLength(8);
+    expect(t[2]).toBe('Add the first column: 1 + 100 = **101**.');
+    expect(t[6]).toBe('There are 100 columns, each worth 101. Adding both rows: **2S = 100 × 101**.');
+    expect(t.at(-1)).toBe('Divide by 2: **S = 100 × 101 / 2 = 5050**.');
+  });
+  it('pairSum("N") ends with S = N(N + 1) / 2', () => {
+    expect(pairSum('N').at(-1)).toBe('Divide by 2: **S = N(N + 1) / 2**.');
+    expect(pairSum('N')[3]).toBe('Second column: 2 + (N − 1) = **N + 1** again.');
   });
 });
 

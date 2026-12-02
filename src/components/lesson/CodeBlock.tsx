@@ -18,7 +18,8 @@ export function CodeBlock({ code, highlightLine }: CodeBlockProps) {
         <span>{code.language}</span>
         {code.source && <span className="code-block__source">{code.source}</span>}
       </figcaption>
-      <pre>
+      {/* Focusable: a long line can scroll sideways, and keyboard users must be able to scroll it. */}
+      <pre tabIndex={0} aria-label={`Code (${code.language})`}>
         <code>
           {lines.map((tokens, i) => {
             const active = highlightLine === i + 1;

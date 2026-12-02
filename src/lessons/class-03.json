@@ -1,0 +1,1532 @@
+{
+  "schemaVersion": 1,
+  "id": "class-03",
+  "classNumber": 3,
+  "title": "Time Complexity 1: Comparing Algorithms & Counting Iterations",
+  "source": {
+    "file": "Class 3 _ TC 1  Copy 2 2.pdf",
+    "pages": 14,
+    "language": "cpp"
+  },
+  "conventions": {
+    "notes": "Mentor's text, lightly cleaned (spelling); meaning and order unchanged. Code is written as valid C++ ('#' comments as '//').",
+    "extra": "Added explanation, NOT in the notes. Always shown with the Extra label.",
+    "blanks": "Pages 9-13 are exercises left blank in the notes; the answers in this file are Extra. Page 14 is blank."
+  },
+  "sections": [
+    {
+      "id": "agenda",
+      "title": "Today's Content",
+      "steps": [
+        {
+          "id": "agenda-1",
+          "title": "Today's content",
+          "intro": "The three things this class covers.",
+          "tag": "INTRO",
+          "source": {
+            "page": 1
+          },
+          "notes": [
+            "1. How to compare 2 algorithms",
+            "2. Calculate iterations",
+            "3. Comparing 2 Algo"
+          ],
+          "diagram": {
+            "type": "agenda",
+            "items": [
+              "How to compare 2 algorithms",
+              "Calculate iterations",
+              "Comparing 2 Algo"
+            ],
+            "active": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "How to compare 2 algorithms",
+      "steps": [
+        {
+          "id": "cmp-1",
+          "title": "The question: which sort is faster?",
+          "intro": "We want to compare two algorithms that do the same job: sorting.",
+          "tag": "PROBLEM",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "How to compare two Algorithms",
+            "Q: Given N = 10^4 elements, sort them in increasing order.",
+            "ar[5] = {3 2 6 8 1} → {1 2 3 6 8}"
+          ],
+          "extra": [
+            "Sorting means putting the elements in order, smallest first. The small example shows what the output must look like; the real input has 10^4 = 10,000 elements.",
+            "Two people wrote two different sorting algorithms. How do we decide which one is better?"
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "Input: ar[5] = {3, 2, 6, 8, 1}",
+                "say": "Here is a small input: 5 numbers in no particular order."
+              },
+              {
+                "text": "Output: {1, 2, 3, 6, 8}",
+                "highlight": "green",
+                "say": "After sorting, the same numbers are in increasing order. The real question has N = 10^4 numbers."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800
+            }
+          }
+        },
+        {
+          "id": "cmp-2",
+          "title": "Timing them: SwSort vs MuSort",
+          "intro": "We time both algorithms, but the times keep changing when the setup changes.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 2
+          },
+          "reviewFlag": "'Volcano' and 'Himalaya' are read as places where the computer runs (hot vs cold). Mentor to confirm the meaning and the algorithm names SwSort / MuSort.",
+          "notes": [
+            "Compare: Algo1: SwSort, Algo2: MuSort",
+            "Algo1: 15 sec {Windows XP} → upgrading to Mac M5 → 7 sec {C++} → 7 sec {Volcano} → Himalaya → 5 sec",
+            "Algo2: 10 sec {Mac M5} → 10 sec {python} → upgrading to C++ → 5 sec {C++} → Himalaya → 5 sec"
+          ],
+          "extra": [
+            "At the start, MuSort looks faster (10 sec vs 15 sec). But SwSort was on an old Windows XP machine. Change the machine, the language or even the place, and the times change.",
+            "In the end both take 5 sec. The times told us more about the setup than about the algorithms."
+          ],
+          "diagram": {
+            "type": "env-compare",
+            "columns": [
+              {
+                "name": "Algo1: SwSort"
+              },
+              {
+                "name": "Algo2: MuSort"
+              }
+            ],
+            "rows": [
+              {
+                "cells": [
+                  {
+                    "time": "15 sec",
+                    "env": "{Windows XP}"
+                  },
+                  {
+                    "time": "10 sec",
+                    "env": "{Mac M5}"
+                  }
+                ],
+                "say": "First try: SwSort takes 15 sec on Windows XP, MuSort takes 10 sec on a Mac M5. MuSort looks **faster**."
+              },
+              {
+                "cells": [
+                  {
+                    "time": "7 sec",
+                    "env": "{C++}",
+                    "change": "upgrading to Mac M5"
+                  },
+                  {
+                    "time": "10 sec",
+                    "env": "{python}"
+                  }
+                ],
+                "say": "Move SwSort to a Mac M5 too: it drops to **7 sec**, now faster than MuSort (10 sec, written in Python)."
+              },
+              {
+                "cells": [
+                  {
+                    "time": "7 sec",
+                    "env": "{Volcano}"
+                  },
+                  {
+                    "time": "5 sec",
+                    "env": "{C++}",
+                    "change": "upgrading to C++"
+                  }
+                ],
+                "say": "Rewrite MuSort in C++: it drops to **5 sec** and is faster again. SwSort is now running near a volcano: still 7 sec."
+              },
+              {
+                "cells": [
+                  {
+                    "time": "5 sec",
+                    "change": "Himalaya"
+                  },
+                  {
+                    "time": "5 sec",
+                    "change": "Himalaya"
+                  }
+                ],
+                "say": "Run both in the cold Himalayas: **both 5 sec**. Each change of setup changed the winner."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2400,
+              "intro": "Watch the times change every time the setup changes."
+            }
+          }
+        },
+        {
+          "id": "cmp-3",
+          "title": "Why execution time is a bad measure",
+          "intro": "Seconds depend on many things that have nothing to do with the algorithm.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "Issues with Execution Time: It is affected by a lot of external factors like software, hardware, language, environment."
+          ],
+          "extra": [
+            "Software: the operating system (Windows XP vs macOS). Hardware: the machine (old PC vs Mac M5). Language: Python vs C++. Environment: even heat and cold.",
+            "So \"15 sec vs 10 sec\" does not tell us which algorithm is better."
+          ],
+          "diagram": {
+            "type": "agenda",
+            "items": [
+              "Software",
+              "Hardware",
+              "Language",
+              "Environment"
+            ]
+          }
+        },
+        {
+          "id": "cmp-4",
+          "title": "Compare iterations instead",
+          "intro": "Counting loop iterations gives the same answer on every machine.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "void fun(int N): s = s + i for i = 1 to N, then print(s)",
+            "# i = [1..N]: N iterations",
+            "# Con: We compare iterations of algo? Iterations don't get affected by external factors."
+          ],
+          "extra": [
+            "On any computer, in any language, this loop runs exactly N times. That number belongs to the algorithm itself, so it is a fair way to compare two algorithms."
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    int s=0;\n    for(int i=1; i<=N; i++){ // i = [1..N] N iterations\n        s=s+i;\n    }\n    print(s);\n}",
+            "source": "Class 3, page 2"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 5,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": "N",
+                "update": "++",
+                "label": "s = s + i"
+              }
+            ],
+            "codeSync": {
+              "i": {
+                "check": 3,
+                "update": 3,
+                "body": 4
+              },
+              "end": 6
+            },
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1800,
+              "intro": "Let N = 5. Press ▶| and count the iterations: the count does not depend on the computer."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "maths",
+      "title": "Basic maths: logs, ranges, sums",
+      "steps": [
+        {
+          "id": "log-1",
+          "title": "What is a logarithm?",
+          "intro": "The basic idea of log, which we need for counting iterations.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "# Basics of Logarithm",
+            "log: logarithm is the inverse of exponential function",
+            "log_b(a): To what value we need to raise b to get a."
+          ],
+          "extra": [
+            "Exponential asks: 2 raised to 3 is what? (8). Logarithm asks the opposite: 2 raised to what gives 8? (3). So log₂(8) = 3."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "2^3 = ?  →  8",
+                "say": "Exponent question: multiply 2 by itself 3 times. 2 × 2 × 2 = 8."
+              },
+              {
+                "text": "2^? = 8  →  3",
+                "say": "Log question, the other way round: how many times do we multiply 2 to reach 8? 3 times."
+              },
+              {
+                "text": "log₂(8) = 3",
+                "highlight": "green",
+                "say": "We write that as log₂(8) = 3: \"the power of 2 that gives 8 is 3\"."
+              }
+            ],
+            "filledByExtra": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        },
+        {
+          "id": "log-2",
+          "title": "Log basics: exact powers",
+          "intro": "Reading log examples by climbing powers of the base.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "log Basics:",
+            "log_b(a) = c  # b^c = a",
+            "log₂(64) = 6  # 2^6 = 64",
+            "log₅(25) = 2  # 5^2 = 25",
+            "log₃(27) = 3  # 3^3 = 27",
+            "log₂(32) = 5  # 2^5 = 32"
+          ],
+          "extra": [
+            "To find log₂(64), keep multiplying by 2 until you reach 64, and count the steps: 2, 4, 8, 16, 32, 64 → 6 steps."
+          ],
+          "diagram": {
+            "type": "power-ladder",
+            "base": 2,
+            "target": 64,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800,
+              "intro": "Climb the powers of 2 until we reach 64."
+            }
+          }
+        },
+        {
+          "id": "log-3",
+          "title": "Log of a number that is not an exact power",
+          "intro": "When the number falls between two powers, the log is between two whole numbers.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "log₂(10): 2^3 = 8, 2^4 = 16 → 2^(3.something) = 10 ≈ 3",
+            "log₂(40): 2^5 = 32, 2^6 = 64 → 2^(5.something) = 40 ≈ 5"
+          ],
+          "extra": [
+            "10 is between 8 (2^3) and 16 (2^4), so log₂(10) is 3 point something. For counting iterations, \"about 3\" is what we need."
+          ],
+          "diagram": {
+            "type": "power-ladder",
+            "base": 2,
+            "target": 10,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800,
+              "intro": "Climb the powers of 2 and see where 10 falls."
+            }
+          }
+        },
+        {
+          "id": "log-4",
+          "title": "Formula 1: logₐ(a^N) = N",
+          "intro": "The first log formula: a log undoes a power of the same base.",
+          "tag": "FORMULA",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "Few Formula:",
+            "1. logₐ(a^N) = N",
+            "log₅(5^3) = 3",
+            "log₂(2^10) = 10",
+            "log₇(7^3) = 3"
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "logₐ(a^N) = N",
+                "highlight": "green",
+                "say": "logₐ asks: \"a to what power?\" If the number is already a^N, the answer is simply N."
+              },
+              {
+                "text": "log₅(5^3) = 3",
+                "say": "5 to what power gives 5^3? To the power **3**."
+              },
+              {
+                "text": "log₂(2^10) = 10",
+                "say": "2 to what power gives 2^10? **10**."
+              },
+              {
+                "text": "log₇(7^3) = 3",
+                "say": "Same idea with base 7: **3**."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800
+            }
+          }
+        },
+        {
+          "id": "log-5",
+          "title": "Formula 2: if N = 2^k, then k = log₂N",
+          "intro": "The formula we will use again and again for loops that double or halve.",
+          "tag": "FORMULA",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "2. N = 2^k",
+            "# Apply log₂() on both sides",
+            "log₂(N) = log₂(2^k)",
+            "log₂(N) = k",
+            "# N = 2^k, k = log₂(N)"
+          ],
+          "extra": [
+            "Remember this one: whenever we find N = 2^k, the number of steps k is log₂N."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "N = 2^k",
+                "say": "We know N is 2 multiplied by itself k times, and we want to find k."
+              },
+              {
+                "text": "log₂(N) = log₂(2^k)",
+                "say": "Do the same thing to both sides: take log₂ of each side."
+              },
+              {
+                "text": "log₂(N) = k",
+                "say": "By Formula 1, log₂(2^k) is just k."
+              },
+              {
+                "text": "k = log₂N",
+                "highlight": "green",
+                "say": "So **k = log₂N**. Example: N = 16 = 2^4 gives k = 4."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800
+            }
+          }
+        },
+        {
+          "id": "range-1",
+          "title": "How many numbers in [a..b]?",
+          "intro": "Counting the numbers between a and b, with both ends included.",
+          "tag": "FORMULA",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "Few basic maths:",
+            "# No. of elements from [a..b], both included = b − a + 1",
+            "Ex: [3 7] = 7 − 3 + 1 = 5  {3 4 5 6 7}",
+            "[6 10] = 10 − 6 + 1 = 5  {6 7 8 9 10}",
+            "# Note: [ corner included, ( corner excluded"
+          ],
+          "extra": [
+            "Why the +1? 7 − 3 = 4 counts the gaps between 3 and 7. The numbers themselves are one more than the gaps."
+          ],
+          "diagram": {
+            "type": "number-line",
+            "items": [
+              {
+                "label": "2"
+              },
+              {
+                "label": "3"
+              },
+              {
+                "label": "4"
+              },
+              {
+                "label": "5"
+              },
+              {
+                "label": "6"
+              },
+              {
+                "label": "7"
+              },
+              {
+                "label": "8"
+              }
+            ],
+            "highlightRange": [
+              1,
+              5
+            ],
+            "bracket": {
+              "from": 1,
+              "to": 5,
+              "left": "[",
+              "right": "]"
+            },
+            "script": [
+              {
+                "show": [
+                  "item:0",
+                  "item:1",
+                  "item:2",
+                  "item:3",
+                  "item:4",
+                  "item:5",
+                  "item:6"
+                ],
+                "say": "The numbers from 2 to 8 on a line."
+              },
+              {
+                "show": [
+                  "bracket",
+                  "band"
+                ],
+                "say": "[3 7]: square brackets mean **both 3 and 7 are included**."
+              },
+              {
+                "show": [],
+                "say": "Count them: 3, 4, 5, 6, 7 → 5 numbers. The formula agrees: 7 − 3 + 1 = **5**."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        },
+        {
+          "id": "range-2",
+          "title": "How many numbers in [a..b)?",
+          "intro": "Same count when the right end is excluded.",
+          "tag": "FORMULA",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "# No. of elements from [a..b) = b − a"
+          ],
+          "extra": [
+            "Example (not in the notes): [3..7) = {3, 4, 5, 6} → 7 − 3 = 4. The round bracket leaves 7 out, so there is no +1."
+          ],
+          "diagram": {
+            "type": "number-line",
+            "items": [
+              {
+                "label": "2"
+              },
+              {
+                "label": "3"
+              },
+              {
+                "label": "4"
+              },
+              {
+                "label": "5"
+              },
+              {
+                "label": "6"
+              },
+              {
+                "label": "7"
+              },
+              {
+                "label": "8"
+              }
+            ],
+            "highlightRange": [
+              1,
+              4
+            ],
+            "bracket": {
+              "from": 1,
+              "to": 5,
+              "left": "[",
+              "right": ")"
+            },
+            "filledByExtra": true,
+            "script": [
+              {
+                "show": [
+                  "item:0",
+                  "item:1",
+                  "item:2",
+                  "item:3",
+                  "item:4",
+                  "item:5",
+                  "item:6",
+                  "bracket",
+                  "band"
+                ],
+                "say": "[3..7): the square bracket includes 3, the round bracket **leaves 7 out**."
+              },
+              {
+                "show": [],
+                "say": "Count: 3, 4, 5, 6 → 4 numbers. The formula: 7 − 3 = **4**, no +1."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        },
+        {
+          "id": "sum-1",
+          "title": "Sum of 1 to 100",
+          "intro": "A quick trick to add 1 + 2 + … + 100 without adding one by one.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "# Sum of 1 to 100:",
+            "S100 = 1 + 2 + 3 + … + 98 + 99 + 100",
+            "S100 = 100 + 99 + 98 + … + 3 + 2 + 1",
+            "2·S100 = 101 101 101 … 101 101 101",
+            "2·S100 = 100 × 101",
+            "S100 = (100 × 101) / 2 = 50 × 101 = 5050"
+          ],
+          "diagram": {
+            "type": "pair-sum",
+            "n": 100,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        },
+        {
+          "id": "sum-2",
+          "title": "Sum of the first N natural numbers",
+          "intro": "The same trick for any N gives a formula we will use for nested loops.",
+          "tag": "FORMULA",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "# Sum of 1st N Natural Numbers:",
+            "SN = 1 + 2 + 3 + … + (N−2) + (N−1) + N",
+            "SN = N + (N−1) + (N−2) + … + 3 + 2 + 1",
+            "2·SN = (N+1) (N+1) (N+1) … (N+1) (N+1) (N+1)",
+            "2·SN = (N)(N+1)",
+            "SN = (N)(N+1) / 2"
+          ],
+          "extra": [
+            "Check it with N = 100: 100 × 101 / 2 = 5050, the same as the last step."
+          ],
+          "diagram": {
+            "type": "pair-sum",
+            "n": "N",
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "iterations",
+      "title": "Calculating iterations",
+      "steps": [
+        {
+          "id": "it-1",
+          "title": "Iterations: i from 1 to 100",
+          "intro": "Counting iterations using [a..b] = b − a + 1.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "# Calculating Iterations:",
+            "for(int i=1; i<=100; i++)",
+            "# i = [1 100]: b − a + 1 = 100 − 1 + 1 = 100"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    int s=1;\n    for(int i=1; i<=100; i++){\n        s=s+i;\n    }\n    print(s);\n}",
+            "source": "Class 3, page 5"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 100,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": 100,
+                "update": "++"
+              }
+            ],
+            "compress": 12,
+            "codeSync": {
+              "i": {
+                "check": 3,
+                "update": 3,
+                "body": 4
+              },
+              "end": 6
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800,
+              "intro": "i takes every value from 1 to 100. Watch the counter."
+            }
+          }
+        },
+        {
+          "id": "it-2",
+          "title": "Iterations: i from 3 to 50",
+          "intro": "Same method when the loop does not start at 1.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "for(int i=3; i<=50; i++)",
+            "# i = [3 50]: 50 − 3 + 1 = 48"
+          ],
+          "extra": [
+            "A common mistake is to say 50. The loop starts at 3, so 1 and 2 are never used."
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    int s=1;\n    for(int i=3; i<=50; i++){\n        s=s+i;\n    }\n    print(s);\n}",
+            "source": "Class 3, page 5"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 50,
+            "loops": [
+              {
+                "var": "i",
+                "start": 3,
+                "cond": "<=",
+                "bound": 50,
+                "update": "++"
+              }
+            ],
+            "compress": 12,
+            "codeSync": {
+              "i": {
+                "check": 3,
+                "update": 3,
+                "body": 4
+              },
+              "end": 6
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800
+            }
+          }
+        },
+        {
+          "id": "it-3",
+          "title": "Iterations: i from 1 to N",
+          "intro": "The same count with N instead of a number.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "for(int i=1; i<=N; i++)",
+            "# i = [1 N]: N − 1 + 1 = N."
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    int s=1;\n    for(int i=1; i<=N; i++){\n        s=s+i;\n    }\n    print(s);\n}",
+            "source": "Class 3, page 5"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 6,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": "N",
+                "update": "++"
+              }
+            ],
+            "codeSync": {
+              "i": {
+                "check": 3,
+                "update": 3,
+                "body": 4
+              },
+              "end": 6
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800,
+              "intro": "Let N = 6. The loop runs once for each i from 1 to 6."
+            }
+          }
+        },
+        {
+          "id": "it-4",
+          "title": "Iterations: i from 0 while i < N",
+          "intro": "Starting at 0 and stopping before N still gives N iterations.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 6
+          },
+          "notes": [
+            "for(int i=0; i<N; i++)",
+            "# i = [0 N−1]: N − 1 − 0 + 1 = N."
+          ],
+          "extra": [
+            "i < N means N itself is not used, so the last value is N − 1. From 0 to N − 1 there are still N numbers."
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    int s=1;\n    for(int i=0; i<N; i++){\n        s=s+i;\n    }\n    print(s);\n}",
+            "source": "Class 3, page 6"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 6,
+            "loops": [
+              {
+                "var": "i",
+                "start": 0,
+                "cond": "<",
+                "bound": "N",
+                "update": "++"
+              }
+            ],
+            "codeSync": {
+              "i": {
+                "check": 3,
+                "update": 3,
+                "body": 4
+              },
+              "end": 6
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800,
+              "intro": "Let N = 6: i goes 0, 1, 2, 3, 4, 5."
+            }
+          }
+        },
+        {
+          "id": "it-5",
+          "title": "Two loops one after another: N + M",
+          "intro": "When loops come one after the other, their iterations add up.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 6
+          },
+          "notes": [
+            "for(int i=1; i<=N; i++)  # i = [1..N] = N iter",
+            "for(int i=1; i<=M; i++)  # i = [1..M] = M iter",
+            "N + M iterations."
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N, int M){\n    int s=1;\n    for(int i=1; i<=N; i++){\n        print(\"Hello\");\n    }\n    for(int i=1; i<=M; i++){\n        print(\"Hello\");\n    }\n    print(\"Ty\");\n}",
+            "source": "Class 3, page 6"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 4,
+            "m": 3,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": "N",
+                "update": "++",
+                "label": "print(\"Hello\")"
+              },
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": "M",
+                "update": "++",
+                "label": "print(\"Hello\")"
+              }
+            ],
+            "summary": {
+              "total": "N + M iterations"
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800,
+              "intro": "Let N = 4 and M = 3. The first loop finishes completely before the second starts."
+            }
+          }
+        },
+        {
+          "id": "it-6",
+          "title": "Halving: while(i > 1) i = i/2",
+          "intro": "A loop that halves i each time runs only about log₂N times.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 7
+          },
+          "notes": [
+            "# N is the integer",
+            "Q6: int i = N; while(i > 1){ i = i/2; }",
+            "i = N > 1 → after 1 (i = i/2): i = N/2 > 1 → after 2: i = N/4 = N/2² > 1 → after 3: i = N/8 = N/2³",
+            "# obs2: After x iterations i = N/2^x",
+            "# obs1: When code stops, i = 1."
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    int i=N;\n    while(i>1){\n        i=i/2;\n    }\n}",
+            "source": "Class 3, page 7"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 16,
+            "loops": [
+              {
+                "var": "i",
+                "start": "N",
+                "cond": ">",
+                "bound": 1,
+                "update": "/2",
+                "kind": "while"
+              }
+            ],
+            "codeSync": {
+              "i": {
+                "check": 3,
+                "update": 4
+              }
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800,
+              "intro": "Let N = 16. Watch the bar halve each time."
+            }
+          }
+        },
+        {
+          "id": "it-7",
+          "title": "Halving: solving for k",
+          "intro": "Using the two observations to find the number of iterations.",
+          "tag": "DERIVATION",
+          "source": {
+            "page": 7
+          },
+          "notes": [
+            "# Assume after k iterations code stops:",
+            "i = 1 & i = N/2^k  (a = b & a = c)",
+            "1 = N/2^k",
+            "N = 2^k",
+            "k = log₂N"
+          ],
+          "extra": [
+            "Check with N = 16: log₂16 = 4, and the animation in the last step stopped after 4 iterations."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "When the code stops: i = 1",
+                "say": "Observation 1: the loop ends exactly when i reaches 1."
+              },
+              {
+                "text": "After k iterations: i = N/2^k",
+                "say": "Observation 2: after k halvings, i is N divided by 2, k times."
+              },
+              {
+                "text": "1 = N/2^k",
+                "say": "Both describe the same i at the moment the loop stops, so they are equal."
+              },
+              {
+                "text": "N = 2^k",
+                "say": "Multiply both sides by 2^k."
+              },
+              {
+                "text": "k = log₂N",
+                "highlight": "green",
+                "say": "By Formula 2: **k = log₂N** iterations."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800
+            }
+          }
+        },
+        {
+          "id": "it-8",
+          "title": "Infinite loop: i = 0 and i = i*2",
+          "intro": "A loop whose variable never changes never ends.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 7
+          },
+          "reviewFlag": "The bottom of page 7 has four rows of numbers (# 73 43 104 84 …). They look like student or roll numbers, not lesson content, so they are left out of the app. Mentor to confirm.",
+          "notes": [
+            "# N is the integer",
+            "for(int i=0; i<N; i=i*2){ print(i); }  # ∞ loop",
+            "# i = 0 < N → i = i*2 → i = 0 < N → i = i*2 → i = 0 < N → …"
+          ],
+          "extra": [
+            "0 × 2 = 0. i stays 0 forever, so 0 < N stays true forever. The fix is to start at i = 1."
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=0; i<N; i=i*2){\n        print(i);\n    }\n}",
+            "source": "Class 3, page 7"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 10,
+            "loops": [
+              {
+                "var": "i",
+                "start": 0,
+                "cond": "<",
+                "bound": "N",
+                "update": "*2",
+                "label": "print(i)"
+              }
+            ],
+            "codeSync": {
+              "i": {
+                "check": 2,
+                "update": 2,
+                "body": 3
+              }
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800,
+              "intro": "Let N = 10. Watch what i = i * 2 does when i is 0."
+            }
+          }
+        },
+        {
+          "id": "it-9",
+          "title": "Doubling: i = i*2 while i < N",
+          "intro": "A loop that doubles i also runs about log₂N times.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 8
+          },
+          "notes": [
+            "# N is the integer",
+            "for(int i=1; i<N; i=i*2){ print(i); }",
+            "# i = 1 < N → after 1 (i = i*2): i = 2¹ < N → after 2: i = 2² < N → after 3: i = 2³",
+            "# obs2: After x iterations i = 2^x"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<N; i=i*2){\n        print(i);\n    }\n}",
+            "source": "Class 3, page 8"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 10,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<",
+                "bound": "N",
+                "update": "*2",
+                "label": "print(i)"
+              }
+            ],
+            "codeSync": {
+              "i": {
+                "check": 2,
+                "update": 2,
+                "body": 3
+              }
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800,
+              "intro": "Let N = 10. Watch the bar double each time."
+            }
+          }
+        },
+        {
+          "id": "it-10",
+          "title": "Doubling: solving for k (two cases)",
+          "intro": "The loop can stop with i exactly N or with i past N; both give about log₂N.",
+          "tag": "DERIVATION",
+          "source": {
+            "page": 8
+          },
+          "notes": [
+            "# obs1: Code stops if i == N or i > N (Todo)",
+            "Case i == N: assume after k iterations code stops: i = N & i = 2^k → N = 2^k → k = log₂N",
+            "Case i > N: i > N & i = 2^k → 2^k > N  # log on both sides → log₂(2^k) > log₂N → k > log₂N → k = log₂N + 1",
+            "# N = 10: log₂10 + 1 ≈ 3 + 1 = 4",
+            "# Approx k = log₂N"
+          ],
+          "extra": [
+            "N = 10 is not a power of 2, so i jumps past it: 1, 2, 4, 8, then 16 > 10. That is the i > N case: 4 iterations, matching the last step.",
+            "If N were 8, the loop would stop exactly at i = 8: 1, 2, 4 → 3 iterations = log₂8 (the i == N case)."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "Case i == N:  N = 2^k  →  k = log₂N",
+                "say": "If i lands exactly on N, then N = 2^k, and by Formula 2 **k = log₂N**."
+              },
+              {
+                "text": "Case i > N:  2^k > N",
+                "say": "If i jumps past N, we only know 2^k is bigger than N."
+              },
+              {
+                "text": "log₂(2^k) > log₂N  →  k > log₂N",
+                "say": "Take log₂ of both sides: k is more than log₂N."
+              },
+              {
+                "text": "k = log₂N + 1",
+                "highlight": "orange",
+                "say": "k is a whole number just above log₂N, so k = log₂N + 1 (log₂N rounded down, plus 1)."
+              },
+              {
+                "text": "N = 10: log₂10 + 1 ≈ 3 + 1 = 4",
+                "say": "With N = 10: log₂10 is about 3, so **4** iterations, as we saw."
+              },
+              {
+                "text": "Approx k = log₂N",
+                "highlight": "green",
+                "say": "Either way, the number of iterations is **about log₂N**."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nested",
+      "title": "Nested loops",
+      "steps": [
+        {
+          "id": "nest-1",
+          "title": "Nested: i up to 4, j up to i",
+          "intro": "A loop inside a loop: the inner loop runs again for every value of i.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 9
+          },
+          "reviewFlag": "Pages 9-13 leave the i-table and \"Outer loop / Inner loop / Total\" blank (to be filled in class). The app fills them as Extra, counting Total = outer iterations + inner iterations (= number of prints). Mentor to confirm this is how they want Total counted.",
+          "notes": [
+            "# Nested loops:",
+            "for(int i=1; i<=4; i++){ print(\"Hello\");",
+            "    for(int j=1; j<=i; j++){ print(\"Hello2\"); } }",
+            "i | (table left blank in the notes)",
+            "# Outer loop:",
+            "# Inner loop:",
+            "# Total:"
+          ],
+          "extra": [
+            "Outer loop: 4 iterations. Inner loop: 1 + 2 + 3 + 4 = 10 iterations in total, because for each i, j runs i times. Total: 4 + 10 = 14 (4 \"Hello\" and 10 \"Hello2\")."
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=4; i++){\n        print(\"Hello\");\n        for(int j=1; j<=i; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 3, page 9"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 4,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": 4,
+                "update": "++",
+                "label": "print(\"Hello\")",
+                "body": {
+                  "var": "j",
+                  "start": 1,
+                  "cond": "<=",
+                  "bound": "i",
+                  "update": "++",
+                  "label": "print(\"Hello2\")"
+                }
+              }
+            ],
+            "codeSync": {
+              "i": {
+                "check": 2,
+                "update": 2,
+                "body": 3
+              },
+              "j": {
+                "check": 4,
+                "update": 4,
+                "body": 5
+              }
+            },
+            "summary": {
+              "outer": "4",
+              "inner": "1 + 2 + 3 + 4 = 10",
+              "total": "4 + 10 = 14"
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000,
+              "intro": "Each row of the table is one value of i. Watch how many times j runs in that row."
+            }
+          }
+        },
+        {
+          "id": "nest-2",
+          "title": "Nested: i up to 10, j up to N",
+          "intro": "The inner loop runs N times, and that happens 10 times.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 10
+          },
+          "notes": [
+            "# Nested loops:",
+            "for(int i=1; i<=10; i++){ print(\"Hello\");",
+            "    for(int j=1; j<=N; j++){ print(\"Hello2\"); } }",
+            "i | (table left blank in the notes)",
+            "# Outer loop:",
+            "# Inner loop:",
+            "# Total:"
+          ],
+          "extra": [
+            "Outer loop: 10. Inner loop: N each time, 10 times → 10N. Total: 10 + 10N. (With N = 3: 10 + 30 = 40.)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=10; i++){\n        print(\"Hello\");\n        for(int j=1; j<=N; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 3, page 10"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 3,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": 10,
+                "update": "++",
+                "label": "print(\"Hello\")",
+                "body": {
+                  "var": "j",
+                  "start": 1,
+                  "cond": "<=",
+                  "bound": "N",
+                  "update": "++",
+                  "label": "print(\"Hello2\")"
+                }
+              }
+            ],
+            "codeSync": {
+              "i": {
+                "check": 2,
+                "update": 2,
+                "body": 3
+              },
+              "j": {
+                "check": 4,
+                "update": 4,
+                "body": 5
+              }
+            },
+            "summary": {
+              "outer": "10",
+              "inner": "10 × N = 10N",
+              "total": "10 + 10N"
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800,
+              "intro": "Let N = 3. Every row has the same 3 inner iterations."
+            }
+          }
+        },
+        {
+          "id": "nest-3",
+          "title": "Nested: i up to N, j up to N",
+          "intro": "N rows, each with N inner iterations: N × N.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 11
+          },
+          "notes": [
+            "# Nested loops:",
+            "for(int i=1; i<=N; i++){ print(\"Hello\");",
+            "    for(int j=1; j<=N; j++){ print(\"Hello2\"); } }",
+            "i | (table left blank in the notes)",
+            "# Outer loop:",
+            "# Inner loop:",
+            "# Total:"
+          ],
+          "extra": [
+            "Outer loop: N. Inner loop: N each time, N times → N². Total: N + N². (With N = 3: 3 + 9 = 12.)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        print(\"Hello\");\n        for(int j=1; j<=N; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 3, page 11"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 3,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": "N",
+                "update": "++",
+                "label": "print(\"Hello\")",
+                "body": {
+                  "var": "j",
+                  "start": 1,
+                  "cond": "<=",
+                  "bound": "N",
+                  "update": "++",
+                  "label": "print(\"Hello2\")"
+                }
+              }
+            ],
+            "codeSync": {
+              "i": {
+                "check": 2,
+                "update": 2,
+                "body": 3
+              },
+              "j": {
+                "check": 4,
+                "update": 4,
+                "body": 5
+              }
+            },
+            "summary": {
+              "outer": "N",
+              "inner": "N × N = N²",
+              "total": "N + N²"
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800,
+              "intro": "Let N = 3. The table becomes a square: 3 rows of 3."
+            }
+          }
+        },
+        {
+          "id": "nest-4",
+          "title": "Nested: i up to N, j up to i",
+          "intro": "The inner loop grows by one each row, so we need the sum 1 + 2 + … + N.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 12
+          },
+          "notes": [
+            "# Nested loops:",
+            "for(int i=1; i<=N; i++){ print(\"Hello\");",
+            "    for(int j=1; j<=i; j++){ print(\"Hello2\"); } }",
+            "i | (table left blank in the notes)",
+            "# Outer loop:",
+            "# Inner loop:",
+            "# Total:"
+          ],
+          "extra": [
+            "Outer loop: N. Inner loop: 1 + 2 + … + N = N(N + 1)/2 (the sum formula from page 4). Total: N + N(N + 1)/2. (With N = 4: 4 + 10 = 14.)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        print(\"Hello\");\n        for(int j=1; j<=i; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 3, page 12"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 4,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": "N",
+                "update": "++",
+                "label": "print(\"Hello\")",
+                "body": {
+                  "var": "j",
+                  "start": 1,
+                  "cond": "<=",
+                  "bound": "i",
+                  "update": "++",
+                  "label": "print(\"Hello2\")"
+                }
+              }
+            ],
+            "codeSync": {
+              "i": {
+                "check": 2,
+                "update": 2,
+                "body": 3
+              },
+              "j": {
+                "check": 4,
+                "update": 4,
+                "body": 5
+              }
+            },
+            "summary": {
+              "outer": "N",
+              "inner": "1 + 2 + … + N = N(N + 1)/2",
+              "total": "N + N(N + 1)/2"
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000,
+              "intro": "Let N = 4. The table becomes a triangle: 1, 2, 3, 4."
+            }
+          }
+        },
+        {
+          "id": "nest-5",
+          "title": "Nested: the inner variable is never reset",
+          "intro": "A tricky one: l is created outside the loops, so the inner loop only runs in the first round.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 13
+          },
+          "notes": [
+            "# Nested loops:",
+            "int l = 1; for(int i=1; i<=N; i++){ print(\"Hello1\");",
+            "    while(l<=10){ print(\"Yellow\"); l++; } }",
+            "i | (table left blank in the notes)",
+            "# Outer loop:",
+            "# Inner loop:",
+            "# Total:"
+          ],
+          "extra": [
+            "l starts at 1 once, before the outer loop. In the first round the while loop runs until l = 11. After that l stays 11, so l <= 10 is false in every later round.",
+            "Outer loop: N. Inner loop: 10 in total (all in the first round). Total: N + 10. It is not 10N!"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    int l=1;\n    for(int i=1; i<=N; i++){\n        print(\"Hello1\");\n        while(l<=10){\n            print(\"Yellow\");\n            l++;\n        }\n    }\n}",
+            "source": "Class 3, page 13"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 3,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": "N",
+                "update": "++",
+                "label": "print(\"Hello1\")",
+                "body": {
+                  "var": "l",
+                  "start": 1,
+                  "cond": "<=",
+                  "bound": 10,
+                  "update": "++",
+                  "kind": "while",
+                  "declaredOutside": true,
+                  "label": "print(\"Yellow\")"
+                }
+              }
+            ],
+            "codeSync": {
+              "i": {
+                "check": 3,
+                "update": 3,
+                "body": 4
+              },
+              "l": {
+                "check": 5,
+                "update": 7,
+                "body": 6
+              }
+            },
+            "summary": {
+              "outer": "N",
+              "inner": "10 (only in the first round)",
+              "total": "N + 10"
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000,
+              "intro": "Let N = 3. Watch the value of l between the rows."
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "label": "Extra",
+    "note": "Not in the notes. Added for practice; mentor may edit or remove.",
+    "questions": [
+      {
+        "level": "easy",
+        "q": "How many iterations: for(int i=5; i<=20; i++)?",
+        "answer": "[5 20] → 20 − 5 + 1 = 16"
+      },
+      {
+        "level": "easy",
+        "q": "What is log₂(128)? And log₃(81)?",
+        "answer": "7 (2^7 = 128) and 4 (3^4 = 81)"
+      },
+      {
+        "level": "medium",
+        "q": "How many iterations: int i = N; while(i > 0) i = i/2; with N = 20?",
+        "answer": "20 → 10 → 5 → 2 → 1 → 0: the body runs 5 times (i = 20, 10, 5, 2, 1). That is log₂20 + 1 ≈ 4 + 1 = 5."
+      },
+      {
+        "level": "medium",
+        "q": "Sum of 1 to 50?",
+        "answer": "50 × 51 / 2 = 1275"
+      },
+      {
+        "level": "thinking",
+        "q": "for(i=1; i<=N; i++) for(j=1; j<=N; j=j*2): how many inner iterations in total?",
+        "answer": "The inner loop doubles j, so it runs about log₂N + 1 times for each i. N rounds of that: about N log₂N."
+      }
+    ]
+  }
+}

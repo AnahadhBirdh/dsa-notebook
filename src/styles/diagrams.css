@@ -478,3 +478,13 @@ button.poll-card:hover {
   fill: var(--ink-blue);
   font-size: 21px;
 }
+
+/* ----- number-line bracket ----- */
+
+.nl-bracket-glyph {
+  fill: none;
+  stroke: var(--ink-purple);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

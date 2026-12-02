@@ -5,9 +5,10 @@
 // section of the docs. Every object is strict, so an unknown (e.g. misspelled) field is an error.
 
 import { z } from 'zod';
-import type { Diagram, KnownDiagramType, Lesson, SyllabusDataset } from '../types/lesson';
+import type { Diagram, KnownDiagramType, Lesson, Loop, SyllabusDataset } from '../types/lesson';
 import { isConnected } from './graph';
-import { frameCount } from './narration';
+import { MAX_ITERATIONS, simulateLoops } from './loops';
+import { frameCount, ladderPowers } from './narration';
 
 // ---------- helpers ----------
 
@@ -147,9 +148,19 @@ const NumberLineDiagramSchema = z
       .strictObject({ from: index, to: index, label: nonEmptyString })
       .optional(),
     verdict: nonEmptyString.optional(),
+    bracket: z
+      .strictObject({ from: index, to: index, left: z.enum(['[', '(']), right: z.enum([']', ')']) })
+      .optional(),
   })
   .superRefine((d, ctx) => {
     const n = d.items.length;
+    if (d.bracket) {
+      checkIndex(ctx, d.bracket.from, n, ['bracket', 'from'], 'bracket.from');
+      checkIndex(ctx, d.bracket.to, n, ['bracket', 'to'], 'bracket.to');
+      if (d.bracket.from > d.bracket.to) {
+        ctx.addIssue({ code: 'custom', path: ['bracket'], message: 'bracket.from is after bracket.to' });
+      }
+    }
     // script keys refer to things that exist
     d.script?.forEach((entry, e) =>
       entry.show.forEach((key, k) => {
@@ -161,6 +172,7 @@ const NumberLineDiagramSchema = z
           : kind === 'band' ? num === undefined && d.highlightRange !== undefined
           : kind === 'arrow' ? num === undefined && d.arrow !== undefined
           : kind === 'verdict' ? num === undefined && d.verdict !== undefined
+          : kind === 'bracket' ? num === undefined && d.bracket !== undefined
           : false;
         if (!ok) ctx.addIssue({ code: 'custom', path: ['script', e, 'show', k], message: `script key "${key}" does not refer to anything in this number line` });
       }),
@@ -519,6 +531,134 @@ export const SyllabusDatasetSchema = z.strictObject({
     .min(1),
 });
 
+// ---------- Class 3 ----------
+
+const EnvCompareDiagramSchema = z
+  .strictObject({
+    type: z.literal('env-compare'),
+    filledByExtra,
+    animation,
+    narration,
+    columns: z.array(z.strictObject({ name: nonEmptyString })).min(1),
+    rows: z
+      .array(
+        z.strictObject({
+          cells: z.array(
+            z.strictObject({ time: nonEmptyString, env: nonEmptyString.optional(), change: nonEmptyString.optional() }),
+          ),
+          say: nonEmptyString,
+        }),
+      )
+      .min(1),
+  })
+  .superRefine((d, ctx) => {
+    d.rows.forEach((row, r) => {
+      if (row.cells.length !== d.columns.length) {
+        ctx.addIssue({ code: 'custom', path: ['rows', r, 'cells'], message: `row has ${row.cells.length} cells but there are ${d.columns.length} columns` });
+      }
+    });
+  });
+
+const PowerLadderDiagramSchema = z
+  .strictObject({
+    type: z.literal('power-ladder'),
+    filledByExtra,
+    animation,
+    narration,
+    base: z.number().int().min(2),
+    target: z.number().gt(1),
+  })
+  .superRefine((d, ctx) => {
+    const frames = ladderPowers(d.base, d.target).length;
+    if (frames > 40) ctx.addIssue({ code: 'custom', path: ['target'], message: `the ladder would need ${frames} frames (at most 40)` });
+  });
+
+const PairSumDiagramSchema = z
+  .strictObject({
+    type: z.literal('pair-sum'),
+    filledByExtra,
+    animation,
+    narration,
+    // "N", or an integer ≥ 7 so the two ends and the "…" middle do not overlap
+    n: z.union([z.literal('N'), z.number().int().min(7)]),
+    show: z.number().int().min(1).max(3).optional(),
+  });
+
+const loopValue = z.union([z.number().int(), nonEmptyString]);
+
+const LoopSchema: z.ZodType<Loop> = z.lazy(() =>
+  z.strictObject({
+    var: nonEmptyString,
+    kind: z.enum(['for', 'while']).optional(),
+    start: loopValue,
+    cond: z.enum(['<', '<=', '>', '>=']),
+    bound: loopValue,
+    update: z.enum(['++', '*2', '/2']),
+    body: LoopSchema.optional(),
+    declaredOutside: z.boolean().optional(),
+    label: nonEmptyString.optional(),
+  }),
+);
+
+const LoopRunDiagramSchema = z
+  .strictObject({
+    type: z.literal('loop-run'),
+    filledByExtra,
+    animation,
+    narration,
+    n: z.number().int().nonnegative(),
+    m: z.number().int().nonnegative().optional(),
+    loops: z.array(LoopSchema).min(1),
+    compress: z.number().int().min(6).optional(),
+    // per loop variable { check, update?, body? }, and `end`: lines of step.code (checked at step level)
+    codeSync: z
+      .record(z.string(), z.union([lineNumber, z.strictObject({ check: lineNumber, update: lineNumber.optional(), body: lineNumber.optional() })]))
+      .optional(),
+    summary: z
+      .strictObject({ outer: nonEmptyString.optional(), inner: nonEmptyString.optional(), total: nonEmptyString.optional() })
+      .optional(),
+  })
+  .superRefine((d, ctx) => {
+    // Names: N, M, or the variable of an enclosing loop. `declaredOutside` only on inner loops.
+    let usesM = false;
+    const check = (loop: Loop, path: (string | number)[], outer: string[], isInner: boolean) => {
+      for (const key of ['start', 'bound'] as const) {
+        const v = loop[key];
+        if (typeof v !== 'string') continue;
+        if (v === 'M') usesM = true;
+        if (v !== 'N' && v !== 'M' && !outer.includes(v)) {
+          ctx.addIssue({ code: 'custom', path: [...path, key], message: `"${v}" is not N, M or an enclosing loop's variable` });
+        }
+      }
+      if (loop.declaredOutside && !isInner) {
+        ctx.addIssue({ code: 'custom', path: [...path, 'declaredOutside'], message: '`declaredOutside` is only for inner loops' });
+      }
+      if (loop.body) check(loop.body, [...path, 'body'], [...outer, loop.var], true);
+    };
+    d.loops.forEach((loop, i) => check(loop, ['loops', i], [], false));
+    if (usesM && d.m === undefined) ctx.addIssue({ code: 'custom', path: ['m'], message: 'M is used, so `m` (its sample value) is required' });
+    // codeSync keys: `end` (a line) or a loop variable ({ check, … })
+    const vars = new Set<string>();
+    const collect = (l: Loop) => {
+      vars.add(l.var);
+      if (l.body) collect(l.body);
+    };
+    d.loops.forEach(collect);
+    for (const [key, value] of Object.entries(d.codeSync ?? {})) {
+      const ok = key === 'end' ? typeof value === 'number' : vars.has(key) && typeof value === 'object';
+      if (!ok) ctx.addIssue({ code: 'custom', path: ['codeSync', key], message: key === 'end' ? '`end` must be a line number' : `"${key}" is not a loop variable` });
+    }
+    // The simulated run (with the sample N) must end, or be detected as infinite.
+    if (!ctx.issues.length || !usesM || d.m !== undefined) {
+      try {
+        const run = simulateLoops(d);
+        if (run.tooLong) ctx.addIssue({ code: 'custom', path: ['n'], message: `with N = ${d.n} a loop runs more than ${MAX_ITERATIONS} times` });
+      } catch (error) {
+        ctx.addIssue({ code: 'custom', path: ['loops'], message: error instanceof Error ? error.message : String(error) });
+      }
+    }
+  });
+
 const KnownDiagramSchema = z.discriminatedUnion('type', [
   AgendaDiagramSchema,
   PollDiagramSchema,
@@ -537,6 +677,10 @@ const KnownDiagramSchema = z.discriminatedUnion('type', [
   AlgoRaceDiagramSchema,
   GraphFireDiagramSchema,
   SyllabusDiagramSchema,
+  EnvCompareDiagramSchema,
+  PowerLadderDiagramSchema,
+  PairSumDiagramSchema,
+  LoopRunDiagramSchema,
 ]);
 
 export const KNOWN_DIAGRAM_TYPES: readonly KnownDiagramType[] = [
@@ -557,6 +701,10 @@ export const KNOWN_DIAGRAM_TYPES: readonly KnownDiagramType[] = [
   'algo-race',
   'graph-fire',
   'syllabus',
+  'env-compare',
+  'power-ladder',
+  'pair-sum',
+  'loop-run',
 ];
 
 function isKnownDiagramType(type: string): type is KnownDiagramType {
@@ -628,6 +776,23 @@ const StepSchema = z
         ctx.addIssue({ code: 'custom', path: ['diagram', 'narration'], message: 'this diagram is not animated, so it cannot have `narration`' });
       } else if (diagram.narration.length !== frames) {
         ctx.addIssue({ code: 'custom', path: ['diagram', 'narration'], message: `narration has ${diagram.narration.length} entries but the diagram has ${frames} frames` });
+      }
+    }
+
+    // loop-run codeSync: needs the step's code, and every line number must exist in it.
+    if (diagram.type === 'loop-run' && diagram.codeSync) {
+      if (!step.code) {
+        ctx.addIssue({ code: 'custom', path: ['diagram', 'codeSync'], message: '`codeSync` needs the step to have `code`' });
+      } else {
+        const lineCount = step.code.content.split('\n').length;
+        for (const [key, value] of Object.entries(diagram.codeSync)) {
+          const lines = typeof value === 'number' ? [value] : [value.check, value.update, value.body];
+          for (const line of lines) {
+            if (line !== undefined && line > lineCount) {
+              ctx.addIssue({ code: 'custom', path: ['diagram', 'codeSync', key], message: `line ${line} is past the end of the code (${lineCount} lines)` });
+            }
+          }
+        }
       }
     }
 

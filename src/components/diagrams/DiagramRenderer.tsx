@@ -13,15 +13,19 @@ import { AgendaDiagram } from './AgendaDiagram';
 import { AlgoRaceDiagram } from './AlgoRaceDiagram';
 import { CardSortDiagram } from './CardSortDiagram';
 import { DerivationDiagram } from './DerivationDiagram';
+import { EnvCompareDiagram } from './EnvCompareDiagram';
 import { DiagramPlaceholder } from './DiagramPlaceholder';
 import { FactorColumnsDiagram } from './FactorColumnsDiagram';
 import { FactorPairsDiagram } from './FactorPairsDiagram';
 import { FactorScanDiagram } from './FactorScanDiagram';
 import { GraphFireDiagram } from './GraphFireDiagram';
 import { GroupingDiagram } from './GroupingDiagram';
+import { LoopRunDiagram } from './LoopRunDiagram';
 import { ModuleMapDiagram } from './ModuleMapDiagram';
 import { NumberLineDiagram } from './NumberLineDiagram';
+import { PairSumDiagram } from './PairSumDiagram';
 import { PollDiagram } from './PollDiagram';
+import { PowerLadderDiagram } from './PowerLadderDiagram';
 import { StackDiagram } from './StackDiagram';
 import { SyllabusDiagram } from './SyllabusDiagram';
 import { TimeCompareDiagram } from './TimeCompareDiagram';
@@ -105,6 +109,14 @@ function DiagramForType({ lesson, step }: DiagramRendererProps) {
     // Reads its table from the lesson's datasets (written once, shared by many steps).
     case 'syllabus':
       return <SyllabusDiagram diagram={diagram} datasets={lesson.datasets} />;
+    case 'env-compare':
+      return <EnvCompareDiagram diagram={diagram} />;
+    case 'power-ladder':
+      return <PowerLadderDiagram diagram={diagram} />;
+    case 'pair-sum':
+      return <PairSumDiagram diagram={diagram} />;
+    case 'loop-run':
+      return <LoopRunDiagram diagram={diagram} />;
     // A type the app does not know: visible placeholder naming it.
     case 'unsupported':
       return <DiagramPlaceholder diagram={diagram} />;

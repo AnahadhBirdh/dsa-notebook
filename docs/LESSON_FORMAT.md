@@ -71,7 +71,8 @@ Animated types build a list of **frames** (from their props) and play them in or
   `aria-live`.
 - Leaving the step stops the animation. Coming back restarts it.
 - Animated types: `factor-columns`, `card-sort`, `grouping`, `stack`, `derivation`, `factor-scan`,
-  `factor-pairs`, `trace-table`, `time-compare`, `graph-fire`. (`algo-race` has its own controls.)
+  `factor-pairs`, `trace-table`, `time-compare`, `graph-fire`, `env-compare`, `power-ladder`,
+  `pair-sum`, `loop-run`. (`algo-race` has its own controls.)
 
 ### Narration (every animated diagram explains itself)
 
@@ -92,7 +93,7 @@ happening and why**, frame by frame.
   same moment (e.g. "c goes from **2** to **3**" while the c counter flashes).
 - Where the narration text comes from:
   1. **Computed types** (`factor-columns`, `card-sort` sorted, `factor-scan`, `factor-pairs`,
-     `graph-fire`, `algo-race`) build it from the templates in "Narration templates" below, using
+     `graph-fire`, `algo-race`, `power-ladder`, `pair-sum`, `loop-run`) build it from the templates in "Narration templates" below, using
      the real values of that frame. Never hand-write these in components.
   2. **Data types** read it from the lesson file: a `say` string on the frame's item (a derivation
      line, a trace-table row, a grouping group, a time-compare row, a stack frame's `caption`). If an
@@ -224,6 +225,9 @@ A horizontal line with labeled points, left to right in array order.
 - `pairs?`: `[i, j][]`: bracket pairs of items; `pairLabel?`: text on each bracket
 - `arrow?`: `{ from: number, to: number, label: string }`: curved arrow above the line
 - `verdict?`: string: a red stamp (e.g. "Contradiction")
+- `bracket?`: `{ from: number, to: number, left: "[" | "(", right: "]" | ")" }`: a big bracket drawn
+  around items `from`..`to` (indexes). `[` / `]` = that end is included (the item is inside the band);
+  `(` / `)` = excluded (the item at that end is drawn outside the band, faded). Script key: `"bracket"`.
 - `script?`: `{ show: string[], say: string }[]`: makes the number line **animated**: one frame per
   entry. Frame k shows everything listed in entries 1..k (cumulative), with the `say` as narration.
   Keys in `show`: `"item:i"` (reveal item i), `"band"` (the highlightRange band), `"pair:i"` (the i-th
@@ -390,6 +394,86 @@ An explorer for the course plan table.
   Each class shows its source page in Review mode.
 - Not animated: opening a module slides it open (200 ms).
 
+### `env-compare` (animated)
+Two (or more) algorithms timed side by side while the conditions change, one row per frame.
+- `columns`: `{ name: string }[]` (e.g. "Algo1: SwSort")
+- `rows`: `{ cells: { time: string, env?: string, change?: string }[], say: string }[]`
+  - one cell per column: `time` big ("15 sec"), `env` in braces under it ("{Windows XP}"), and
+    `change` written on the arrow coming into this cell ("upgrading to Mac M5")
+  - `say`: the row's narration
+- Picture: one lane per column, rows stacked downwards with arrows between them, like the notes. When
+  a time changes from the row above, it pulses; when the two lanes swap which is faster, a small
+  "faster" crown moves to the other lane.
+
+### `power-ladder` (animated, computed)
+Explains a logarithm by climbing powers of the base.
+- `base`: number (≥ 2), `target`: number (> 1)
+- Frames: start at base¹, multiply by `base` each frame (base², base³ …), drawing a growing bar on a
+  number line that also marks `target`. Stops when the power equals the target (exact) or first
+  passes it (between two powers).
+- Narration templates:
+  - each power: "{base}^{k} = **{value}**." + (value < target: " Still less than {target}, keep multiplying by {base}.")
+  - exact: "{base}^{k} = {target} exactly. So log{sub base}({target}) = **{k}**: we raise {base} to {k} to get {target}."
+  - between: "{base}^{k} = {low} < {target} < {high} = {base}^{k+1}. So log{sub base}({target}) is {k}.something, **≈ {k}**."
+  (`{sub base}` = the base as a subscript, e.g. log₂.)
+
+### `pair-sum` (animated, computed)
+The pairing trick for 1 + 2 + … + n.
+- `n`: number, or the string `"N"` for the general version
+- `show?`: number of terms drawn at each end (default 3); the middle is "…"
+- Frames: (1) write S = 1 + 2 + 3 + … + n as boxes; (2) write S again backwards under it;
+  (3)-(5) light up the first, second, third column: each pair adds to n + 1; (6) the last columns too:
+  "every column is n + 1"; (7) there are n columns → 2S = n × (n + 1); (8) S = n(n + 1) / 2
+  (= the number, if n is a number).
+- Narration templates (with n a number; for "N" keep the letters, e.g. "N + 1"):
+  1. "Write the sum the normal way: S = 1 + 2 + 3 + … + {n}."
+  2. "Write the same sum backwards under it: S = {n} + {n-1} + … + 1."
+  3. "Add the first column: 1 + {n} = **{n+1}**."
+  4. "Second column: 2 + {n-1} = **{n+1}** again."
+  5. "Third column: 3 + {n-2} = **{n+1}**. Every column gives the same total."
+  6. "Even the last columns: {n} + 1 = **{n+1}**."
+  7. "There are {n} columns, each worth {n+1}. Adding both rows: **2S = {n} × {n+1}**."
+  8. "Divide by 2: **S = {n} × {n+1} / 2 = {result}**." (for "N": "Divide by 2: **S = N(N + 1) / 2**.")
+
+### `loop-run` (animated, computed)
+Runs the loops of a small piece of code and counts iterations. The renderer **simulates** the loops
+with a sample value for N (and M), so every number is real.
+- `n`: sample value used for N; `m?`: sample value for M
+- `loops`: `Loop[]`: top-level loops, run one after another
+- `Loop`: `{ var: string, kind?: "for" | "while", start: number | string, cond: "<" | "<=" | ">" | ">=",
+  bound: number | string, update: "++" | "*2" | "/2", body?: Loop, declaredOutside?: boolean,
+  label?: string }`
+  - `start` and `bound` may be numbers or `"N"`, `"M"`, or the name of an outer loop's variable (`"i"`)
+  - `body`: an inner loop that runs inside every iteration of this loop
+  - `declaredOutside` (inner loops only): the variable is created once, before the outer loop, and
+    is **not reset** each time (like `int l = 1;` above the `for`)
+  - `label`: what the loop body prints, shown next to the loop (e.g. `print("Hello")`)
+  - `/2` is integer division (as in C++)
+- `compress?`: number: a loop that runs more than this many times shows its first 3 and last 2
+  iterations, with one "… {k} more iterations …" frame between (default 12)
+- `codeSync?`: `{ [var]: { check: number, update?: number, body?: number }, end?: number }`: lines in
+  `step.code` to highlight for each loop's check, update and body
+- `summary?`: `{ outer?: string, inner?: string, total?: string }`: answers (Extra) written into the
+  notes' "# Outer loop: / # Inner loop: / # Total:" slots on the last frame, in the guide style
+- Picture: a value track for each loop variable (the values it takes, as chips, with the current one
+  ringed), an iteration counter per loop, and for `*2` / `/2` a bar whose length is value ÷ N so you
+  see it doubling or halving. Nested loops fill a table like the notes' "i | …" table: one row per
+  outer value, listing the inner variable's values and the count.
+- Infinite loops: if an update leaves the variable unchanged while the condition is still true, play
+  3 more identical frames, then stop with a red "∞ infinite loop" stamp.
+- Frames: single loop → one frame per iteration, then a final "condition false" frame. Nested →
+  one frame per outer iteration (the whole inner loop shown at once), then a summary frame.
+- Narration templates (`{upd}` = "i++" / "i = i * 2" / "i = i / 2"):
+  - first frame: "{var} starts at **{start}**." (`start` from N: "{var} = N = **{n}**.")
+  - iteration: "Iteration {k}: is {var} {cond} {bound}? {val} {cond} {b} → yes, run the body. Then {upd} → {var} = **{next}**."
+  - stop: "Is {var} {cond} {bound}? {val} {cond} {b} → **no**, the loop stops. It ran **{k}** times."
+  - compressed gap: "… the same happens for {k} more values of {var} …"
+  - infinite: "{var} is still **{val}**: {upd} does not change it, so {var} {cond} {bound} stays true forever. **Infinite loop**."
+  - next top-level loop: "The first loop is done after {k} iterations. Now the next loop starts."
+  - nested, outer iteration: "{ovar} = **{o}**: the inner loop runs {ivar} = {list} → **{m}** iterations."
+  - nested, inner runs 0 times: "{ovar} = **{o}**: {ivar} is already {v} (it was never reset), so the inner loop runs **0** times."
+  - summary: "Outer loop: **{outer}**. Inner loop: **{innerTotal}** in total. Together: **{total}** iterations." (with the sample N; the formula is in `summary`)
+
 ### `algo-race` (interactive, own controls; for `extraOnly` steps)
 Two codes counting the factors of N side by side.
 - `defaultN`: number
@@ -424,7 +508,13 @@ Answers are hidden behind a "Show answer" button.
   (unless `startGrouped`) and legend rows all have `say`; `stack` frames have `caption`;
   `trace-table` has `fixSay` / `footerSay` when it has `fix` / `footer`.
 - `narration` (if set) has exactly one string per frame.
-- `number-line` `script` keys refer to existing items / pairs / band / arrow / verdict.
+- `number-line` `script` keys refer to existing items / pairs / band / arrow / verdict / bracket.
+- `env-compare`: every row has one cell per column, and a `say`.
+- `power-ladder`: `base` ≥ 2, `target` > 1, and at most 40 frames.
+- `pair-sum`: `n` is "N" or an integer ≥ 7 (so the ends and the middle do not overlap).
+- `loop-run`: every `start`/`bound` name is N, M or an enclosing loop's variable; `m` is set if M is
+  used; `codeSync` needs `step.code` and its lines must exist; a simulated loop (with the sample N)
+  runs at most 1,000 iterations unless it is detected as infinite.
 - `notes` is empty if and only if `extraOnly` is true.
 - `card-sort`: `order` has exactly the same strings as `cards`; `interactive` only with `jumbled`.
 - `stack`: at least one frame; `actionItem` is set whenever `action` is set.

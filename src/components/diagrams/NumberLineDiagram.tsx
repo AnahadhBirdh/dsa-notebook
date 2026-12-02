@@ -16,6 +16,8 @@
 //     "X"), motion slides the items that moved and fades in the new ones.
 //   - Vertical bands: arrow above the line, items on the line (LINE_Y), pair brackets below,
 //     verdict stamp in the bottom-right corner.
+//   - bracket: a big "[" or "(" before item `from` and "]" or ")" after item `to`. A square bracket
+//     includes that end; a round one leaves it out: that item is drawn faded (outside the band).
 //   - script (animated): frame k shows everything listed in script entries 1..k ("item:i", "band",
 //     "pair:i", "arrow", "verdict", "highlight:i"), with entry k's `say` as narration. Without a
 //     script the number line is static and shows everything.
@@ -99,6 +101,10 @@ function NumberLineDrawing({ diagram, shown }: { diagram: NumberLineData; shown:
   const pairs = diagram.pairs?.filter((_, i) => has(`pair:${i}`));
   const arrow = has('arrow') ? diagram.arrow : undefined;
   const verdict = has('verdict') ? diagram.verdict : undefined;
+  const bracket = has('bracket') ? diagram.bracket : undefined;
+  /** An item at an excluded ("(" / ")") end of the bracket: drawn faded. */
+  const excluded = (i: number) =>
+    bracket !== undefined && ((i === bracket.from && bracket.left === '(') || (i === bracket.to && bracket.right === ')'));
   const scripted = (diagram.script ?? []).flatMap((e) => e.show);
   /** An item's ring: from the start, unless the script switches it on with "highlight:i". */
   const ringed = (i: number) => items[i]?.highlighted === true && (!scripted.includes(`highlight:${i}`) || has(`highlight:${i}`));
@@ -131,6 +137,16 @@ function NumberLineDrawing({ diagram, shown }: { diagram: NumberLineData; shown:
                 animate={{ width: (highlightRange[1] - highlightRange[0] + 1) * S - 8 }}
                 transition={MOVE}
               />
+            </motion.g>
+          )}
+        </AnimatePresence>
+
+        {/* The bracket: [ or ( before `from`, ] or ) after `to` */}
+        <AnimatePresence>
+          {bracket && (
+            <motion.g key="bracket" className="nl-bracket-glyphs" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={MOVE}>
+              <BracketGlyph x={xAt(bracket.from) - S / 2 + 2} side="left" round={bracket.left === '('} />
+              <BracketGlyph x={xAt(bracket.to) + S / 2 - 2} side="right" round={bracket.right === ')'} />
             </motion.g>
           )}
         </AnimatePresence>
@@ -179,7 +195,9 @@ function NumberLineDrawing({ diagram, shown }: { diagram: NumberLineData; shown:
                 y: { duration: 0.25, delay: 0.2 + Math.min(i * 0.025, 0.12) },
               }}
             >
-              <Item item={{ ...item, highlighted: ringed(i) }} />
+              <g opacity={excluded(i) ? 0.4 : 1}>
+                <Item item={{ ...item, highlighted: ringed(i) }} />
+              </g>
             </motion.g>
           ))}
         </AnimatePresence>
@@ -199,6 +217,17 @@ function NumberLineDrawing({ diagram, shown }: { diagram: NumberLineData; shown:
 }
 
 /** One item, drawn around (0, LINE_Y); the parent <g> moves it to its slot. */
+/** A tall "[" / "]" (square: end included) or "(" / ")" (round: end left out). */
+function BracketGlyph({ x, side, round }: { x: number; side: 'left' | 'right'; round: boolean }) {
+  const top = LINE_Y - 48;
+  const bottom = LINE_Y + 48;
+  const out = side === 'left' ? 1 : -1; // direction of the serifs / bulge (towards the items)
+  const d = round
+    ? `M ${x + out * 10} ${top} Q ${x - out * 10} ${LINE_Y} ${x + out * 10} ${bottom}`
+    : `M ${x + out * 12} ${top} H ${x} V ${bottom} H ${x + out * 12}`;
+  return <path className={`nl-bracket-glyph${round ? ' is-round' : ''}`} d={d} />;
+}
+
 function Item({ item }: { item: NumberLineItem }) {
   const marked = item.highlighted === true;
   return (
