@@ -1,5 +1,6 @@
 // api/ask.ts with the Gemini client mocked: no real API calls.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ASSISTANT_NAME } from '../src/config';
 
 const generateContent = vi.fn();
 vi.mock('@google/genai', () => ({
@@ -76,7 +77,7 @@ describe('POST /api/ask', () => {
     expect(request.model).toBe('test-model');
     expect(request.config.temperature).toBe(0.3);
     expect(request.config.maxOutputTokens).toBe(700);
-    expect(request.config.systemInstruction).toContain('You are Satya AI');
+    expect(request.config.systemInstruction).toContain(`You are ${ASSISTANT_NAME}, an AI study helper`);
     expect(request.contents[0]!.parts[0]!.text).toContain('factor-scan, N = 36');
     expect(request.contents.at(-1)!.parts[0]!.text).toBe('Explain this step simply');
   });

@@ -5,7 +5,7 @@
 // 3. Bad step number (0, 99, "abc"...) → redirect to step 1 (replace, so Back skips the bad URL).
 // 4. Draw the step. ← / → keys move between steps; a hidden live region announces the new step.
 // 5. Mark the step as seen (progress); on the last step, show the practice questions.
-// 6. The "Ask Satya AI" assistant: told the current lesson and step on every render.
+// 6. The "Ask" AI assistant: told the current lesson and step on every render.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';

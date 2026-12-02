@@ -11,7 +11,7 @@
 // Only type imports from the app: this file runs on the server too.
 
 import { ASK_LIMITS } from '../config.js';
-import type { Diagram, Lesson } from '../types/lesson';
+import type { Diagram, Lesson } from '../types/lesson.js';
 import { flattenSteps } from './steps.js';
 
 // ---------- System prompt (docs/AI_ASSISTANT.md, "System prompt": use exactly) ----------

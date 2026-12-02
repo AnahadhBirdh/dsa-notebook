@@ -1,0 +1,7 @@
+# Never upload secrets or local build output (the key lives in Vercel settings).
+.env
+.env.local
+.env*.local
+node_modules
+dist
+.vercel

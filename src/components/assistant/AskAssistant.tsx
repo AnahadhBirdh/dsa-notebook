@@ -1,9 +1,12 @@
-// The "Ask Satya AI" assistant on a lesson page: the floating button + the slide-in panel
+// The "Ask" AI assistant on a lesson page: the button (top-right of the header) + the panel
 // (docs/AI_ASSISTANT.md). It owns the conversation (per lesson, in memory) and sends questions.
 //
 // How the panel knows which step it is about: LessonPage passes the CURRENT lesson and step number
 // (from the URL) on every render. The context chip shows them, and each question is sent with the
 // step it was asked on: the server then builds the context for exactly that step.
+//
+// Bring your own key: if the student saved their own Gemini key, questions go from the browser
+// straight to Google with it (src/lib/ownKeyClient.ts); otherwise to /api/ask (the app's key).
 //
 // Keyboard: "/" opens the panel (not while typing in a field), Escape closes it.
 
@@ -11,7 +14,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { ASSISTANT_NAME, STORAGE_KEYS } from '../../config';
-import { askAssistant } from '../../lib/askClient';
+import { loadLessons } from '../../lib/loadLessons';
+import { loadOwnKey, removeOwnKey, saveOwnKey, type OwnKey } from '../../lib/ownKey';
+import { askQuestion } from '../../lib/ownKeyClient';
 import { isReviewSearch } from '../../lib/reviewMode';
 import { readStorage, writeStorage } from '../../lib/storage';
 import { AskButton } from './AskButton';
@@ -36,6 +41,7 @@ export function AskAssistant({ lessonId, classNumber, stepNumber, stepTitle }: A
   const [items, setItems] = useState<ChatItem[]>(() => getConversation(lessonId));
   const [pending, setPending] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(() => readStorage(STORAGE_KEYS.assistantPrivacy) === '1');
+  const [ownKey, setOwnKey] = useState<OwnKey | null>(loadOwnKey);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const pendingRef = useRef(false);
   const mounted = useRef(true);
@@ -67,7 +73,9 @@ export function AskAssistant({ lessonId, classNumber, stepNumber, stepTitle }: A
       const userId = nextItemId();
       update((list) => [...list, { id: userId, kind: 'user', text: question, about }]);
 
-      const result = await askAssistant({ question, lessonId, stepNumber: about.stepNumber, history });
+      const result = await askQuestion({ question, lessonId, stepNumber: about.stepNumber, history }, ownKey, {
+        lessons: loadLessons().lessons,
+      });
 
       pendingRef.current = false;
       if (mounted.current) setPending(false);
@@ -84,7 +92,7 @@ export function AskAssistant({ lessonId, classNumber, stepNumber, stepTitle }: A
                 : { id, kind: 'error', retry: { question, about, userId } };
       update((list) => [...list, item]);
     },
-    [lessonId, update],
+    [lessonId, ownKey, update],
   );
 
   const retry = (item: Extract<ChatItem, { kind: 'error' }>) => {
@@ -165,6 +173,16 @@ export function AskAssistant({ lessonId, classNumber, stepNumber, stepTitle }: A
               onRetry={retry}
               onClose={close}
               onNavigate={onNavigate}
+              ownKey={ownKey}
+              onSaveKey={(own) => {
+                const saved = saveOwnKey(own);
+                setOwnKey(saved ? loadOwnKey() : null);
+                return saved;
+              }}
+              onRemoveKey={() => {
+                removeOwnKey();
+                setOwnKey(null);
+              }}
             />
           </motion.aside>
         )}

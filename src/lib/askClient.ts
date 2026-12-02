@@ -17,7 +17,8 @@ export interface AskRequestBody {
   history: HistoryTurn[];
 }
 
-export type FallbackReason = 'quota' | 'unavailable';
+/** quota = the shared (app) key's quota; own-quota = the student's own key's quota. */
+export type FallbackReason = 'quota' | 'unavailable' | 'own-quota';
 
 export type AskResult =
   | { kind: 'answer'; answer: string; links: AnswerLink[] }

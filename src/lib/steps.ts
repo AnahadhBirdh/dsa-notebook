@@ -2,7 +2,7 @@
 // number (1, 2, 3, ...) counted across all sections. That number is what the URL uses:
 // #/lesson/class-00/14 = the 14th step of the lesson, whatever section it is in.
 
-import type { Lesson, Section, Step } from '../types/lesson';
+import type { Lesson, Section, Step } from '../types/lesson.js';
 
 export interface FlatStep {
   /** 1-based position across the whole lesson (the number in the URL). */
