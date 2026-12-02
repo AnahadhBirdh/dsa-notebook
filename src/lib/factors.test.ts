@@ -6,6 +6,7 @@ import {
   factors,
   iterationFrames,
   iterationsForPowerOfTen,
+  pairsFound,
   pairsScan,
 } from './factors';
 import { AXIS_MARKS, logDomain, logPosition } from './logScale';
@@ -101,5 +102,12 @@ describe('log scale', () => {
     const positions = AXIS_MARKS.map((m) => logPosition(m.seconds, domain));
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
     expect(Math.max(...positions)).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('pairsFound', () => {
+  it('N = 36: 1 & 36, 2 & 18, 3 & 12, 4 & 9, 6 & 6 in that order', () => {
+    const last = pairsScan(36).steps.at(-1);
+    expect(last && pairsFound(last, 36).map((p) => [p.i, p.partner])).toEqual([[1, 36], [2, 18], [3, 12], [4, 9], [6, 6]]);
   });
 });

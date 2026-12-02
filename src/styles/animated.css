@@ -601,7 +601,6 @@
   container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
 }
 
 .grouping__pile {
@@ -610,10 +609,6 @@
   border: 2px dashed var(--border-strong);
   border-radius: var(--radius-lg);
   background: var(--paper-sunken);
-}
-
-.grouping__pile {
-  overflow: hidden;
 }
 
 .grouping__pile .grouping__chip {
@@ -657,10 +652,36 @@
   gap: var(--space-3);
 }
 
-/* Phones: one column */
-@container (max-width: 380px) {
+/* Phones (diagram < 640px): 2 compact columns */
+@container (max-width: 639px) {
   .grouping__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(var(--cols-phone, 2), minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .grouping__box {
+    min-height: 64px;
+    padding: var(--space-1) var(--space-2) var(--space-2);
+  }
+
+  .grouping__name {
+    margin-bottom: var(--space-1);
+    font-size: var(--text-xs);
+  }
+
+  .grouping__items {
+    gap: var(--space-1);
+    min-height: 28px;
+  }
+
+  .grouping__chip {
+    padding: 2px var(--space-2);
+    font-size: var(--text-xs);
+    white-space: normal;
+  }
+
+  .grouping__pile {
+    height: 120px;
   }
 }
 
@@ -998,7 +1019,7 @@
 }
 
 .fscan-cell.is-lit text {
-  fill: var(--ink-green);
+  fill: var(--ink-green-on-hl);
   font-weight: 800;
 }
 
@@ -1146,7 +1167,7 @@
 }
 
 .fpairs-row.is-green text {
-  fill: var(--ink-green);
+  fill: var(--ink-green-on-hl);
 }
 
 .fpairs-row.is-red text {
@@ -1301,7 +1322,7 @@
 .race-cell.is-lit {
   background: var(--highlighter);
   border-color: var(--ink-green);
-  color: var(--ink-green);
+  color: var(--ink-green-on-hl);
 }
 
 .race-cell.is-current {
@@ -1343,4 +1364,111 @@
 .race-row__facts {
   margin: var(--space-1) 0 var(--space-2);
   color: var(--ink-blue);
+}
+
+/* ===================== Pair colours (factor-scan pairs mode, algo-race) ===================== */
+
+.pair-c0 { --pair: var(--pair-0); }
+.pair-c1 { --pair: var(--pair-1); }
+.pair-c2 { --pair: var(--pair-2); }
+.pair-c3 { --pair: var(--pair-3); }
+.pair-c4 { --pair: var(--pair-4); }
+.pair-c5 { --pair: var(--pair-5); }
+
+.fscan-badge circle {
+  fill: var(--pair);
+  stroke: var(--paper-raised);
+  stroke-width: 2;
+}
+
+/* More specific than ".fscan-cell.is-lit text" (green), so the number stays white */
+.fscan-cell .fscan-badge text {
+  fill: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.fscan-arc[class*='pair-c'] {
+  stroke: var(--pair);
+}
+
+.pairs-found {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  min-height: 32px;
+}
+
+.pairs-found__label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.pairs-found__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pair-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2) 2px 2px;
+  border: 2px solid var(--pair);
+  border-radius: var(--radius-pill);
+  background: var(--paper-raised);
+  color: var(--ink-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pair-badge,
+.race-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--pair);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pairs-found__none {
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--ink-muted);
+}
+
+.race-cell {
+  position: relative;
+}
+
+.race-badge {
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  min-width: 15px;
+  height: 15px;
+  font-size: 9px;
+  box-shadow: 0 0 0 1.5px var(--paper-raised);
+}
+
+.race-lane .pairs-found {
+  justify-content: flex-start;
 }

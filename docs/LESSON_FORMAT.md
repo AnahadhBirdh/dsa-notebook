@@ -124,7 +124,7 @@ Steps of a task on cards: first jumbled, then in the right order.
 Things start in one messy pile, then fly into their groups.
 - `pileLabel?`: string (label of the pile)
 - `groups`: `{ name: string, items: string[] }[]`
-- `columns?`: number: grid columns for the groups (default 2; 1 on phones)
+- `columns?`: number: grid columns for the groups (default 2; at most 2, compact, on phones)
 - `startGrouped?`: boolean: skip the pile and start with items already in their groups
 - `legend?`: `{ from: string, to: string }[]`: an analogy key shown beside the grid ("House → Memory");
   frames reveal one legend row at a time
@@ -148,8 +148,9 @@ Lines of reasoning or math that appear one at a time, each joined to the next by
   - `highlight`: a highlighter mark behind that line, in that color (green = the result)
   - `note`: small grey text to the right (e.g. "Extra example")
 - Frames: one per line. Write math as plain text with Unicode (², √, ≤, ×, ÷, →).
-  Text like `10^8` is rendered with a superscript (`10⁸`): only for `^` followed by digits, or by a
-  bracketed group like `^(m−n)`.
+  Text like `10^8` is rendered with a superscript (`10⁸`): only for `^` followed by digits, by a
+  bracketed group like `^(m−n)`, or by a single letter like `a^m` (display only; the same rule
+  applies to step titles, `notes`, `extra` and diagram text).
 
 ### `factor-scan` (animated, computed)
 A strip of the numbers 1…n with a pointer `i` moving along it, a counter `c`, and an iteration counter.

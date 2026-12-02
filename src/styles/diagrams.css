@@ -174,7 +174,7 @@
 }
 
 .d-result-text {
-  fill: var(--ink-green);
+  fill: var(--ink-green-on-hl);
   font-size: 20px;
   font-weight: 800;
   text-anchor: middle;

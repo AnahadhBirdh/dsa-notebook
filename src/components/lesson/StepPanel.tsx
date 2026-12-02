@@ -56,7 +56,7 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, hid
 
       <TagChip tag={step.tag} />
       <h2 id="step-title" className="step-panel__title">
-        {step.title}
+        <MathText text={step.title} />
       </h2>
 
       {/* The mentor's notes: one line per string, rendered exactly as written. */}

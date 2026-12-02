@@ -159,3 +159,18 @@ export function countFactors(n: number): number {
   }
   return c;
 }
+
+export interface FoundPair {
+  i: number;
+  partner: number;
+  /** 0-based order in which the pair was found (also picks its colour). */
+  index: number;
+}
+
+/**
+ * The pairs (i, n/i) found so far in a pairs-mode step, in the order they were found.
+ * pairsScan lights i then n/i, so the lit factors with i·i ≤ n are the pairs' small sides.
+ */
+export function pairsFound(step: ScanStep, n: number): FoundPair[] {
+  return step.lit.filter((k) => k * k <= n).map((i, index) => ({ i, partner: n / i, index }));
+}

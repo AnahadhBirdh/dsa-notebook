@@ -26,12 +26,22 @@
   /* Green highlighter (the mentor highlights answers in green) */
   --highlighter: rgba(126, 222, 106, 0.55);
   --highlighter-strong: #7ede6a;
+  /* Green text ON the highlighter (4.5:1 needs a deeper green than --ink-green there) */
+  --ink-green-on-hl: #14532d;
 
   /* Highlighter pens for derivations (green = the result) */
   --pen-green: rgba(126, 222, 106, 0.6);
   --pen-orange: rgba(255, 176, 72, 0.55);
   --pen-red: rgba(255, 120, 110, 0.5);
   --pen-blue: rgba(110, 170, 255, 0.5);
+
+  /* Pair colours (pairs code): dark enough for white numbers, distinct from each other */
+  --pair-0: #1d4ed8;
+  --pair-1: #b45309;
+  --pair-2: #0f766e;
+  --pair-3: #be185d;
+  --pair-4: #6d28d9;
+  --pair-5: #4d7c0f;
 
   /* Code */
   --code-bg: #fbf8f1;
@@ -120,6 +130,7 @@
 
   --highlighter: rgba(110, 200, 95, 0.32);
   --highlighter-strong: #5fbf52;
+  --ink-green-on-hl: var(--ink-green);
 
   --pen-green: rgba(110, 200, 95, 0.38);
   --pen-orange: rgba(255, 166, 60, 0.36);

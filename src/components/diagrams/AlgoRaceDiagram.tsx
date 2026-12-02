@@ -16,6 +16,7 @@ import {
   ITERATIONS_PER_SECOND,
   iterationFrames,
   iterationsForPowerOfTen,
+  pairsFound,
   pairsScan,
   type ScanStep,
 } from '../../lib/factors';
@@ -24,6 +25,8 @@ import type { AlgoRaceDiagram as AlgoRaceData } from '../../types/lesson';
 import { MathText } from '../lesson/MathText';
 import { usePrefersReducedMotion } from './animation/usePrefersReducedMotion';
 import { LogAxis, LogBar } from './LogScale';
+import { pairClass, pairOfCell } from './pairColors';
+import { PairsFoundRow } from './PairsFound';
 
 type Mode = { kind: 'small'; n: number } | { kind: 'power'; k: number };
 
@@ -159,6 +162,9 @@ interface LaneProps {
 function Lane({ title, n, step, done, mode, winner = false }: LaneProps) {
   const lit = new Set(step.lit);
   const sqrtN = Math.sqrt(n);
+  // The pairs code: i and n/i share a numbered, coloured badge (same as factor-scan).
+  const pairs = mode === 'pairs' ? pairsFound(step, n) : [];
+  const pairOf = pairOfCell(pairs);
   return (
     <section className={`race-lane${done ? ' is-done' : ''}`} aria-label={title}>
       <p className="race-lane__title">
@@ -170,13 +176,16 @@ function Lane({ title, n, step, done, mode, winner = false }: LaneProps) {
           const k = idx + 1;
           const current = !done && step.i === k;
           const faded = mode === 'pairs' && k > sqrtN && !lit.has(k);
+          const pair = pairOf.get(k);
           return (
             <li key={k} className={`race-cell${lit.has(k) ? ' is-lit' : ''}${current ? ' is-current' : ''}${faded ? ' is-faded' : ''}`}>
               {k}
+              {pair && <span className={`race-badge ${pairClass(pair.index)}`}>{pair.index + 1}</span>}
             </li>
           );
         })}
       </ol>
+      {mode === 'pairs' && <PairsFoundRow pairs={pairs} />}
       <p className="race-lane__counters">
         <span>
           iterations: <strong>{step.iterations}</strong>

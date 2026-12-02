@@ -11,9 +11,13 @@
 //
 // Each item keeps one identity (layoutId), so motion animates it from the pile to its box:
 // it visibly flies there. Drawn with HTML (text chips, wrapping), like card-sort.
+//
+// Phones (diagram narrower than 640px): rooms in 2 compact columns. Once the pile is empty it
+// collapses smoothly, so the rooms move up. When the animation starts, the diagram is scrolled
+// into view if it is not fully on screen, so the flying items can be seen.
 
 import { LayoutGroup, motion } from 'motion/react';
-import { useId, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, type CSSProperties } from 'react';
 import type { GroupingDiagram as GroupingData } from '../../types/lesson';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames, type Frames } from './animation/useFrames';
@@ -41,14 +45,49 @@ export function GroupingDiagram({ diagram }: { diagram: GroupingData }) {
   const lit = !startGrouped && frames.frame >= 1 && frames.frame <= groups.length ? frames.frame - 1 : -1;
   const legendRows = Math.max(0, frames.frame - groupFrames);
 
+  const pileEmpty = !startGrouped && filled === groups.length;
+
+  // At the start of playback, make sure the whole diagram is on screen (below the sticky header).
+  const rootRef = useRef<HTMLDivElement>(null);
+  const startPlaying = frames.playing && frames.frame === 0;
+  const instantScroll = frames.reducedMotion;
+  useEffect(() => {
+    if (!startPlaying) return;
+    // Wait one frame: a smooth scroll requested in the same frame as the restart's layout
+    // changes is dropped by the browser. Then measure and scroll only as far as needed.
+    const frame = window.requestAnimationFrame(() => {
+      // Measure the diagram panel: its top edge stays put while the pile grows back (inside
+      // it, the diagram is centred and moves). Without a panel (dev gallery), the diagram.
+      const element = rootRef.current?.closest('.diagram-panel') ?? rootRef.current;
+      if (!element) return;
+      const box = element.getBoundingClientRect();
+      const top = (document.querySelector('.app-header')?.getBoundingClientRect().bottom ?? 0) + 8;
+      const bottom = window.innerHeight - 8;
+      let delta = 0;
+      if (box.top < top) delta = box.top - top;
+      else if (box.bottom > bottom) delta = Math.min(box.bottom - bottom, box.top - top);
+      if (delta !== 0) window.scrollBy({ top: delta, behavior: instantScroll ? 'auto' : 'smooth' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [startPlaying, instantScroll]);
+
   const items = groups.flatMap((group, g) => group.items.map((text, k) => ({ text, g, id: `${layoutGroup}-${g}-${k}` })));
   const inPile = items.filter((item) => item.g >= filled);
 
   return (
     <AnimatedDiagram frames={frames}>
       <LayoutGroup id={layoutGroup}>
-        <div className="grouping">
+        <div className="grouping" ref={rootRef}>
           {!startGrouped && (
+            // Collapses smoothly once empty (after the last items have landed).
+            <motion.div
+              className="grouping__pile-wrap"
+              initial={false}
+              animate={pileEmpty ? { height: 0, opacity: 0, marginBottom: 0 } : { height: 'auto', opacity: 1, marginBottom: 16 }}
+              transition={transitionFor(frames, { duration: 0.4, delay: pileEmpty ? 0.5 : 0, ease: 'easeInOut' })}
+              style={{ overflow: pileEmpty ? 'hidden' : 'visible' }}
+              aria-hidden={pileEmpty}
+            >
             <div className="grouping__pile" aria-label={pileLabel ?? 'Pile'}>
               {pileLabel && <p className="grouping__pile-label">{pileLabel}</p>}
               {inPile.map((item) => {
@@ -66,10 +105,11 @@ export function GroupingDiagram({ diagram }: { diagram: GroupingData }) {
                 );
               })}
             </div>
+            </motion.div>
           )}
 
           <div className="grouping__body">
-            <div className="grouping__grid" style={{ '--cols': columns } as CSSProperties}>
+            <div className="grouping__grid" style={{ '--cols': columns, '--cols-phone': Math.min(columns, 2) } as CSSProperties}>
               {groups.map((group, g) => (
                 <section key={g} className={`grouping__box${g === lit ? ' is-lit' : ''}`} aria-label={group.name}>
                   <p className="grouping__name">{group.name}</p>

@@ -1,10 +1,12 @@
-// Shows "^digits" and "^(...)" as superscript, for DISPLAY only: the lesson text itself is never
-// changed (CLAUDE.md rule 2). "10^8" → 10⁸, "2^(m−n)" → 2 with "m−n" raised.
-// Anything else (a lone "^", "^x") is shown exactly as written.
+// Shows "^digits", "^(...)" and "^" + a single letter as superscript, for DISPLAY only: the
+// lesson text itself is never changed (CLAUDE.md rule 2).
+//   "10^8" → 10⁸   "a^(m−n)" → a with "m−n" raised   "a^m" → aᵐ
+// Anything else (a lone "^", "^xy" followed by more letters) is shown exactly as written.
 
 import type { ReactNode } from 'react';
 
-const SUPERSCRIPT = /\^(\d+|\([^()]*\))/g;
+// digits | a bracketed group | ONE letter (not followed by another letter, so "^max" stays as is)
+const SUPERSCRIPT = /\^(\d+|\([^()]*\)|[A-Za-z](?![A-Za-z]))/g;
 
 export function MathText({ text }: { text: string }) {
   const parts: ReactNode[] = [];
