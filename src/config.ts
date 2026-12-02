@@ -14,10 +14,28 @@ export const MENTOR_NAME = 'our mentor';
 /** Footer line shown on every page. */
 export const FOOTER_TEXT = `Content from class notes by ${MENTOR_NAME}. Extras are marked.`;
 
+/**
+ * The AI assistant's name (docs/AI_ASSISTANT.md). It matches the mentor's name: confirm with the
+ * mentor that they are happy with it. Change it here only.
+ */
+export const ASSISTANT_NAME = 'Satya AI';
+
+/** Shown after the assistant's name everywhere it appears: it is an AI, not the mentor. */
+export const ASSISTANT_TAGLINE = 'AI helper · not your mentor · can make mistakes';
+
+/** Limits shared by the Ask panel and the server (docs/AI_ASSISTANT.md, "Limits"). */
+export const ASK_LIMITS = {
+  questionChars: 500,
+  historyTurns: 6,
+  historyTurnChars: 1500,
+} as const;
+
 /** localStorage keys. */
 export const STORAGE_KEYS = {
   /** + lesson id, e.g. "dsa-notebook:polls:class-00" → { "primes-2": "Infinite" } */
   pollsPrefix: 'dsa-notebook:polls:',
   /** + lesson id, e.g. "dsa-notebook:progress:class-00" → { seen: [step ids], completed } */
   progressPrefix: 'dsa-notebook:progress:',
+  /** "1" once the reader has accepted the AI assistant's privacy notice. */
+  assistantPrivacy: 'dsa-notebook:assistant-privacy',
 } as const;

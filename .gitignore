@@ -4,3 +4,8 @@ dist
 .DS_Store
 *.tsbuildinfo
 .vercel
+
+# Secrets: the Gemini API key lives only here (and in Vercel's settings). Never commit.
+.env
+.env.local
+.env*.local

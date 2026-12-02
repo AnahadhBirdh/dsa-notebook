@@ -1,0 +1,263 @@
+// The Ask panel (docs/AI_ASSISTANT.md, "The Ask panel", "Privacy notice", "Fallback"): slides in
+// from the right (full screen on phones). Two tabs: "Ask" (the AI conversation) and "Search the
+// notes" (no AI). This component draws; AskAssistant owns the conversation and sends questions.
+
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { ASK_LIMITS, ASSISTANT_NAME, ASSISTANT_TAGLINE } from '../../config';
+import { searchNotes } from '../../lib/search';
+import { FALLBACK_TEXT, STARTERS } from './assistantText';
+import { ChatMarkdown } from './ChatMarkdown';
+import { getSearchIndex, type ChatItem } from './chatStore';
+import { NoteResults } from './NoteResults';
+import { SparkIcon } from './SparkIcon';
+
+interface AskPanelProps {
+  /** "About: Class 1 · step 20 · Code: countFactorsOpt" */
+  aboutText: string;
+  items: readonly ChatItem[];
+  pending: boolean;
+  privacyAccepted: boolean;
+  review: boolean;
+  search: string;
+  onAcceptPrivacy: () => void;
+  onSend: (question: string) => void;
+  onRetry: (item: Extract<ChatItem, { kind: 'error' }>) => void;
+  onClose: () => void;
+  /** A link inside the panel was followed. */
+  onNavigate: () => void;
+}
+
+type Tab = 'ask' | 'search';
+
+export function AskPanel(props: AskPanelProps) {
+  const { aboutText, items, pending, privacyAccepted, review, search, onAcceptPrivacy, onSend, onRetry, onClose, onNavigate } = props;
+  const [tab, setTab] = useState<Tab>('ask');
+  const [draft, setDraft] = useState('');
+  const [query, setQuery] = useState('');
+  const titleId = useId();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const acceptRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+
+  // Focus: the question box (or the privacy button) when the panel or a tab opens.
+  useEffect(() => {
+    if (tab === 'search') searchRef.current?.focus();
+    else if (privacyAccepted) inputRef.current?.focus();
+    else acceptRef.current?.focus();
+  }, [tab, privacyAccepted]);
+
+  // Keep the newest message in view.
+  useEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [items, pending, tab]);
+
+  const index = getSearchIndex();
+  const hits = useMemo(() => (tab === 'search' ? searchNotes(index, query, 8) : []), [index, query, tab]);
+
+  const submit = (text: string) => {
+    const question = text.trim();
+    if (!question || pending || !privacyAccepted) return;
+    onSend(question.slice(0, ASK_LIMITS.questionChars));
+    setDraft('');
+  };
+
+  const onInputKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      submit(draft);
+    }
+  };
+
+  return (
+    <div className="ask-panel__inner">
+      <header className="ask-panel__head">
+        <SparkIcon size={20} />
+        <div className="ask-panel__who">
+          <h2 id={titleId} className="ask-panel__name">
+            {ASSISTANT_NAME}
+          </h2>
+          <p className="ask-panel__tagline">{ASSISTANT_TAGLINE}</p>
+        </div>
+        <button type="button" className="ask-panel__close" onClick={onClose} aria-label={`Close ${ASSISTANT_NAME}`}>
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+
+      <p className="ask-panel__about">{aboutText}</p>
+
+      <div className="ask-tabs" role="tablist" aria-label={`${ASSISTANT_NAME} panel`}>
+        {(['ask', 'search'] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            id={`${titleId}-tab-${t}`}
+            aria-controls={`${titleId}-panel-${t}`}
+            aria-selected={tab === t}
+            tabIndex={tab === t ? 0 : -1}
+            className={`ask-tab${tab === t ? ' is-active' : ''}`}
+            onClick={() => setTab(t)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') setTab(t === 'ask' ? 'search' : 'ask');
+            }}
+          >
+            {t === 'ask' ? 'Ask' : 'Search the notes'}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'ask' ? (
+        <div className="ask-panel__body" role="tabpanel" id={`${titleId}-panel-ask`} aria-labelledby={`${titleId}-tab-ask`}>
+          <div className="ask-log" ref={logRef} role="log" aria-label="Conversation">
+            {!privacyAccepted && (
+              <div className="ask-privacy">
+                <p>
+                  <strong>Before you ask:</strong> your questions are sent to Google's Gemini AI (free tier). Google may use
+                  them to improve its products. <strong>Don't type personal information</strong> (names, phone numbers,
+                  passwords). Answers are written by an AI and can be wrong: the mentor's notes are the real source.
+                </p>
+                <button ref={acceptRef} type="button" className="ask-privacy__ok" onClick={onAcceptPrivacy}>
+                  I understand
+                </button>
+              </div>
+            )}
+
+            {privacyAccepted && items.length === 0 && (
+              <div className="ask-starters">
+                <p className="ask-starters__hint">Ask a doubt about this step, or start with:</p>
+                {STARTERS.map((s) => (
+                  <button key={s} type="button" className="ask-chip" disabled={pending} onClick={() => submit(s)}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {items.map((item) => (
+              <ChatItemView key={item.id} item={item} review={review} search={search} onRetry={onRetry} onNavigate={onNavigate} pending={pending} />
+            ))}
+
+            {pending && (
+              <div className="ask-msg ask-msg--assistant ask-typing" role="status">
+                <span className="sr-only">{ASSISTANT_NAME} is writing an answer…</span>
+                <span className="ask-typing__dot" aria-hidden="true" />
+                <span className="ask-typing__dot" aria-hidden="true" />
+                <span className="ask-typing__dot" aria-hidden="true" />
+              </div>
+            )}
+          </div>
+
+          <form
+            className="ask-input"
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit(draft);
+            }}
+          >
+            <label className="sr-only" htmlFor={`${titleId}-q`}>
+              Your question for {ASSISTANT_NAME}
+            </label>
+            <textarea
+              ref={inputRef}
+              id={`${titleId}-q`}
+              className="ask-input__box"
+              rows={2}
+              maxLength={ASK_LIMITS.questionChars}
+              placeholder={privacyAccepted ? 'Type your doubt… (Enter to send)' : 'Read the note above first'}
+              value={draft}
+              disabled={!privacyAccepted}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={onInputKey}
+              aria-describedby={`${titleId}-count`}
+            />
+            <div className="ask-input__row">
+              <span id={`${titleId}-count`} className="ask-input__count">
+                {draft.length}/{ASK_LIMITS.questionChars}
+              </span>
+              <button type="submit" className="ask-input__send" disabled={!privacyAccepted || pending || draft.trim() === ''}>
+                {pending ? 'Waiting…' : 'Ask'}
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : (
+        <div className="ask-panel__body" role="tabpanel" id={`${titleId}-panel-search`} aria-labelledby={`${titleId}-tab-search`}>
+          <div className="ask-search">
+            <label className="ask-search__label" htmlFor={`${titleId}-s`}>
+              Search the notes (no AI)
+            </label>
+            <input
+              ref={searchRef}
+              id={`${titleId}-s`}
+              type="search"
+              className="ask-search__box"
+              placeholder="e.g. i*i <= N, log, dijkstra"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <div className="ask-search__results" aria-live="polite">
+              {query.trim() !== '' && <NoteResults hits={hits} search={search} onNavigate={onNavigate} />}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface ChatItemViewProps {
+  item: ChatItem;
+  review: boolean;
+  search: string;
+  pending: boolean;
+  onRetry: AskPanelProps['onRetry'];
+  onNavigate: () => void;
+}
+
+function ChatItemView({ item, review, search, pending, onRetry, onNavigate }: ChatItemViewProps) {
+  switch (item.kind) {
+    case 'user':
+      return (
+        <div className="ask-msg ask-msg--user">
+          <span className="sr-only">You: </span>
+          {item.text}
+        </div>
+      );
+    case 'answer':
+      return (
+        <div className="ask-msg ask-msg--assistant">
+          <span className="sr-only">{ASSISTANT_NAME}: </span>
+          <ChatMarkdown text={item.text} links={item.links} search={search} onNavigate={onNavigate} />
+          {review && (
+            <p className="ask-msg__context">
+              Context: Class {item.about.classNumber} · step {item.about.stepNumber}
+            </p>
+          )}
+        </div>
+      );
+    case 'fallback':
+      return (
+        <div className="ask-msg ask-msg--fallback">
+          <p>{FALLBACK_TEXT[item.reason]}</p>
+          <NoteResults hits={searchNotes(getSearchIndex(), item.query, 5)} search={search} onNavigate={onNavigate} />
+        </div>
+      );
+    case 'notice':
+      return (
+        <p className="ask-msg ask-msg--notice" role="alert">
+          {item.text}
+        </p>
+      );
+    case 'error':
+      return (
+        <div className="ask-msg ask-msg--error" role="alert">
+          <p>Something went wrong while sending your question. Check your connection.</p>
+          <button type="button" className="ask-retry" disabled={pending} onClick={() => onRetry(item)}>
+            Try again
+          </button>
+        </div>
+      );
+  }
+}

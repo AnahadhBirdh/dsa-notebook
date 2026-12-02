@@ -26,9 +26,11 @@ Working name: **DSA Notebook** (may change; keep the name in one constant: `src/
 
 ## Stack
 
+- Backend: one Vercel serverless function (`api/ask.ts`) for the AI assistant; everything else is static.
+
 - Vite + React 18 + TypeScript (strict mode)
 - React Router with `HashRouter` (static hosting on Vercel, no server config)
-- Plain CSS with CSS variables (one `src/styles/` folder); one light theme (no dark mode)
+- Plain CSS with CSS variables (one `src/styles/` folder); light and dark theme
 - SVG for all diagrams (no canvas, no images, no chart libraries)
 - `motion` (Framer Motion) for diagram transitions between steps
 - `zod` to validate lesson files
@@ -45,7 +47,7 @@ src/
   lib/loadLessons.ts     loads all lessons via import.meta.glob, validates, sorts by classNumber
   lib/progress.ts        localStorage progress helpers
   components/
-    layout/              AppShell, Header
+    layout/              AppShell, Header, ThemeToggle
     lesson/              LessonPage, StepPanel, StepTimeline, NavButtons, SourceBadge, ExtraBox
     diagrams/            DiagramRenderer + one component per diagram type
     practice/            PracticeSection
@@ -74,6 +76,8 @@ scripts/check-lessons.ts validates every lesson file from the command line
 
 ## Modes
 
+- **Notes only** toggle (in the header): hides all `extra` content. For readers who want the class
+  notes only.
 - **Review mode** (`?review=1`): for the mentor. Shows source badges prominently, shows every
   `reviewFlag` as a yellow note, and shows an outline around content that came from `extra`.
   Normal readers never see review flags.
@@ -97,9 +101,19 @@ Students are beginners. Besides the mentor's notes, every step has a **guide lay
 - The guide explains what is happening and why, in plain words, frame by frame (docs/LESSON_FORMAT.md
   "Narration", "Narration templates", "Variables panel").
 - It is never mixed up with the notes: one consistent "Guide" style (soft background, small compass
-  icon), outlined in Review mode.
+  icon), hidden in Notes only mode, outlined in Review mode.
 - The step list shows step **names** (titles), grouped by section, not only numbers: a list on
   desktop, a "Step 9 of 24 · Example 3 ▾" dropdown on phones.
+
+## AI assistant
+
+The "Ask" assistant is specified in docs/AI_ASSISTANT.md. Rules:
+- The Gemini API key exists only in server environment variables (`GEMINI_API_KEY`, `GEMINI_MODEL`),
+  read by `api/ask.ts`. Never put it in `src/`, never log it, never commit `.env.local`.
+- The server builds the lesson context itself from `src/lessons`; the browser sends only ids.
+- The assistant is always labelled "AI helper · not your mentor · can make mistakes" and never
+  presents its answers as the mentor's notes.
+- If the AI is unavailable or out of free quota, fall back to "Search the notes"; never retry in a loop.
 
 ## Design direction
 
