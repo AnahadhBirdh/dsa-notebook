@@ -115,6 +115,16 @@ The "Ask" assistant is specified in docs/AI_ASSISTANT.md. Rules:
   presents its answers as the mentor's notes.
 - If the AI is unavailable or out of free quota, fall back to "Search the notes"; never retry in a loop.
 
+## Code playground
+
+Specified in docs/PLAYGROUND.md. Rules:
+- It runs student code with our own interpreter (src/playground/) in a Web Worker: no server, no
+  external compiler, never `eval`.
+- It is always labelled "Playground: your own experiments, not part of the notes"; editing it never
+  changes a lesson's code.
+- Code highlighting in lessons must follow the "Sync rule" in docs/LESSON_FORMAT.md: one frame = one
+  code event, and line, Variables and narration always agree.
+
 ## Design direction
 
 Our own identity, inspired by the **mentor's notebook**: warm off-white paper background with faint

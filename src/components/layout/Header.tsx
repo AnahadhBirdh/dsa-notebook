@@ -9,6 +9,10 @@ export function Header() {
           <BrandMark />
           <span>{APP_NAME}</span>
         </Link>
+        <Link to="/playground" className="header-link" aria-label="Playground: edit and run code">
+          <span aria-hidden="true">✏️</span>
+          <span className="header-link__text">Playground</span>
+        </Link>
       </div>
     </header>
   );

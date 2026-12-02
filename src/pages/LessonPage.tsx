@@ -10,13 +10,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { AskAssistant } from '../components/assistant/AskAssistant';
+import { CodeSelectionAsk } from '../components/assistant/AskChip';
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
 import { ProgressBar } from '../components/lesson/ProgressBar';
 import { StepPanel } from '../components/lesson/StepPanel';
 import { StepList, StepPicker } from '../components/lesson/StepList';
 import { PracticeSection } from '../components/practice/PracticeSection';
 import { APP_NAME } from '../config';
-import { CodeHighlightContext, type CodeHighlight } from '../lib/codeHighlight';
+import { CodeHighlightContext, type CodeHighlight, type CodeLine } from '../lib/codeHighlight';
 import type { VariableRow } from '../lib/variables';
 import { loadLessons } from '../lib/loadLessons';
 import { countSeen, markStepSeen, useLessonProgress } from '../lib/progress';
@@ -61,11 +62,11 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
 
   // Code line + Variables panel driven by an animated diagram (factor-scan codeSync).
   // Both belong to one step: a value left from another step is ignored.
-  const [codeLine, setCodeLine] = useState<{ stepId: string; line: number | null } | null>(null);
+  const [codeLine, setCodeLine] = useState<{ stepId: string; line: CodeLine } | null>(null);
   const [codeVars, setCodeVars] = useState<{ stepId: string; rows: VariableRow[] | null } | null>(null);
   const currentId = flat?.step.id;
   const setLine = useCallback(
-    (line: number | null) => {
+    (line: CodeLine) => {
       if (currentId) setCodeLine({ stepId: currentId, line });
     },
     [currentId],
@@ -170,6 +171,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
           prevPath={prevPath}
           nextPath={nextPath}
           homePath={homePath}
+          playgroundPath={`/playground/${lesson.id}/${current}${search}`}
         />
 
         <div className="lesson-layout__timeline">
@@ -192,7 +194,17 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         Step {current} of {steps.length}: {flat.step.title}
       </div>
 
-      <AskAssistant lessonId={lesson.id} classNumber={lesson.classNumber} stepNumber={current} stepTitle={flat.step.title} />
+      <AskAssistant
+        about={{
+          lessonId: lesson.id,
+          stepNumber: current,
+          label: `Class ${lesson.classNumber} · step ${current}`,
+          chip: `About: Class ${lesson.classNumber} · step ${current} · ${flat.step.title}`,
+          conversation: lesson.id,
+        }}
+      />
+      {/* Select some of the notes' code → "Ask Satya about this" */}
+      <CodeSelectionAsk />
     </div>
   );
 }

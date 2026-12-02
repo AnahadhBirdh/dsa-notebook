@@ -8,7 +8,7 @@
 import { useMemo, useState } from 'react';
 import { DiagramRenderer } from '../components/diagrams/DiagramRenderer';
 import { CodeBlock } from '../components/lesson/CodeBlock';
-import { CodeHighlightContext, type CodeHighlight } from '../lib/codeHighlight';
+import { CodeHighlightContext, type CodeHighlight, type CodeLine } from '../lib/codeHighlight';
 import type { VariableRow } from '../lib/variables';
 import { VariablesPanel } from '../components/lesson/VariablesPanel';
 import { KNOWN_DIAGRAM_TYPES, validateLessonData } from '../lib/lessonSchema';
@@ -112,7 +112,7 @@ export default function DevDiagramsPage() {
 function SampleCard({ sample }: { sample: Sample }) {
   const { lesson, step, folder } = sample;
   // Each sample gets its own code highlight, like a lesson page does.
-  const [line, setLine] = useState<number | null>(null);
+  const [line, setLine] = useState<CodeLine>(null);
   const [variables, setVariables] = useState<VariableRow[] | null>(null);
   const codeHighlight = useMemo<CodeHighlight>(() => ({ line, setLine, variables, setVariables }), [line, variables]);
   const type = step.diagram.type === 'unsupported' ? step.diagram.originalType : step.diagram.type;

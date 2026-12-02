@@ -11,6 +11,7 @@ import './styles/diagrams.css';
 import './styles/review.css';
 import './styles/animated.css';
 import './styles/assistant.css';
+import './styles/playground.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element in index.html');

@@ -2,24 +2,29 @@
 // sent anywhere except the last few turns with the next question).
 
 import { ASK_LIMITS } from '../../config';
-import type { AnswerLink, HistoryTurn } from '../../lib/assistantContext';
+import type { AnswerLink, AskExtras, HistoryTurn } from '../../lib/assistantContext';
 import type { FallbackReason } from '../../lib/askClient';
 import { loadLessons } from '../../lib/loadLessons';
 import { buildSearchIndex, type SearchDoc } from '../../lib/search';
 
-/** The step a question was asked on (shown as "Context: …" in Review mode). */
+/** Where a question was asked (shown as "Context: …" in Review mode). */
 export interface AskedAbout {
-  classNumber: number;
+  lessonId: string;
   stepNumber: number;
+  /** "Class 1 · step 20", or "Playground". */
+  label: string;
 }
 
+/** What the question is about besides the step: a selection, the student's code, an error. */
+export type Attachment = AskExtras;
+
 export type ChatItem =
-  | { id: number; kind: 'user'; text: string; about: AskedAbout }
+  | { id: number; kind: 'user'; text: string; about: AskedAbout; attachment?: Attachment }
   | { id: number; kind: 'answer'; text: string; links: AnswerLink[]; about: AskedAbout }
   | { id: number; kind: 'fallback'; reason: FallbackReason; query: string; about: AskedAbout }
   | { id: number; kind: 'notice'; text: string }
   /** `userId`: the question's bubble, replaced when the reader presses "Try again". */
-  | { id: number; kind: 'error'; retry: { question: string; about: AskedAbout; userId: number } };
+  | { id: number; kind: 'error'; retry: { question: string; about: AskedAbout; userId: number; attachment?: Attachment } };
 
 const conversations = new Map<string, ChatItem[]>();
 let lastId = 0;

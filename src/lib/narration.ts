@@ -15,7 +15,7 @@
 
 import { bruteScan, factorPairs, factors, pairsScan, roundGroups, type Scan, type ScanStep } from './factors';
 import { adjacency, dijkstra, fireEvents, type DijkstraResult, type FireEvent } from './graph';
-import { simulateLoops, updateText, type LoopFrame, type LoopRunResult } from './loops';
+import { loopOfFrame, simulateLoops, updateText, wantsFineInner, type LoopFrame, type LoopRunResult } from './loops';
 import type {
   CardSortDiagram,
   Diagram,
@@ -125,8 +125,12 @@ function bruteText(n: number, s: ScanStep): string {
   switch (s.phase) {
     case 'init':
       return 'We start with **c = 0**. c will count the factors we find.';
+    case 'start':
+      return 'i starts at **1**.';
     case 'loop':
       return `Next loop round: **i = ${i}**. Is i <= N (${i} <= ${n})? Yes, so we go inside the loop.`;
+    case 'update':
+      return `i++ → i goes from ${i - 1} to **${i}**.`;
     case 'check': {
       const q = Math.floor(n / i);
       const r = s.remainder ?? n % i;
@@ -150,8 +154,12 @@ function pairsText(n: number, s: ScanStep, iterations: number): string {
   switch (s.phase) {
     case 'init':
       return 'We start with **c = 0**. c will count the factors we find.';
+    case 'start':
+      return 'i starts at **1**.';
     case 'loop':
       return `Next loop round: **i = ${i}**. Is i*i <= N? ${i}×${i} = ${i * i} <= ${n}. Yes, so we go inside.`;
+    case 'update':
+      return `i++ → i goes from ${i - 1} to **${i}**.`;
     case 'check': {
       const r = s.remainder ?? n % i;
       if (r !== 0) return `${n} % ${i} = ${r}. Not 0, so neither ${i} nor a partner is a factor.`;
@@ -427,48 +435,52 @@ function findLoop(loops: Loop[], name: string): Loop | undefined {
 }
 
 function startText(loop: Loop, value: number): string {
-  return typeof loop.start === 'number' ? `${loop.var} starts at **${value}**.` : `${loop.var} = ${loop.start} = **${value}**.`;
+  return typeof loop.start === 'string' && (loop.start === 'N' || loop.start === 'M')
+    ? `${loop.var} = ${loop.start} = **${value}**.`
+    : `${loop.var} starts at **${value}**.`;
 }
 
+/** One frame = one code event (docs/LESSON_FORMAT.md, loop-run "Narration templates"). */
 export function loopFrameText(d: LoopRunDiagram, f: LoopFrame, result: LoopRunResult): string {
-  const loop = d.loops[f.loop] as Loop;
+  const loop = loopOfFrame(d, f);
+  const outer = d.loops[f.loop] as Loop;
   const bound = String(loop.bound);
-  switch (f.kind) {
-    case 'start': {
-      const parts: string[] = [];
-      if (f.previousLoopCount !== null) parts.push(`The first loop is done after ${f.previousLoopCount} iterations. Now the next loop starts.`);
-      parts.push(startText(loop, f.value ?? 0));
-      if (loop.body?.declaredOutside) parts.push(startText(loop.body, f.vars[loop.body.var] ?? 0));
-      return parts.join(' ');
-    }
-    case 'iteration':
-      return `Iteration ${f.k}: is ${loop.var} ${loop.cond} ${bound}? ${f.value} ${loop.cond} ${f.boundValue} → yes, run the body. Then ${updateText(loop)} → ${loop.var} = **${f.next}**.`;
-    case 'gap':
-      return `… the same happens for ${f.skipped} more values of ${f.var} …`;
-    case 'stop':
-      return `Is ${loop.var} ${loop.cond} ${bound}? ${f.value} ${loop.cond} ${f.boundValue} → **no**, the loop stops. It ran **${f.k}** times.`;
-    case 'infinite':
-      return `${loop.var} is still **${f.value}**: ${updateText(loop)} does not change it, so ${loop.var} ${loop.cond} ${bound} stays true forever. **Infinite loop**.`;
-    case 'outer': {
-      const inner = loop.body as Loop;
-      const row = f.rows[f.rows.length - 1];
-      if (!row) return '';
-      if (row.count === 0 && inner.declaredOutside) {
-        return `${loop.var} = **${row.outer}**: ${inner.var} is already ${f.innerStart} (it was never reset), so the inner loop runs **0** times.`;
+  const test = `is ${loop.var} ${loop.cond} ${bound}? ${f.value} ${loop.cond} ${f.boundValue}`;
+  const text = ((): string => {
+    switch (f.kind) {
+      case 'init':
+        return startText(loop, f.value ?? 0);
+      case 'check-true':
+        return `Check: ${test} → **yes**, so we run the body.`;
+      case 'body':
+        return loop.label ? `Body runs: ${loop.label}. That is iteration **${f.k}**.` : `The body runs: iteration **${f.k}**.`;
+      case 'update':
+        return `${updateText(loop)} → ${loop.var} goes from ${f.old} to **${f.value}**.`;
+      case 'check-false':
+        return `Check: ${test} → **no**, the loop stops. It ran **${f.k}** times.`;
+      case 'gap':
+        return `… the same check → body → update happens for ${f.skipped} more values of ${f.var} …`;
+      case 'infinite':
+        return `${updateText(loop)} → ${loop.var} is still **${f.value}**. It never changes, so ${loop.var} ${loop.cond} ${bound} stays true forever. **Infinite loop**.`;
+      case 'inner': {
+        if (f.k === 0 && loop.declaredOutside) {
+          return `Inside, for ${outer.var} = **${f.value}**: ${loop.var} is already ${f.innerStart} (it was never reset), so the inner loop runs **0** times.`;
+        }
+        return `Inside, for ${outer.var} = **${f.value}**: ${loop.var} runs ${list(f.innerValues)} → **${f.k}** iterations.`;
       }
-      return `${loop.var} = **${row.outer}**: the inner loop runs ${inner.var} = ${list(row.inner)} → **${row.count}** iterations.`;
+      case 'summary': {
+        const outerCount = result.counts[f.loop] ?? 0;
+        const innerTotal = result.innerTotals[f.loop] ?? 0;
+        return `Outer loop: **${outerCount}**. Inner loop: **${innerTotal}** in total. Together: **${outerCount + innerTotal}** iterations.`;
+      }
     }
-    case 'summary': {
-      const outer = result.counts[f.loop] ?? 0;
-      const innerTotal = result.innerTotals[f.loop] ?? 0;
-      return `Outer loop: **${outer}**. Inner loop: **${innerTotal}** in total. Together: **${outer + innerTotal}** iterations.`;
-    }
-  }
+  })();
+  return f.previousLoopCount !== null ? `The first loop is done after ${f.previousLoopCount} iterations. Now the next loop starts. ${text}` : text;
 }
 
-/** loop-run: the simulated frames and one narration per frame. */
-export function loopRun(d: LoopRunDiagram): { result: LoopRunResult; say: string[] } {
-  const result = simulateLoops(d);
+/** loop-run: the simulated frames and one narration per frame. `hasCode`: the step shows code. */
+export function loopRun(d: LoopRunDiagram, hasCode = false): { result: LoopRunResult; say: string[] } {
+  const result = simulateLoops(d, { fineInner: wantsFineInner(d, hasCode) });
   return { result, say: result.frames.map((f) => loopFrameText(d, f, result)) };
 }
 
@@ -525,7 +537,7 @@ export function baseNarration(diagram: Diagram, step: Pick<Step, 'code'>): strin
     case 'pair-sum':
       return pairSum(diagram.n);
     case 'loop-run':
-      return loopRun(diagram).say;
+      return loopRun(diagram, step.code !== undefined).say;
     default:
       return null;
   }

@@ -56,10 +56,12 @@ export interface AskDeps {
  */
 export function askQuestion(body: AskRequestBody, own: OwnKey | null, deps: AskDeps): Promise<AskResult> {
   if (own) return askWithOwnKey(body, own, deps.lessons, deps.makeModels);
-  return askAssistant(
-    { question: body.question, lessonId: body.lessonId, stepNumber: body.stepNumber, history: body.history },
-    deps.fetchImpl,
-  );
+  // Built field by field: only these go to /api/ask (never the student's key).
+  const request: AskRequestBody = { question: body.question, lessonId: body.lessonId, stepNumber: body.stepNumber, history: body.history };
+  if (body.selection) request.selection = { text: body.selection.text, source: body.selection.source };
+  if (body.code !== undefined) request.code = body.code;
+  if (body.error !== undefined) request.error = body.error;
+  return askAssistant(request, deps.fetchImpl);
 }
 
 /** "Test key": one tiny request with this key and model. */

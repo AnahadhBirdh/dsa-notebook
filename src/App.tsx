@@ -8,6 +8,13 @@ import { NotFound } from './pages/NotFound';
 // Dev-only diagram gallery: import.meta.env.DEV is false in `npm run build`, so this page
 // (and the later/ lesson data it reads) is left out of the production site entirely.
 const DevDiagramsPage = import.meta.env.DEV ? lazy(() => import('./pages/DevDiagramsPage')) : null;
+// The playground (code editor + interpreter) loads only when it is opened.
+const PlaygroundPage = lazy(() => import('./pages/PlaygroundPage'));
+const playground = (
+  <Suspense fallback={<p className="pg-loading">Loading the playground…</p>}>
+    <PlaygroundPage />
+  </Suspense>
+);
 
 export default function App() {
   return (
@@ -15,6 +22,8 @@ export default function App() {
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
         <Route path="lesson/:lessonId/:stepNumber" element={<LessonPage />} />
+        <Route path="playground" element={playground} />
+        <Route path="playground/:lessonId/:stepNumber" element={playground} />
         {DevDiagramsPage && (
           <Route
             path="dev/diagrams"

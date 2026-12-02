@@ -8,9 +8,9 @@
 //   error      the request itself failed (network): shown with "Try again"
 // One request, no automatic retries.
 
-import type { AnswerLink, HistoryTurn } from './assistantContext.js';
+import type { AnswerLink, AskExtras, HistoryTurn } from './assistantContext.js';
 
-export interface AskRequestBody {
+export interface AskRequestBody extends AskExtras {
   question: string;
   lessonId: string;
   stepNumber: number;

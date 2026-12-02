@@ -1,7 +1,8 @@
 // The AI assistant's server-side helpers (docs/AI_ASSISTANT.md). Used by api/ask.ts, kept here as
 // pure functions so they can be unit-tested without calling Gemini.
 //
-//   validateAskInput  checks the request body (question, lesson, step, history)
+//   validateAskInput  checks the request body (question, lesson, step, history, and the optional
+//                     selection / student code / error: "Ask about a selection, my code, or an error")
 //   buildContext      the lesson context sent to the model, built from the lesson files ONLY
 //                     (the browser sends ids, never lesson text)
 //   systemPrompt      the system prompt, word for word from the spec, with the assistant's name
@@ -38,8 +39,15 @@ Your students are beginners. For every answer:
 - Reply in the language the student writes in (English, Hindi or Hinglish), keeping technical terms
   in English.`;
 
+// "Ask about a selection, my code, or an error" (docs/AI_ASSISTANT.md): appended to the prompt.
+const SYSTEM_PROMPT_ADDITION = `If the student selected part of the code, focus your answer on that part: explain what it does line
+by line, why it is written that way, and how it connects to the rest of the code and to the notes.
+If the student shares their own code or an error, explain the problem in simple words, point to the
+line, and suggest the smallest fix. Don't rewrite their whole program unless they ask. Their code is
+not the mentor's code; never say the notes contain it.`;
+
 export function systemPrompt(name: string): string {
-  return SYSTEM_PROMPT.replaceAll('{NAME}', name);
+  return `${SYSTEM_PROMPT.replaceAll('{NAME}', name)}\n\n${SYSTEM_PROMPT_ADDITION}`;
 }
 
 // ---------- Request validation ----------
@@ -49,12 +57,33 @@ export interface HistoryTurn {
   text: string;
 }
 
-export interface AskInput {
+export interface AskSelection {
+  text: string;
+  /** "notes-code": selected in a lesson's code panel; "playground": in the student's editor. */
+  source: 'notes-code' | 'playground';
+}
+
+/** The extra things a question can be about (all optional). */
+export interface AskExtras {
+  selection?: AskSelection;
+  /** The student's playground code (written or edited by them: NOT from the notes). */
+  code?: string;
+  /** A playground error message. */
+  error?: string;
+}
+
+export interface AskInput extends AskExtras {
   question: string;
   lessonId: string;
   stepNumber: number;
   history: HistoryTurn[];
 }
+
+/** lessonId for questions from the standalone playground (no lesson step): stepNumber 0, code required. */
+export const PLAYGROUND_LESSON = 'playground';
+
+/** Whitespace-insensitive text, to compare a selection with the code it came from. */
+export const collapseSpace = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 export type ValidationResult = { ok: true; value: AskInput } | { ok: false; error: string };
 
@@ -72,12 +101,56 @@ export function validateAskInput(body: unknown, lessons: readonly Lesson[]): Val
     return { ok: false, error: `question must be at most ${ASK_LIMITS.questionChars} characters.` };
   }
   if (typeof lessonId !== 'string') return { ok: false, error: 'lessonId must be a string.' };
+  const fromPlayground = lessonId === PLAYGROUND_LESSON;
   const lesson = lessons.find((l) => l.id === lessonId);
-  if (!lesson) return { ok: false, error: `Unknown lesson "${lessonId.slice(0, 40)}".` };
-  const total = flattenSteps(lesson).length;
-  if (typeof stepNumber !== 'number' || !Number.isInteger(stepNumber) || stepNumber < 1 || stepNumber > total) {
-    return { ok: false, error: `stepNumber must be a whole number from 1 to ${total}.` };
+  if (!lesson && !fromPlayground) return { ok: false, error: `Unknown lesson "${lessonId.slice(0, 40)}".` };
+  if (lesson) {
+    const total = flattenSteps(lesson).length;
+    if (typeof stepNumber !== 'number' || !Number.isInteger(stepNumber) || stepNumber < 1 || stepNumber > total) {
+      return { ok: false, error: `stepNumber must be a whole number from 1 to ${total}.` };
+    }
+  } else if (stepNumber !== 0) {
+    return { ok: false, error: 'Questions from the playground use stepNumber 0.' };
   }
+
+  // ----- optional: a selection, the student's code, an error -----
+  const extras: AskExtras = {};
+  const { selection, code, error } = body;
+  if (code !== undefined) {
+    if (typeof code !== 'string' || code.trim() === '') return { ok: false, error: 'code must be a non-empty string.' };
+    if (code.length > ASK_LIMITS.codeChars) return { ok: false, error: `code must be at most ${ASK_LIMITS.codeChars} characters.` };
+    extras.code = code;
+  }
+  if (error !== undefined) {
+    if (typeof error !== 'string' || error.trim() === '') return { ok: false, error: 'error must be a non-empty string.' };
+    if (error.length > ASK_LIMITS.errorChars) return { ok: false, error: `error must be at most ${ASK_LIMITS.errorChars} characters.` };
+    extras.error = error;
+  }
+  if (selection !== undefined) {
+    if (!isRecord(selection) || typeof selection.text !== 'string' || selection.text.trim() === '') {
+      return { ok: false, error: 'selection must be { text, source }.' };
+    }
+    if (selection.text.length > ASK_LIMITS.selectionChars) {
+      return { ok: false, error: `The selection must be at most ${ASK_LIMITS.selectionChars} characters.` };
+    }
+    if (selection.source === 'notes-code') {
+      // It must really be part of this step's code (so nobody can make the assistant "quote" fake notes).
+      const stepCode = lesson ? flattenSteps(lesson)[(stepNumber as number) - 1]?.step.code?.content : undefined;
+      if (!stepCode || !collapseSpace(stepCode).includes(collapseSpace(selection.text))) {
+        return { ok: false, error: "The selected text is not part of this step's code." };
+      }
+      if (extras.code !== undefined) return { ok: false, error: 'code is only sent from the playground.' };
+    } else if (selection.source === 'playground') {
+      if (extras.code === undefined) return { ok: false, error: 'A playground selection needs the code it came from.' };
+      if (!collapseSpace(extras.code).includes(collapseSpace(selection.text))) {
+        return { ok: false, error: 'The selected text is not part of the code that was sent.' };
+      }
+    } else {
+      return { ok: false, error: 'selection.source must be "notes-code" or "playground".' };
+    }
+    extras.selection = { text: selection.text, source: selection.source };
+  }
+  if (fromPlayground && extras.code === undefined) return { ok: false, error: 'Questions from the playground must include the code.' };
 
   if (!Array.isArray(history) || history.length > ASK_LIMITS.historyTurns) {
     return { ok: false, error: `history must be a list of at most ${ASK_LIMITS.historyTurns} turns.` };
@@ -93,7 +166,7 @@ export function validateAskInput(body: unknown, lessons: readonly Lesson[]): Val
     turns.push({ role: turn.role, text: turn.text });
   }
 
-  return { ok: true, value: { question: question.trim(), lessonId, stepNumber, history: turns } };
+  return { ok: true, value: { question: question.trim(), lessonId, stepNumber: stepNumber as number, history: turns, ...extras } };
 }
 
 // ---------- Context ----------
@@ -146,10 +219,90 @@ export function describeDiagram(diagram: Diagram): string {
 const bullet = (lines: readonly string[]) => lines.map((l) => `- ${l}`).join('\n');
 
 /**
- * The context for one step, under CONTEXT_LIMIT characters: extra lines are cut first, then the
- * nearby steps; the mentor's notes are never cut. Returns null for an unknown lesson / step.
+ * The student's code cut down to about `maxChars`, keeping the lines around `focusLine` (the
+ * selection or the error), with a note where lines were left out.
  */
-export function buildContext(lessons: readonly Lesson[], lessonId: string, stepNumber: number): string | null {
+export function trimAround(code: string, focusLine: number, maxChars: number): string {
+  if (code.length <= maxChars) return code;
+  const lines = code.split('\n');
+  const focus = Math.min(Math.max(focusLine, 1), lines.length) - 1;
+  let from = focus;
+  let to = focus;
+  let size = (lines[focus] ?? '').length;
+  for (let grew = true; grew; ) {
+    grew = false;
+    const below = lines[to + 1];
+    if (below !== undefined && size + below.length + 1 <= maxChars) {
+      to++;
+      size += below.length + 1;
+      grew = true;
+    }
+    const above = lines[from - 1];
+    if (above !== undefined && size + above.length + 1 <= maxChars) {
+      from--;
+      size += above.length + 1;
+      grew = true;
+    }
+  }
+  return [
+    ...(from > 0 ? [`// … ${from} line${from === 1 ? '' : 's'} left out …`] : []),
+    ...lines.slice(from, to + 1),
+    ...(to < lines.length - 1 ? [`// … ${lines.length - 1 - to} more line${lines.length - 2 - to === 0 ? '' : 's'} left out …`] : []),
+  ].join('\n');
+}
+
+/** The line of the student's code the question is about: the selection's line, else the error's line. */
+function focusLineOf(extras: AskExtras): number {
+  const code = extras.code ?? '';
+  if (extras.selection?.source === 'playground') {
+    const first = extras.selection.text.trim().split('\n')[0]?.trim() ?? '';
+    const k = first ? code.split('\n').findIndex((l) => l.includes(first)) : -1;
+    if (k >= 0) return k + 1;
+  }
+  const m = /Line (\d+)/.exec(extras.error ?? '');
+  return m ? Number(m[1]) : 1;
+}
+
+const fence = (code: string) => `\`\`\`cpp\n${code}\n\`\`\``;
+
+/**
+ * The context for one step, under CONTEXT_LIMIT characters. With a selection, the student's code or
+ * an error, labelled sections are added (the student's code is NEVER put with the mentor's notes).
+ * To stay under the limit: the student's code is trimmed around the selection first, then extra
+ * lines are cut, then the nearby steps; the mentor's notes are never cut.
+ * lessonId PLAYGROUND_LESSON: a question from the standalone playground (no step).
+ * Returns null for an unknown lesson / step.
+ */
+export function buildContext(lessons: readonly Lesson[], lessonId: string, stepNumber: number, extras: AskExtras = {}): string | null {
+  const allLessons = lessons.map((l) => `- Class ${l.classNumber} · ${l.title} (steps 1 to ${flattenSteps(l).length})`).join('\n');
+
+  // Sections about the student's question (shared by lesson steps and the playground).
+  const studentSections = (studentCode: string | null): (string | null)[] => [
+    extras.selection?.source === 'notes-code'
+      ? `SELECTED PART OF THE NOTES' CODE (the student selected this and asks about it):\n${fence(extras.selection.text)}`
+      : null,
+    studentCode !== null ? `STUDENT'S CODE (written or edited by the student, NOT from the notes):\n${fence(studentCode)}` : null,
+    extras.selection?.source === 'playground'
+      ? `SELECTED PART OF THE STUDENT'S CODE (the student selected this and asks about it):\n${fence(extras.selection.text)}`
+      : null,
+    extras.error !== undefined ? `ERROR MESSAGE (from the playground, for the student's code):\n${extras.error}` : null,
+  ];
+  const join = (parts: (string | null)[]) => parts.filter((p): p is string => p !== null).join('\n\n');
+  const code = extras.code ?? null;
+  const focus = focusLineOf(extras);
+  /** The student's code, trimmed if needed so that `assemble(code)` fits. */
+  const fitCode = (assemble: (c: string | null) => string): string | null => {
+    if (code === null || assemble(code).length <= CONTEXT_LIMIT) return code;
+    const room = CONTEXT_LIMIT - assemble('').length - 120;
+    return trimAround(code, focus, Math.max(400, room));
+  };
+
+  if (lessonId === PLAYGROUND_LESSON) {
+    const head = 'PLAYGROUND: the student is writing their own code in the playground (not a lesson step).';
+    const assemble = (c: string | null) => join([head, ...studentSections(c), `ALL LESSONS:\n${allLessons}`]);
+    return assemble(fitCode(assemble));
+  }
+
   const lesson = lessons.find((l) => l.id === lessonId);
   if (!lesson) return null;
   const steps = flattenSteps(lesson);
@@ -169,7 +322,7 @@ export function buildContext(lessons: readonly Lesson[], lessonId: string, stepN
       ? `MENTOR'S NOTES (Class ${lesson.classNumber}, page ${step.source.page}; the real source, quoted exactly):\n${bullet(step.notes)}`
       : `MENTOR'S NOTES: none. This whole step is added content, not from the notes.`;
 
-  const code = step.code
+  const stepCode = step.code
     ? `CODE (${step.code.language}${step.code.source ? `, from ${step.code.source}` : ''}):\n\`\`\`${step.code.language}\n${step.code.content}\n\`\`\``
     : null;
 
@@ -179,10 +332,8 @@ export function buildContext(lessons: readonly Lesson[], lessonId: string, stepN
     .filter((f) => f.number !== stepNumber && Math.abs(f.number - stepNumber) <= 2)
     .map((f) => `${stepRef(lesson.classNumber, f.number)} ${f.step.title}`);
 
-  const allLessons = lessons.map((l) => `- Class ${l.classNumber} · ${l.title} (steps 1 to ${flattenSteps(l).length})`).join('\n');
-
-  const assemble = (extraLines: readonly string[], withNearby: boolean, cut: boolean): string =>
-    [
+  const assemble = (extraLines: readonly string[], withNearby: boolean, cut: boolean, studentCode: string | null): string =>
+    join([
       head,
       notes,
       extraLines.length > 0
@@ -190,21 +341,22 @@ export function buildContext(lessons: readonly Lesson[], lessonId: string, stepN
         : (step.extra?.length ?? 0) > 0 && cut
           ? 'ADDED EXPLANATION: (left out to keep this short)'
           : null,
-      code,
+      stepCode,
       diagram,
+      ...studentSections(studentCode),
       withNearby && nearby.length > 0 ? `NEARBY STEPS:\n${bullet(nearby)}` : null,
       `ALL LESSONS:\n${allLessons}`,
-    ]
-      .filter((part): part is string => part !== null)
-      .join('\n\n');
+    ]);
 
-  // Cut extra lines from the end, one at a time; then the nearby steps. Never the notes.
+  // 1. trim the student's code around the selection; 2. cut extra lines from the end, one at a time;
+  // 3. leave out the nearby steps. Never the notes.
   const extra = step.extra ?? [];
+  const trimmed = fitCode((c) => assemble(extra, true, false, c));
   for (let keep = extra.length; keep >= 0; keep--) {
-    const text = assemble(extra.slice(0, keep), true, keep < extra.length);
+    const text = assemble(extra.slice(0, keep), true, keep < extra.length, trimmed);
     if (text.length <= CONTEXT_LIMIT) return text;
   }
-  return assemble([], false, extra.length > 0);
+  return assemble([], false, extra.length > 0, trimmed);
 }
 
 // ---------- Links ----------

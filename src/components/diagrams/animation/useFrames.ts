@@ -42,6 +42,8 @@ export interface FramesOptions {
   durations?: readonly number[];
   /** When this changes, the animation starts over. */
   resetKey?: string;
+  /** Start in step-by-step mode (default: on for steps with code). The playground's trace uses it. */
+  initialStepByStep?: boolean;
 }
 
 export interface Frames {
@@ -75,12 +77,12 @@ interface PlayState {
 }
 
 export function useFrames(frameCount: number, animation?: AnimationSettings, options: FramesOptions = {}): Frames {
-  const { durations, resetKey } = options;
+  const { durations, resetKey, initialStepByStep } = options;
   const count = Math.max(1, Math.floor(frameCount));
   const last = count - 1;
   const reducedMotion = usePrefersReducedMotion();
   const context = useDiagramContext();
-  const [stepByStep, setStepByStepState] = useState(() => context?.step.code !== undefined);
+  const [stepByStep, setStepByStepState] = useState(() => initialStepByStep ?? context?.step.code !== undefined);
   const autoplays = (animation?.autoplay ?? true) && !stepByStep && !reducedMotion && count > 1;
   const intervalMs = Math.max(animation?.intervalMs ?? DEFAULT_INTERVAL_MS, MIN_INTERVAL_MS);
 

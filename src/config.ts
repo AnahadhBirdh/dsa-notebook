@@ -34,6 +34,10 @@ export const ASK_LIMITS = {
   questionChars: 500,
   historyTurns: 6,
   historyTurnChars: 1500,
+  /** "Ask about a selection, my code, or an error" */
+  selectionChars: 600,
+  codeChars: 4000,
+  errorChars: 500,
 } as const;
 
 /** localStorage keys. */

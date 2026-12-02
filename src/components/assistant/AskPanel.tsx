@@ -8,8 +8,8 @@ import { ASK_LIMITS, ASSISTANT_NAME, ASSISTANT_TAGLINE } from '../../config';
 import type { OwnKey } from '../../lib/ownKey';
 import { searchNotes } from '../../lib/search';
 import { FALLBACK_TEXT, STARTERS } from './assistantText';
-import { ChatMarkdown } from './ChatMarkdown';
-import { getSearchIndex, type ChatItem } from './chatStore';
+import { ChatCode, ChatMarkdown } from './ChatMarkdown';
+import { getSearchIndex, type Attachment, type ChatItem } from './chatStore';
 import { NoteResults } from './NoteResults';
 import { OwnKeySettings } from './OwnKeySettings';
 import { SparkIcon } from './SparkIcon';
@@ -32,17 +32,30 @@ interface AskPanelProps {
   ownKey: OwnKey | null;
   onSaveKey: (own: OwnKey) => boolean;
   onRemoveKey: () => void;
+  /** Attached to the next question (a selected piece of code, the student's code, an error). */
+  attachment: Attachment | null;
+  onClearAttachment: () => void;
+  /** Text to start the question box with ("Explain this part:"); a new key resets the box. */
+  prefill: { text: string; key: number };
 }
 
 type Tab = 'ask' | 'search';
 
 export function AskPanel(props: AskPanelProps) {
   const { aboutText, items, pending, privacyAccepted, review, search, onAcceptPrivacy, onSend, onRetry, onClose, onNavigate } = props;
-  const { ownKey, onSaveKey, onRemoveKey } = props;
+  const { ownKey, onSaveKey, onRemoveKey, attachment, onClearAttachment, prefill } = props;
   const [tab, setTab] = useState<Tab>('ask');
   const [showKey, setShowKey] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState(prefill.text);
+  // A new prefill (e.g. "Explain this part:" after selecting code): start the box with it.
+  const [prefillKey, setPrefillKey] = useState(prefill.key);
+  if (prefillKey !== prefill.key) {
+    setPrefillKey(prefill.key);
+    setDraft(prefill.text);
+    setTab('ask');
+    setShowKey(false);
+  }
   const [query, setQuery] = useState('');
   const titleId = useId();
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -57,6 +70,16 @@ export function AskPanel(props: AskPanelProps) {
     else if (privacyAccepted) inputRef.current?.focus();
     else acceptRef.current?.focus();
   }, [tab, privacyAccepted, showKey]);
+
+  // …and put the cursor at its end, ready to type.
+  useEffect(() => {
+    if (prefill.key === 0) return;
+    const box = inputRef.current;
+    if (box) {
+      box.focus();
+      box.setSelectionRange(box.value.length, box.value.length);
+    }
+  }, [prefill.key]);
 
   const openKey = () => {
     setTab('ask');
@@ -190,6 +213,7 @@ export function AskPanel(props: AskPanelProps) {
               submit(draft);
             }}
           >
+            {attachment && <AttachmentCard attachment={attachment} onRemove={onClearAttachment} />}
             <label className="sr-only" htmlFor={`${titleId}-q`}>
               Your question for {ASSISTANT_NAME}
             </label>
@@ -261,6 +285,7 @@ function ChatItemView({ item, review, search, pending, onRetry, onNavigate, onOp
       return (
         <div className="ask-msg ask-msg--user">
           <span className="sr-only">You: </span>
+          {item.attachment && <AttachmentQuote attachment={item.attachment} />}
           {item.text}
         </div>
       );
@@ -271,7 +296,7 @@ function ChatItemView({ item, review, search, pending, onRetry, onNavigate, onOp
           <ChatMarkdown text={item.text} links={item.links} search={search} onNavigate={onNavigate} />
           {review && (
             <p className="ask-msg__context">
-              Context: Class {item.about.classNumber} · step {item.about.stepNumber}
+              Context: {item.about.label}
             </p>
           )}
         </div>
@@ -312,5 +337,40 @@ function KeyIcon() {
       <circle cx="5" cy="8" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
       <path d="M8.2 8h6.3M12.2 8v2.6M14.4 8v2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
+  );
+}
+
+/** What a question is about, in words. */
+function attachmentTitle(a: Attachment): string {
+  if (a.selection?.source === 'notes-code') return "Selected from the notes' code";
+  if (a.selection?.source === 'playground') return 'Selected from your code';
+  if (a.error !== undefined) return 'Your code and its error';
+  return 'Your code';
+}
+
+/** Above the question box: what will be sent with the next question (removable). */
+function AttachmentCard({ attachment, onRemove }: { attachment: Attachment; onRemove: () => void }) {
+  return (
+    <div className="ask-attach">
+      <div className="ask-attach__head">
+        <span>Asking about: {attachmentTitle(attachment)}</span>
+        <button type="button" className="ask-attach__remove" onClick={onRemove} aria-label="Remove the attached code">
+          ×
+        </button>
+      </div>
+      <AttachmentQuote attachment={attachment} compact />
+    </div>
+  );
+}
+
+/** The attached code (and error), quoted. */
+function AttachmentQuote({ attachment, compact = false }: { attachment: Attachment; compact?: boolean }) {
+  const code = attachment.selection?.text ?? attachment.code ?? '';
+  return (
+    <div className={`ask-quote${compact ? ' is-compact' : ''}`}>
+      {!compact && <p className="ask-quote__title">{attachmentTitle(attachment)}</p>}
+      {code && <ChatCode content={code} />}
+      {attachment.error !== undefined && <p className="ask-quote__error">{attachment.error}</p>}
+    </div>
   );
 }

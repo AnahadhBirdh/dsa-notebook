@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import type { CodeBlock as CodeBlockData } from '../../types/lesson';
+import { isLineActive, type CodeLine } from '../../lib/codeHighlight';
 import { tokenizeCode } from './codeTokens';
 
 interface CodeBlockProps {
   code: CodeBlockData;
   /** 1-based line to highlight (e.g. the line an animated diagram is "running"). */
-  highlightLine?: number | null;
+  highlightLine?: CodeLine;
 }
 
 /** Code from the notes, exactly as written, with line numbers and simple colouring. */
@@ -22,7 +23,7 @@ export function CodeBlock({ code, highlightLine }: CodeBlockProps) {
       <pre tabIndex={0} aria-label={`Code (${code.language})`}>
         <code>
           {lines.map((tokens, i) => {
-            const active = highlightLine === i + 1;
+            const active = isLineActive(highlightLine, i + 1);
             return (
               <span key={i} className={`code-line${active ? ' is-active' : ''}`}>
                 <span className="code-line__num" aria-hidden="true">

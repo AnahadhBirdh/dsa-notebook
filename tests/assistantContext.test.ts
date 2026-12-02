@@ -108,3 +108,67 @@ describe('RateLimiter', () => {
     expect(allowed).toBe(40);
   });
 });
+
+describe('ask about a selection, my code, or an error', () => {
+  const base = { question: 'Explain this part:', lessonId: 'class-01', stepNumber: 20, history: [] };
+  const section = (context: string, title: string) => {
+    const start = context.indexOf(title);
+    if (start < 0) return '';
+    const next = context.indexOf('\n\n', start);
+    return context.slice(start, next < 0 ? undefined : next);
+  };
+
+  it('a notes-code selection must be in the step\'s code (spaces do not matter)', () => {
+    expect(validateAskInput({ ...base, selection: { text: 'if(i==N/i){   c=c+1; }', source: 'notes-code' } }, lessons).ok).toBe(true);
+    const bad = validateAskInput({ ...base, selection: { text: 'while(true){ hack(); }', source: 'notes-code' } }, lessons);
+    expect(bad).toEqual({ ok: false, error: "The selected text is not part of this step's code." });
+    // a step without code
+    expect(validateAskInput({ ...base, stepNumber: 1, selection: { text: 'int', source: 'notes-code' } }, lessons).ok).toBe(false);
+  });
+
+  it('limits: selection 600, code 4,000, error 500', () => {
+    expect(validateAskInput({ ...base, selection: { text: 'x'.repeat(601), source: 'notes-code' } }, lessons).ok).toBe(false);
+    expect(validateAskInput({ ...base, code: 'x'.repeat(4001) }, lessons).ok).toBe(false);
+    expect(validateAskInput({ ...base, code: 'int a;', error: 'x'.repeat(501) }, lessons).ok).toBe(false);
+  });
+
+  it('the standalone playground: lessonId "playground", step 0, code required', () => {
+    expect(validateAskInput({ ...base, lessonId: 'playground', stepNumber: 0, code: 'int f(int N){ return N; }' }, lessons).ok).toBe(true);
+    expect(validateAskInput({ ...base, lessonId: 'playground', stepNumber: 0 }, lessons).ok).toBe(false);
+    expect(validateAskInput({ ...base, lessonId: 'playground', stepNumber: 3, code: 'int a;' }, lessons).ok).toBe(false);
+    const context = buildContext(lessons, 'playground', 0, { code: 'int f(int N){ return N; }' })!;
+    expect(context).toContain("STUDENT'S CODE (written or edited by the student, NOT from the notes)");
+    expect(context).not.toContain("MENTOR'S NOTES");
+  });
+
+  it("student code is never put in the MENTOR'S NOTES section", () => {
+    const marker = 'int studentMarker = 424242;';
+    const context = buildContext(lessons, 'class-01', 20, { code: `${marker}\nint f(int N){ return N; }`, error: 'Line 2: something' })!;
+    expect(section(context, "MENTOR'S NOTES")).not.toContain('424242');
+    expect(section(context, 'CODE (cpp')).not.toContain('424242');
+    expect(section(context, "STUDENT'S CODE")).toContain(marker);
+    expect(context.indexOf("STUDENT'S CODE")).toBeGreaterThan(context.indexOf("MENTOR'S NOTES"));
+    expect(context).toContain('ERROR MESSAGE (from the playground, for the student\'s code):\nLine 2: something');
+  });
+
+  it('a notes-code selection gets its own section', () => {
+    const context = buildContext(lessons, 'class-01', 20, { selection: { text: 'if(i==N/i){ c=c+1; }', source: 'notes-code' } })!;
+    expect(context).toContain("SELECTED PART OF THE NOTES' CODE (the student selected this and asks about it):\n```cpp\nif(i==N/i){ c=c+1; }\n```");
+  });
+
+  it('long student code is trimmed around the selection first, never the notes', () => {
+    const lines = Array.from({ length: 120 }, (_, k) => `    int v${k} = ${k}; // filler line ${k}`);
+    lines[100] = '    int target = 777;';
+    const code = lines.join('\n'); // ~4,000 characters
+    const context = buildContext(lessons, 'class-01', 20, { code, selection: { text: 'int target = 777;', source: 'playground' } })!;
+    expect(context.length).toBeLessThanOrEqual(CONTEXT_LIMIT);
+    expect(section(context, "STUDENT'S CODE")).toContain('int target = 777;');
+    expect(context).toContain('lines left out');
+    const lesson = lessons.find((l) => l.id === 'class-01')!;
+    for (const line of flattenSteps(lesson)[19]!.step.notes) expect(context).toContain(line);
+  });
+
+  it('the system prompt has the addition', () => {
+    expect(systemPrompt('Satya Sir')).toContain("Their code is\nnot the mentor's code; never say the notes contain it.");
+  });
+});

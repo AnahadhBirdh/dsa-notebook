@@ -18,13 +18,15 @@ describe('loop-run simulator: single loops (Class 3, pages 5-8)', () => {
   it('while (i > 1) i /= 2 from N = 16 → 4', () => {
     const r = run(16, [loop('i', 'N', '>', 1, '/2')]);
     expect(r.counts).toEqual([4]);
-    expect(r.frames.filter((f) => f.kind === 'iteration').map((f) => f.next)).toEqual([8, 4, 2, 1]);
+    expect(r.frames.filter((f) => f.kind === 'update').map((f) => f.value)).toEqual([8, 4, 2, 1]);
   });
   it('for (i = 0; i < N; i *= 2), N = 10 → infinite', () => {
     const r = run(10, [loop('i', 0, '<', 'N', '*2')]);
     expect(r.infinite).toBe(true);
     expect(r.frames.at(-1)?.kind).toBe('infinite');
-    expect(r.frames.filter((f) => f.kind === 'iteration')).toHaveLength(1 + 3); // detected, then 3 identical frames
+    // the update changes nothing: 3 more identical rounds, then the ∞ frame (the 4th update)
+    expect(r.frames.filter((f) => f.kind === 'check-true')).toHaveLength(1 + 3);
+    expect(r.frames.filter((f) => f.kind === 'update')).toHaveLength(3);
   });
   it('for (i = 1; i < N; i *= 2): N = 10 → 4, N = 8 → 3', () => {
     expect(run(10, [loop('i', 1, '<', 'N', '*2')]).counts).toEqual([4]);
@@ -32,8 +34,11 @@ describe('loop-run simulator: single loops (Class 3, pages 5-8)', () => {
   });
   it('a long loop is compressed: first 3, a gap, last 2', () => {
     const r = run(100, [loop('i', 1, '<=', 100, '++')]);
-    expect(r.frames.map((f) => f.kind)).toEqual(['start', 'iteration', 'iteration', 'iteration', 'gap', 'iteration', 'iteration', 'stop']);
-    expect(r.frames[4]?.skipped).toBe(95);
+    const round = ['check-true', 'update'];
+    expect(r.frames.map((f) => f.kind)).toEqual(['init', ...round, ...round, ...round, 'gap', ...round, ...round, 'check-false']);
+    const gap = r.frames.find((f) => f.kind === 'gap');
+    expect(gap?.skipped).toBe(95);
+    expect(gap?.vars.i).toBe(99); // the next shown check tests i = 99
   });
 });
 
@@ -57,21 +62,41 @@ describe('loop-run simulator: nested loops (pages 9-13)', () => {
 });
 
 describe('loop-run narration (templates)', () => {
-  it('halving: iteration, stop', () => {
+  it('halving: init, check, update, …, stop (one event per frame)', () => {
     const { say } = loopRun({ type: 'loop-run', n: 16, loops: [loop('i', 'N', '>', 1, '/2')] });
-    expect(say[0]).toBe('i = N = **16**.');
-    expect(say[1]).toBe('Iteration 1: is i > 1? 16 > 1 → yes, run the body. Then i = i / 2 → i = **8**.');
-    expect(say.at(-1)).toBe('Is i > 1? 1 > 1 → **no**, the loop stops. It ran **4** times.');
+    expect(say.slice(0, 3)).toEqual([
+      'i = N = **16**.',
+      'Check: is i > 1? 16 > 1 → **yes**, so we run the body.',
+      'i = i / 2 → i goes from 16 to **8**.',
+    ]);
+    expect(say.at(-1)).toBe('Check: is i > 1? 1 > 1 → **no**, the loop stops. It ran **4** times.');
+  });
+  it('body with a label', () => {
+    const { say } = loopRun({ type: 'loop-run', n: 10, loops: [loop('i', 1, '<', 'N', '*2', { label: 'print(i)' })] });
+    expect(say[2]).toBe('Body runs: print(i). That is iteration **1**.');
   });
   it('infinite loop', () => {
     const { say } = loopRun({ type: 'loop-run', n: 10, loops: [loop('i', 0, '<', 'N', '*2')] });
-    expect(say.at(-1)).toBe('i is still **0**: i = i * 2 does not change it, so i < N stays true forever. **Infinite loop**.');
+    expect(say.at(-1)).toBe('i = i * 2 → i is still **0**. It never changes, so i < N stays true forever. **Infinite loop**.');
   });
-  it('nested, never reset, and the summary', () => {
+  it('nested (combined inner frames), never reset, and the summary', () => {
     const { say } = loopRun({ type: 'loop-run', n: 3, loops: [loop('i', 1, '<=', 'N', '++', { body: loop('l', 1, '<=', 10, '++', { declaredOutside: true }) })] });
-    expect(say[1]).toBe('i = **1**: the inner loop runs l = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 → **10** iterations.');
-    expect(say[2]).toBe('i = **2**: l is already 11 (it was never reset), so the inner loop runs **0** times.');
+    expect(say[0]).toBe('l starts at **1**.');
+    expect(say[1]).toBe('i starts at **1**.');
+    expect(say).toContain('Inside, for i = **1**: l runs 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 → **10** iterations.');
+    expect(say).toContain('Inside, for i = **2**: l is already 11 (it was never reset), so the inner loop runs **0** times.');
     expect(say.at(-1)).toBe('Outer loop: **3**. Inner loop: **10** in total. Together: **13** iterations.');
+  });
+  it('nested with code and small N: inner events one by one', () => {
+    const d = { type: 'loop-run' as const, n: 2, loops: [loop('i', 1, '<=', 'N', '++', { body: loop('j', 1, '<=', 'i', '++') })] };
+    const { result } = loopRun(d, true);
+    expect(result.frames.map((f) => `${f.level[0]}:${f.kind}`)).toEqual([
+      'o:init',
+      'o:check-true', 'i:init', 'i:check-true', 'i:update', 'i:check-false', 'o:update',
+      'o:check-true', 'i:init', 'i:check-true', 'i:update', 'i:check-true', 'i:update', 'i:check-false', 'o:update',
+      'o:check-false', 'o:summary',
+    ]);
+    expect(loopRun(d, false).result.frames.filter((f) => f.kind === 'inner')).toHaveLength(2);
   });
   it('the next top-level loop', () => {
     const { say } = loopRun({ type: 'loop-run', n: 4, m: 3, loops: [loop('i', 1, '<=', 'N', '++'), loop('i', 1, '<=', 'M', '++')] });

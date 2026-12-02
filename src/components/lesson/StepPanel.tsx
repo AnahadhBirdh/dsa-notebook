@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useCodeHighlight } from '../../lib/codeHighlight';
 import { useReviewMode } from '../../lib/reviewMode';
 import type { Step } from '../../types/lesson';
@@ -17,13 +18,15 @@ interface StepPanelProps {
   prevPath: string | null;
   nextPath: string | null;
   homePath: string;
+  /** Where "✏️ Try it: edit & run" opens this step's code in the playground. */
+  playgroundPath?: string;
 }
 
 /**
  * The text side of a step: tag · title · notes · Extra · source · Back / Next.
  * Review mode: the source badge moves to the top and grows, the review flag (if any) is shown.
  */
-export function StepPanel({ step, classNumber, prevPath, nextPath, homePath }: StepPanelProps) {
+export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath }: StepPanelProps) {
   const review = useReviewMode();
   const { line: codeLine, variables } = useCodeHighlight();
   const extraOnly = step.extraOnly === true;
@@ -73,6 +76,11 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath }: S
           <CodeBlock code={step.code} highlightLine={codeLine} />
           {variables && <VariablesPanel rows={variables} />}
         </div>
+      )}
+      {step.code && playgroundPath && (
+        <Link to={playgroundPath} className="try-it">
+          <span aria-hidden="true">✏️</span> Try it: edit &amp; run
+        </Link>
       )}
 
       {step.extra && <ExtraBox lines={step.extra} review={review} />}

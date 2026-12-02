@@ -1,9 +1,13 @@
-// The "Ask" AI assistant on a lesson page: the button (top-right of the header) + the panel
-// (docs/AI_ASSISTANT.md). It owns the conversation (per lesson, in memory) and sends questions.
+// The "Ask Satya" assistant: the button (top-right of the header) + the panel (docs/AI_ASSISTANT.md).
+// It owns the conversation (per lesson / playground, in memory) and sends questions.
 //
-// How the panel knows which step it is about: LessonPage passes the CURRENT lesson and step number
-// (from the URL) on every render. The context chip shows them, and each question is sent with the
-// step it was asked on: the server then builds the context for exactly that step.
+// How the panel knows what it is about: the page passes `about` on every render: on a lesson page
+// the CURRENT lesson and step number (from the URL); on the playground the step the code came from
+// (or "the playground"). The context chip shows it, and each question is sent with it: the server
+// then builds the context for exactly that step.
+//
+// "Ask about a selection, my code, or an error": anything on the page can open the panel through
+// assistantBus.openAsk with an attachment (a selected piece of code, the student's code, an error).
 //
 // Bring your own key: if the student saved their own Gemini key, questions go from the browser
 // straight to Google with it (src/lib/ownKeyClient.ts); otherwise to /api/ask (the app's key).
@@ -19,33 +23,48 @@ import { loadOwnKey, removeOwnKey, saveOwnKey, type OwnKey } from '../../lib/own
 import { askQuestion } from '../../lib/ownKeyClient';
 import { isReviewSearch } from '../../lib/reviewMode';
 import { readStorage, writeStorage } from '../../lib/storage';
+import { onAsk } from './assistantBus';
 import { AskButton } from './AskButton';
 import { AskPanel } from './AskPanel';
 import { SLOW_DOWN_TEXT } from './assistantText';
-import { getConversation, historyFor, nextItemId, setConversation, type AskedAbout, type ChatItem } from './chatStore';
+import { getConversation, historyFor, nextItemId, setConversation, type AskedAbout, type Attachment, type ChatItem } from './chatStore';
 
 const PHONE = '(max-width: 640px)';
 
-interface AskAssistantProps {
-  lessonId: string;
-  classNumber: number;
-  stepNumber: number;
-  stepTitle: string;
+export interface AskAbout extends AskedAbout {
+  /** The context chip: "About: Class 1 · step 20 · Code: countFactorsOpt". */
+  chip: string;
+  /** Which conversation (in memory) this page continues. */
+  conversation: string;
 }
 
-export function AskAssistant({ lessonId, classNumber, stepNumber, stepTitle }: AskAssistantProps) {
+interface AskAssistantProps {
+  about: AskAbout;
+  /** Attached to every question typed in the panel (the playground: the student's current code). */
+  defaultAttachment?: () => Attachment;
+}
+
+export function AskAssistant({ about, defaultAttachment }: AskAssistantProps) {
   const { search } = useLocation();
   const review = isReviewSearch(search);
   const reduceMotion = useReducedMotion();
+  const key = about.conversation;
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState<ChatItem[]>(() => getConversation(lessonId));
+  const [items, setItems] = useState<ChatItem[]>(() => getConversation(key));
   const [pending, setPending] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(() => readStorage(STORAGE_KEYS.assistantPrivacy) === '1');
   const [ownKey, setOwnKey] = useState<OwnKey | null>(loadOwnKey);
+  /** Something attached to the next question (a selection…), and the text to start the box with. */
+  const [attachment, setAttachment] = useState<Attachment | null>(null);
+  const [prefill, setPrefill] = useState<{ text: string; key: number }>({ text: '', key: 0 });
   const buttonRef = useRef<HTMLButtonElement>(null);
   const pendingRef = useRef(false);
   const mounted = useRef(true);
   const returnFocus = useRef(false);
+  const aboutRef = useRef(about);
+  useEffect(() => {
+    aboutRef.current = about;
+  });
 
   useEffect(() => {
     mounted.current = true;
@@ -54,26 +73,28 @@ export function AskAssistant({ lessonId, classNumber, stepNumber, stepTitle }: A
     };
   }, []);
 
-  /** Changes this lesson's conversation; still recorded if the reader has left the lesson. */
+  /** Changes this conversation; still recorded if the reader has left the page. */
   const update = useCallback(
     (change: (items: ChatItem[]) => ChatItem[]) => {
-      const next = change(getConversation(lessonId));
-      setConversation(lessonId, next);
+      const next = change(getConversation(key));
+      setConversation(key, next);
       if (mounted.current) setItems(next);
     },
-    [lessonId],
+    [key],
   );
 
   const send = useCallback(
-    async (question: string, about: AskedAbout) => {
+    async (question: string, asked: AskedAbout, extra?: Attachment) => {
       if (pendingRef.current) return; // one question at a time
       pendingRef.current = true;
       setPending(true);
-      const history = historyFor(getConversation(lessonId));
+      const history = historyFor(getConversation(key));
       const userId = nextItemId();
-      update((list) => [...list, { id: userId, kind: 'user', text: question, about }]);
+      const sentWith = extra ?? defaultAttachment?.();
+      update((list) => [...list, { id: userId, kind: 'user', text: question, about: asked, attachment: extra }]);
+      setAttachment(null);
 
-      const result = await askQuestion({ question, lessonId, stepNumber: about.stepNumber, history }, ownKey, {
+      const result = await askQuestion({ question, lessonId: asked.lessonId, stepNumber: asked.stepNumber, history, ...sentWith }, ownKey, {
         lessons: loadLessons().lessons,
       });
 
@@ -82,23 +103,39 @@ export function AskAssistant({ lessonId, classNumber, stepNumber, stepTitle }: A
       const id = nextItemId();
       const item: ChatItem =
         result.kind === 'answer'
-          ? { id, kind: 'answer', text: result.answer, links: result.links, about }
+          ? { id, kind: 'answer', text: result.answer, links: result.links, about: asked }
           : result.kind === 'fallback'
-            ? { id, kind: 'fallback', reason: result.reason, query: question, about }
+            ? { id, kind: 'fallback', reason: result.reason, query: question, about: asked }
             : result.kind === 'slow-down'
               ? { id, kind: 'notice', text: SLOW_DOWN_TEXT }
               : result.kind === 'invalid'
                 ? { id, kind: 'notice', text: result.message }
-                : { id, kind: 'error', retry: { question, about, userId } };
+                : { id, kind: 'error', retry: { question, about: asked, userId, attachment: extra } };
       update((list) => [...list, item]);
     },
-    [lessonId, ownKey, update],
+    [key, ownKey, update, defaultAttachment],
   );
 
   const retry = (item: Extract<ChatItem, { kind: 'error' }>) => {
     update((list) => list.filter((i) => i.id !== item.id && i.id !== item.retry.userId));
-    void send(item.retry.question, item.retry.about);
+    void send(item.retry.question, item.retry.about, item.retry.attachment);
   };
+
+  // Opened from elsewhere on the page: "Ask about this" on a selection, "Ask about my code / this error".
+  useEffect(
+    () =>
+      onAsk((request) => {
+        setOpen(true);
+        const a = aboutRef.current;
+        if (request.send && privacyAccepted && !pendingRef.current) {
+          void send(request.question, { lessonId: a.lessonId, stepNumber: a.stepNumber, label: a.label }, request.attachment);
+          return;
+        }
+        setAttachment(request.attachment);
+        setPrefill((p) => ({ text: request.question, key: p.key + 1 }));
+      }),
+    [privacyAccepted, send],
+  );
 
   const close = useCallback(() => {
     returnFocus.current = true;
@@ -159,17 +196,20 @@ export function AskAssistant({ lessonId, classNumber, stepNumber, stepTitle }: A
             transition={{ duration: reduceMotion ? 0.01 : 0.28, ease: [0.2, 0.8, 0.2, 1] }}
           >
             <AskPanel
-              aboutText={`About: Class ${classNumber} · step ${stepNumber} · ${stepTitle}`}
+              aboutText={about.chip}
               items={items}
               pending={pending}
               privacyAccepted={privacyAccepted}
               review={review}
               search={search}
+              attachment={attachment}
+              onClearAttachment={() => setAttachment(null)}
+              prefill={prefill}
               onAcceptPrivacy={() => {
                 writeStorage(STORAGE_KEYS.assistantPrivacy, '1');
                 setPrivacyAccepted(true);
               }}
-              onSend={(question) => void send(question, { classNumber, stepNumber })}
+              onSend={(question) => void send(question, { lessonId: about.lessonId, stepNumber: about.stepNumber, label: about.label }, attachment ?? undefined)}
               onRetry={retry}
               onClose={close}
               onNavigate={onNavigate}

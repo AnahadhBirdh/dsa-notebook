@@ -139,7 +139,7 @@ describe('the key never goes to /api/ask', () => {
 
   it('without an own key: /api/ask gets ids + question + history only', async () => {
     saveOwnKey({ key: KEY, model: 'm', remember: true }); // a key exists in storage, but is not used
-    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({ answer: 'ok', links: [] })));
+    const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => new Response(JSON.stringify({ answer: 'ok', links: [] })));
     await askQuestion({ ...body }, null, { lessons, fetchImpl: fetchMock as unknown as typeof fetch });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0]!;
@@ -151,7 +151,7 @@ describe('the key never goes to /api/ask', () => {
   });
 
   it('extra fields on the body (even a key) are not forwarded to /api/ask', async () => {
-    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({ answer: 'ok', links: [] })));
+    const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => new Response(JSON.stringify({ answer: 'ok', links: [] })));
     const sneaky = { ...body, apiKey: KEY } as typeof body;
     await askQuestion(sneaky, null, { lessons, fetchImpl: fetchMock as unknown as typeof fetch });
     expect(String(fetchMock.mock.calls[0]![1]?.body)).not.toContain(KEY);

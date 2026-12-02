@@ -89,7 +89,7 @@ export interface AnsweredQuestion {
  * empty answer. Throws Gemini's errors (see the helpers below).
  */
 export async function answerQuestion(models: GeminiModels, lessons: readonly Lesson[], input: AskInput, model: string): Promise<AnsweredQuestion | null> {
-  const context = buildContext(lessons, input.lessonId, input.stepNumber);
+  const context = buildContext(lessons, input.lessonId, input.stepNumber, input);
   if (context === null) throw new Error('Unknown lesson or step.');
   const answer = await generateWithTimeout(models, geminiRequest(input, context, model));
   return answer ? { answer, links: parseLinks(answer, lessons) } : null;

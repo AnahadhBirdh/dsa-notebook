@@ -3,9 +3,9 @@
 // frame flashes and shows its old value struck through; a variable that does not exist yet
 // (i before the loop, N % i before it is computed) shows "—".
 
-import type { Loop, LoopRunDiagram } from '../types/lesson';
+import type { LoopRunDiagram } from '../types/lesson';
 import type { ScanStep } from './factors';
-import type { LoopFrame } from './loops';
+import { loopOfFrame, type LoopFrame } from './loops';
 
 export interface VariableRow {
   name: string;
@@ -28,10 +28,18 @@ function scanValues(n: number, mode: 'brute' | 'pairs', s: ScanStep): { rows: [s
     ['c', String(s.c)],
     ['N % i', computed && s.remainder !== null ? String(s.remainder) : null],
   ];
-  if (mode === 'pairs') rows.push(['i*i', i === null ? null : String(i * i)]);
-  const tested =
-    s.phase === 'check' ? 'N % i' : mode === 'pairs' && (s.phase === 'loop' || s.phase === 'stop') ? 'i*i' : s.phase === 'loop' || s.phase === 'stop' ? 'i' : null;
-  return { rows, tested };
+  if (mode === 'pairs') {
+    rows.push(['i*i', i === null ? null : String(i * i)]);
+    // The partner, once i is known to be a factor (the code compares i == N/i).
+    rows.push(['N/i', computed && s.remainder === 0 && i !== null ? String(n / i) : null]);
+  }
+  // The loop test, on the frames that test it ("tested now").
+  if ((s.phase === 'loop' || s.phase === 'stop') && i !== null) {
+    const name = mode === 'pairs' ? 'i*i <= N' : 'i <= N';
+    rows.push([name, mode === 'pairs' ? `${i * i} <= ${n}` : `${i} <= ${n}`]);
+    return { rows, tested: name };
+  }
+  return { rows, tested: s.phase === 'check' ? 'N % i' : null };
 }
 
 /** The panel rows for factor-scan at step `s`, compared with the previous frame's step. */
@@ -51,8 +59,9 @@ function loopRows(d: LoopRunDiagram, f: LoopFrame): { rows: [string, string | nu
   const rows: [string, string | null][] = [['N', String(d.n)]];
   if (d.m !== undefined) rows.push(['M', String(d.m)]);
   for (const [name, value] of Object.entries(f.vars)) rows.push([name, value === null ? null : String(value)]);
-  const loop = d.loops[f.loop] as Loop;
-  if (f.value !== null && f.boundValue !== null && (f.kind === 'iteration' || f.kind === 'stop' || f.kind === 'infinite' || f.kind === 'outer')) {
+  // A check frame: the tested condition with the values being compared ("tested now").
+  if ((f.kind === 'check-true' || f.kind === 'check-false') && f.value !== null && f.boundValue !== null) {
+    const loop = loopOfFrame(d, f);
     const name = `${loop.var} ${loop.cond} ${loop.bound}`;
     rows.push([name, `${f.value} ${loop.cond} ${f.boundValue}`]);
     return { rows, tested: name };

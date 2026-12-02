@@ -148,3 +148,60 @@ available any time as a "Search the notes" tab in the panel.
 Search: lower-case, split into words, drop common English words, score = matches in title × 3 +
 intro × 2 + notes × 2 + other × 1, ties broken by lesson order. Pure function in
 `src/lib/search.ts`, unit-tested.
+
+## Bring your own key (BYOK)
+
+Any student can use **their own free Gemini API key** instead of the shared one, so their questions
+use their own free quota and never the shared quota.
+
+- In the Ask panel: "Use my own free Gemini key" opens a short guide (aistudio.google.com →
+  Get API key → copy), a password-type key field, a model id field (default = the app's
+  `DEFAULT_GEMINI_MODEL` constant, editable because model names change), "Remember on this device"
+  (default **off**), "Test key" and "Remove my key".
+- Storage: remember off → `sessionStorage` (gone when the tab closes); remember on → `localStorage`,
+  with the warning "Only on your own device. Anyone using this browser can use your key." Always
+  wrapped in try/catch.
+- With a key set, the browser calls Gemini **directly** with `@google/genai`, using the same context
+  builder, system prompt, settings and link parser as `api/ask.ts` (shared code in `src/lib`, no
+  copies). The key is **never** sent to `/api/ask` or anywhere except Google.
+- The panel header shows "Using your own key"; the privacy notice still applies.
+- Errors: invalid key → "That key didn't work. Check it in AI Studio."; quota → "Your own free
+  quota is used up for today." + notes search.
+- When the shared key returns `fallback: quota`, the panel offers "Use your own free key" next to the
+  notes search.
+- Tests: no request to `/api/ask` ever contains the key; with remember off nothing is written to
+  `localStorage`; "Remove my key" clears both storages.
+
+## Ask about a selection, my code, or an error
+
+**Select → ask.** In any code panel (the notes' code) and in the playground editor, selecting some
+text shows a small floating chip next to it: **"Ask {NAME} about this"** (also on long-press on
+phones). Tapping it opens the Ask panel with the selection shown as a quoted code block, and the
+input pre-filled with "Explain this part:" (editable).
+
+**Playground buttons.** "Ask {NAME} about my code" sends the student's playground code;
+"Ask {NAME} about this error" sends the code and the error message.
+
+Request additions (all optional):
+```
+"selection": { "text": string (≤ 600 chars), "source": "notes-code" | "playground" },
+"code":      string (≤ 4,000 chars, only when source = "playground" or for the playground buttons),
+"error":     string (≤ 500 chars)
+```
+Server rules:
+- `source: "notes-code"`: the selection must appear in the current step's `code.content` (compare
+  with whitespace collapsed); otherwise 400. Context gets a section `SELECTED PART OF THE NOTES' CODE`.
+- `source: "playground"` / `code`: context gets `STUDENT'S CODE (written or edited by the student,
+  NOT from the notes)`, plus the selection and error if given. Never present it as the mentor's code.
+- The context limit stays ~6,000 characters: trim the student's code around the selection first.
+
+System prompt addition (append to the system prompt):
+```
+If the student selected part of the code, focus your answer on that part: explain what it does line
+by line, why it is written that way, and how it connects to the rest of the code and to the notes.
+If the student shares their own code or an error, explain the problem in simple words, point to the
+line, and suggest the smallest fix. Don't rewrite their whole program unless they ask. Their code is
+not the mentor's code; never say the notes contain it.
+```
+
+The same additions work with "Bring your own key".

@@ -77,7 +77,8 @@ export function ChatMarkdown({ text, links, search, onNavigate }: ChatMarkdownPr
   );
 }
 
-function ChatCode({ content }: { content: string }) {
+/** A code block with the app's C++ colouring (answers and quoted code). */
+export function ChatCode({ content }: { content: string }) {
   const lines = useMemo(() => tokenizeCode(content), [content]);
   return (
     <pre className="chat-code" tabIndex={0} aria-label="Code">

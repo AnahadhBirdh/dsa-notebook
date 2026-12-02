@@ -6,14 +6,20 @@
 //
 //   countfactor (brute)                    countFactorsOpt (pairs)
 //   c = 0                      ← init      c = 0                         ← init
-//   for (i = 1; i <= N; i++)   ← loop      for (i = 1; i*i <= N; i++)    ← loop
+//   for (i = 1; i <= N; i++)   ← start     for (i = 1; i*i <= N; i++)    ← start (i = 1)
+//                              ← loop                                    ← loop (test true)
+//                              ← update                                  ← update (i++)
+//                              ← stop                                    ← stop (test false)
 //     if (N % i == 0)          ← check       if (N % i == 0)             ← check
 //       c++                    ← count         if (i == N/i) c = c+1     ← countOne
 //   return c                   ← return        else c = c+2              ← countTwo
 //                                           return c                     ← return
 //
-// Every scan step records which of those parts just ran (its `phase`); the diagram turns the
-// phase into the code line to highlight (codeSync).
+// Every scan step records which of those parts just ran (its `phase`): ONE code event per step
+// (the Sync rule: `i++` and the loop test are separate steps). The diagram turns the phase into
+// the code line to highlight (codeSync, see scanCodeLine).
+
+import type { FactorScanDiagram } from '../types/lesson';
 
 /** All factors of n, in increasing order. */
 export function factors(n: number): number[] {
@@ -35,7 +41,7 @@ export function factorPairs(n: number): [number, number][] {
     .map((i) => [i, n / i]);
 }
 
-export type ScanPhase = 'init' | 'loop' | 'check' | 'count' | 'countOne' | 'countTwo' | 'stop' | 'return';
+export type ScanPhase = 'init' | 'start' | 'loop' | 'check' | 'count' | 'countOne' | 'countTwo' | 'update' | 'stop' | 'return';
 
 export interface ScanStep {
   phase: ScanPhase;
@@ -72,9 +78,10 @@ export function bruteScan(n: number): Scan {
     steps.push({ phase, i, remainder, square: null, partner: null, c, iterations, lit: [...lit] });
 
   push('init', null, null);
+  push('start', 1, null); // int i = 1
   for (let i = 1; i <= n; i++) {
     iterations++;
-    push('loop', i, null);
+    push('loop', i, null); // i <= n is true
     const remainder = n % i;
     push('check', i, remainder);
     if (remainder === 0) {
@@ -82,8 +89,9 @@ export function bruteScan(n: number): Scan {
       lit.push(i);
       push('count', i, remainder);
     }
+    push('update', i + 1, null); // i++
   }
-  push('stop', n + 1, null); // i becomes n + 1: i <= n is false, the loop ends
+  push('stop', n + 1, null); // i <= n is false (i = n + 1), the loop ends
   push('return', null, null);
   return { n, mode: 'brute', steps, c, iterations };
 }
@@ -98,10 +106,11 @@ export function pairsScan(n: number): Scan {
     steps.push({ phase, i, remainder, square: i === null ? null : i * i, partner, c, iterations, lit: [...lit] });
 
   push('init', null, null, null);
+  push('start', 1, null, null); // int i = 1
   let i = 1;
   for (; i * i <= n; i++) {
     iterations++;
-    push('loop', i, null, null);
+    push('loop', i, null, null); // i*i <= n is true
     const remainder = n % i;
     push('check', i, remainder, null);
     if (remainder === 0) {
@@ -116,8 +125,9 @@ export function pairsScan(n: number): Scan {
         push('countTwo', i, remainder, partner);
       }
     }
+    push('update', i + 1, null, null); // i++
   }
-  push('stop', i, null, null); // i*i > n: the loop ends
+  push('stop', i, null, null); // i*i <= n is false: the loop ends
   push('return', null, null, null);
   return { n, mode: 'pairs', steps, c, iterations };
 }
@@ -126,10 +136,12 @@ export function pairsScan(n: number): Scan {
  * Groups the scan's steps into frames for the view WITHOUT code: [init], then one group per
  * loop round (loop, check, count…), then [stop, return]. Each group is a list of step indexes;
  * the frame shows the group's last step and its narration joins the steps' sentences.
+ * Without code there is no line to follow, so "i starts at 1" and "i++" are left out there.
  */
 export function roundGroups(scan: Scan): number[][] {
   const groups: number[][] = [];
   scan.steps.forEach((step, index) => {
+    if (step.phase === 'start' || step.phase === 'update') return;
     const last = groups[groups.length - 1];
     const lastStep = last ? scan.steps[last[0] ?? 0] : undefined;
     const sameRound =
@@ -182,4 +194,15 @@ export interface FoundPair {
  */
 export function pairsFound(step: ScanStep, n: number): FoundPair[] {
   return step.lit.filter((k) => k * k <= n).map((i, index) => ({ i, partner: n / i, index }));
+}
+
+/**
+ * The code line for a scan step (codeSync): init → init; start / loop / update / stop → the loop
+ * line (the for line holds `int i = 1`, the test and `i++`); check → check; count / countOne /
+ * countTwo → their lines; return → return.
+ */
+export function scanCodeLine(step: ScanStep, sync: FactorScanDiagram['codeSync']): number | null {
+  if (!sync) return null;
+  const key = step.phase === 'start' || step.phase === 'update' || step.phase === 'stop' ? 'loop' : step.phase;
+  return sync[key] ?? null;
 }

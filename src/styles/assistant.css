@@ -725,3 +725,99 @@
 .own-key__status.is-info {
   color: var(--ink-muted);
 }
+
+/* ----- Ask about a selection, my code, or an error ----- */
+
+.ask-float {
+  position: fixed;
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 230px;
+  min-height: 38px;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--guide-ink);
+  color: #fff;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(29, 77, 70, 0.3);
+  cursor: pointer;
+}
+
+.ask-float:disabled {
+  background: var(--paper-raised);
+  color: var(--ink-text);
+  border: 1px solid var(--border-strong);
+  cursor: default;
+}
+
+.ask-attach {
+  margin-bottom: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--guide-border);
+  border-radius: var(--radius-md);
+  background: var(--guide-bg);
+}
+
+.ask-attach__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--guide-ink);
+}
+
+.ask-attach__remove {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--guide-border);
+  border-radius: 50%;
+  background: var(--paper-raised);
+  color: var(--guide-ink);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ask-quote {
+  margin-bottom: var(--space-2);
+}
+
+.ask-quote__title {
+  margin: 0 0 4px !important;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.ask-quote .chat-code {
+  max-height: 180px;
+  overflow: auto;
+}
+
+.ask-quote.is-compact .chat-code {
+  max-height: 110px;
+}
+
+.ask-quote__error {
+  margin: 4px 0 0 !important;
+  padding: 4px var(--space-2);
+  border-left: 3px solid var(--ink-red);
+  background: var(--error-bg);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+}
+
+/* Selecting code in a lesson panel copies just the code: no line numbers or screen-reader notes */
+.code-line__num,
+.code-line .sr-only {
+  user-select: none;
+  -webkit-user-select: none;
+}

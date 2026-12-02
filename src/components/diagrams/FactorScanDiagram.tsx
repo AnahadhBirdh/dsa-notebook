@@ -9,8 +9,8 @@
 //     On every frame the step's code panel highlights the matching line, and the Variables panel
 //     shows N, i, c, N % i (and i*i in pairs mode).
 // How codeSync knows the line: each frame is one scan step whose `phase` says which part of the
-// code just ran (init, loop, check, count, countOne, countTwo, stop, return); codeSync maps that
-// phase to a line number of step.code ("stop", the failing loop test, is the loop line).
+// code just ran (init, start, loop, check, count, countOne, countTwo, update, stop, return);
+// scanCodeLine (src/lib/factors.ts) maps it to a line of step.code. One code event per frame.
 // pairs mode: cells above √n are faded; a factor i lights i AND n/i. The two get the same
 // numbered, coloured badge and a chip in the "Pairs found" row under the strip. An arc joins
 // them only when they are on the same row (long arcs across a wrapped strip are hard to read).
@@ -22,10 +22,10 @@
 import { motion } from 'motion/react';
 import { useEffect, useMemo } from 'react';
 import { useCodeHighlight } from '../../lib/codeHighlight';
-import { pairsFound, type ScanStep } from '../../lib/factors';
+import { pairsFound, scanCodeLine, type ScanStep } from '../../lib/factors';
 import { factorScanFrames, isFineScan } from '../../lib/narration';
 import { scanVariables } from '../../lib/variables';
-import type { CodeSync, FactorScanDiagram as FactorScanData } from '../../types/lesson';
+import type { FactorScanDiagram as FactorScanData } from '../../types/lesson';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { pairClass, pairOfCell } from './pairColors';
 import { PairsFoundRow } from './PairsFound';
@@ -51,7 +51,7 @@ export function FactorScanDiagram({ diagram }: { diagram: FactorScanData }) {
 
   // codeSync: tell the step panel which code line and which variables belong to this frame.
   const { setLine, setVariables } = useCodeHighlight();
-  const line = synced && step ? lineFor(step, codeSync) : null;
+  const line = synced && step ? scanCodeLine(step, codeSync) : null;
   const variables = useMemo(
     () => (synced && step ? scanVariables(n, mode, step, prevStep) : null),
     [synced, n, mode, step, prevStep],
@@ -85,12 +85,6 @@ export function FactorScanDiagram({ diagram }: { diagram: FactorScanData }) {
   );
 }
 
-/** Which code line a step highlights. The loop's last test (i·i > n, "stop") is the loop line. */
-function lineFor(step: ScanStep, sync: CodeSync | undefined): number | null {
-  if (!sync) return null;
-  const key = step.phase === 'stop' ? 'loop' : step.phase;
-  return sync[key] ?? null;
-}
 
 interface StripProps {
   n: number;

@@ -49,7 +49,7 @@ describe('bruteScan (countfactor)', () => {
   });
   it('steps run init → loop → check → (count) … → stop → return', () => {
     const phases = bruteScan(2).steps.map((s) => s.phase);
-    expect(phases).toEqual(['init', 'loop', 'check', 'count', 'loop', 'check', 'count', 'stop', 'return']);
+    expect(phases).toEqual(['init', 'start', 'loop', 'check', 'count', 'update', 'loop', 'check', 'count', 'update', 'stop', 'return']);
     expect(bruteScan(2).steps.at(-2)?.i).toBe(3);
   });
 });

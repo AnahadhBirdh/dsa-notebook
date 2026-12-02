@@ -8,15 +8,16 @@
 // the red "∞ infinite loop" stamp; on the last frame the notes' "# Outer loop / # Inner loop /
 // # Total" slots filled in (guide style; the answers are Extra). codeSync drives the step's code
 // highlight and the Variables panel (every loop variable + the condition tested now).
+// One frame = one code event (init, check, body, update…), so line, Variables and narration agree.
 
 import { motion } from 'motion/react';
 import { useEffect, useMemo } from 'react';
 import { useCodeHighlight } from '../../lib/codeHighlight';
-import type { LoopFrame } from '../../lib/loops';
+import { loopCodeLine, type LoopFrame } from '../../lib/loops';
 import { loopRun } from '../../lib/narration';
 import { useReviewMode } from '../../lib/reviewMode';
 import { loopVariables } from '../../lib/variables';
-import type { Loop, LoopRunDiagram as LoopRunData, LoopSyncLines } from '../../types/lesson';
+import type { Loop, LoopRunDiagram as LoopRunData } from '../../types/lesson';
 import { GuideIcon } from '../guide/GuideIcon';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames, type Frames } from './animation/useFrames';
@@ -29,7 +30,8 @@ const loopLine = (l: Loop) =>
 
 export function LoopRunDiagram({ diagram }: { diagram: LoopRunData }) {
   const context = useDiagramContext();
-  const { result } = useMemo(() => loopRun(diagram), [diagram]);
+  const hasCode = context?.step.code !== undefined;
+  const { result } = useMemo(() => loopRun(diagram, hasCode), [diagram, hasCode]);
   const narration = useNarration(diagram);
   const frames = useFrames(result.frames.length, diagram.animation);
   const f = result.frames[frames.frame] ?? (result.frames[0] as LoopFrame);
@@ -40,7 +42,8 @@ export function LoopRunDiagram({ diagram }: { diagram: LoopRunData }) {
   // codeSync: the code line for this frame, and the Variables panel.
   const synced = diagram.codeSync !== undefined && context?.step.code !== undefined;
   const { setLine, setVariables } = useCodeHighlight();
-  const line = synced ? lineFor(diagram, f) : null;
+  // Memoized: a line range is an object, and a new one every render would re-run the effect below.
+  const line = useMemo(() => (synced ? loopCodeLine(diagram, f) : null), [synced, diagram, f]);
   const variables = useMemo(() => (synced ? loopVariables(diagram, f, prev) : null), [synced, diagram, f, prev]);
   useEffect(() => {
     setLine(line);
@@ -94,41 +97,13 @@ export function LoopRunDiagram({ diagram }: { diagram: LoopRunData }) {
   );
 }
 
-/** The code line to highlight: check on start / stop / gap, body on an iteration, update when stuck. */
-function lineFor(d: LoopRunData, f: LoopFrame): number | null {
-  const sync = d.codeSync ?? {};
-  const loop = d.loops[f.loop] as Loop;
-  const linesOf = (name: string) => {
-    const v = sync[name];
-    return typeof v === 'object' ? (v as LoopSyncLines) : null;
-  };
-  const own = linesOf(loop.var);
-  const end = typeof sync.end === 'number' ? sync.end : null;
-  switch (f.kind) {
-    case 'start':
-    case 'stop':
-      return own?.check ?? null;
-    case 'iteration':
-    case 'gap':
-      return own?.body ?? own?.check ?? null;
-    case 'infinite':
-      return own?.update ?? own?.check ?? null;
-    case 'outer': {
-      const inner = loop.body ? linesOf(loop.body.var) : null;
-      return inner?.body ?? inner?.check ?? own?.body ?? null;
-    }
-    case 'summary':
-      return end;
-  }
-}
-
 function SingleLoop({ diagram, f, frames }: { diagram: LoopRunData; f: LoopFrame; frames: Frames }) {
   const loop = diagram.loops[f.loop] as Loop;
   const values = f.track[loop.var] ?? [];
   const current = values.length - 1;
   const showBar = loop.update !== '++';
   const value = values[current] ?? 0;
-  const stopped = f.kind === 'stop';
+  const stopped = f.kind === 'check-false';
   // Long runs: the first 3 and last 2 chips, with "…" between.
   const chips: (number | null)[] = values.length > 8 ? [...values.slice(0, 3), null, ...values.slice(-3)] : values;
   return (
@@ -184,7 +159,7 @@ function NestedTable({ diagram, f, frames }: { diagram: LoopRunData; f: LoopFram
           {f.rows.map((row, r) => (
             <motion.tr
               key={r}
-              className={r === f.rows.length - 1 && f.kind === 'outer' ? 'is-current flash' : undefined}
+              className={r === f.rows.length - 1 && f.level === 'inner' ? 'is-current flash' : undefined}
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               transition={transitionFor(frames, { duration: 0.25 })}

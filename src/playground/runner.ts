@@ -1,0 +1,54 @@
+// Runs a playground job in a fresh Web Worker with a hard time limit: after the limit the worker is
+// terminated, so even code that never stops cannot freeze the page.
+
+import type { EstimateInfo, JobInput, RunInfo, WorkerResponse } from './protocol';
+
+export const RUN_TIMEOUT_MS = 3000;
+/** The estimate runs the code many times (≈ 2 s budget), so it gets a little longer. */
+export const ESTIMATE_TIMEOUT_MS = 5000;
+
+export type JobOutcome<T> = { ok: true; value: T } | { ok: false; message: string };
+
+function job<T>(request: object, timeoutMs: number, pick: (r: WorkerResponse) => T | null): { promise: Promise<JobOutcome<T>>; cancel: () => void } {
+  let worker: Worker | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let settle: (outcome: JobOutcome<T>) => void = () => {};
+  const finish = (outcome: JobOutcome<T>) => {
+    clearTimeout(timer);
+    worker?.terminate();
+    worker = null;
+    settle(outcome);
+  };
+  const promise = new Promise<JobOutcome<T>>((resolve) => {
+    settle = resolve;
+    try {
+      worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    } catch {
+      resolve({ ok: false, message: "This browser can't run the playground (Web Workers are blocked)." });
+      return;
+    }
+    timer = setTimeout(
+      () =>
+        finish({
+          ok: false,
+          message: `Stopped after ${timeoutMs / 1000} seconds: your code took too long. Is there a loop that never ends?`,
+        }),
+      timeoutMs,
+    );
+    worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+      const value = pick(event.data);
+      finish(value === null ? { ok: false, message: 'Something went wrong in the playground.' } : { ok: true, value });
+    };
+    worker.onerror = () => finish({ ok: false, message: 'Something went wrong in the playground.' });
+    worker.postMessage(request);
+  });
+  return { promise, cancel: () => finish({ ok: false, message: 'Stopped.' }) };
+}
+
+export function runJob(input: JobInput, trace: boolean) {
+  return job<RunInfo>({ ...input, kind: trace ? 'trace' : 'run' }, RUN_TIMEOUT_MS, (r) => (r.kind === 'run' ? r.result : null));
+}
+
+export function estimateJob(input: JobInput) {
+  return job<EstimateInfo>({ ...input, kind: 'estimate' }, ESTIMATE_TIMEOUT_MS, (r) => (r.kind === 'estimate' ? r.result : null));
+}

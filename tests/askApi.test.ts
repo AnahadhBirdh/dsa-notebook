@@ -56,6 +56,24 @@ describe('POST /api/ask', () => {
     expect(generateContent).not.toHaveBeenCalled();
   });
 
+  it('a notes-code selection that is not in the step\'s code → 400', async () => {
+    const sent = await call({ ...good, selection: { text: 'system("rm -rf /");', source: 'notes-code' } });
+    expect(sent.status).toBe(400);
+    expect(generateContent).not.toHaveBeenCalled();
+  });
+
+  it('a real selection and the student\'s code reach the context, labelled', async () => {
+    generateContent.mockResolvedValue({ text: 'ok' });
+    await call({ ...good, selection: { text: 'if(i==N/i){ c=c+1; }', source: 'notes-code' } });
+    const request = generateContent.mock.calls[0]![0] as { contents: { parts: { text: string }[] }[] };
+    expect(request.contents[0]!.parts[0]!.text).toContain("SELECTED PART OF THE NOTES' CODE");
+    generateContent.mockClear();
+    await call({ question: 'Why this error?', lessonId: 'playground', stepNumber: 0, history: [], code: 'int f(int N){\n  return N\n}', error: "Line 2, col 11: expected ';' after `N`" });
+    const second = generateContent.mock.calls[0]![0] as { contents: { parts: { text: string }[] }[] };
+    expect(second.contents[0]!.parts[0]!.text).toContain("STUDENT'S CODE (written or edited by the student, NOT from the notes)");
+    expect(second.contents[0]!.parts[0]!.text).toContain('ERROR MESSAGE');
+  });
+
   it('unknown lesson → 400', async () => {
     expect((await call({ ...good, lessonId: 'class-42' })).status).toBe(400);
   });
