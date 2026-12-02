@@ -14,6 +14,7 @@ import type { DerivationDiagram as DerivationData } from '../../types/lesson';
 import { MathText } from '../lesson/MathText';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
+import { useNarration } from './diagramContext';
 
 const HIGHLIGHT_NAMES = {
   green: 'green (result)',
@@ -24,16 +25,17 @@ const HIGHLIGHT_NAMES = {
 
 export function DerivationDiagram({ diagram }: { diagram: DerivationData }) {
   const frames = useFrames(diagram.lines.length, diagram.animation);
+  const narration = useNarration(diagram);
 
   return (
-    <AnimatedDiagram frames={frames}>
+    <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
       <ol className="derivation">
         {diagram.lines.map((line, i) => {
           const visible = i <= frames.frame;
           return (
             <motion.li
               key={i}
-              className={`derivation__step${visible ? ' is-visible' : ''}`}
+              className={`derivation__step${visible ? ' is-visible' : ''}${i === frames.frame ? ' flash' : ''}`}
               aria-hidden={!visible}
               initial={false}
               animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : -8 }}

@@ -19,6 +19,7 @@ import { useSettings } from '../../lib/settings/settingsContext';
 import type { StackDiagram as StackData, StackFrame } from '../../types/lesson';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
+import { useNarration } from './diagramContext';
 import { SvgDiagram } from './SvgDiagram';
 
 const PLATE_RX = 52;
@@ -37,6 +38,8 @@ export function StackDiagram({ diagram }: { diagram: StackData }) {
   const shownFrames = notesOnly && notesFrames.length > 0 ? notesFrames : diagram.frames;
   const frames = useFrames(shownFrames.length, diagram.animation);
   const frame = shownFrames[frames.frame] ?? shownFrames[0];
+  const narration = useNarration(diagram);
+  const frameText = frame ? narration[diagram.frames.indexOf(frame)] : undefined;
 
   const capacity = Math.max(...shownFrames.map((f) => f.items.length)) + 1;
   const maxWaiting = Math.max(0, ...shownFrames.map((f) => f.waiting?.length ?? 0));
@@ -53,7 +56,7 @@ export function StackDiagram({ diagram }: { diagram: StackData }) {
   const slide = transitionFor(frames, { duration: 0.55, ease: 'easeInOut' });
 
   return (
-    <AnimatedDiagram frames={frames} caption={frame.caption}>
+    <AnimatedDiagram frames={frames} narration={frameText}>
       <div className="stack-wrap">
         {frame.extra && (
           <span className="stack-extra-chip">

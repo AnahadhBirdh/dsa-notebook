@@ -2,6 +2,7 @@ import { useCodeHighlight } from '../../lib/codeHighlight';
 import { useReviewMode } from '../../lib/reviewMode';
 import { useSettings } from '../../lib/settings/settingsContext';
 import type { Step } from '../../types/lesson';
+import { GuideIcon } from '../guide/GuideIcon';
 import { CodeBlock } from './CodeBlock';
 import { ExtraBox, ExtraLabel } from './ExtraBox';
 import { MathText } from './MathText';
@@ -9,6 +10,7 @@ import { NavButtons } from './NavButtons';
 import { ReviewFlag } from './ReviewFlag';
 import { SourceBadge } from './SourceBadge';
 import { TagChip } from './TagChip';
+import { VariablesPanel } from './VariablesPanel';
 
 interface StepPanelProps {
   step: Step;
@@ -27,7 +29,7 @@ interface StepPanelProps {
 export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, hidden = false }: StepPanelProps) {
   const { notesOnly } = useSettings();
   const review = useReviewMode();
-  const { line: codeLine } = useCodeHighlight();
+  const { line: codeLine, variables } = useCodeHighlight();
   const extraOnly = step.extraOnly === true;
 
   if (hidden) {
@@ -59,6 +61,19 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, hid
         <MathText text={step.title} />
       </h2>
 
+      {/* Guide layer: what this step is about. Not the notes: hidden in Notes only mode. */}
+      {step.intro && !notesOnly && (
+        <p className={`guide step-intro${review ? ' is-review' : ''}`}>
+          <span className="guide__label">
+            <GuideIcon />
+            In this step
+          </span>
+          <span className="step-intro__text">
+            <MathText text={step.intro} />
+          </span>
+        </p>
+      )}
+
       {/* The mentor's notes: one line per string, rendered exactly as written. */}
       {step.notes.length > 0 && (
         <div className="notes">
@@ -70,7 +85,12 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, hid
         </div>
       )}
 
-      {step.code && <CodeBlock code={step.code} highlightLine={codeLine} />}
+      {step.code && (
+        <div className="code-with-vars">
+          <CodeBlock code={step.code} highlightLine={codeLine} />
+          {variables && <VariablesPanel rows={variables} />}
+        </div>
+      )}
 
       {!notesOnly && step.extra && <ExtraBox lines={step.extra} review={review} />}
 

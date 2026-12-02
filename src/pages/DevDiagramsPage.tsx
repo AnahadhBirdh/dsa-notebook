@@ -9,6 +9,8 @@ import { useMemo, useState } from 'react';
 import { DiagramRenderer } from '../components/diagrams/DiagramRenderer';
 import { CodeBlock } from '../components/lesson/CodeBlock';
 import { CodeHighlightContext, type CodeHighlight } from '../lib/codeHighlight';
+import type { VariableRow } from '../lib/variables';
+import { VariablesPanel } from '../components/lesson/VariablesPanel';
 import { KNOWN_DIAGRAM_TYPES, validateLessonData } from '../lib/lessonSchema';
 import type { Lesson, Step } from '../types/lesson';
 
@@ -111,7 +113,8 @@ function SampleCard({ sample }: { sample: Sample }) {
   const { lesson, step, folder } = sample;
   // Each sample gets its own code highlight, like a lesson page does.
   const [line, setLine] = useState<number | null>(null);
-  const codeHighlight = useMemo<CodeHighlight>(() => ({ line, setLine }), [line]);
+  const [variables, setVariables] = useState<VariableRow[] | null>(null);
+  const codeHighlight = useMemo<CodeHighlight>(() => ({ line, setLine, variables, setVariables }), [line, variables]);
   const type = step.diagram.type === 'unsupported' ? step.diagram.originalType : step.diagram.type;
 
   return (
@@ -127,7 +130,12 @@ function SampleCard({ sample }: { sample: Sample }) {
         <div className="diagram-panel dev-sample__panel">
           <DiagramRenderer lesson={lesson} step={step} />
         </div>
-        {step.code && <CodeBlock code={step.code} highlightLine={line} />}
+        {step.code && (
+          <div className="code-with-vars">
+            <CodeBlock code={step.code} highlightLine={line} />
+            {variables && <VariablesPanel rows={variables} />}
+          </div>
+        )}
       </article>
     </CodeHighlightContext.Provider>
   );

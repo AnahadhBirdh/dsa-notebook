@@ -7,6 +7,7 @@
 import { z } from 'zod';
 import type { Diagram, KnownDiagramType, Lesson, SyllabusDataset } from '../types/lesson';
 import { isConnected } from './graph';
+import { frameCount } from './narration';
 
 // ---------- helpers ----------
 
@@ -29,6 +30,19 @@ function checkIndex(
     });
   }
 }
+
+// ---------- shared fields of animated diagrams ----------
+
+const animationField = z
+  .strictObject({
+    autoplay: z.boolean().optional(),
+    intervalMs: z.number().int().positive().optional(),
+    intro: nonEmptyString.optional(),
+  })
+  .optional();
+
+/** One string per frame; its length is checked against the frame count at step level. */
+const narrationField = z.array(nonEmptyString).min(1).optional();
 
 // ---------- interaction ----------
 
@@ -88,6 +102,8 @@ const FactorColumnsDiagramSchema = z
   .strictObject({
     type: z.literal('factor-columns'),
     filledByExtra,
+    animation: animationField,
+    narration: narrationField,
     columns: z.array(FactorColumnSchema),
     highlight: z.number().int().optional(),
     result: z.number().int().optional(),
@@ -120,6 +136,9 @@ const NumberLineDiagramSchema = z
   .strictObject({
     type: z.literal('number-line'),
     filledByExtra,
+    animation: animationField,
+    narration: narrationField,
+    script: z.array(z.strictObject({ show: z.array(nonEmptyString), say: nonEmptyString })).min(1).optional(),
     items: z.array(NumberLineItemSchema).min(1),
     highlightRange: z.tuple([index, index]).optional(),
     pairs: z.array(z.tuple([index, index])).optional(),
@@ -131,6 +150,21 @@ const NumberLineDiagramSchema = z
   })
   .superRefine((d, ctx) => {
     const n = d.items.length;
+    // script keys refer to things that exist
+    d.script?.forEach((entry, e) =>
+      entry.show.forEach((key, k) => {
+        const [kind, num] = key.split(':');
+        const i = Number(num);
+        const ok =
+          (kind === 'item' || kind === 'highlight') ? num !== undefined && Number.isInteger(i) && i >= 0 && i < n
+          : kind === 'pair' ? num !== undefined && Number.isInteger(i) && i >= 0 && i < (d.pairs?.length ?? 0)
+          : kind === 'band' ? num === undefined && d.highlightRange !== undefined
+          : kind === 'arrow' ? num === undefined && d.arrow !== undefined
+          : kind === 'verdict' ? num === undefined && d.verdict !== undefined
+          : false;
+        if (!ok) ctx.addIssue({ code: 'custom', path: ['script', e, 'show', k], message: `script key "${key}" does not refer to anything in this number line` });
+      }),
+    );
     if (d.highlightRange) {
       const [from, to] = d.highlightRange;
       checkIndex(ctx, from, n, ['highlightRange', 0], 'highlightRange start');
@@ -157,7 +191,7 @@ const ModuleMapDiagramSchema = z.strictObject({
   type: z.literal('module-map'),
   filledByExtra,
   groups: z
-    .array(z.strictObject({ name: nonEmptyString, items: z.array(nonEmptyString).min(1) }))
+    .array(z.strictObject({ name: nonEmptyString, items: z.array(nonEmptyString).min(1), say: nonEmptyString.optional() }))
     .min(1),
 });
 
@@ -168,12 +202,8 @@ const TimelineDiagramSchema = z.strictObject({
 
 // ---------- animated diagrams ----------
 
-const animation = z
-  .strictObject({
-    autoplay: z.boolean().optional(),
-    intervalMs: z.number().int().positive().optional(),
-  })
-  .optional();
+const animation = animationField;
+const narration = narrationField;
 
 /** Same strings, same number of times (order ignored). */
 function sameStrings(a: readonly string[], b: readonly string[]): boolean {
@@ -190,8 +220,13 @@ const CardSortDiagramSchema = z
     order: z.array(nonEmptyString).min(1),
     state: z.enum(['jumbled', 'sorted']),
     interactive: z.boolean().optional(),
+    reasons: z.array(nonEmptyString).optional(),
+    narration,
   })
   .superRefine((d, ctx) => {
+    if (d.reasons && d.reasons.length !== d.order.length) {
+      ctx.addIssue({ code: 'custom', path: ['reasons'], message: `reasons has ${d.reasons.length} entries but order has ${d.order.length} cards` });
+    }
     if (!sameStrings(d.cards, d.order)) {
       ctx.addIssue({
         code: 'custom',
@@ -212,14 +247,23 @@ const GroupingDiagramSchema = z.strictObject({
   type: z.literal('grouping'),
   filledByExtra,
   animation,
+  narration,
   pileLabel: nonEmptyString.optional(),
   groups: z
-    .array(z.strictObject({ name: nonEmptyString, items: z.array(nonEmptyString).min(1) }))
+    .array(z.strictObject({ name: nonEmptyString, items: z.array(nonEmptyString).min(1), say: nonEmptyString.optional() }))
     .min(1),
   columns: z.number().int().positive().optional(),
   startGrouped: z.boolean().optional(),
-  legend: z.array(z.strictObject({ from: nonEmptyString, to: nonEmptyString })).min(1).optional(),
-});
+  legend: z.array(z.strictObject({ from: nonEmptyString, to: nonEmptyString, say: nonEmptyString })).min(1).optional(),
+})
+  .superRefine((d, ctx) => {
+    // No silent frames: every group fills with a sentence (unless the grid starts arranged).
+    if (!d.startGrouped) {
+      d.groups.forEach((g, i) => {
+        if (!g.say) ctx.addIssue({ code: 'custom', path: ['groups', i, 'say'], message: 'no silent frames: this group needs a `say`' });
+      });
+    }
+  });
 
 const StackFrameSchema = z
   .strictObject({
@@ -231,6 +275,9 @@ const StackFrameSchema = z
     extra: z.boolean().optional(),
   })
   .superRefine((f, ctx) => {
+    if (f.caption === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['caption'], message: 'no silent frames: every stack frame needs a `caption`' });
+    }
     if (f.action !== undefined && f.actionItem === undefined) {
       ctx.addIssue({
         code: 'custom',
@@ -244,6 +291,7 @@ const StackDiagramSchema = z.strictObject({
   type: z.literal('stack'),
   filledByExtra,
   animation,
+  narration,
   topLabel: nonEmptyString.optional(),
   frames: z.array(StackFrameSchema).min(1),
 });
@@ -252,16 +300,24 @@ const DerivationDiagramSchema = z.strictObject({
   type: z.literal('derivation'),
   filledByExtra,
   animation,
+  narration,
   lines: z
     .array(
       z.strictObject({
         text: nonEmptyString,
         highlight: z.enum(['green', 'orange', 'red', 'blue']).optional(),
         note: nonEmptyString.optional(),
+        say: nonEmptyString.optional(),
       }),
     )
     .min(1),
-});
+})
+  .superRefine((d, ctx) => {
+    if (d.narration) return;
+    d.lines.forEach((l, i) => {
+      if (!l.say) ctx.addIssue({ code: 'custom', path: ['lines', i, 'say'], message: 'no silent frames: this line needs a `say`' });
+    });
+  });
 
 const lineNumber = z.number().int().positive();
 
@@ -269,6 +325,7 @@ const FactorScanDiagramSchema = z.strictObject({
   type: z.literal('factor-scan'),
   filledByExtra,
   animation,
+  narration,
   n: z.number().int().min(1).max(64),
   mode: z.enum(['brute', 'pairs']),
   highlightEnds: z.boolean().optional(),
@@ -291,6 +348,7 @@ const FactorPairsDiagramSchema = z
     type: z.literal('factor-pairs'),
     filledByExtra,
     animation,
+    narration,
     n: z.number().int().min(1).max(10_000),
     view: z.enum(['arcs', 'table']),
     focus: z.number().int().positive().optional(),
@@ -310,6 +368,7 @@ const TraceTableDiagramSchema = z
     type: z.literal('trace-table'),
     filledByExtra,
     animation,
+    narration,
     header: nonEmptyString.optional(),
     columns: z.array(nonEmptyString).min(1),
     rows: z
@@ -318,13 +377,23 @@ const TraceTableDiagramSchema = z
           cells: z.array(z.string()),
           status: z.enum(['ok', 'false', 'break', 'error']).optional(),
           markCell: index.optional(),
+          say: nonEmptyString.optional(),
         }),
       )
       .min(1),
     footer: nonEmptyString.optional(),
     fix: nonEmptyString.optional(),
+    fixSay: nonEmptyString.optional(),
+    footerSay: nonEmptyString.optional(),
   })
   .superRefine((d, ctx) => {
+    if (!d.narration) {
+      d.rows.forEach((r, i) => {
+        if (!r.say) ctx.addIssue({ code: 'custom', path: ['rows', i, 'say'], message: 'no silent frames: this row needs a `say`' });
+      });
+      if (d.fix !== undefined && !d.fixSay) ctx.addIssue({ code: 'custom', path: ['fixSay'], message: '`fixSay` is required when `fix` is set' });
+      if (d.footer !== undefined && !d.footerSay) ctx.addIssue({ code: 'custom', path: ['footerSay'], message: '`footerSay` is required when `footer` is set' });
+    }
     d.rows.forEach((row, r) => {
       if (row.cells.length !== d.columns.length) {
         ctx.addIssue({
@@ -341,6 +410,7 @@ const TimeCompareDiagramSchema = z.strictObject({
   type: z.literal('time-compare'),
   filledByExtra,
   animation,
+  narration,
   rows: z
     .array(
       z.strictObject({
@@ -351,11 +421,18 @@ const TimeCompareDiagramSchema = z.strictObject({
         approach: nonEmptyString.optional(),
         source: z.number().int().positive().optional(),
         ladder: z.array(nonEmptyString).min(1).optional(),
+        say: nonEmptyString.optional(),
       }),
     )
     .min(1),
   footnote: nonEmptyString.optional(),
-});
+})
+  .superRefine((d, ctx) => {
+    if (d.narration) return;
+    d.rows.forEach((r, i) => {
+      if (!r.say) ctx.addIssue({ code: 'custom', path: ['rows', i, 'say'], message: 'no silent frames: this row needs a `say`' });
+    });
+  });
 
 const AlgoRaceDiagramSchema = z.strictObject({
   type: z.literal('algo-race'),
@@ -374,6 +451,7 @@ const GraphFireDiagramSchema = z
     type: z.literal('graph-fire'),
     filledByExtra,
     animation,
+    narration,
     nodes: z.array(z.strictObject({ id: nonEmptyString, x: coordinate, y: coordinate })).min(1),
     edges: z.array(z.strictObject({ from: nonEmptyString, to: nonEmptyString, w: z.number().positive() })),
     source: nonEmptyString,
@@ -512,6 +590,7 @@ const StepSchema = z
   .strictObject({
   id: nonEmptyString,
   title: nonEmptyString,
+  intro: nonEmptyString.max(160, 'intro is one sentence of at most 160 characters').optional(),
   tag: nonEmptyString,
   source: z.strictObject({
     page: z.number().int().positive(),
@@ -540,8 +619,19 @@ const StepSchema = z
       ctx.addIssue({ code: 'custom', path: ['notes'], message: '`notes` must have at least 1 line (or set `extraOnly`)' });
     }
 
-    // factor-scan codeSync: needs the step's code, and every line number must exist in it.
     const diagram = step.diagram;
+
+    // `narration` (override): exactly one string per frame.
+    if ('narration' in diagram && diagram.narration) {
+      const frames = frameCount(diagram, step);
+      if (frames === null) {
+        ctx.addIssue({ code: 'custom', path: ['diagram', 'narration'], message: 'this diagram is not animated, so it cannot have `narration`' });
+      } else if (diagram.narration.length !== frames) {
+        ctx.addIssue({ code: 'custom', path: ['diagram', 'narration'], message: `narration has ${diagram.narration.length} entries but the diagram has ${frames} frames` });
+      }
+    }
+
+    // factor-scan codeSync: needs the step's code, and every line number must exist in it.
     if (diagram.type === 'factor-scan' && diagram.codeSync) {
       if (!step.code) {
         ctx.addIssue({

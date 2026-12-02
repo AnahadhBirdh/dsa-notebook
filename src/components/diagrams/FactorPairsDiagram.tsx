@@ -2,9 +2,9 @@
 // src/lib/factors.ts (docs/LESSON_FORMAT.md).
 //   n (1…10,000), view: "arcs" | "table", focus? (a factor whose pair is emphasized)
 //
-// arcs   the factors on a line in increasing order (evenly spaced). Frame 1: just the factors;
-//        then one arc per pair, from the outside in (1 ↔ n first). A square's middle factor
-//        gets a small loop. The focus pair gets a thicker arc and "i = …, N/i = …".
+// arcs   the factors on a line in increasing order (evenly spaced); one arc per frame, from the
+//        outside in (1 ↔ n first). A square's middle factor gets a small loop. The focus pair
+//        gets a thicker arc and "i = …, N/i = …".
 // table  rows "i | ≤ or > | n/i" for every factor i, one row per frame. Rows with i ≤ n/i sit in
 //        a green block, rows with i > n/i are red. A last frame joins each red row to the green
 //        row with the same pair (e.g. 6 > 4 ↔ 4 ≤ 6).
@@ -15,16 +15,17 @@ import { factorPairs, factors } from '../../lib/factors';
 import type { FactorPairsDiagram as FactorPairsData } from '../../types/lesson';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames, type Frames } from './animation/useFrames';
+import { useNarration } from './diagramContext';
 import { SvgDiagram } from './SvgDiagram';
 
 export function FactorPairsDiagram({ diagram }: { diagram: FactorPairsData }) {
   const all = useMemo(() => factors(diagram.n), [diagram.n]);
   const pairs = useMemo(() => factorPairs(diagram.n), [diagram.n]);
-  const frameCount = diagram.view === 'arcs' ? 1 + pairs.length : all.length + 1;
-  const frames = useFrames(frameCount, diagram.animation);
+  const narration = useNarration(diagram);
+  const frames = useFrames(narration.length, diagram.animation);
 
   return (
-    <AnimatedDiagram frames={frames}>
+    <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
       {diagram.view === 'arcs' ? (
         <Arcs n={diagram.n} all={all} pairs={pairs} focus={diagram.focus} frames={frames} />
       ) : (
@@ -51,7 +52,7 @@ function Arcs({ n, all, pairs, focus, frames }: ViewProps & { pairs: [number, nu
   const lineY = 40 + Math.max(60, span * 0.42);
   const H = lineY + 50;
   const x = (factor: number) => PAD + all.indexOf(factor) * STEP + (W - PAD * 2 - span) / 2;
-  const shown = pairs.slice(0, frames.frame);
+  const shown = pairs.slice(0, frames.frame + 1);
   const focusPair = focus === undefined ? undefined : pairs.find(([a, b]) => a === focus || b === focus);
 
   const label =

@@ -46,7 +46,10 @@ export interface CodeBlock {
 
 export interface Step {
   id: string;
+  /** Step heading; also the step's name in the step list. */
   title: string;
+  /** Guide layer: one sentence about what this step is about (≤ 160 characters). Not from the notes. */
+  intro?: string;
   /** INTRO, CONCEPT, THINK, ... Any string is allowed. */
   tag: string;
   source: StepSource;
@@ -113,7 +116,7 @@ export interface CrossOut {
   reason: string;
 }
 
-export interface FactorColumnsDiagram extends DiagramBase {
+export interface FactorColumnsDiagram extends AnimatedBase {
   type: 'factor-columns';
   columns: FactorColumn[];
   highlight?: number;
@@ -135,8 +138,17 @@ export interface NumberLineArrow {
   label: string;
 }
 
-export interface NumberLineDiagram extends DiagramBase {
+/** One frame of an animated number line: what to show (cumulative) and what to say. */
+export interface NumberLineScriptEntry {
+  /** "item:i", "band", "pair:i", "arrow", "verdict", "highlight:i". */
+  show: string[];
+  say: string;
+}
+
+export interface NumberLineDiagram extends AnimatedBase {
   type: 'number-line';
+  /** Makes the number line animated: one frame per entry. */
+  script?: NumberLineScriptEntry[];
   items: NumberLineItem[];
   highlightRange?: [number, number];
   pairs?: [number, number][];
@@ -148,6 +160,7 @@ export interface NumberLineDiagram extends DiagramBase {
 export interface ModuleGroup {
   name: string;
   items: string[];
+  say?: string;
 }
 
 export interface ModuleMapDiagram extends DiagramBase {
@@ -164,13 +177,17 @@ export interface TimelineDiagram extends DiagramBase {
 export interface AnimationSettings {
   /** Default true: play once when the step opens. */
   autoplay?: boolean;
-  /** Default 900: time per frame at 1x speed. */
+  /** Time per frame at 1x speed (with narration: at least 1800). */
   intervalMs?: number;
+  /** Narration shown on frame 1 (an opening line). */
+  intro?: string;
 }
 
 /** Fields every animated diagram may have. */
 interface AnimatedBase extends DiagramBase {
   animation?: AnimationSettings;
+  /** Replaces the computed / data narration: exactly one string per frame. */
+  narration?: string[];
 }
 
 export interface CardSortDiagram extends AnimatedBase {
@@ -181,6 +198,8 @@ export interface CardSortDiagram extends AnimatedBase {
   /** The same cards in the correct order. */
   order: string[];
   state: 'jumbled' | 'sorted';
+  /** One short reason per card, in `order` order, added to that card's narration. */
+  reasons?: string[];
   /** Only with `jumbled`: the reader taps cards to number them, then Check / Reset. */
   interactive?: boolean;
 }
@@ -188,11 +207,14 @@ export interface CardSortDiagram extends AnimatedBase {
 export interface GroupingGroup {
   name: string;
   items: string[];
+  /** Narration when this group fills. */
+  say?: string;
 }
 
 export interface LegendRow {
   from: string;
   to: string;
+  say: string;
 }
 
 export interface GroupingDiagram extends AnimatedBase {
@@ -229,6 +251,8 @@ export interface DerivationLine {
   text: string;
   highlight?: HighlightColor;
   note?: string;
+  /** Narration for the frame where this line appears. */
+  say?: string;
 }
 
 export interface DerivationDiagram extends AnimatedBase {
@@ -268,6 +292,7 @@ export interface TraceRow {
   cells: string[];
   status?: TraceRowStatus;
   markCell?: number;
+  say?: string;
 }
 
 export interface TraceTableDiagram extends AnimatedBase {
@@ -277,6 +302,10 @@ export interface TraceTableDiagram extends AnimatedBase {
   rows: TraceRow[];
   footer?: string;
   fix?: string;
+  /** Narration for the fix frame (required with fix). */
+  fixSay?: string;
+  /** Narration for the footer frame (required with footer). */
+  footerSay?: string;
 }
 
 export interface TimeCompareRow {
@@ -289,6 +318,7 @@ export interface TimeCompareRow {
   /** Page number, if the row comes from a different page than the step. */
   source?: number;
   ladder?: string[];
+  say?: string;
 }
 
 export interface TimeCompareDiagram extends AnimatedBase {

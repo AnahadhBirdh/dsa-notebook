@@ -12,10 +12,11 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
 import { ProgressBar } from '../components/lesson/ProgressBar';
 import { StepPanel } from '../components/lesson/StepPanel';
-import { StepTimeline } from '../components/lesson/StepTimeline';
+import { StepList, StepPicker } from '../components/lesson/StepList';
 import { PracticeSection } from '../components/practice/PracticeSection';
 import { APP_NAME } from '../config';
 import { CodeHighlightContext, type CodeHighlight } from '../lib/codeHighlight';
+import type { VariableRow } from '../lib/variables';
 import { loadLessons } from '../lib/loadLessons';
 import { countSeen, markStepSeen, useLessonProgress } from '../lib/progress';
 import { useSettings } from '../lib/settings/settingsContext';
@@ -69,8 +70,10 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   /** This step is whole-Extra and Notes only is on: show a notice instead of its content. */
   const hiddenByNotesOnly = notesOnly && flat?.step.extraOnly === true;
 
-  // Code line highlighted by an animated diagram (factor-scan codeSync). Reset on every step.
+  // Code line + Variables panel driven by an animated diagram (factor-scan codeSync).
+  // Both belong to one step: a value left from another step is ignored.
   const [codeLine, setCodeLine] = useState<{ stepId: string; line: number | null } | null>(null);
+  const [codeVars, setCodeVars] = useState<{ stepId: string; rows: VariableRow[] | null } | null>(null);
   const currentId = flat?.step.id;
   const setLine = useCallback(
     (line: number | null) => {
@@ -78,9 +81,20 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     },
     [currentId],
   );
+  const setVariables = useCallback(
+    (rows: VariableRow[] | null) => {
+      if (currentId) setCodeVars({ stepId: currentId, rows });
+    },
+    [currentId],
+  );
   const codeHighlight = useMemo<CodeHighlight>(
-    () => ({ line: codeLine && codeLine.stepId === currentId ? codeLine.line : null, setLine }),
-    [codeLine, currentId, setLine],
+    () => ({
+      line: codeLine && codeLine.stepId === currentId ? codeLine.line : null,
+      setLine,
+      variables: codeVars && codeVars.stepId === currentId ? codeVars.rows : null,
+      setVariables,
+    }),
+    [codeLine, codeVars, currentId, setLine, setVariables],
   );
 
   // ← / → keyboard navigation (ignored while typing in a field or with modifier keys held).
@@ -143,6 +157,14 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         <p className="lesson-head__progress">
           Step {current} of {steps.length} · {flat.section.title}
         </p>
+        {/* Phones: the step list as a dropdown, right under the lesson title */}
+        <StepPicker
+          steps={steps}
+          current={current}
+          total={steps.length}
+          pathFor={(n) => stepPath(lesson.id, n, search)}
+          hidden={hiddenNumbers}
+        />
         <ProgressBar
           seen={countSeen(progress, steps.map((f) => f.step.id))}
           total={steps.length}
@@ -164,7 +186,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         />
 
         <div className="lesson-layout__timeline">
-          <StepTimeline
+          <StepList
             steps={steps}
             current={current}
             pathFor={(n) => stepPath(lesson.id, n, search)}

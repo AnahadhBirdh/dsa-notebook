@@ -3,7 +3,7 @@ import { SPEEDS, type Frames } from './useFrames';
 
 /**
  * The control bar under every animated diagram:
- * ⏮ Restart · ◀ Prev frame · ▶ Play / ⏸ Pause · ▶| Next frame · "3 / 9" · speed 0.5× / 1× / 2×
+ * ⏮ Restart · ◀ Prev frame · ▶ Play / ⏸ Pause · ▶| Next frame · "3 / 9" · Step by step · speed
  */
 export function AnimationControls({ frames }: { frames: Frames }) {
   const speedLabelId = useId();
@@ -34,6 +34,17 @@ export function AnimationControls({ frames }: { frames: Frames }) {
         </span>
       </div>
 
+      <div className="anim-controls__right">
+      <button
+        type="button"
+        className="anim-step-toggle"
+        aria-pressed={frames.stepByStep}
+        onClick={() => frames.setStepByStep(!frames.stepByStep)}
+        title="Step by step: no autoplay, press ▶| for each frame"
+      >
+        <span className="switch" aria-hidden="true" />
+        Step by step
+      </button>
       <div className="anim-speed" role="group" aria-labelledby={speedLabelId}>
         <span id={speedLabelId} className="sr-only">
           Speed
@@ -49,6 +60,7 @@ export function AnimationControls({ frames }: { frames: Frames }) {
             {speed}×
           </button>
         ))}
+      </div>
       </div>
     </div>
   );

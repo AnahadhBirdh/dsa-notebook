@@ -41,14 +41,16 @@ describe('bruteScan (countfactor)', () => {
     expect(scan.c).toBe(4);
     expect(scan.steps.at(-1)?.lit).toEqual([1, 2, 5, 10]);
   });
-  it('one frame per i, then a return frame', () => {
+  it('frames without code: init, one per i, then stop + return', () => {
     const frames = iterationFrames(bruteScan(24));
-    expect(frames).toHaveLength(25);
+    expect(frames).toHaveLength(26);
+    expect(frames[0]?.phase).toBe('init');
     expect(frames.at(-1)).toMatchObject({ phase: 'return', c: 8, iterations: 24 });
   });
-  it('steps run init → loop → check → (count) … → return', () => {
+  it('steps run init → loop → check → (count) … → stop → return', () => {
     const phases = bruteScan(2).steps.map((s) => s.phase);
-    expect(phases).toEqual(['init', 'loop', 'check', 'count', 'loop', 'check', 'count', 'return']);
+    expect(phases).toEqual(['init', 'loop', 'check', 'count', 'loop', 'check', 'count', 'stop', 'return']);
+    expect(bruteScan(2).steps.at(-2)?.i).toBe(3);
   });
 });
 

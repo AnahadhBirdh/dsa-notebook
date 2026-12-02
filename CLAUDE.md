@@ -92,6 +92,17 @@ Diagrams are how this app explains things better than paper. Rules:
 - Respect `prefers-reduced-motion` (no autoplay, show the last frame).
 - Frames or values that are not from the notes are marked, as `extra` / `filledByExtra` say.
 
+## The guide layer (intros + narration)
+
+Students are beginners. Besides the mentor's notes, every step has a **guide layer**: the step's
+`intro`, the narration box under each animated diagram, and the Variables panel on code steps.
+- The guide explains what is happening and why, in plain words, frame by frame (docs/LESSON_FORMAT.md
+  "Narration", "Narration templates", "Variables panel").
+- It is never mixed up with the notes: one consistent "Guide" style (soft background, small compass
+  icon), hidden in Notes only mode, outlined in Review mode.
+- The step list shows step **names** (titles), grouped by section, not only numbers: a list on
+  desktop, a "Step 9 of 24 · Example 3 ▾" dropdown on phones.
+
 ## Design direction
 
 Our own identity, inspired by the **mentor's notebook**: warm off-white paper background with faint

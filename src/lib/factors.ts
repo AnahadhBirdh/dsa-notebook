@@ -83,6 +83,7 @@ export function bruteScan(n: number): Scan {
       push('count', i, remainder);
     }
   }
+  push('stop', n + 1, null); // i becomes n + 1: i <= n is false, the loop ends
   push('return', null, null);
   return { n, mode: 'brute', steps, c, iterations };
 }
@@ -122,20 +123,28 @@ export function pairsScan(n: number): Scan {
 }
 
 /**
- * One frame per loop iteration (the last step of each i), plus the final frame: the view used
- * when no code is shown. The final frame is the stop (pairs) or return step with the total.
+ * Groups the scan's steps into frames for the view WITHOUT code: [init], then one group per
+ * loop round (loop, check, count…), then [stop, return]. Each group is a list of step indexes;
+ * the frame shows the group's last step and its narration joins the steps' sentences.
  */
+export function roundGroups(scan: Scan): number[][] {
+  const groups: number[][] = [];
+  scan.steps.forEach((step, index) => {
+    const last = groups[groups.length - 1];
+    const lastStep = last ? scan.steps[last[0] ?? 0] : undefined;
+    const sameRound =
+      lastStep !== undefined &&
+      ((step.phase !== 'loop' && step.phase !== 'stop' && step.phase !== 'init' && lastStep.phase !== 'init' && lastStep.phase !== 'stop') ||
+        (step.phase === 'return' && lastStep.phase === 'stop'));
+    if (last && sameRound) last.push(index);
+    else groups.push([index]);
+  });
+  return groups;
+}
+
+/** One frame per loop round (the last step of each group of roundGroups). */
 export function iterationFrames(scan: Scan): ScanStep[] {
-  const frames: ScanStep[] = [];
-  for (const step of scan.steps) {
-    if (step.phase === 'init' || step.phase === 'stop' || step.phase === 'return') continue;
-    const last = frames[frames.length - 1];
-    if (last && last.i === step.i) frames[frames.length - 1] = step;
-    else frames.push(step);
-  }
-  const end = scan.steps.find((s) => s.phase === 'stop') ?? scan.steps[scan.steps.length - 1];
-  if (end) frames.push({ ...end, phase: end.phase === 'stop' ? 'stop' : 'return' });
-  return frames;
+  return roundGroups(scan).map((group) => scan.steps[group[group.length - 1] ?? 0] as ScanStep);
 }
 
 /** Number of factors of 10^k: 10^k = 2^k × 5^k, so (k+1)·(k+1) factors. Exact for any k. */

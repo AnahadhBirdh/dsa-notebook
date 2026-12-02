@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dijkstra, fireFrames, isConnected, pipeFire, stepFrames, timesAt } from './graph';
+import { dijkstra, fireEvents, fireFrames, isConnected, pipeFire, stepFrames, timesAt } from './graph';
 
 // Nodes and edges copied from the Class 2 lesson file (steps fire-2, fire-3 and fire-5).
 const EX1 = {
@@ -73,22 +73,34 @@ describe('fire mode', () => {
 });
 
 describe('steps mode', () => {
-  it('frame 0 blasts nothing; every next frame blasts exactly one bunk, the one with the least time', () => {
+  it('every frame blasts exactly one bunk, the one with the least time', () => {
     const r = dijkstra(EX3.nodes, EX3.edges, 'b1');
     const frames = stepFrames(r, 'b1');
-    expect(frames).toHaveLength(7);
-    expect(frames[0]?.blasted).toEqual([]);
-    for (let k = 1; k < frames.length; k++) {
-      const prev = frames[k - 1];
+    expect(frames).toHaveLength(6);
+    expect(frames.map((f) => f.round?.blasted)).toEqual(['b1', 'b4', 'b2', 'b3', 'b6', 'b5']);
+    for (let k = 0; k < frames.length; k++) {
       const frame = frames[k];
-      expect(frame?.blasted.length).toBe(k);
+      expect(frame?.blasted.length).toBe(k + 1);
+      const prev = frames[k - 1];
+      if (!prev) continue;
       const id = frame?.round?.blasted ?? '';
-      // least current time among the unblasted bunks of the previous frame
-      const candidates = Object.entries(prev?.times ?? {}).filter(([n]) => !prev?.blasted.includes(n));
+      const candidates = Object.entries(prev.times).filter(([n]) => !prev.blasted.includes(n));
       const least = Math.min(...candidates.map(([, v]) => v.at(-1) ?? Infinity));
-      expect(prev?.times[id]?.at(-1)).toBe(least);
+      expect(prev.times[id]?.at(-1)).toBe(least);
     }
-    expect(frames[6]?.times.b5).toEqual([45, 37, 30]);
+    expect(frames[5]?.times.b5).toEqual([45, 37, 30]);
+  });
+});
+
+describe('fire events', () => {
+  it('Ex3: b5 is updated 45 → 37 → 30, b2 10 → 7; ends with "end"', () => {
+    const r = dijkstra(EX3.nodes, EX3.edges, 'b1');
+    const events = fireEvents(r, EX3.edges, 'b1');
+    const updates = events.filter((e) => e.kind === 'update').map((e) => `${e.v} ${e.old}→${e.arrives}`);
+    expect(updates).toEqual(['b2 10→7', 'b5 45→37', 'b6 27→25', 'b5 37→30']);
+    expect(events[0]?.kind).toBe('start');
+    expect(events.at(-1)?.kind).toBe('end');
+    expect(events.filter((e) => e.kind === 'blast').map((e) => `${e.v}@${e.t}`)).toEqual(['b4@5', 'b2@7', 'b3@15', 'b6@25', 'b5@30']);
   });
 });
 

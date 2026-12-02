@@ -15,6 +15,7 @@ import type { TraceRow, TraceTableDiagram as TraceTableData } from '../../types/
 import { MathText } from '../lesson/MathText';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
+import { useNarration } from './diagramContext';
 
 const MARK_MEANING: Record<NonNullable<TraceRow['status']>, string> = {
   ok: '',
@@ -29,10 +30,11 @@ export function TraceTableDiagram({ diagram }: { diagram: TraceTableData }) {
   const fixFrame = fix !== undefined ? rows.length + (footer !== undefined ? 1 : 0) : -1;
   const frameCount = rows.length + (footer !== undefined ? 1 : 0) + (fix !== undefined ? 1 : 0);
   const frames = useFrames(frameCount, diagram.animation);
+  const narration = useNarration(diagram);
   const fade = transitionFor(frames, { duration: 0.3, ease: 'easeOut' });
 
   return (
-    <AnimatedDiagram frames={frames}>
+    <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
       <div className="trace">
         <div className="trace__scroll" tabIndex={0} role="region" aria-label={`Dry-run table${header ? `, ${header}` : ''} (scrolls sideways)`}>
           <table className="trace__table">
@@ -60,7 +62,7 @@ export function TraceTableDiagram({ diagram }: { diagram: TraceTableData }) {
                 return (
                   <motion.tr
                     key={r}
-                    className={`trace__row trace__row--${status}`}
+                    className={`trace__row trace__row--${status}${r === frames.frame ? ' flash' : ''}`}
                     aria-hidden={!visible}
                     initial={false}
                     animate={{ opacity: visible ? 1 : 0 }}

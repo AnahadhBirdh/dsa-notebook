@@ -3,10 +3,14 @@
 // src/lib/factors.ts (real n % i), never typed in.
 //   n (1…64), mode: "brute" | "pairs", highlightEnds?, codeSync?
 //
-// Frames:
-//   - without code: one frame per loop iteration (pointer, n % i, c), then the final frame.
-//   - with codeSync: the finer steps of the code (init → loop → check → count … → return), and
-//     on every frame the step's code panel highlights the matching line (see codeSync below).
+// Frames and narration come from src/lib/narration.ts (factorScanFrames):
+//   - without code: one frame per loop round; the narration joins that round's sentences.
+//   - with codeSync (code steps): one event per frame (init → loop → check → count … → return).
+//     On every frame the step's code panel highlights the matching line, and the Variables panel
+//     shows N, i, c, N % i (and i*i in pairs mode).
+// How codeSync knows the line: each frame is one scan step whose `phase` says which part of the
+// code just ran (init, loop, check, count, countOne, countTwo, stop, return); codeSync maps that
+// phase to a line number of step.code ("stop", the failing loop test, is the loop line).
 // pairs mode: cells above √n are faded; a factor i lights i AND n/i. The two get the same
 // numbered, coloured badge and a chip in the "Pairs found" row under the strip. An arc joins
 // them only when they are on the same row (long arcs across a wrapped strip are hard to read).
@@ -18,12 +22,15 @@
 import { motion } from 'motion/react';
 import { useEffect, useMemo } from 'react';
 import { useCodeHighlight } from '../../lib/codeHighlight';
-import { bruteScan, iterationFrames, pairsFound, pairsScan, type ScanStep } from '../../lib/factors';
+import { pairsFound, type ScanStep } from '../../lib/factors';
+import { factorScanFrames, isFineScan } from '../../lib/narration';
+import { scanVariables } from '../../lib/variables';
 import type { CodeSync, FactorScanDiagram as FactorScanData } from '../../types/lesson';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { pairClass, pairOfCell } from './pairColors';
 import { PairsFoundRow } from './PairsFound';
 import { transitionFor, useFrames, type Frames } from './animation/useFrames';
+import { useDiagramContext, useNarration } from './diagramContext';
 import { SvgDiagram } from './SvgDiagram';
 import { useElementWidth } from './useElementWidth';
 
@@ -31,40 +38,48 @@ const PAD = 6;
 const ROW_GAP = 30; // room between rows for arcs / the "always factors" label
 const TOP = 44; // room above the first row for arcs and the pointer
 
-interface FactorScanProps {
-  diagram: FactorScanData;
-  /** The step shows code: play the fine-grained steps and drive codeSync. */
-  hasCode: boolean;
-}
-
-export function FactorScanDiagram({ diagram, hasCode }: FactorScanProps) {
+export function FactorScanDiagram({ diagram }: { diagram: FactorScanData }) {
   const { n, mode, codeSync } = diagram;
-  const synced = hasCode && codeSync !== undefined;
-  const scan = useMemo(() => (mode === 'brute' ? bruteScan(n) : pairsScan(n)), [n, mode]);
-  const steps = useMemo(() => (synced ? scan.steps : iterationFrames(scan)), [scan, synced]);
-  const frames = useFrames(steps.length, diagram.animation);
-  const step = steps[frames.frame] ?? steps[0];
+  const context = useDiagramContext();
+  const synced = context !== null && isFineScan(diagram, context.step);
+  const { scan, frames: scanFrames } = useMemo(() => factorScanFrames(n, mode, synced), [n, mode, synced]);
+  const narration = useNarration(diagram);
+  const frames = useFrames(scanFrames.length, diagram.animation);
+  const step = scanFrames[frames.frame]?.step ?? scanFrames[0]?.step;
+  const prevStep = frames.frame > 0 ? (scanFrames[frames.frame - 1]?.step ?? null) : null;
   const [ref, panelWidth] = useElementWidth<HTMLDivElement>();
 
-  // codeSync: tell the step panel which code line belongs to this frame.
-  const { setLine } = useCodeHighlight();
+  // codeSync: tell the step panel which code line and which variables belong to this frame.
+  const { setLine, setVariables } = useCodeHighlight();
   const line = synced && step ? lineFor(step, codeSync) : null;
+  const variables = useMemo(
+    () => (synced && step ? scanVariables(n, mode, step, prevStep) : null),
+    [synced, n, mode, step, prevStep],
+  );
   useEffect(() => {
     setLine(line);
-  }, [line, setLine]);
-  useEffect(() => () => setLine(null), [setLine]);
+    setVariables(variables);
+  }, [line, setLine, variables, setVariables]);
+  useEffect(
+    () => () => {
+      setLine(null);
+      setVariables(null);
+    },
+    [setLine, setVariables],
+  );
 
   if (!step) return null;
   const isEnd = step.phase === 'return' || step.phase === 'stop';
+  const cChanged = prevStep !== null && prevStep.c !== step.c;
 
   return (
-    <AnimatedDiagram frames={frames}>
+    <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
       <div className="fscan" ref={ref}>
         {panelWidth !== null && (
           <Strip n={n} mode={mode} step={step} width={panelWidth} frames={frames} highlightEnds={diagram.highlightEnds === true} isEnd={isEnd} />
         )}
         {mode === 'pairs' && <PairsFoundRow pairs={pairsFound(step, n)} instant={frames.reducedMotion} />}
-        <Readout n={n} mode={mode} step={step} finalC={scan.c} />
+        <Counters step={step} cChanged={cChanged} frame={frames.frame} total={scan.iterations} />
       </div>
     </AnimatedDiagram>
   );
@@ -190,65 +205,16 @@ function Strip({ n, mode, step, width, frames, highlightEnds, isEnd }: StripProp
   );
 }
 
-interface ReadoutProps {
-  n: number;
-  mode: 'brute' | 'pairs';
-  step: ScanStep;
-  finalC: number;
-}
-
-/** The text under the strip: what the code is doing right now, c and the iteration count. */
-function Readout({ n, mode, step, finalC }: ReadoutProps) {
-  const { phase, i, remainder, partner, square } = step;
-  let what: string;
-  let good: boolean | null = null;
-
-  if (phase === 'init') {
-    what = 'c = 0. Start the loop at i = 1.';
-  } else if (phase === 'return') {
-    what = `return c → ${finalC}`;
-    good = true;
-  } else if (phase === 'stop') {
-    what = `i = ${i}: i*i = ${square} > ${n} → stop. return c → ${finalC}`;
-    good = true;
-  } else if (mode === 'brute') {
-    if (phase === 'loop' || remainder === null) what = `i = ${i}`;
-    else if (remainder === 0) {
-      // "c += 1" only once the count line has run (in the code view, check comes first).
-      what = `${n} % ${i} = 0 → ${i} is a factor${phase === 'count' ? ', c += 1' : ''}`;
-      good = true;
-    } else {
-      what = `${n} % ${i} = ${remainder} → not a factor`;
-      good = false;
-    }
-  } else {
-    const loopPart = `i = ${i}: i*i = ${square} ≤ ${n} ✓`;
-    if (phase === 'loop' || remainder === null) what = loopPart;
-    else if (remainder !== 0) {
-      what = `${loopPart}; ${n} % ${i} = ${remainder} → not a factor`;
-      good = false;
-    } else if (phase === 'check') {
-      what = `${loopPart}; ${n} % ${i} = 0`;
-    } else if (i === partner) {
-      what = `${n} % ${i} = 0; i == N/i (${i} == ${partner}) → c += 1`;
-      good = true;
-    } else {
-      what = `${n} % ${i} = 0 → ${i} & ${partner} are factors, c += 2`;
-      good = true;
-    }
-  }
-
+/** c and the iteration count, under the strip. c flashes when it changes (with the bold words). */
+function Counters({ step, cChanged, frame }: { step: ScanStep; cChanged: boolean; frame: number; total: number }) {
   return (
-    <div className="fscan-readout">
-      <p className={`fscan-readout__what${good === true ? ' is-good' : good === false ? ' is-bad' : ''}`}>{what}</p>
-      <p className="fscan-readout__counters">
-        <span>
-          c = <strong>{step.c}</strong>
-        </span>{' '}
-        <span>
-          iterations: <strong>{step.iterations}</strong>
-        </span>
-      </p>
-    </div>
+    <p className="fscan-readout__counters">
+      <span key={cChanged ? `c-${frame}` : 'c'} className={cChanged ? 'flash' : undefined}>
+        c = <strong>{step.c}</strong>
+      </span>{' '}
+      <span>
+        iterations: <strong>{step.iterations}</strong>
+      </span>
+    </p>
   );
 }

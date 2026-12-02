@@ -22,6 +22,7 @@
         {
           "id": "agenda-1",
           "title": "Today's content",
+          "intro": "The three things this class covers.",
           "tag": "INTRO",
           "source": {
             "page": 1
@@ -50,6 +51,7 @@
         {
           "id": "algo-1",
           "title": "Algorithm",
+          "intro": "What an algorithm is, using a task everyone knows: taking money from an ATM.",
           "tag": "CONCEPT",
           "source": {
             "page": 2
@@ -91,6 +93,7 @@
         {
           "id": "algo-2",
           "title": "Re-aligned steps",
+          "intro": "The same ATM steps, now in the right order. This is what makes them an algorithm.",
           "tag": "CONCEPT",
           "source": {
             "page": 2
@@ -133,13 +136,23 @@
             "state": "sorted",
             "animation": {
               "autoplay": true,
-              "intervalMs": 500
-            }
+              "intervalMs": 1800
+            },
+            "reasons": [
+              "You have to be inside the ATM before anything else.",
+              "The machine needs your card to know your account.",
+              "The PIN proves the card is yours. It only works once the card is in.",
+              "Now that you are verified, you can ask for an amount.",
+              "The machine gives the cash for that amount.",
+              "You are done, so you end the session.",
+              "Last, you leave."
+            ]
           }
         },
         {
           "id": "ds-1",
           "title": "Arranging a house",
+          "intro": "How we arrange things in a house, as a way to understand data structures.",
           "tag": "ANALOGY",
           "source": {
             "page": 3
@@ -167,42 +180,48 @@
                 "name": "CB1",
                 "items": [
                   "Toys"
-                ]
+                ],
+                "say": "Toys go to CB1, a bedroom, where they are played with."
               },
               {
                 "name": "Kitchen",
                 "items": [
                   "Spices"
-                ]
+                ],
+                "say": "Spices go to the Kitchen, where cooking happens."
               },
               {
                 "name": "CB2",
                 "items": [
                   "Toys2"
-                ]
+                ],
+                "say": "Toys2 go to CB2, the other bedroom."
               },
               {
                 "name": "Dining",
                 "items": [
                   "Plates"
-                ]
+                ],
+                "say": "Plates go to Dining, where we eat."
               },
               {
                 "name": "Hall",
                 "items": [
                   "Sanitizer"
-                ]
+                ],
+                "say": "Sanitizer goes to the Hall, by the door, where everyone passes."
               },
               {
                 "name": "MB",
                 "items": [
                   "[box] under this"
-                ]
+                ],
+                "say": "The last item goes to MB. Now everything has a place, chosen by how we use it."
               }
             ],
             "animation": {
               "autoplay": true,
-              "intervalMs": 450
+              "intervalMs": 1800
             },
             "columns": 2
           }
@@ -210,6 +229,7 @@
         {
           "id": "ds-2",
           "title": "What is a data structure?",
+          "intro": "What a data structure is, using the house as the picture.",
           "tag": "CONCEPT",
           "source": {
             "page": 3
@@ -266,24 +286,33 @@
             "legend": [
               {
                 "from": "House",
-                "to": "Memory"
+                "to": "Memory",
+                "say": "House → Memory: the house is the computer's memory, where everything is kept."
               },
               {
                 "from": "Rooms",
-                "to": "Different structures"
+                "to": "Different structures",
+                "say": "Rooms → Different structures: each room is a different way of arranging data."
               },
               {
                 "from": "Stuff",
-                "to": "Data"
+                "to": "Data",
+                "say": "Stuff → Data: the things we keep are our data, each placed where we will use it."
               }
             ],
             "filledByExtra": true,
-            "columns": 2
+            "columns": 2,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200,
+              "intro": "Here is the arranged house from the last step. Now see what each part stands for."
+            }
           }
         },
         {
           "id": "stack-1",
           "title": "Example data structure: Stack",
+          "intro": "Our first data structure: the stack, like a pile of plates.",
           "tag": "EXAMPLE",
           "source": {
             "page": 3
@@ -310,7 +339,7 @@
                   "5",
                   "4"
                 ],
-                "caption": "Plates 1, 2, 3 in the stack. 4 and 5 are waiting."
+                "caption": "Plates 1, 2, 3 are in the stack, 3 on top. Plates 4 and 5 are waiting to go in."
               },
               {
                 "items": [
@@ -324,7 +353,7 @@
                 ],
                 "action": "push",
                 "actionItem": "4",
-                "caption": "Insert 4 at the top",
+                "caption": "Insert 4: it can only go on the top, above 3.",
                 "extra": true
               },
               {
@@ -338,7 +367,7 @@
                 "waiting": [],
                 "action": "push",
                 "actionItem": "5",
-                "caption": "Insert 5 at the top",
+                "caption": "Insert 5: again on the top, above 4.",
                 "extra": true
               },
               {
@@ -351,19 +380,20 @@
                 "waiting": [],
                 "action": "pop",
                 "actionItem": "5",
-                "caption": "Delete: 5 comes out first, from the same side (Top)",
+                "caption": "Delete: we can only take from the top, so 5 comes out first. The last one in is the first one out.",
                 "extra": true
               }
             ],
             "animation": {
               "autoplay": false,
-              "intervalMs": 1200
+              "intervalMs": 1800
             }
           }
         },
         {
           "id": "stack-2",
           "title": "Use cases of stack",
+          "intro": "Where stacks are used in real programs.",
           "tag": "EXAMPLE",
           "source": {
             "page": 3
@@ -398,6 +428,7 @@
         {
           "id": "cf-1",
           "title": "Q1: Count the factors of N",
+          "intro": "The problem for the rest of the class: count the factors of a number N.",
           "tag": "PROBLEM",
           "source": {
             "page": 4
@@ -415,31 +446,36 @@
             "type": "derivation",
             "lines": [
               {
-                "text": "Is 4 a factor of 24?"
+                "text": "Is 4 a factor of 24?",
+                "say": "The question: does 4 divide 24 exactly?"
               },
               {
-                "text": "24 ÷ 4 = 6, remainder 0"
+                "text": "24 ÷ 4 = 6, remainder 0",
+                "say": "24 ÷ 4 is 6, and nothing is left over. The remainder is 0."
               },
               {
                 "text": "24 % 4 == 0  →  4 is a factor ✓",
-                "highlight": "green"
+                "highlight": "green",
+                "say": "In code, % gives the remainder. 24 % 4 == 0 means \"no remainder\", so 4 is a factor."
               },
               {
                 "text": "24 % 5 == 4  →  5 is not a factor ✗",
                 "highlight": "red",
-                "note": "Extra example"
+                "note": "Extra example",
+                "say": "For 5: 24 % 5 is 4, not 0, so 5 is not a factor of 24."
               }
             ],
             "filledByExtra": true,
             "animation": {
               "autoplay": true,
-              "intervalMs": 800
+              "intervalMs": 1800
             }
           }
         },
         {
           "id": "cf-2",
           "title": "N = 24 → 8 factors",
+          "intro": "Worked example: counting the factors of 24 one number at a time.",
           "tag": "EXAMPLE",
           "source": {
             "page": 4
@@ -456,13 +492,15 @@
             "mode": "brute",
             "animation": {
               "autoplay": true,
-              "intervalMs": 350
+              "intervalMs": 1800,
+              "intro": "Watch i walk from 1 to 24. A number lights up green when it divides 24."
             }
           }
         },
         {
           "id": "cf-3",
           "title": "N = 10 → 4 factors, and {1, N}",
+          "intro": "Worked example: the factors of 10, and two factors every number has.",
           "tag": "OBSERVATION",
           "source": {
             "page": 4
@@ -481,13 +519,15 @@
             "highlightEnds": true,
             "animation": {
               "autoplay": true,
-              "intervalMs": 450
+              "intervalMs": 1800,
+              "intro": "Same idea for N = 10. Watch the first and the last number."
             }
           }
         },
         {
           "id": "cf-4",
           "title": "Code: countfactor",
+          "intro": "The code that counts factors, run line by line on N = 10.",
           "tag": "CODE",
           "source": {
             "page": 4
@@ -516,13 +556,15 @@
             },
             "animation": {
               "autoplay": false,
-              "intervalMs": 600
+              "intervalMs": 1800,
+              "intro": "Press ▶| to run one line at a time. Watch the Variables panel and the highlighted line."
             }
           }
         },
         {
           "id": "cf-5",
           "title": "Time taken",
+          "intro": "How to turn \"number of loop rounds\" into seconds.",
           "tag": "CONCEPT",
           "source": {
             "page": 4
@@ -541,25 +583,29 @@
             "type": "derivation",
             "lines": [
               {
-                "text": "Online servers: 10^8 iterations / sec"
+                "text": "Online servers: 10^8 iterations / sec",
+                "say": "We assume a typical online server: it can do about 10^8 loop rounds in one second."
               },
               {
-                "text": "10^8 iterations = 1 sec"
+                "text": "10^8 iterations = 1 sec",
+                "say": "So 10^8 rounds take 1 second."
               },
               {
                 "text": "1 iteration = 1/10^8 sec",
-                "highlight": "green"
+                "highlight": "green",
+                "say": "Divide both sides by 10^8: one round takes 1/10^8 of a second."
               }
             ],
             "animation": {
               "autoplay": true,
-              "intervalMs": 900
+              "intervalMs": 1800
             }
           }
         },
         {
           "id": "cf-6",
           "title": "Iterations in the code",
+          "intro": "How many times the loop in our code runs for an input N.",
           "tag": "CONCEPT",
           "source": {
             "page": 4
@@ -574,25 +620,29 @@
             "type": "derivation",
             "lines": [
               {
-                "text": "for(int i=1; i<=N; i++)"
+                "text": "for(int i=1; i<=N; i++)",
+                "say": "This is the loop from our code."
               },
               {
-                "text": "i takes the values {1, 2, 3, 4, … N}"
+                "text": "i takes the values {1, 2, 3, 4, … N}",
+                "say": "i starts at 1 and goes up by 1 until it passes N: 1, 2, 3, … N."
               },
               {
                 "text": "→ N iterations",
-                "highlight": "green"
+                "highlight": "green",
+                "say": "That is N different values, so the loop body runs N times: N iterations."
               }
             ],
             "animation": {
               "autoplay": true,
-              "intervalMs": 900
+              "intervalMs": 1800
             }
           }
         },
         {
           "id": "cf-7",
           "title": "Execution time for big N",
+          "intro": "How long the code takes for really big N, and why that is a problem.",
           "tag": "CONCEPT",
           "source": {
             "page": 4
@@ -615,7 +665,8 @@
                 "input": "N = 10^9",
                 "iterations": "10^9 iterations",
                 "time": "10^9 × (1/10^8) = 10 sec",
-                "seconds": 10
+                "seconds": 10,
+                "say": "N = 10^9 means 10^9 rounds. At 10^8 per second: 10^9 ÷ 10^8 = 10 seconds."
               },
               {
                 "input": "N = 10^18",
@@ -629,13 +680,14 @@
                   "4th",
                   "5th",
                   "6th/7th"
-                ]
+                ],
+                "say": "N = 10^18 means 10^18 rounds: 10^18 ÷ 10^8 = 10^10 seconds, about 317 years. Too slow to ever use."
               }
             ],
             "footnote": "Basic math: a^m / a^n = a^(m−n)",
             "animation": {
               "autoplay": true,
-              "intervalMs": 1200
+              "intervalMs": 1800
             }
           }
         }
@@ -648,6 +700,7 @@
         {
           "id": "opt-1",
           "title": "If i is a factor, N/i is also a factor",
+          "intro": "The key idea for a faster code: factors come in pairs.",
           "tag": "OBSERVATION",
           "source": {
             "page": 5
@@ -672,13 +725,15 @@
             "focus": 3,
             "animation": {
               "autoplay": true,
-              "intervalMs": 700
+              "intervalMs": 1800,
+              "intro": "Each arc joins a factor with its partner. Together they multiply to 36."
             }
           }
         },
         {
           "id": "opt-2",
           "title": "All factors of N = 24 as pairs",
+          "intro": "All factors of 24 written as pairs, to see where they start repeating.",
           "tag": "EXAMPLE",
           "source": {
             "page": 5
@@ -704,13 +759,15 @@
             "view": "table",
             "animation": {
               "autoplay": true,
-              "intervalMs": 600
+              "intervalMs": 1800,
+              "intro": "Rows appear one by one. Compare i with N/i in each row."
             }
           }
         },
         {
           "id": "opt-3",
           "title": "Observation in the green block",
+          "intro": "Turning the green block into a loop condition: i*i <= N.",
           "tag": "OBSERVATION",
           "source": {
             "page": 5
@@ -733,35 +790,42 @@
             "type": "derivation",
             "lines": [
               {
-                "text": "i <= N/i"
+                "text": "i <= N/i",
+                "say": "In the green block, every row has i <= N/i."
               },
               {
-                "text": "i × i <= N"
+                "text": "i × i <= N",
+                "say": "Multiply both sides by i (it is positive, so <= stays <=): i × i <= N."
               },
               {
-                "text": "i² <= N"
+                "text": "i² <= N",
+                "say": "i × i is i squared."
               },
               {
-                "text": "i <= √N"
+                "text": "i <= √N",
+                "say": "Take the square root of both sides: i <= √N."
               },
               {
                 "text": "i=1; i<=√N; i++",
-                "highlight": "orange"
+                "highlight": "orange",
+                "say": "So the loop can stop at √N. One way to write it uses √N directly…"
               },
               {
                 "text": "i=1; i*i<=N; i++",
-                "highlight": "green"
+                "highlight": "green",
+                "say": "…and the way the notes prefer uses i*i <= N, which needs no square root."
               }
             ],
             "animation": {
               "autoplay": true,
-              "intervalMs": 900
+              "intervalMs": 1800
             }
           }
         },
         {
           "id": "opt-4",
           "title": "All factors of N = 36 as pairs",
+          "intro": "All factor pairs of 36, including a pair where both numbers are the same.",
           "tag": "EXAMPLE",
           "source": {
             "page": 5
@@ -787,13 +851,15 @@
             "view": "table",
             "animation": {
               "autoplay": true,
-              "intervalMs": 600
+              "intervalMs": 1800,
+              "intro": "Rows appear one by one. Look out for the row where i equals N/i."
             }
           }
         },
         {
           "id": "opt-5",
           "title": "Dry run: N = 15",
+          "intro": "Dry run: the faster idea on N = 15, by hand.",
           "tag": "DRY RUN",
           "source": {
             "page": 5
@@ -823,7 +889,8 @@
                   "15%1==0",
                   "1 & 15 are factors, c+=2"
                 ],
-                "status": "ok"
+                "status": "ok",
+                "say": "i = 1: 1×1 = 1 <= 15, so we check. 15 % 1 = 0, so 1 and its partner 15 are factors: c becomes 2."
               },
               {
                 "cells": [
@@ -833,7 +900,8 @@
                   ""
                 ],
                 "status": "false",
-                "markCell": 2
+                "markCell": 2,
+                "say": "i = 2: 4 <= 15, so we check. 15 % 2 = 1, not 0: 2 is not a factor. Nothing changes."
               },
               {
                 "cells": [
@@ -842,7 +910,8 @@
                   "15%3==0",
                   "3 & 5 are factors, c+=2"
                 ],
-                "status": "ok"
+                "status": "ok",
+                "say": "i = 3: 9 <= 15, so we check. 15 % 3 = 0: 3 and its partner 5 are factors. c becomes 4."
               },
               {
                 "cells": [
@@ -852,19 +921,22 @@
                   "break"
                 ],
                 "status": "break",
-                "markCell": 1
+                "markCell": 1,
+                "say": "i = 4: 4×4 = 16 > 15, so the condition fails and the loop stops (break)."
               }
             ],
             "footer": "return c;  → 4",
             "animation": {
               "autoplay": true,
-              "intervalMs": 1000
-            }
+              "intervalMs": 1800
+            },
+            "footerSay": "No more rounds. return c gives **4**: 15 has 4 factors (1, 3, 5, 15), found in only 3 loop rounds."
           }
         },
         {
           "id": "opt-6",
           "title": "Code: countFactorsOpt",
+          "intro": "The faster code, run line by line on N = 36.",
           "tag": "CODE",
           "source": {
             "page": 6
@@ -896,13 +968,15 @@
             },
             "animation": {
               "autoplay": false,
-              "intervalMs": 700
+              "intervalMs": 1800,
+              "intro": "Press ▶| to run one line at a time. This time i stops early, at √36."
             }
           }
         },
         {
           "id": "opt-7",
           "title": "Dry run: N = 16, and why i == N/i matters",
+          "intro": "Dry run on N = 16 that finds a bug, and the fix.",
           "tag": "DRY RUN",
           "source": {
             "page": 6
@@ -936,7 +1010,8 @@
                   "16%1==0",
                   "1 & 16, c+=2"
                 ],
-                "status": "ok"
+                "status": "ok",
+                "say": "i = 1: 1 <= 16, and 16 % 1 = 0: 1 and 16 are factors. c = 2."
               },
               {
                 "cells": [
@@ -945,7 +1020,8 @@
                   "16%2==0",
                   "2 & 8, c+=2"
                 ],
-                "status": "ok"
+                "status": "ok",
+                "say": "i = 2: 4 <= 16, and 16 % 2 = 0: 2 and 8 are factors. c = 4."
               },
               {
                 "cells": [
@@ -955,7 +1031,8 @@
                   ""
                 ],
                 "status": "false",
-                "markCell": 2
+                "markCell": 2,
+                "say": "i = 3: 9 <= 16, but 16 % 3 = 1: not a factor."
               },
               {
                 "cells": [
@@ -965,19 +1042,22 @@
                   "4 & 4, c+=2"
                 ],
                 "status": "error",
-                "markCell": 3
+                "markCell": 3,
+                "say": "i = 4: 16 <= 16, and 16 % 4 = 0. The partner is 16/4 = 4, the same number! Adding 2 would count 4 twice: c = 6, which is wrong."
               }
             ],
             "fix": "if i == N/i : c = c+1",
             "animation": {
               "autoplay": true,
-              "intervalMs": 1000
-            }
+              "intervalMs": 1800
+            },
+            "fixSay": "The fix: when i == N/i, add only 1. Then c = 2 + 2 + 1 = 5, and 16 really has 5 factors: 1, 2, 4, 8, 16."
           }
         },
         {
           "id": "opt-8",
           "title": "Iterations: √N",
+          "intro": "How many times the faster loop runs: √N.",
           "tag": "CONCEPT",
           "source": {
             "page": 6
@@ -991,28 +1071,33 @@
             "type": "derivation",
             "lines": [
               {
-                "text": "i² <= N"
+                "text": "i² <= N",
+                "say": "The loop runs while i² <= N."
               },
               {
-                "text": "apply √ on both sides → i <= √N"
+                "text": "apply √ on both sides → i <= √N",
+                "say": "Take the square root of both sides: the loop runs while i <= √N."
               },
               {
-                "text": "i takes the values {1, 2, 3, 4, … √N}"
+                "text": "i takes the values {1, 2, 3, 4, … √N}",
+                "say": "So i takes the values 1, 2, 3, … up to √N."
               },
               {
                 "text": "→ √N iterations",
-                "highlight": "green"
+                "highlight": "green",
+                "say": "That is √N loop rounds: √N iterations."
               }
             ],
             "animation": {
               "autoplay": true,
-              "intervalMs": 900
+              "intervalMs": 1800
             }
           }
         },
         {
           "id": "opt-9",
           "title": "Execution time: N = 10^18",
+          "intro": "Old code vs new code on the same huge input: 317 years vs 10 seconds.",
           "tag": "CONCEPT",
           "source": {
             "page": 6
@@ -1033,7 +1118,8 @@
                 "iterations": "10^18 iterations",
                 "time": "10^10 sec = 317 years",
                 "seconds": 10000000000,
-                "source": 4
+                "source": 4,
+                "say": "The old code loops N times: 10^18 rounds, about 317 years."
               },
               {
                 "input": "N = 10^18",
@@ -1041,18 +1127,20 @@
                 "iterations": "√10^18 = √((10^9)²) = 10^9 iterations",
                 "time": "10^9 × (1/10^8) = 10 sec",
                 "seconds": 10,
-                "source": 6
+                "source": 6,
+                "say": "The new code loops √N times: √10^18 = 10^9 rounds, so 10 seconds. Same answer, far faster."
               }
             ],
             "animation": {
               "autoplay": true,
-              "intervalMs": 1200
+              "intervalMs": 1800
             }
           }
         },
         {
           "id": "race-1",
           "title": "Try it: race the two codes",
+          "intro": "Try it yourself: run both codes side by side on any N.",
           "tag": "TRY IT",
           "extraOnly": true,
           "source": {

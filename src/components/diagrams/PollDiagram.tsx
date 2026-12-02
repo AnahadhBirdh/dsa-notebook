@@ -7,7 +7,9 @@
 // for the small check / cross icons.
 
 import { Link, useLocation } from 'react-router';
+import { poll as pollNarration, pollReveal as revealNarration } from '../../lib/narration';
 import { usePollChoice } from '../../lib/polls';
+import { NarrationBox } from '../guide/NarrationBox';
 import { flattenSteps, stepPath } from '../../lib/steps';
 import type { Lesson, PollInteraction, PollRevealInteraction, Step } from '../../types/lesson';
 
@@ -81,11 +83,12 @@ function PollQuestion({ lesson, pollStepId, interaction }: PollQuestionProps) {
           );
         })}
       </div>
-      <p className="poll__status" aria-live="polite">
+      <p className="poll__status">
         {choice
           ? `Saved. The answer is revealed${revealAt ? ` at step ${revealAt}` : ' later in this lesson'}.`
           : 'Pick one. You can change it any time.'}
       </p>
+      <NarrationBox text={pollNarration(choice)} flashKey={choice ?? 'none'} />
     </div>
   );
 }
@@ -151,6 +154,7 @@ function PollReveal({ lesson, poll, reveal }: PollRevealProps) {
           </>
         )}
       </p>
+      <NarrationBox text={revealNarration(reveal.correct, choice, pollAt ?? 0)} flashKey={choice ?? 'none'} />
     </div>
   );
 }

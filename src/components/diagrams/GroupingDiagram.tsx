@@ -21,6 +21,7 @@ import { useEffect, useId, useRef, type CSSProperties } from 'react';
 import type { GroupingDiagram as GroupingData } from '../../types/lesson';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames, type Frames } from './animation/useFrames';
+import { useNarration } from './diagramContext';
 
 /**
  * A fixed "random-looking" place in the pile for item k (same every time: no Math.random).
@@ -38,6 +39,7 @@ export function GroupingDiagram({ diagram }: { diagram: GroupingData }) {
   const { groups, legend = [], startGrouped = false, pileLabel, columns = 2 } = diagram;
   const groupFrames = startGrouped ? 0 : groups.length;
   const frames = useFrames(1 + groupFrames + legend.length, diagram.animation);
+  const narration = useNarration(diagram);
   const layoutGroup = useId();
 
   // How many groups have received their items, which box is lit, how many legend rows show.
@@ -75,7 +77,7 @@ export function GroupingDiagram({ diagram }: { diagram: GroupingData }) {
   const inPile = items.filter((item) => item.g >= filled);
 
   return (
-    <AnimatedDiagram frames={frames}>
+    <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
       <LayoutGroup id={layoutGroup}>
         <div className="grouping" ref={rootRef}>
           {!startGrouped && (

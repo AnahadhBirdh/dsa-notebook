@@ -16,19 +16,33 @@
 //   - Prev / Next / Restart are manual: Prev and Next pause; Restart plays from frame 1.
 //   - speed 0.5× / 1× / 2× divides the time per frame (intervalMs, default 900).
 //   - Optional `durations`: a different wait after each frame (ms at 1×), for diagrams whose
-//     frames are not evenly spaced (graph-fire: the gap between two blasts is proportional to
-//     the minutes between them).
+//     frames are not evenly spaced (graph-fire: reading time + the minutes until the next event).
+//   - Narration needs reading time: the wait per frame is at least MIN_INTERVAL_MS (1800).
+//   - "Step by step" (on by default for steps that have code): no autoplay; the reader presses
+//     ▶| for each frame. Turning it on pauses playback.
+//   - `resetKey`: when it changes, start over (number-line keeps its component from one proof
+//     step to the next so the items do not jump, but each step's script starts from frame 1).
 //   - Leaving the step unmounts the diagram, which clears the timer (stops it). Coming back
 //     mounts it again, so it starts fresh (restarts it).
 
 import type { Transition } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import type { AnimationSettings } from '../../../types/lesson';
+import { useDiagramContext } from '../diagramContext';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 export type Speed = 0.5 | 1 | 2;
 export const SPEEDS: readonly Speed[] = [0.5, 1, 2];
-export const DEFAULT_INTERVAL_MS = 900;
+/** Narrated frames need time to be read: never faster than this at 1×. */
+export const MIN_INTERVAL_MS = 1800;
+export const DEFAULT_INTERVAL_MS = MIN_INTERVAL_MS;
+
+export interface FramesOptions {
+  /** Wait after each frame (ms at 1×) instead of the fixed interval. */
+  durations?: readonly number[];
+  /** When this changes, the animation starts over. */
+  resetKey?: string;
+}
 
 export interface Frames {
   /** Current frame, 0-based. */
@@ -38,6 +52,11 @@ export interface Frames {
   isLast: boolean;
   playing: boolean;
   speed: Speed;
+  /** Step by step: no autoplay, one frame per ▶| press. */
+  stepByStep: boolean;
+  setStepByStep: (on: boolean) => void;
+  /** The animation started playing by itself when the step opened. */
+  autoplays: boolean;
   /** The reader asked for reduced motion: diagrams should make transitions instant. */
   reducedMotion: boolean;
   play: () => void;
@@ -52,25 +71,24 @@ export interface Frames {
 interface PlayState {
   frame: number;
   playing: boolean;
+  key: string | undefined;
 }
 
-export function useFrames(
-  frameCount: number,
-  animation?: AnimationSettings,
-  durations?: readonly number[],
-): Frames {
+export function useFrames(frameCount: number, animation?: AnimationSettings, options: FramesOptions = {}): Frames {
+  const { durations, resetKey } = options;
   const count = Math.max(1, Math.floor(frameCount));
   const last = count - 1;
   const reducedMotion = usePrefersReducedMotion();
-  const autoplay = animation?.autoplay ?? true;
-  const intervalMs = animation?.intervalMs ?? DEFAULT_INTERVAL_MS;
+  const context = useDiagramContext();
+  const [stepByStep, setStepByStepState] = useState(() => context?.step.code !== undefined);
+  const autoplays = (animation?.autoplay ?? true) && !stepByStep && !reducedMotion && count > 1;
+  const intervalMs = Math.max(animation?.intervalMs ?? DEFAULT_INTERVAL_MS, MIN_INTERVAL_MS);
 
-  // Decided once, when the diagram appears (i.e. when the step opens).
-  const [state, setState] = useState<PlayState>(() =>
-    reducedMotion
-      ? { frame: last, playing: false }
-      : { frame: 0, playing: autoplay && count > 1 },
-  );
+  // Decided when the diagram appears (i.e. when the step opens), and again on a new resetKey.
+  const start = (): PlayState =>
+    reducedMotion ? { frame: last, playing: false, key: resetKey } : { frame: 0, playing: autoplays, key: resetKey };
+  const [state, setState] = useState<PlayState>(start);
+  if (state.key !== resetKey) setState(start()); // a new step for a kept component: start over
   const [speed, setSpeed] = useState<Speed>(1);
 
   // If the number of frames shrinks (props changed), never point past the end.
@@ -85,21 +103,29 @@ export function useFrames(
     const timer = window.setTimeout(() => {
       setState((s) => {
         const nextFrame = Math.min(s.frame + 1, last);
-        return { frame: nextFrame, playing: nextFrame < last };
+        return { ...s, frame: nextFrame, playing: nextFrame < last };
       });
     }, wait);
     return () => window.clearTimeout(timer);
   }, [playing, frame, wait, last]);
 
   const play = useCallback(
-    () => setState((s) => (s.frame >= last ? { frame: 0, playing: count > 1 } : { ...s, playing: true })),
+    () => setState((s) => (s.frame >= last ? { ...s, frame: 0, playing: count > 1 } : { ...s, playing: true })),
     [last, count],
   );
   const pause = useCallback(() => setState((s) => ({ ...s, playing: false })), []);
   const togglePlay = useCallback(() => (playing ? pause() : play()), [playing, pause, play]);
-  const next = useCallback(() => setState((s) => ({ frame: Math.min(s.frame + 1, last), playing: false })), [last]);
-  const prev = useCallback(() => setState((s) => ({ frame: Math.max(s.frame - 1, 0), playing: false })), []);
-  const restart = useCallback(() => setState({ frame: 0, playing: count > 1 }), [count]);
+  const next = useCallback(() => setState((s) => ({ ...s, frame: Math.min(s.frame + 1, last), playing: false })), [last]);
+  const prev = useCallback(() => setState((s) => ({ ...s, frame: Math.max(s.frame - 1, 0), playing: false })), []);
+  // Restart: back to frame 1; plays on its own unless the reader goes step by step.
+  const restart = useCallback(
+    () => setState((s) => ({ ...s, frame: 0, playing: count > 1 && !stepByStep })),
+    [count, stepByStep],
+  );
+  const setStepByStep = useCallback((on: boolean) => {
+    setStepByStepState(on);
+    if (on) setState((s) => ({ ...s, playing: false }));
+  }, []);
 
   return {
     frame,
@@ -108,6 +134,9 @@ export function useFrames(
     isLast: frame === last,
     playing,
     speed,
+    stepByStep,
+    setStepByStep,
+    autoplays,
     reducedMotion,
     play,
     pause,

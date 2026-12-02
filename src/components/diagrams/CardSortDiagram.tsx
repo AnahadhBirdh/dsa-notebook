@@ -7,18 +7,23 @@
 // jumbled + interactive the reader taps cards in the order they think is right; each tapped card
 //                      gets the next number. Check marks each position ✓ / ✗; Reset clears.
 //                      The answer is never shown here (the next step does that).
-// sorted               frames: frame 0 = all cards in the jumbled column; frame k = the first k
-//                      cards of `order` have travelled into the numbered column. Each card keeps
-//                      one identity (layoutId), so motion animates it from its old place to its
-//                      new one: it visibly moves, it does not just fade.
+// sorted               one frame per card: on frame k the k-th card of `order` travels into its
+//                      numbered place (narration: "3rd step: Enter correct Pin." + its reason),
+//                      then a last frame with all of them in order. Each card keeps one identity
+//                      (layoutId), so motion animates it from its old place to its new one: it
+//                      visibly moves, it does not just fade. The cards are drawn jumbled for one
+//                      moment when the step opens, so even the first card is seen travelling.
 //
 // Text cards: drawn with HTML (wrapping text, real buttons), not SVG.
 
 import { LayoutGroup, motion } from 'motion/react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { cardSortInteractive } from '../../lib/narration';
+import { NarrationBox } from '../guide/NarrationBox';
 import type { CardSortDiagram as CardSortData } from '../../types/lesson';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames, type Frames } from './animation/useFrames';
+import { useNarration } from './diagramContext';
 
 export function CardSortDiagram({ diagram }: { diagram: CardSortData }) {
   if (diagram.state === 'sorted') return <SortedCards diagram={diagram} />;
@@ -34,8 +39,9 @@ function Title({ title }: { title?: string }) {
 
 function JumbledCards({ diagram }: { diagram: CardSortData }) {
   const frames = useFrames(1, diagram.animation);
+  const narration = useNarration(diagram);
   return (
-    <AnimatedDiagram frames={frames}>
+    <AnimatedDiagram frames={frames} narration={narration[0] || undefined}>
       <div className="card-sort">
         <Title title={diagram.title} />
         <ul className="card-sort__grid" aria-label="Cards, jumbled">
@@ -131,9 +137,16 @@ function InteractiveCards({ diagram }: { diagram: CardSortData }) {
           Reset
         </button>
       </div>
-      <p className="card-sort__status" aria-live="polite">
-        {status}
-      </p>
+      <p className="card-sort__status">{status}</p>
+      <NarrationBox
+        text={cardSortInteractive({
+          picked: picks.map((i) => cards[i] ?? ''),
+          checked,
+          right: rightCount,
+          total: cards.length,
+        })}
+        flashKey={`${picks.length}-${checked}`}
+      />
     </div>
   );
 }
@@ -153,12 +166,20 @@ function orderToCardIndex(cards: string[], order: string[]): number[] {
 function SortedCards({ diagram }: { diagram: CardSortData }) {
   const { cards, order } = diagram;
   const frames = useFrames(cards.length + 1, diagram.animation);
+  const narration = useNarration(diagram);
   const group = useId();
   const cardAt = orderToCardIndex(cards, order);
-  const moved = new Set(cardAt.slice(0, frames.frame));
+  // One moment jumbled when the step opens, so the first card is seen travelling too.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const movedCount = ready ? Math.min(frames.frame + 1, cards.length) : 0;
+  const moved = new Set(cardAt.slice(0, movedCount));
 
   return (
-    <AnimatedDiagram frames={frames}>
+    <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
       <LayoutGroup id={group}>
         <div className="card-sort is-sorted">
           <Title title={diagram.title} />
@@ -181,7 +202,7 @@ function SortedCards({ diagram }: { diagram: CardSortData }) {
                     <span className="card-slot__num" aria-hidden="true">
                       {k + 1}
                     </span>
-                    {k < frames.frame && (
+                    {k < movedCount && (
                       <TravellingCard id={`${group}-${cardAt[k]}`} text={text} frames={frames} />
                     )}
                   </li>

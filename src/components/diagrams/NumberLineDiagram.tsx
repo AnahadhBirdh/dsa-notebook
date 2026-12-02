@@ -16,13 +16,19 @@
 //     "X"), motion slides the items that moved and fades in the new ones.
 //   - Vertical bands: arrow above the line, items on the line (LINE_Y), pair brackets below,
 //     verdict stamp in the bottom-right corner.
+//   - script (animated): frame k shows everything listed in script entries 1..k ("item:i", "band",
+//     "pair:i", "arrow", "verdict", "highlight:i"), with entry k's `say` as narration. Without a
+//     script the number line is static and shows everything.
 //   - Phones: the drawing is scaled down to fit, which would make labels tiny. So the text
 //     size is multiplied by k = (wanted on-screen size) / (size after scaling), between 1 and
 //     1.35, through the CSS variable --nl-k. Positions never change, only the text grows.
 
 import { AnimatePresence, motion } from 'motion/react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { NumberLineDiagram as NumberLineData, NumberLineItem } from '../../types/lesson';
+import { AnimatedDiagram } from './animation/AnimatedDiagram';
+import { useFrames } from './animation/useFrames';
+import { useDiagramContext, useNarration } from './diagramContext';
 import { SvgDiagram } from './SvgDiagram';
 import { useElementWidth } from './useElementWidth';
 
@@ -67,7 +73,35 @@ function describe(d: NumberLineData): string {
 }
 
 export function NumberLineDiagram({ diagram }: { diagram: NumberLineData }) {
-  const { items, highlightRange, pairs, pairLabel, arrow, verdict } = diagram;
+  return diagram.script ? <ScriptedNumberLine diagram={diagram} /> : <NumberLineDrawing diagram={diagram} shown={null} />;
+}
+
+/** With a script: one frame per entry, cumulative. */
+function ScriptedNumberLine({ diagram }: { diagram: NumberLineData }) {
+  const narration = useNarration(diagram);
+  // The component is kept across consecutive number-line steps (items do not jump), so each
+  // new step's script must start over: resetKey = the step id.
+  const stepId = useDiagramContext()?.step.id;
+  const frames = useFrames(narration.length, diagram.animation, { resetKey: stepId });
+  const shown = new Set((diagram.script ?? []).slice(0, frames.frame + 1).flatMap((e) => e.show));
+  return (
+    <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
+      <NumberLineDrawing diagram={diagram} shown={shown} />
+    </AnimatedDiagram>
+  );
+}
+
+/** `shown` = the script keys revealed so far (null = no script: show everything). */
+function NumberLineDrawing({ diagram, shown }: { diagram: NumberLineData; shown: Set<string> | null }): ReactNode {
+  const { items, pairLabel } = diagram;
+  const has = (key: string) => shown === null || shown.has(key);
+  const highlightRange = has('band') ? diagram.highlightRange : undefined;
+  const pairs = diagram.pairs?.filter((_, i) => has(`pair:${i}`));
+  const arrow = has('arrow') ? diagram.arrow : undefined;
+  const verdict = has('verdict') ? diagram.verdict : undefined;
+  const scripted = (diagram.script ?? []).flatMap((e) => e.show);
+  /** An item's ring: from the start, unless the script switches it on with "highlight:i". */
+  const ringed = (i: number) => items[i]?.highlighted === true && (!scripted.includes(`highlight:${i}`) || has(`highlight:${i}`));
   const W = PAD_X * 2 + Math.max(MIN_SLOTS, items.length) * S;
   const keys = itemKeys(items);
   const [ref, panelWidth] = useElementWidth<HTMLDivElement>();
@@ -130,7 +164,7 @@ export function NumberLineDiagram({ diagram }: { diagram: NumberLineData }) {
 
         {/* Items: keyed by label, so items that stay keep their place and moved ones slide. */}
         <AnimatePresence>
-          {items.map((item, i) => (
+          {items.map((item, i) => has(`item:${i}`) && (
             <motion.g
               key={keys[i]}
               initial={{ opacity: 0, x: xAt(i), y: -12 }}
@@ -145,7 +179,7 @@ export function NumberLineDiagram({ diagram }: { diagram: NumberLineData }) {
                 y: { duration: 0.25, delay: 0.2 + Math.min(i * 0.025, 0.12) },
               }}
             >
-              <Item item={item} />
+              <Item item={{ ...item, highlighted: ringed(i) }} />
             </motion.g>
           ))}
         </AnimatePresence>

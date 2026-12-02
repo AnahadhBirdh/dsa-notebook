@@ -21,6 +21,8 @@ import {
   type ScanStep,
 } from '../../lib/factors';
 import { formatDuration, logDomain } from '../../lib/logScale';
+import { algoRace } from '../../lib/narration';
+import { NarrationBox } from '../guide/NarrationBox';
 import type { AlgoRaceDiagram as AlgoRaceData } from '../../types/lesson';
 import { MathText } from '../lesson/MathText';
 import { usePrefersReducedMotion } from './animation/usePrefersReducedMotion';
@@ -137,7 +139,14 @@ function LiveRace({ n }: { n: number }) {
         {b && <Lane title="countfactor: i = 1 … N" n={n} step={b} done={bDone} mode="brute" />}
         {p && <Lane title="countFactorsOpt: i·i ≤ N" n={n} step={p} done={pDone} mode="pairs" winner={pDone && !bDone} />}
       </div>
-      <p className="race__verdict" aria-live="polite">
+      {b && p && (
+        <NarrationBox
+          text={algoRace({ n, i1: b.iterations, c1: b.c, i2: p.iterations, c2: p.c, done1: bDone, done2: pDone })}
+          flashKey={`${bDone}-${pDone}`}
+          live={pDone}
+        />
+      )}
+      <p className="race__verdict">
         {done && bFinal && pFinal
           ? bFinal.c === pFinal.c
             ? `✓ Both codes agree: c = ${pFinal.c}. countFactorsOpt needed ${pFinal.iterations} iterations, countfactor ${bFinal.iterations}.`
@@ -231,7 +240,9 @@ function PowerRace({ k }: { k: number }) {
         <LogBar seconds={pairsSec} domain={domain} grown tone="fast" />
       </div>
       <LogAxis domain={domain} />
-      <p className="race__verdict" aria-live="polite">
+      {/* The "both finished" template, with the rounds written as powers of ten. */}
+      <NarrationBox text={`Both found **${c}** factors. Rounds: 10^${k} vs ${pairsText}.`} flashKey={k} />
+      <p className="race__verdict">
         ✓ Both codes give the same answer: c = {c}
         {checked !== null
           ? checked === c

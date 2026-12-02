@@ -32,7 +32,8 @@ This document is the source of truth. `src/types/lesson.ts` and `src/lib/lessonS
 | Field | Type | Meaning |
 |---|---|---|
 | `id` | string, unique in the lesson | Used by interactions to refer to steps |
-| `title` | string | Step heading |
+| `title` | string | Step heading. Also shown as the step's name in the step list |
+| `intro?` | string | One sentence: what this step is about ("Worked example: finding gcd(10, 20) by listing factors."). Shown right under the title in a softer "Guide" style. It is added content: hidden in Notes only mode, outlined in Review mode |
 | `tag` | string | Small chip: `INTRO`, `CONCEPT`, `THINK`, `PREREQUISITE`, `EXAMPLE`, `OBSERVATION`, `PROOF`, `CONCLUSION`, `OVERVIEW` (more may be added; render any string) |
 | `source` | `{ page: number, note?: string }` | Page in the original PDF. `note` explains anything special |
 | `notes` | string[] (at least 1, unless `extraOnly`) | **Mentor's content.** One string per line. Render verbatim |
@@ -59,7 +60,8 @@ label them "Diagram values added (Extra)".
 ### Animation (shared by all animated types)
 
 Animated types build a list of **frames** (from their props) and play them in order.
-- `animation?`: `{ autoplay?: boolean (default true), intervalMs?: number (default 900) }`
+- `animation?`: `{ autoplay?: boolean (default true), intervalMs?: number (default 900), intro?: string }`
+  (`intro`: the narration shown on frame 1; see "Narration")
 - Every animated diagram shows one control bar under it: ⏮ Restart · ◀ Prev frame · ▶ Play / ⏸ Pause
   · ▶| Next frame · a frame counter ("3 / 9") · speed (0.5× / 1× / 2×).
 - When the step opens: if `autoplay`, play once from frame 1 and stop on the last frame.
@@ -68,8 +70,130 @@ Animated types build a list of **frames** (from their props) and play them in or
 - The current frame's `caption` (if the type has one) is shown under the diagram and announced with
   `aria-live`.
 - Leaving the step stops the animation. Coming back restarts it.
-- Animated types: `card-sort`, `grouping`, `stack`, `derivation`, `factor-scan`, `factor-pairs`,
-  `trace-table`, `time-compare`. (`algo-race` has its own controls.)
+- Animated types: `factor-columns`, `card-sort`, `grouping`, `stack`, `derivation`, `factor-scan`,
+  `factor-pairs`, `trace-table`, `time-compare`, `graph-fire`. (`algo-race` has its own controls.)
+
+### Narration (every animated diagram explains itself)
+
+**Rule: no silent frames.** Every frame of every animated or interactive diagram has narration. Only
+static diagrams (`agenda`, `module-map`, `timeline`, `syllabus`, and `number-line` without a `script`)
+have none. `check:lessons` fails if a data-driven frame has no `say`, and a unit test runs every
+computed type on every lesson and fails if any frame's narration is empty.
+
+**Override:** any animated diagram may have `narration?: string[]`, one string per frame, which
+replaces the computed text (for when the template does not fit the step, e.g. a factor-columns used to
+explain primes). Its length must equal the diagram's frame count.
+
+The goal: a beginner who only watches the animation and reads the narration understands **what is
+happening and why**, frame by frame.
+- Every animated diagram has a **narration box** directly under the picture (above the controls):
+  1–3 short sentences for the current frame, in plain words. It replaces the old one-line caption.
+- Words that name a value that just changed are bold, and that value flashes in the picture at the
+  same moment (e.g. "c goes from **2** to **3**" while the c counter flashes).
+- Where the narration text comes from:
+  1. **Computed types** (`factor-columns`, `card-sort` sorted, `factor-scan`, `factor-pairs`,
+     `graph-fire`, `algo-race`) build it from the templates in "Narration templates" below, using
+     the real values of that frame. Never hand-write these in components.
+  2. **Data types** read it from the lesson file: a `say` string on the frame's item (a derivation
+     line, a trace-table row, a grouping group, a time-compare row, a stack frame's `caption`). If an
+     item has no `say`, the box shows nothing for that frame.
+  3. Frame 1 of every animated diagram may have an opening line: `animation.intro` (string), e.g.
+     "Press Play and watch i walk along the numbers." If absent, show "Press ▶ to start, or use ▶|
+     to go one step at a time." when the diagram is not autoplaying.
+- Pace: with narration, default `intervalMs` is at least 1800 ms, so there is time to read. Speed
+  buttons still apply. A "Step by step" toggle (default ON for steps that have `code`) turns
+  autoplay off so the reader presses ▶| for each frame.
+- Narration is part of the guide, not the mentor's notes: it is shown in the guide style, hidden in
+  Notes only mode (the picture still animates), and outlined in Review mode.
+- Screen readers: the narration box is the `aria-live` region.
+
+### Variables panel (code steps)
+
+When a diagram has `codeSync`, show a **Variables** panel beside the code: one row per variable the
+code uses, with its current value, e.g. `N = 10`, `i = 3`, `c = 2`, plus the expression being
+tested in that frame (`N % i = 1`, `i*i = 9`). A value that changes this frame flashes and shows its
+old value struck through for one frame (`c: ~~2~~ 3`). Variables that do not exist yet show "—".
+
+### Narration templates
+
+`{x}` = the value in that frame. Use exactly this wording (the mentor reviews it once, here).
+
+**factor-columns** (frames, in order: 1 list factors of a; 2 list factors of b; 3 mark common, only if
+`highlight` or `crossOut` is set; 4 result, only if `result` is set. Empty `columns`: 1 frame)
+1. "Factors of {a}: every number that divides {a} with no remainder: {list a}."
+2. "Factors of {b}: {list b}."
+3. "Factors in both lists: {common}." (if `crossOut`: "{crossed} are factors of {a} but do not divide {b}, so they are crossed out.")
+4. "The highest common factor is **{result}**, so gcd({a}, {b}) = **{result}**." (no result: skip)
+
+**card-sort** (`sorted`, one frame per card)
+- "{ordinal} step: **{card}**." followed by the card's `reasons[k]` if the diagram has `reasons`.
+- Last frame: "All {n} steps are in order. Same steps as before, now an algorithm."
+
+**factor-scan**, mode `brute` (one event per frame)
+- init: "We start with **c = 0**. c will count the factors we find."
+- loop: "Next loop round: **i = {i}**. Is i <= N ({i} <= {n})? Yes, so we go inside the loop."
+- check, factor: "Check {n} % {i}: {n} ÷ {i} = {q} with remainder **0**. It divides exactly, so **{i} is a factor**."
+- check, not a factor: "Check {n} % {i}: {n} ÷ {i} = {q} with remainder **{r}**. Not 0, so {i} is not a factor. Nothing changes."
+- count: "c++ → c goes from **{c-1}** to **{c}**."
+- loop end: "i becomes {n+1}. Is {n+1} <= {n}? No, so the loop stops."
+- return: "return c → **{c}**. {n} has {c} factors, and the loop ran {n} times: N iterations."
+
+**factor-scan**, mode `pairs`
+- init: as above.
+- loop: "Next loop round: **i = {i}**. Is i*i <= N? {i}×{i} = {i*i} <= {n}. Yes, so we go inside."
+- check, factor, i ≠ n/i: "{n} % {i} = 0, so {i} is a factor, and so is its partner {n} / {i} = **{n/i}**. Two factors found at once."
+- check, factor, i = n/i: "{n} % {i} = 0, and {n} / {i} = {i}: the partner is the **same number**. Count it only once."
+- check, not a factor: "{n} % {i} = {r}. Not 0, so neither {i} nor a partner is a factor."
+- countTwo: "c = c + 2 → c goes from **{c-2}** to **{c}** (counting {i} and {n/i})."
+- countOne: "c = c + 1 → c goes from **{c-1}** to **{c}** (counting {i} once)."
+- stop: "Next, i = {i}: {i}×{i} = {i*i} > {n}, so the loop stops. Every number above √{n} has already been counted as a partner."
+- return: "return c → **{c}**. Only {iterations} loop rounds instead of {n}: that is the √N saving."
+
+**factor-pairs**, view `table` (one row per frame)
+- i <= n/i: "{i} × {n/i} = {n}. Is {i} <= {n/i}? **Yes**: this row goes in the green block."
+- i > n/i: "{i} × {n/i} = {n}. Is {i} <= {n/i}? **No**. This pair is ({n/i}, {i}) again, already found above, just reversed."
+- last frame: "Every pair below the green block repeats one above it. So we only need the rows where i <= N/i."
+
+**factor-pairs**, view `arcs` (one pair per frame)
+- "{i} × {n/i} = {n}: **{i}** and **{n/i}** are partners." (same: "{i} × {i} = {n}: {i} is its own partner.")
+
+**graph-fire**, mode `fire`
+- start: "t = 0: **{source}** blasts. Fire starts running into every pipe connected to it."
+- fire sets out: "Fire leaves {u} towards {v}: {t_u} + {w} km = arrives at **t = {t}**."
+- update (faster fire): "A faster fire is coming to {v}: {t_u} + {w} = **{t}**, earlier than {old}. {v}'s time changes {old} → **{t}**."
+- slower fire: "Fire from {u} would reach {v} at {t}, but {v} already expects fire at {best}. Too late: ignore it."
+- blast: "t = {t}: fire reaches **{v}** first (from {u}). {v} blasts."
+- end: "All bunks have blasted. The table shows each blast time."
+
+**graph-fire**, mode `steps`
+- round: "Round {k}. Waiting bunks and their times: {list}. The least time is **{v} ({t})**, so we blast {v}."
+- relax, better: "Neighbour {x}: {t} + {w} = {t2}, better than {old} → update {x} to **{t2}**."
+- relax, not better: "Neighbour {x}: {t} + {w} = {t2}, not better than {old} → no change."
+- relax, already blasted: "Neighbour {x} is already blasted. Skip."
+- end: "Every bunk is blasted. Each time is now final."
+
+**graph-fire**, mode `distances` (one node per frame, in blast order)
+- "d({v}) = **{d}**: shortest route {route}." where route is e.g. "P1 → P4 → P3 (5 + 2)".
+
+**poll** (`poll` interaction)
+- before choosing: "Pick the answer you believe. There is no wrong guess yet: the proof will tell us."
+- after choosing: "You picked **{choice}**. Keep it in mind: the answer comes at the end of the proof."
+
+**poll** (`poll-reveal` interaction)
+- chose correctly: "The answer is **{correct}**. You picked {choice}: right!"
+- chose another: "The answer is **{correct}**. You picked {choice}; the proof above shows why it is {correct}."
+- did not answer: "The answer is **{correct}**. (You did not answer the question at step {n}.)"
+
+**card-sort** (`interactive`)
+- start: "Tap the cards in the order you would do them."
+- each tap: "**{card}** is your step {k}."
+- after Check, some wrong: "**{m} of {n}** are in the right place. Green ones are right; tap Reset and try again."
+- after Check, all right: "All {n} in the right order. That is an algorithm!"
+
+**algo-race**
+- while running: "countfactor has checked {i1} numbers (c = {c1}). countFactorsOpt has checked {i2} (c = {c2})."
+- one finished: "countFactorsOpt finished in {i2} rounds. countfactor still has {n - i1} to go."
+- both finished: "Both found **{c}** factors. Rounds: {n} vs {i2}."
 
 ### `agenda`
 A vertical list of numbered cards.
@@ -81,7 +205,7 @@ A vertical list of numbered cards.
 No props. Draws the options of the step's `interaction` (`poll`) as large choice cards, or the
 revealed result (`poll-reveal`), with the correct option highlighted in green.
 
-### `factor-columns`
+### `factor-columns` (animated, narration computed)
 Columns of factors side by side, one column per number, factors listed top to bottom.
 - `columns`: `{ number: number, factors: number[], label?: string }[]` (may be empty: then show an
   empty "a" and "b" column as a placeholder for the definition step)
@@ -100,10 +224,17 @@ A horizontal line with labeled points, left to right in array order.
 - `pairs?`: `[i, j][]`: bracket pairs of items; `pairLabel?`: text on each bracket
 - `arrow?`: `{ from: number, to: number, label: string }`: curved arrow above the line
 - `verdict?`: string: a red stamp (e.g. "Contradiction")
+- `script?`: `{ show: string[], say: string }[]`: makes the number line **animated**: one frame per
+  entry. Frame k shows everything listed in entries 1..k (cumulative), with the `say` as narration.
+  Keys in `show`: `"item:i"` (reveal item i), `"band"` (the highlightRange band), `"pair:i"` (the i-th
+  pair bracket), `"arrow"`, `"verdict"`, `"highlight:i"` (switch on item i's `highlighted` ring; an item
+  with `highlighted: true` but no `highlight:i` key in the script is ringed from the start). `show`
+  may be empty when a frame only adds narration. Items that are in the previous step and this one
+  keep their place (key by label), so the proof builds up smoothly across steps.
 
 ### `module-map`
 The course roadmap.
-- `groups`: `{ name: string, items: string[] }[]`: one column/card per group, numbered items
+- `groups`: `{ name: string, items: string[], say?: string }[]` (`say`: narration when that group fills): one column/card per group, numbered items
 
 ### `timeline`
 No props. Draws the step's `notes` lines as a simple vertical timeline.
@@ -117,6 +248,7 @@ Steps of a task on cards: first jumbled, then in the right order.
   - `jumbled`: cards laid out in `cards` order (two columns on desktop, one on phones).
   - `sorted`: frames = cards move one by one from their jumbled place into a single numbered column in
     `order` (shared-layout animation, so each card visibly travels). Last frame: all numbered 1…n.
+- `reasons?`: string[]: one short reason per card, in `order` order, added to that card's narration
 - `interactive?`: boolean (only with `jumbled`): the reader taps cards in the order they think is
   right; each tapped card gets the next number. "Check" marks each position ✓ (green) or ✗ (red);
   "Reset" clears. Never reveals the answer here: the next step does that.
@@ -124,11 +256,12 @@ Steps of a task on cards: first jumbled, then in the right order.
 ### `grouping` (animated)
 Things start in one messy pile, then fly into their groups.
 - `pileLabel?`: string (label of the pile)
-- `groups`: `{ name: string, items: string[] }[]`
+- `groups`: `{ name: string, items: string[], say?: string }[]` (`say`: narration when that group fills)
 - `columns?`: number: grid columns for the groups (default 2; at most 2, compact, on phones)
 - `startGrouped?`: boolean: skip the pile and start with items already in their groups
-- `legend?`: `{ from: string, to: string }[]`: an analogy key shown beside the grid ("House → Memory");
-  frames reveal one legend row at a time
+- `legend?`: `{ from: string, to: string, say: string }[]`: an analogy key shown beside the grid
+  ("House → Memory"); frames reveal one legend row at a time, each with its `say`. With `startGrouped`,
+  frame 1 is the arranged grid (its narration: `animation.intro`)
 - Frames: frame 1 = all items scattered in the pile (slightly rotated, overlapping); then one frame per
   group: that group's items fly into its box and the box lights up.
 
@@ -145,7 +278,8 @@ A vertical container open at the top (like the notes' drawing of a pile of plate
 
 ### `derivation` (animated)
 Lines of reasoning or math that appear one at a time, each joined to the next by a small ↓.
-- `lines`: `{ text: string, highlight?: "green" | "orange" | "red" | "blue", note?: string }[]`
+- `lines`: `{ text: string, highlight?: "green" | "orange" | "red" | "blue", note?: string, say?: string }[]`
+  - `say`: narration for the frame where this line appears (why this line follows from the last)
   - `highlight`: a highlighter mark behind that line, in that color (green = the result)
   - `note`: small grey text to the right (e.g. "Extra example")
 - Frames: one per line. Write math as plain text with Unicode (², √, ≤, ×, ÷, →).
@@ -187,7 +321,10 @@ The factor pairs (i, n/i) of n, computed by the renderer.
 A dry-run table, revealed one row per frame. Values are written in the file, exactly as in the notes.
 - `header?`: string above the table (e.g. "N = 15, c = 0")
 - `columns`: string[]
-- `rows`: `{ cells: string[], status?: "ok" | "false" | "break" | "error", markCell?: number }[]`
+- `rows`: `{ cells: string[], status?: "ok" | "false" | "break" | "error", markCell?: number, say?: string }[]`
+  - `say`: narration for the frame where this row appears
+- `fixSay`: narration for the `fix` frame (required when `fix` is set)
+- `footerSay`: narration for the footer frame (required when `footer` is set)
   - `false`: the cell at `markCell` gets a red mark (condition not met; nothing happens)
   - `break`: red mark on `markCell`, a "break" stamp, and the loop ends
   - `error`: red mark on `markCell` and a ✗: a wrong result
@@ -198,7 +335,7 @@ A dry-run table, revealed one row per frame. Values are written in the file, exa
 Rows of input → iterations → execution time, with a bar per row on a **log scale of seconds**, so
 10 sec and 317 years can share one picture.
 - `rows`: `{ input: string, iterations: string, time: string, seconds: number, approach?: string,
-  source?: number, ladder?: string[] }[]`
+  source?: number, ladder?: string[], say?: string }[]`
   - `seconds`: the time in seconds, used only for the bar length
   - `approach`: label shown on the row (e.g. which code)
   - `source`: page number, if the row comes from a different page than the step
@@ -281,6 +418,13 @@ Answers are hidden behind a "Show answer" button.
 - Index fields (`active`, `highlightItem`, `highlightRange`, `pairs`, `arrow`, `crossOut.column`)
   are inside their array bounds.
 - `source.page` is between 1 and `lesson.source.pages`.
+- `intro` (if set) is one sentence, at most 160 characters.
+- `card-sort`: `reasons` (if set) has the same length as `order`.
+- No silent frames: `derivation` lines, `trace-table` rows, `time-compare` rows, `grouping` groups
+  (unless `startGrouped`) and legend rows all have `say`; `stack` frames have `caption`;
+  `trace-table` has `fixSay` / `footerSay` when it has `fix` / `footer`.
+- `narration` (if set) has exactly one string per frame.
+- `number-line` `script` keys refer to existing items / pairs / band / arrow / verdict.
 - `notes` is empty if and only if `extraOnly` is true.
 - `card-sort`: `order` has exactly the same strings as `cards`; `interactive` only with `jumbled`.
 - `stack`: at least one frame; `actionItem` is set whenever `action` is set.

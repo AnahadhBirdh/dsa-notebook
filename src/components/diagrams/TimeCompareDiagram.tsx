@@ -11,16 +11,18 @@ import type { TimeCompareDiagram as TimeCompareData } from '../../types/lesson';
 import { MathText } from '../lesson/MathText';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
+import { useNarration } from './diagramContext';
 import { LogAxis, LogBar } from './LogScale';
 
 export function TimeCompareDiagram({ diagram }: { diagram: TimeCompareData }) {
   const { rows, footnote } = diagram;
   const frames = useFrames(rows.length, diagram.animation);
+  const narration = useNarration(diagram);
   const domain = logDomain(rows.map((row) => row.seconds));
   const fastest = Math.min(...rows.map((row) => row.seconds));
 
   return (
-    <AnimatedDiagram frames={frames}>
+    <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
       <div className="tc">
         {rows.map((row, r) => {
           const visible = r <= frames.frame;

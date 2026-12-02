@@ -977,6 +977,7 @@
         {
           "id": "agenda-1",
           "title": "Today's content",
+          "intro": "The three things this class covers.",
           "tag": "INTRO",
           "source": {
             "page": 1
@@ -1006,6 +1007,7 @@
         {
           "id": "fire-1",
           "title": "Fire at the petrol bunks",
+          "intro": "The puzzle: fire spreads between petrol bunks through pipes. When does each bunk blast?",
           "tag": "PROBLEM",
           "source": {
             "page": 2
@@ -1070,13 +1072,14 @@
             "showTable": false,
             "animation": {
               "autoplay": false,
-              "intervalMs": 1200
+              "intervalMs": 1800
             }
           }
         },
         {
           "id": "fire-2",
           "title": "Example 1",
+          "intro": "Worked example 1: a small map with 4 bunks and no surprises.",
           "tag": "EXAMPLE",
           "source": {
             "page": 2
@@ -1137,13 +1140,15 @@
             "showTable": true,
             "animation": {
               "autoplay": true,
-              "intervalMs": 1200
+              "intervalMs": 1800,
+              "intro": "Press ▶ and watch the fire run through the pipes at 1 km per minute."
             }
           }
         },
         {
           "id": "fire-3",
           "title": "Example 2: two fires reach b3",
+          "intro": "Worked example 2: two fires race to the same bunk.",
           "tag": "EXAMPLE",
           "source": {
             "page": 2
@@ -1210,13 +1215,15 @@
             "showTable": true,
             "animation": {
               "autoplay": true,
-              "intervalMs": 1200
+              "intervalMs": 1800,
+              "intro": "Watch b3: its time is guessed first, then a faster fire changes it."
             }
           }
         },
         {
           "id": "fire-4",
           "title": "Two observations",
+          "intro": "The two rules we learned from the examples.",
           "tag": "OBSERVATION",
           "source": {
             "page": 2
@@ -1282,13 +1289,15 @@
             "filledByExtra": false,
             "animation": {
               "autoplay": true,
-              "intervalMs": 1200
+              "intervalMs": 1800,
+              "intro": "Two fires head to b3. Which one gets there first?"
             }
           }
         },
         {
           "id": "fire-5",
           "title": "Example 3",
+          "intro": "Worked example 3: a bigger map where times keep getting updated.",
           "tag": "EXAMPLE",
           "source": {
             "page": 3
@@ -1389,13 +1398,15 @@
             "showTable": true,
             "animation": {
               "autoplay": true,
-              "intervalMs": 1200
+              "intervalMs": 1800,
+              "intro": "Watch the times on b2, b5 and b6 change as faster fires show up."
             }
           }
         },
         {
           "id": "fire-6",
           "title": "The steps",
+          "intro": "The method as clear steps you can repeat on any map.",
           "tag": "ALGORITHM",
           "source": {
             "page": 3
@@ -1497,13 +1508,15 @@
             "showTable": true,
             "animation": {
               "autoplay": false,
-              "intervalMs": 1500
+              "intervalMs": 1800,
+              "intro": "Press ▶| for one round at a time: blast the smallest time, then update the neighbours."
             }
           }
         },
         {
           "id": "fire-7",
           "title": "This is Dijkstra's Algorithm",
+          "intro": "The method has a name: Dijkstra's algorithm, for shortest distances.",
           "tag": "CONCEPT",
           "source": {
             "page": 3
@@ -1615,13 +1628,15 @@
             "showTable": false,
             "animation": {
               "autoplay": true,
-              "intervalMs": 900
+              "intervalMs": 1800,
+              "intro": "Each place appears with its shortest distance from S and the route that gives it."
             }
           }
         },
         {
           "id": "fire-try",
           "title": "Try it: start the fire anywhere",
+          "intro": "Try it yourself: start the fire at any bunk.",
           "tag": "TRY IT",
           "extraOnly": true,
           "source": {
@@ -1720,7 +1735,7 @@
             "showTable": true,
             "animation": {
               "autoplay": false,
-              "intervalMs": 1200
+              "intervalMs": 1800
             }
           }
         }
@@ -1733,6 +1748,7 @@
         {
           "id": "overview-1",
           "title": "Detailed content overview",
+          "intro": "The full plan of the course: every module and class.",
           "tag": "OVERVIEW",
           "source": {
             "page": 4
@@ -1767,6 +1783,7 @@
         {
           "id": "module-1",
           "title": "Module 1: Intro to Algorithms, TC and SC",
+          "intro": "Part of the course plan: the classes in the \"Intro to Algorithms, TC and SC\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 5
@@ -1798,6 +1815,7 @@
         {
           "id": "module-2",
           "title": "Module 2: Problem Solving Classes & C--> C++",
+          "intro": "Part of the course plan: the classes in the \"Problem Solving Classes & C--> C++\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 5
@@ -1840,6 +1858,7 @@
         {
           "id": "module-3",
           "title": "Module 3: Array Optimization Techniques",
+          "intro": "Part of the course plan: the classes in the \"Array Optimization Techniques\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 8
@@ -1873,6 +1892,7 @@
         {
           "id": "module-4",
           "title": "Module 4: Bit Manipulations",
+          "intro": "Part of the course plan: the classes in the \"Bit Manipulations\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 9
@@ -1904,6 +1924,7 @@
         {
           "id": "module-5",
           "title": "Module 5: Maths",
+          "intro": "Part of the course plan: the classes in the \"Maths\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 10
@@ -1935,6 +1956,7 @@
         {
           "id": "module-6",
           "title": "Module 6: HashMaps/HashSets",
+          "intro": "Part of the course plan: the classes in the \"HashMaps/HashSets\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 11
@@ -1965,6 +1987,7 @@
         {
           "id": "module-7",
           "title": "Module 7: Recursion",
+          "intro": "Part of the course plan: the classes in the \"Recursion\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 11
@@ -1995,6 +2018,7 @@
         {
           "id": "module-8",
           "title": "Module 8: Sorting",
+          "intro": "Part of the course plan: the classes in the \"Sorting\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 12
@@ -2024,6 +2048,7 @@
         {
           "id": "module-9",
           "title": "Module 9: Searching & 2 Pointers",
+          "intro": "Part of the course plan: the classes in the \"Searching & 2 Pointers\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 13
@@ -2057,6 +2082,7 @@
         {
           "id": "module-10",
           "title": "Module 10: Strings",
+          "intro": "Part of the course plan: the classes in the \"Strings\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 14
@@ -2084,6 +2110,7 @@
         {
           "id": "module-11",
           "title": "Module 11: Pattern Matching",
+          "intro": "Part of the course plan: the classes in the \"Pattern Matching\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 14
@@ -2114,6 +2141,7 @@
         {
           "id": "module-12",
           "title": "Module 12: TreeMap",
+          "intro": "Part of the course plan: the classes in the \"TreeMap\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 14
@@ -2142,6 +2170,7 @@
         {
           "id": "module-13",
           "title": "Module 13: Linked List",
+          "intro": "Part of the course plan: the classes in the \"Linked List\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 14
@@ -2172,6 +2201,7 @@
         {
           "id": "module-14",
           "title": "Module 14: Advance Topics [Master Classes]",
+          "intro": "Part of the course plan: the classes in the \"Advance Topics [Master Classes]\" module and what each covers.",
           "tag": "SYLLABUS",
           "source": {
             "page": 15

@@ -6,6 +6,8 @@
 // src/lib/lessonSchema.ts and the switch below, in the same change (CLAUDE.md).
 
 import { MotionConfig, motion } from 'motion/react';
+import { useMemo } from 'react';
+import { DiagramContext } from './diagramContext';
 import type { Lesson, Step } from '../../types/lesson';
 import { AgendaDiagram } from './AgendaDiagram';
 import { AlgoRaceDiagram } from './AlgoRaceDiagram';
@@ -38,9 +40,11 @@ interface DiagramRendererProps {
 }
 
 export function DiagramRenderer({ lesson, step }: DiagramRendererProps) {
+  const context = useMemo(() => ({ lesson, step }), [lesson, step]);
+  // reducedMotion="user": if the reader asked the system to reduce motion, movement is
+  // switched off (only quick fades remain).
   return (
-    // reducedMotion="user": if the reader asked the system to reduce motion, movement is
-    // switched off (only quick fades remain).
+    <DiagramContext.Provider value={context}>
     <MotionConfig reducedMotion="user">
       {/* The key decides whether React keeps the diagram or starts a new one:
           - most types: key = step id → each step's diagram starts fresh (entry animation);
@@ -56,6 +60,7 @@ export function DiagramRenderer({ lesson, step }: DiagramRendererProps) {
         <DiagramForType lesson={lesson} step={step} />
       </motion.div>
     </MotionConfig>
+    </DiagramContext.Provider>
   );
 }
 
@@ -90,7 +95,7 @@ function DiagramForType({ lesson, step }: DiagramRendererProps) {
       return <TimeCompareDiagram diagram={diagram} />;
     // Computed types: values calculated by src/lib/factors.ts.
     case 'factor-scan':
-      return <FactorScanDiagram diagram={diagram} hasCode={step.code !== undefined} />;
+      return <FactorScanDiagram diagram={diagram} />;
     case 'factor-pairs':
       return <FactorPairsDiagram diagram={diagram} />;
     case 'algo-race':

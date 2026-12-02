@@ -2038,3 +2038,448 @@
   color: var(--ink-muted);
   font-style: italic;
 }
+
+/* ===================== Phase 15: the guide layer ===================== */
+
+.guide {
+  background: var(--guide-bg);
+  border: 1px solid var(--guide-border);
+  border-radius: var(--radius-md);
+  color: var(--guide-ink);
+}
+
+.guide__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--guide-label);
+}
+
+.guide-icon {
+  flex: none;
+}
+
+/* Review mode: every piece of the guide layer is outlined */
+.guide.is-review {
+  outline: 3px solid var(--review-outline);
+  outline-offset: 3px;
+}
+
+/* "In this step" under the title */
+.step-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
+}
+
+.step-intro__text {
+  font-size: var(--text-md);
+}
+
+/* Narration box: under the picture, above the controls */
+.narration {
+  padding: var(--space-2) var(--space-3);
+  min-height: 3.2em;
+}
+
+.narration__line {
+  margin: 2px 0 0;
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.narration__line.is-opening {
+  font-style: italic;
+  opacity: 0.85;
+}
+
+/* Bold words name a value that just changed: they flash with it */
+.guide-bold {
+  border-radius: 3px;
+  animation: flash-bg 900ms ease-out;
+}
+
+.flash {
+  animation: flash-bg 900ms ease-out;
+  border-radius: 4px;
+}
+
+.flash-svg {
+  animation: flash-svg 900ms ease-out;
+}
+
+@keyframes flash-bg {
+  0%, 35% { background-color: var(--flash); }
+  100% { background-color: transparent; }
+}
+
+@keyframes flash-svg {
+  0%, 35% { filter: drop-shadow(0 0 6px var(--flash)) drop-shadow(0 0 2px var(--flash)); }
+  100% { filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-bold, .flash { animation: none; background-color: var(--flash); }
+  .flash-svg { animation: none; }
+}
+
+/* Step by step toggle (next to the speed buttons) */
+.anim-controls__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.anim-step-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--paper-raised);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.anim-step-toggle[aria-pressed='true'] .switch {
+  background: var(--ink-green);
+}
+
+.anim-step-toggle[aria-pressed='true'] .switch::after {
+  transform: translateX(12px);
+}
+
+/* Variables panel beside the code */
+.code-with-vars {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.code-with-vars .code-block {
+  margin: 0;
+}
+
+@container (min-width: 520px) {
+  .code-with-vars {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+}
+
+.step-panel {
+  container-type: inline-size;
+}
+
+.vars {
+  padding: var(--space-2) var(--space-3);
+  min-width: 150px;
+}
+
+.vars__table {
+  margin-top: var(--space-1);
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.vars__table th {
+  padding: 2px var(--space-3) 2px 0;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vars__table td {
+  padding: 2px 0;
+  white-space: nowrap;
+}
+
+.vars__table tr.is-tested th code {
+  background: var(--highlighter);
+  border-radius: 3px;
+  padding: 0 3px;
+}
+
+.vars__value {
+  font-weight: 800;
+  padding: 0 3px;
+}
+
+.vars__old {
+  margin-right: 4px;
+  color: var(--ink-muted);
+  text-decoration-color: var(--ink-red);
+  text-decoration-thickness: 2px;
+}
+
+.vars__tested {
+  margin-left: 6px;
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  color: var(--guide-label);
+}
+
+/* ----- Step list (names, grouped by section) ----- */
+
+.step-list {
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--paper-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.step-list__section {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.step-list__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.step-list__item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1.5px solid transparent;
+  color: var(--ink-text);
+  text-decoration: none;
+  font-size: var(--text-sm);
+}
+
+.step-list__item:hover {
+  background: var(--paper-sunken);
+}
+
+.step-list__item.is-before {
+  color: var(--ink-muted);
+}
+
+/* Current step: filled + border + bold (not colour alone) */
+.step-list__item.is-current {
+  background: var(--ink-purple);
+  border-color: var(--ink-purple);
+  color: var(--paper-raised);
+  font-weight: 700;
+}
+
+.step-list__num {
+  flex: none;
+  min-width: 2ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.step-list__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.step-list__extra {
+  flex: none;
+  padding: 0 6px;
+  border: 1px dashed var(--extra-border);
+  border-radius: var(--radius-pill);
+  background: var(--extra-bg);
+  color: var(--extra-ink);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+/* Phones: the list becomes a dropdown in the lesson head; desktop: the list beside the diagram */
+.step-picker {
+  display: none;
+  position: relative;
+  margin-top: var(--space-2);
+}
+
+.step-picker__button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper-raised);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.step-picker__chevron {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.step-picker__button[aria-expanded='true'] .step-picker__chevron {
+  transform: rotate(180deg);
+}
+
+.step-picker__panel {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-lg);
+}
+
+@media (max-width: 899px) {
+  .step-picker {
+    display: block;
+  }
+
+  .lesson-head__progress {
+    display: none;
+  }
+
+  .lesson-layout__timeline {
+    display: none;
+  }
+}
+
+/* ===================== Phase 17: phones — the picture, narration and controls fit together ===================== */
+
+@media (max-width: 520px) {
+  /* Control bar: two compact rows */
+  .anim {
+    gap: var(--space-2);
+  }
+
+  .anim-controls {
+    padding-top: var(--space-2);
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .anim-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .anim-btn--play {
+    width: 42px;
+  }
+
+  .anim-speed__btn {
+    min-width: 36px;
+    min-height: 32px;
+  }
+
+  .anim-step-toggle {
+    min-height: 32px;
+    font-size: var(--text-xs);
+  }
+
+  /* Drawings: never taller than about half the screen */
+  .diagram-svg {
+    max-height: 46vh;
+  }
+
+  .narration {
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .narration__line {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  /* Dry-run table: compact and wrapping, no sideways scrolling */
+  .trace__table {
+    font-size: var(--text-xs);
+  }
+
+  .trace__table th,
+  .trace__table td {
+    padding: var(--space-1) 6px;
+  }
+
+  .trace__table th {
+    white-space: normal;
+  }
+
+  .trace__cell {
+    overflow-wrap: anywhere;
+  }
+
+  /* Race: the two codes side by side, smaller cells */
+  .race__lanes {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+  }
+
+  .race-lane {
+    padding: var(--space-2);
+  }
+
+  .race-lane__title {
+    font-size: 11px;
+  }
+
+  .race-strip {
+    grid-template-columns: repeat(auto-fill, minmax(19px, 1fr));
+    gap: 2px;
+  }
+
+  .race-cell {
+    height: 19px;
+    font-size: 9px;
+  }
+
+  .race-badge {
+    min-width: 12px;
+    height: 12px;
+    font-size: 8px;
+    top: -5px;
+    right: -4px;
+  }
+
+  .race-lane .pairs-found__label {
+    display: none;
+  }
+
+  .race-lane .pair-chip {
+    font-size: 10px;
+  }
+
+  .race-lane__counters {
+    flex-direction: column;
+    gap: 0;
+    font-size: var(--text-sm);
+  }
+}

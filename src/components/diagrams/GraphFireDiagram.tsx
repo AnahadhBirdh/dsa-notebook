@@ -6,9 +6,11 @@
 //   fire       a clock runs from t = 0; fire moves along the double-line pipes; a bunk blasts when the
 //              first fire arrives. Before that it shows its expected time; a faster fire that starts
 //              later strikes the old time through and writes the new one next to it (t = 40 → 35).
-//              Frames = blast events; between frames the clock and the flames move smoothly.
-//   steps      the notes' "# Steps": each frame blasts the unblasted bunk with the least time and
-//              updates its neighbours; every bunk keeps its history (b5: 45 37 30, old ones struck).
+//              Frames = the story's events (src/lib/graph.ts fireEvents: start, fire sets out, faster
+//              / slower fire, blast, end), each narrated. On every event the clock holds for reading
+//              time, then runs on to the next event at a constant speed (1 km/min, scaled).
+//   steps      the notes' "# Steps": each frame (one round) blasts the unblasted bunk with the least
+//              time and updates its neighbours; every bunk keeps its history (b5: 45 37 30).
 //   distances  the final picture: labelPrefix + distance on each node, shortest-path tree drawn
 //              thick, sourceLabel on the source; frames reveal one node at a time in blast order.
 //
@@ -25,17 +27,13 @@
 
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import {
-  dijkstra,
-  fireFrames,
-  pipeFire,
-  stepFrames,
-  timesAt,
-  type DijkstraResult,
-} from '../../lib/graph';
+import { stepFrames, type DijkstraResult, type FireEvent } from '../../lib/graph';
+import { pipeFire } from '../../lib/graph';
+import { graphDistances, graphFire, graphSteps } from '../../lib/narration';
 import type { GraphFireDiagram as GraphFireData } from '../../types/lesson';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
-import { useFrames, type Frames } from './animation/useFrames';
+import { MIN_INTERVAL_MS, useFrames, type Frames } from './animation/useFrames';
+import { useNarration } from './diagramContext';
 import { useElementWidth } from './useElementWidth';
 
 const W = 640;
@@ -85,49 +83,63 @@ interface NodeState {
 
 function GraphFireView({ diagram, source, onPickSource }: ViewProps) {
   const { nodes, edges, mode } = diagram;
-  const result = useMemo(() => dijkstra(nodes, edges, source), [nodes, edges, source]);
   const name = (id: string) => diagram.labels?.[id] ?? id;
   const prefix = diagram.labelPrefix ?? 't=';
 
-  // ----- frames for each mode -----
-  const fire = useMemo(() => fireFrames(result), [result]);
+  // ----- the story, its frames and their narration (src/lib/narration.ts) -----
+  const story = useMemo(() => graphFire(diagram, source), [diagram, source]);
+  const result = story.result;
+  const events = story.events;
   const steps = useMemo(() => stepFrames(result, source), [result, source]);
-  const times = useMemo(() => fire.map((f) => f.t), [fire]);
+  const lessonNarration = useNarration(diagram);
+  const narration = useMemo(() => {
+    // The lesson's narration (with its intro) is for the lesson's source; "Try it" recomputes.
+    if (source === diagram.source) return lessonNarration;
+    return mode === 'fire' ? story.say : mode === 'steps' ? graphSteps(diagram, source) : graphDistances(diagram, source);
+  }, [source, diagram, lessonNarration, mode, story]);
+
+  const times = useMemo(() => events.map((e) => e.t), [events]);
   const maxT = times[times.length - 1] ?? 0;
   const msPerMinute = maxT > 0 ? FIRE_TOTAL_MS / maxT : 1000;
-  // Wait after each blast frame = minutes until the next blast × ms per minute (constant speed).
+  const hold = Math.max(diagram.animation?.intervalMs ?? MIN_INTERVAL_MS, MIN_INTERVAL_MS);
+  // Wait after each event = reading time + the minutes until the next event × ms per minute.
   const durations = useMemo(
-    () => (mode === 'fire' ? times.slice(1).map((t, k) => (t - (times[k] ?? 0)) * msPerMinute) : undefined),
-    [mode, times, msPerMinute],
+    () => (mode === 'fire' ? times.slice(1).map((t, k) => hold + (t - (times[k] ?? 0)) * msPerMinute) : undefined),
+    [mode, times, msPerMinute, hold],
   );
-  const frameCount = mode === 'fire' ? fire.length : mode === 'steps' ? steps.length : result.order.length;
-  const frames = useFrames(frameCount, diagram.animation, durations);
-  const t = useFireClock(mode === 'fire', frames, times, msPerMinute);
+  const frameCount = mode === 'fire' ? events.length : mode === 'steps' ? steps.length : result.order.length;
+  const frames = useFrames(frameCount, diagram.animation, { durations });
+  const t = useFireClock(mode === 'fire', frames, times, msPerMinute, hold);
+  const event = mode === 'fire' ? (events[frames.frame] ?? null) : null;
 
   // ----- the state of every bunk in this frame -----
   const state = useMemo(
-    () => nodeStates(mode, result, steps, frames.frame, t, nodes.map((n) => n.id)),
-    [mode, result, steps, frames.frame, t, nodes],
+    () => nodeStates(mode, result, steps, event, frames.frame, nodes.map((n) => n.id)),
+    [mode, result, steps, event, frames.frame, nodes],
   );
 
   const [ref, panelWidth] = useElementWidth<HTMLDivElement>();
-  const H = panelWidth !== null && panelWidth < NARROW_BELOW ? H_NARROW : H_WIDE;
+  const narrow = panelWidth !== null && panelWidth < NARROW_BELOW;
+  const H = narrow ? H_NARROW : H_WIDE;
   const py = (y: number) => PAD_Y + (y / 100) * (H - 2 * PAD_Y);
   /** Position helper for the HTML overlay: centred on SVG point (x, y). */
   const at = (x: number, y: number): CSSProperties => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` });
   const scale = panelWidth ? panelWidth / W : 1;
   const r = Math.min(28, Math.max(17, 13 / scale)); // never smaller than ~26 px across on screen
   const pipe = Math.max(9, 7 / scale);
-  const caption = captionFor(mode, frames.frame, fire, steps, result, name, source);
 
   const byId = new Map(nodes.map((n) => [n.id, n]));
+  const centre = {
+    x: nodes.reduce((sum, n) => sum + px(n.x), 0) / nodes.length,
+    y: nodes.reduce((sum, n) => sum + py(n.y), 0) / nodes.length,
+  };
   const focus = diagram.focusNode;
   const focusFires = focus ? focusRace(result, edges, focus) : [];
   const revealed = new Set(mode === 'distances' ? result.order.slice(0, frames.frame + 1) : []);
   const stepRound = mode === 'steps' ? steps[frames.frame]?.round ?? null : null;
 
   return (
-    <AnimatedDiagram frames={frames} caption={caption}>
+    <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
       <div className="gf">
         {onPickSource && (
           <p className="gf-pick-hint">
@@ -153,8 +165,11 @@ function GraphFireView({ diagram, source, onPickSource }: ViewProps) {
               const inTree =
                 mode === 'distances' &&
                 ((result.parent[e.to] === e.from && revealed.has(e.to)) || (result.parent[e.from] === e.to && revealed.has(e.from)));
-              const relaxed = stepRound !== null && stepRound.updates.some((u) =>
-                (u.id === e.to && stepRound.blasted === e.from) || (u.id === e.from && stepRound.blasted === e.to));
+              const relaxed =
+                (stepRound !== null && stepRound.updates.some((u) =>
+                  (u.id === e.to && stepRound.blasted === e.from) || (u.id === e.from && stepRound.blasted === e.to))) ||
+                (event !== null && event.u !== null && event.kind !== 'blast' &&
+                  ((event.u === e.from && event.v === e.to) || (event.u === e.to && event.v === e.from)));
               const towardFocus = focus !== undefined && (e.to === focus || e.from === focus);
               return (
                 <g key={k}>
@@ -255,18 +270,44 @@ function GraphFireView({ diagram, source, onPickSource }: ViewProps) {
                 </div>
               );
             })}
+            {/* "arrives …" tags on the map; on narrow screens there is no room for them, and the
+                "Fires heading to …" panel under the map says the same. */}
             {focus &&
               mode === 'fire' &&
+              !narrow &&
               focusFires.map((f) => {
                 const a = byId.get(f.from);
                 const b = byId.get(focus);
                 if (!a || !b || t < f.startsAt) return null;
-                // a little past the middle of the pipe, clear of the focus bunk's own time label
-                const x = px(a.x) + (px(b.x) - px(a.x)) * 0.55;
-                const y = py(a.y) + (py(b.y) - py(a.y)) * 0.55;
+                // Beside the middle of the pipe (its length label sits ON it), on the side facing
+                // away from the centre of the map, ~40 px off on screen. Two pipes meeting at the
+                // same bunk then get their tags on different sides, so the tags never collide.
+                const x1 = px(a.x), y1 = py(a.y), x2 = px(b.x), y2 = py(b.y);
+                const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+                const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+                let nx = -(y2 - y1) / len, ny = (x2 - x1) / len;
+                if (nx * (mx - centre.x) + ny * (my - centre.y) < 0) {
+                  nx = -nx;
+                  ny = -ny;
+                }
+                const side = 24 / scale;
+                // A tag that would stick out of the map goes to the other side of its pipe.
+                const tagWidth = (`arrives ${f.arrives} ✓ wins`.length * 7.5 + 16) / scale; // estimate, SVG units
+                const sticksOut = (sx: number) => (sx > 0 ? mx + sx * side + tagWidth > W : mx + sx * side - tagWidth < 0);
+                if (Math.abs(nx) >= Math.abs(ny) && sticksOut(nx)) {
+                  nx = -nx;
+                  ny = -ny;
+                }
+                const x = mx + nx * side;
+                const y = my + ny * side;
+                // Anchor the tag by its edge nearest the pipe, so the whole tag lies on the far side.
+                const anchor =
+                  Math.abs(nx) >= Math.abs(ny)
+                    ? `translate(${nx > 0 ? '0' : '-100%'}, -50%)`
+                    : `translate(-50%, ${ny > 0 ? '0' : '-100%'})`;
                 const decided = t >= (result.dist[focus] ?? Infinity);
                 return (
-                  <span key={f.from} className={`gf-arrival${decided && f.wins ? ' is-winner' : ''}${decided && !f.wins ? ' is-loser' : ''}`} style={at(x, y)}>
+                  <span key={f.from} className={`gf-arrival${decided && f.wins ? ' is-winner' : ''}${decided && !f.wins ? ' is-loser' : ''}`} style={{ ...at(x, y), transform: anchor }}>
                     arrives {f.arrives}
                     {decided && f.wins ? ' ✓ wins' : ''}
                   </span>
@@ -298,8 +339,11 @@ function GraphFireView({ diagram, source, onPickSource }: ViewProps) {
   );
 }
 
-/** The fire clock: smooth while playing, exact on each blast frame. */
-function useFireClock(enabled: boolean, frames: Frames, times: number[], msPerMinute: number): number {
+/**
+ * The fire clock: on each event it holds for reading time (`hold` ms at 1×), then runs smoothly to
+ * the next event's time at a constant speed. Exact on every frame when not playing.
+ */
+function useFireClock(enabled: boolean, frames: Frames, times: number[], msPerMinute: number, hold: number): number {
   const [tick, setTick] = useState<{ frame: number; elapsed: number }>({ frame: -1, elapsed: 0 });
   const { playing, frame, speed } = frames;
   useEffect(() => {
@@ -317,22 +361,31 @@ function useFireClock(enabled: boolean, frames: Frames, times: number[], msPerMi
   const base = times[frame] ?? 0;
   const next = times[frame + 1] ?? base;
   if (!enabled || !playing || tick.frame !== frame) return base;
-  return Math.min(next, base + (tick.elapsed * speed) / msPerMinute);
+  const travelling = Math.max(0, tick.elapsed - hold / speed);
+  return Math.min(next, base + (travelling * speed) / msPerMinute);
 }
 
 function nodeStates(
   mode: GraphFireData['mode'],
   result: DijkstraResult,
   steps: ReturnType<typeof stepFrames>,
+  event: FireEvent | null,
   frame: number,
-  t: number,
   ids: string[],
 ): Map<string, NodeState> {
   const map = new Map<string, NodeState>();
   for (const id of ids) {
     const dist = result.dist[id] ?? Infinity;
     if (mode === 'fire') {
-      map.set(id, { values: timesAt(result, id, t + 1e-9), blasted: dist <= t + 1e-9, current: false, updated: false, hidden: false });
+      // What each bunk shows right after this event (the narration says what just changed).
+      const changed = event !== null && event.v === id && (event.kind === 'setout' || event.kind === 'update');
+      map.set(id, {
+        values: event?.times[id] ?? [],
+        blasted: event?.blasted.includes(id) ?? false,
+        current: event !== null && event.v === id && (event.kind === 'blast' || event.kind === 'start'),
+        updated: changed,
+        hidden: false,
+      });
     } else if (mode === 'steps') {
       const f = steps[frame];
       map.set(id, {
@@ -463,35 +516,6 @@ function Legend() {
       </li>
     </ul>
   );
-}
-
-function captionFor(
-  mode: GraphFireData['mode'],
-  frame: number,
-  fire: ReturnType<typeof fireFrames>,
-  steps: ReturnType<typeof stepFrames>,
-  result: DijkstraResult,
-  name: (id: string) => string,
-  source: string,
-): string | undefined {
-  if (mode === 'fire') {
-    const f = fire[frame];
-    if (!f) return undefined;
-    const who = f.blasts.map(name).join(' and ');
-    return `t = ${f.t}: ${who} blast${f.blasts.length > 1 ? '' : 's'}${f.t === 0 ? ' (the source)' : ''}.`;
-  }
-  if (mode === 'steps') {
-    const f = steps[frame];
-    if (!f) return undefined;
-    if (!f.round) return `Start: every bunk is waiting. The source ${name(source)} has time 0, so it is blasted first.`;
-    const { blasted, time, updates } = f.round;
-    const changes = updates.map((u) => `${name(u.id)} ${u.from === null ? '' : `${u.from} → `}${u.to}`).join(', ');
-    const done = f.blasted.length === Object.keys(result.dist).length ? ' All bunks blasted.' : '';
-    return `Step ${frame}: blast ${name(blasted)}, the bunk with the least time (${time}). ${
-      changes ? `Update its neighbours: ${changes}.` : 'No neighbour gets a smaller time.'
-    }${done}`;
-  }
-  return undefined;
 }
 
 function describe(state: Map<string, NodeState>, name: (id: string) => string, prefix: string): string {

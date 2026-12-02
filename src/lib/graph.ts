@@ -124,12 +124,12 @@ export interface StepFrame {
 }
 
 /**
- * Steps mode (the notes' "# Steps"): frame 0 = nothing blasted, the source has time 0; then one
- * frame per round: blast the bunk with the least time, update its neighbours.
+ * Steps mode (the notes' "# Steps"): one frame per round: blast the bunk with the least time,
+ * update its neighbours. So every frame blasts exactly one bunk.
  */
 export function stepFrames(result: DijkstraResult, source: string): StepFrame[] {
   const times: Record<string, number[]> = { [source]: [0] };
-  const frames: StepFrame[] = [{ round: null, blasted: [], times: cloneTimes(times) }];
+  const frames: StepFrame[] = [];
   const blasted: string[] = [];
   for (const round of result.rounds) {
     blasted.push(round.blasted);
@@ -184,4 +184,71 @@ export function isConnected(nodes: readonly GraphNode[], edges: readonly GraphEd
     }
   }
   return nodes.every((n) => seen.has(n.id));
+}
+
+// ---------- fire mode as a list of events (for frame-by-frame narration) ----------
+
+export type FireEventKind = 'start' | 'setout' | 'update' | 'slower' | 'blast' | 'end';
+
+export interface FireEvent {
+  kind: FireEventKind;
+  /** Clock time of the event. */
+  t: number;
+  /** The bunk the event is about (blasting, or the one a fire heads to). */
+  v: string;
+  /** Where the fire comes from (setout / update / slower / blast). */
+  u: string | null;
+  /** Blast time of u (setout / update / slower). */
+  tu: number;
+  /** Pipe length (setout / update / slower). */
+  w: number;
+  /** Arrival time of this fire (setout / update / slower). */
+  arrives: number;
+  /** Previous best expected time of v (update / slower). */
+  old: number | null;
+  /** After this event: the values each bunk shows (old ones struck through) and who has blasted. */
+  times: Record<string, number[]>;
+  blasted: string[];
+}
+
+/**
+ * The fire story event by event: at each blast (in time order), the bunk blasts, then fire sets
+ * out into each pipe towards every bunk that has not blasted yet. Each of those fires either is the
+ * first one heading there (setout), is faster than the time the bunk expected (update, the old
+ * time is struck through), or is slower (ignored). Ends with "all bunks have blasted".
+ */
+export function fireEvents(result: DijkstraResult, edges: readonly GraphEdge[], source: string): FireEvent[] {
+  const adj = adjacency(edges);
+  const best: Record<string, number> = {};
+  const times: Record<string, number[]> = {};
+  const blasted: string[] = [];
+  const events: FireEvent[] = [];
+  const push = (e: Omit<FireEvent, 'times' | 'blasted'>) =>
+    events.push({ ...e, times: cloneTimes(times), blasted: [...blasted] });
+
+  for (const u of result.order) {
+    const t = result.dist[u] ?? 0;
+    blasted.push(u);
+    if (u === source) times[u] = [0];
+    push({ kind: u === source ? 'start' : 'blast', t, v: u, u: result.parent[u] ?? null, tu: t, w: 0, arrives: t, old: null });
+    for (const { to: x, w } of adj.get(u) ?? []) {
+      if (blasted.includes(x)) continue;
+      const arrives = t + w;
+      const old = best[x];
+      if (old === undefined) {
+        best[x] = arrives;
+        times[x] = [arrives];
+        push({ kind: 'setout', t, v: x, u, tu: t, w, arrives, old: null });
+      } else if (arrives < old) {
+        best[x] = arrives;
+        (times[x] ??= []).push(arrives);
+        push({ kind: 'update', t, v: x, u, tu: t, w, arrives, old });
+      } else {
+        push({ kind: 'slower', t, v: x, u, tu: t, w, arrives, old });
+      }
+    }
+  }
+  const last = events[events.length - 1];
+  push({ kind: 'end', t: last?.t ?? 0, v: last?.v ?? source, u: null, tu: 0, w: 0, arrives: 0, old: null });
+  return events;
 }

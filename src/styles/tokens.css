@@ -62,6 +62,13 @@
   --extra-border: #d9a640;
   --extra-ink: #6b4a10;
 
+  /* Guide layer (intros, narration, Variables): a soft teal, never the notes' blue or Extra's amber */
+  --guide-bg: #eaf5f3;
+  --guide-border: #7fb9ae;
+  --guide-ink: #1d4d46;
+  --guide-label: #2b6b61;
+  --flash: rgba(255, 214, 92, 0.75);
+
   /* Review mode (mentor only): bright yellow notes + a strong outline around Extra content */
   --review-bg: #fff59a;
   --review-border: #c9a400;
@@ -153,6 +160,12 @@
   --extra-bg: #2f2817;
   --extra-border: #a88232;
   --extra-ink: #f1d79c;
+
+  --guide-bg: #16302c;
+  --guide-border: #3f7d72;
+  --guide-ink: #cdeee7;
+  --guide-label: #8fd5c7;
+  --flash: rgba(255, 200, 60, 0.45);
 
   --review-bg: #4a4210;
   --review-border: #d4b62a;
