@@ -7,6 +7,7 @@ import './styles/tokens.css';
 import './styles/global.css';
 import './styles/layout.css';
 import './styles/home.css';
+import './styles/lesson.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element in index.html');

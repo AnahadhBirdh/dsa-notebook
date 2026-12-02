@@ -1,0 +1,379 @@
+/* Lesson page: diagram panel, step panel, timeline. Phone first, two columns from 900px. */
+
+.lesson-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-8);
+}
+
+/* ----- Lesson header ----- */
+
+.lesson-head {
+  margin-bottom: var(--space-4);
+}
+
+.lesson-head__back {
+  display: inline-block;
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-2);
+}
+
+.lesson-head__title {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-1);
+}
+
+.lesson-head__progress {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+/* ----- Layout ----- */
+
+.lesson-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'diagram'
+    'step'
+    'timeline';
+  gap: var(--space-4);
+}
+
+.diagram-panel {
+  grid-area: diagram;
+}
+
+.step-panel {
+  grid-area: step;
+}
+
+.lesson-layout__timeline {
+  grid-area: timeline;
+}
+
+@media (min-width: 900px) {
+  .lesson-page {
+    padding: var(--space-5) var(--space-6) var(--space-8);
+  }
+
+  .lesson-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+    grid-template-areas:
+      'diagram step'
+      'timeline step';
+    grid-template-rows: auto 1fr;
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .step-panel {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-4));
+  }
+}
+
+/* ----- Diagram panel ----- */
+
+.diagram-panel {
+  background: var(--paper-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-4);
+  min-height: 220px;
+  display: flex;
+  align-items: stretch;
+}
+
+@media (min-width: 900px) {
+  .diagram-panel {
+    min-height: 420px;
+  }
+}
+
+.diagram-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+  padding: var(--space-5);
+  text-align: center;
+}
+
+.diagram-placeholder__type {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  color: var(--ink-text);
+}
+
+.diagram-placeholder__hint {
+  font-size: var(--text-sm);
+}
+
+/* ----- Step panel ----- */
+
+.step-panel {
+  background: var(--paper-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+}
+
+.tag-chip {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ink-purple);
+  color: var(--ink-purple);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.step-panel__title {
+  font-size: var(--text-xl);
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+/* The mentor's notes: blue ink, one line each, symbols and spacing kept as written */
+.notes {
+  margin-bottom: var(--space-4);
+}
+
+.notes__line {
+  color: var(--ink-blue);
+  font-size: var(--text-lg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0 0 var(--space-2);
+}
+
+/* Extra box: clearly NOT the notes (label, icon, amber sticky-note style, dashed border) */
+.extra-box {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--extra-bg);
+  border: 1.5px dashed var(--extra-border);
+  border-radius: var(--radius-md);
+  color: var(--extra-ink);
+  font-size: var(--text-sm);
+}
+
+.extra-box__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.extra-box__line {
+  margin: 0 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.extra-box__line:last-child {
+  margin-bottom: 0;
+}
+
+/* Code from the notes */
+.code-block {
+  margin: var(--space-4) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.code-block__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  background: var(--paper-sunken);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.code-block pre {
+  margin: 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  background: var(--paper);
+}
+
+/* Source badge */
+.source-badge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-4) 0;
+}
+
+.source-badge__label {
+  align-self: flex-start;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 2px var(--space-2);
+  background: var(--paper);
+}
+
+.source-badge__note {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+/* Back / Next */
+.nav-buttons {
+  display: flex;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.nav-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--paper-raised);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-btn:hover:not(:disabled) {
+  border-color: var(--ink-purple);
+}
+
+.nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nav-btn--primary {
+  background: var(--ink-purple);
+  border-color: var(--ink-purple);
+  color: var(--paper-raised);
+}
+
+.nav-btn--primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+/* ----- Timeline ----- */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  background: var(--paper-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4);
+}
+
+.timeline__section {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.timeline__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.timeline__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--paper);
+  color: var(--ink-text);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.timeline__dot:hover {
+  border-color: var(--ink-purple);
+}
+
+/* Steps already passed: filled lightly */
+.timeline__dot.is-before {
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+}
+
+/* Current step: purple fill AND a thicker ring AND bold, so color is not the only signal */
+.timeline__dot.is-current {
+  background: var(--ink-purple);
+  border-color: var(--ink-purple);
+  color: var(--paper-raised);
+  font-weight: 700;
+  outline: 2px solid var(--ink-purple);
+  outline-offset: 2px;
+}
+
+.keys-hint {
+  display: none;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+/* Only show the keyboard tip on devices with a mouse/keyboard */
+@media (hover: hover) and (pointer: fine) {
+  .keys-hint {
+    display: block;
+  }
+}
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--paper-raised);
+}
+
+/* ----- Invalid lesson page ----- */
+
+.invalid-errors {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
