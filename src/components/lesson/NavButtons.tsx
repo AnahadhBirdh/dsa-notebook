@@ -4,10 +4,12 @@ interface NavButtonsProps {
   /** Path of the previous / next step, or null at the start / end of the lesson. */
   prevPath: string | null;
   nextPath: string | null;
+  /** Where "All lessons" goes on the last step (keeps ?review=1). */
+  homePath: string;
 }
 
 /** Back / Next buttons. Real <button>s; disabled (not hidden) at the ends of the lesson. */
-export function NavButtons({ prevPath, nextPath }: NavButtonsProps) {
+export function NavButtons({ prevPath, nextPath, homePath }: NavButtonsProps) {
   const navigate = useNavigate();
 
   return (
@@ -25,7 +27,7 @@ export function NavButtons({ prevPath, nextPath }: NavButtonsProps) {
           Next <span aria-hidden="true">→</span>
         </button>
       ) : (
-        <button type="button" className="nav-btn nav-btn--primary" onClick={() => navigate('/')}>
+        <button type="button" className="nav-btn nav-btn--primary" onClick={() => navigate(homePath)}>
           All lessons
         </button>
       )}

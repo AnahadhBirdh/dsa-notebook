@@ -4,14 +4,19 @@
 // 2. Flatten its sections into one numbered step list (src/lib/steps.ts).
 // 3. Bad step number (0, 99, "abc"...) → redirect to step 1 (replace, so Back skips the bad URL).
 // 4. Draw the step. ← / → keys move between steps; a hidden live region announces the new step.
+// 5. Mark the step as seen (progress); on the last step, show the practice questions.
 
 import { useEffect, useMemo } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
-import { DiagramRenderer } from '../components/diagrams/DiagramRenderer';
+import { DiagramPanel } from '../components/lesson/DiagramPanel';
+import { ProgressBar } from '../components/lesson/ProgressBar';
 import { StepPanel } from '../components/lesson/StepPanel';
 import { StepTimeline } from '../components/lesson/StepTimeline';
+import { PracticeSection } from '../components/practice/PracticeSection';
 import { APP_NAME } from '../config';
 import { loadLessons } from '../lib/loadLessons';
+import { countSeen, markStepSeen, useLessonProgress } from '../lib/progress';
+import { useSettings } from '../lib/settings/settingsContext';
 import { flattenSteps, parseStepNumber, stepPath } from '../lib/steps';
 import type { Lesson } from '../types/lesson';
 import { InvalidLessonPage } from './InvalidLessonPage';
@@ -41,6 +46,10 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const steps = useMemo(() => flattenSteps(lesson), [lesson]);
   const current = parseStepNumber(rawStepNumber, steps.length);
   const flat = current === null ? undefined : steps[current - 1];
+  const progress = useLessonProgress(lesson.id);
+  const { notesOnly } = useSettings();
+  const homePath = `/${search}`;
+  const isLast = current === steps.length;
 
   const prevPath = current !== null && current > 1 ? stepPath(lesson.id, current - 1, search) : null;
   const nextPath =
@@ -64,6 +73,12 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [prevPath, nextPath, navigate]);
 
+  // Progress: this step has been seen; reaching the last step completes the lesson.
+  const currentStepId = flat?.step.id;
+  useEffect(() => {
+    if (currentStepId) markStepSeen(lesson.id, currentStepId, isLast);
+  }, [lesson.id, currentStepId, isLast]);
+
   // Browser tab title.
   useEffect(() => {
     if (flat) document.title = `${flat.step.title} · Class ${lesson.classNumber} · ${APP_NAME}`;
@@ -79,7 +94,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   return (
     <div className="lesson-page">
       <header className="lesson-head">
-        <Link to="/" className="lesson-head__back">
+        <Link to={homePath} className="lesson-head__back">
           <span aria-hidden="true">←</span> All lessons
         </Link>
         <h1 className="lesson-head__title">
@@ -88,18 +103,22 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         <p className="lesson-head__progress">
           Step {current} of {steps.length} · {flat.section.title}
         </p>
+        <ProgressBar
+          seen={countSeen(progress, steps.map((f) => f.step.id))}
+          total={steps.length}
+          completed={progress.completed}
+        />
       </header>
 
       <div className="lesson-layout">
-        <section className="diagram-panel" aria-label="Diagram">
-          <DiagramRenderer lesson={lesson} step={flat.step} />
-        </section>
+        <DiagramPanel lesson={lesson} step={flat.step} />
 
         <StepPanel
           step={flat.step}
           classNumber={lesson.classNumber}
           prevPath={prevPath}
           nextPath={nextPath}
+          homePath={homePath}
         />
 
         <div className="lesson-layout__timeline">
@@ -113,6 +132,11 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
           </p>
         </div>
       </div>
+
+      {isLast && lesson.practice && !notesOnly && <PracticeSection practice={lesson.practice} />}
+      {isLast && lesson.practice && notesOnly && (
+        <p className="practice-hidden">Practice questions are hidden: they are Extra and Notes only is on.</p>
+      )}
 
       {/* Screen readers announce this whenever the step changes. */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">

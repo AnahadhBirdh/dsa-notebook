@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { LessonCard } from '../components/lesson/LessonCard';
 import { APP_NAME, APP_TAGLINE } from '../config';
 import { loadLessons } from '../lib/loadLessons';
 import type { Lesson, ModuleMapDiagram } from '../types/lesson';
@@ -21,10 +21,6 @@ function findRoadmap(lessons: Lesson[]): Roadmap | null {
     }
   }
   return null;
-}
-
-function stepCount(lesson: Lesson): number {
-  return lesson.sections.reduce((total, section) => total + section.steps.length, 0);
 }
 
 export function HomePage() {
@@ -80,12 +76,7 @@ export function HomePage() {
           <ul className="lesson-list">
             {lessons.map((lesson) => (
               <li key={lesson.id}>
-                <Link to={`/lesson/${lesson.id}/1`} className="lesson-card">
-                  <span className="lesson-card__title">
-                    Class {lesson.classNumber} · {lesson.title}
-                  </span>
-                  <span className="lesson-card__meta">{stepCount(lesson)} steps</span>
-                </Link>
+                <LessonCard lesson={lesson} />
               </li>
             ))}
             {invalid.map((file) => (

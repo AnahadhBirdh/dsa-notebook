@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react';
 import { Outlet } from 'react-router';
 import { Header } from './Header';
+import { ReviewBanner } from './ReviewBanner';
 
 /** The frame around every page: skip link, header, and the page itself (<Outlet />). */
 export function AppShell() {
@@ -16,6 +17,7 @@ export function AppShell() {
         Skip to content
       </a>
       <Header />
+      <ReviewBanner />
       <main id="main" tabIndex={-1}>
         <Outlet />
       </main>
