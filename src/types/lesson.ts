@@ -64,6 +64,32 @@ export interface Step {
   interaction?: Interaction;
   code?: CodeBlock;
   diagram: Diagram;
+  /** "What it should be": the target time / space complexity of this step's code (docs/COMPLEXITY.md). */
+  complexity?: { time: ComplexityTarget; space: ComplexityTarget };
+  /** How to test a student's version of this step's code (correctness check). */
+  problem?: Problem;
+}
+
+export interface ComplexityTarget {
+  /** Big-O text, e.g. "O(√N)". */
+  value: string;
+  /** "notes": the notes state it (with `page` and their words in `basis`); "extra": written by us. */
+  source: 'notes' | 'extra';
+  page?: number;
+  basis?: string;
+}
+
+export type ArgValue = number | string;
+
+export interface Problem {
+  /** Reference code (default: this step's code). */
+  reference?: string;
+  /** Allowed range per parameter, e.g. { N: [1, 1000000000] }. */
+  constraints?: Record<string, [number, number]>;
+  edgeCases?: Record<string, ArgValue>[];
+  tests?: { args: Record<string, ArgValue>; expect?: ArgValue }[];
+  /** Input generators for arrays / strings ("random", "sorted", …). */
+  inputs?: Record<string, string[]>;
 }
 
 // ---------- Interaction ----------

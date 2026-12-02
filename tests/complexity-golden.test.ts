@@ -1,0 +1,87 @@
+// The golden complexity suite (docs/COMPLEXITY.md): the referee for the analyzer.
+//   tests/complexity-golden.json  programs with their known worst-case time and auxiliary space
+//   + every lesson code step that has a `complexity` target
+// A case is "exact" when time and space both equal the expected answer; "unknown" when the analyzer
+// says "Can't determine" (allowed only where the case says allowUnknown); anything else is WRONG.
+// Zero wrong is a release requirement: this file runs as part of `npm run build`.
+
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { analyzeSource, type Part } from '../src/analysis/analyze';
+import { cxEqual, formatCx, parseCx } from '../src/analysis/cx';
+import type { Lesson } from '../src/types/lesson';
+
+/** Interpreter versions this build supports (docs/COMPLEXITY.md, "Growing with the course"). */
+const SUPPORTED = new Set(['v1']);
+
+interface GoldenCase {
+  id: string;
+  code: string;
+  time: string;
+  auxSpace: string;
+  entry?: string;
+  requires?: string;
+  allowUnknown?: boolean;
+  why?: string;
+}
+
+const golden = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'complexity-golden.json'), 'utf8')) as { cases: GoldenCase[] };
+
+// Every lesson code step with a `complexity` target is a golden case too.
+const lessonDir = join(process.cwd(), 'src', 'lessons');
+const lessonCases: GoldenCase[] = readdirSync(lessonDir)
+  .filter((f) => f.endsWith('.json'))
+  .flatMap((f) => {
+    const lesson = JSON.parse(readFileSync(join(lessonDir, f), 'utf8')) as Lesson;
+    return lesson.sections
+      .flatMap((s) => s.steps)
+      .flatMap((step, k) =>
+        step.code && step.complexity
+          ? [{ id: `${lesson.id} step ${k + 1}`, code: step.problem?.reference ?? step.code.content, time: step.complexity.time.value, auxSpace: step.complexity.space.value }]
+          : [],
+      );
+  });
+
+const cases = [...golden.cases, ...lessonCases];
+type Outcome = 'exact' | 'unknown' | 'wrong' | 'skipped';
+const results: { id: string; outcome: Outcome; note: string }[] = [];
+
+function judge(part: Part, expected: string): 'exact' | 'unknown' | 'wrong' {
+  const want = parseCx(expected);
+  if (!want) throw new Error(`the expected answer "${expected}" can't be read`);
+  if (part.cx === null) return 'unknown';
+  return cxEqual(part.cx, want) ? 'exact' : 'wrong';
+}
+
+describe('golden complexity suite', () => {
+  it('has the cases', () => {
+    expect(golden.cases.length).toBeGreaterThanOrEqual(52);
+    expect(lessonCases.length).toBeGreaterThan(0);
+  });
+
+  it.each(cases.map((c) => [c.id, c] as const))('%s', (_id, c) => {
+    if (!SUPPORTED.has(c.requires ?? 'v1')) {
+      results.push({ id: c.id, outcome: 'skipped', note: `needs ${c.requires}` });
+      return;
+    }
+    const analysis = analyzeSource(c.code, c.entry);
+    const time = judge(analysis.time, c.time);
+    const space = judge(analysis.space, c.auxSpace);
+    const outcome: Outcome = time === 'wrong' || space === 'wrong' ? 'wrong' : time === 'exact' && space === 'exact' ? 'exact' : 'unknown';
+    const note = `time ${analysis.time.cx ? formatCx(analysis.time.cx) : '?'} (want ${c.time}) · space ${analysis.space.cx ? formatCx(analysis.space.cx) : '?'} (want ${c.auxSpace})`;
+    results.push({ id: c.id, outcome, note });
+    // A confident wrong verdict fails the build.
+    expect(outcome, `${c.id}: ${note}`).not.toBe('wrong');
+    // "Can't determine" is only accepted where the case allows it (target: every v1 case exact).
+    if (outcome === 'unknown') expect(c.allowUnknown, `${c.id}: unknown but not allowed (${analysis.time.detail})`).toBe(true);
+  });
+
+  afterAll(() => {
+    const count = (o: Outcome) => results.filter((r) => r.outcome === o).length;
+    const line = `Golden suite: ${count('exact')} exact, ${count('unknown')} unknown, ${count('wrong')} wrong, ${count('skipped')} skipped (needs v2+)`;
+    // straight to the terminal (Vitest hides console output of passing tests)
+    const details = results.filter((x) => x.outcome === 'unknown' || x.outcome === 'wrong').map((r) => `  ${r.outcome.toUpperCase()} ${r.id}: ${r.note}`);
+    process.stdout.write(`\n${line}\n${details.join('\n')}${details.length ? '\n' : ''}`);
+  });
+});

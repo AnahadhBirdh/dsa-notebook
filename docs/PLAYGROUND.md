@@ -22,10 +22,11 @@ friendly error, never a crash.
 
 Supported:
 - Ignored lines: `#include …`, `using namespace std;`
-- Functions: `void`, `int`, `long long`, `bool`, `double` return types; `int` / `long long` /
-  `double` / `bool` parameters; calls between functions; recursion (depth limit 2,000). `main` may
+- Functions: `void`, `int`, `long`, `long long`, `bool`, `double` return types; `int` / `long` /
+  `long long` / `double` / `bool` parameters; calls between functions; recursion (depth limit 2,000). `main` may
   exist but is not required.
-- Declarations: `int a = 5, b;` (also `long long`, `bool`, `double`)
+- Declarations: `int a = 5, b;` (also `long`, `long long`, `bool`, `double`). `long` is 8 bytes and
+  64-bit, as in the mentor's notes ("long z → 8B").
 - Assignments: `=`, `+=`, `-=`, `*=`, `/=`, `%=`; `++` / `--` (prefix and postfix)
 - Control: `if` / `else if` / `else`, `for`, `while`, `do … while`, `break`, `continue`, `return`,
   `{ }` blocks
@@ -67,28 +68,11 @@ Errors, always with line and column and in plain words:
   - **Trace**: see below.
 - "Ask Satya about my code" and, on errors, "Ask Satya about this error" (see AI_ASSISTANT.md).
 
-## Estimated time complexity
+## Time & space complexity
 
-"Estimate complexity" runs the entry function several times while growing N (the first integer
-parameter; others stay as typed), counting **total loop-body executions + function calls** as the
-work done:
-- N = 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, … doubling while each run stays under
-  2,000,000 counted steps and the whole estimate under 2 seconds (at least 5 sizes, else say "too
-  slow to measure: likely exponential or worse"). For exponential candidates, also run N = 1…20.
-- Candidates: O(1), O(log N), O(√N), O(N), O(N log N), O(N²), O(N³), O(2^N).
-- For each candidate f, compute work(N) / f(N) for the 4 largest sizes; pick the candidate whose
-  ratios vary least (coefficient of variation). Accept only if that variation is < 0.15; otherwise
-  say "Couldn't tell: the growth looks irregular" and show the table anyway.
-- Show: a table N | work, a small log-scale chart of work against N with the chosen curve drawn
-  through it, and the verdict:
-  > **≈ O(√N)**: when N doubles, the work grows about 1.41×. *(Estimated by running your code, not a
-  > proof.)*
-  plus the predicted time for N = 10^9 and N = 10^18 at 10^8 iterations per second (the rule from
-  Class 1), e.g. "N = 10^18: about 10 sec", using the fitted constant.
-- Unit tests (from the notes): countfactor → O(N); countFactorsOpt → O(√N); halving `while(i>1)
-  i=i/2` → O(log N); doubling `for(i=1;i<N;i=i*2)` → O(log N); two loops N then M (M fixed) → O(N);
-  nested i≤N, j≤N → O(N²); nested i≤N, j≤i → O(N²); nested i≤10, j≤N → O(N); the `l` declared
-  outside → O(N); `for(i=0;i<N;i=i*2)` → reports an infinite loop instead of a complexity.
+The **Complexity** tab is specified in full in **docs/COMPLEXITY.md** (static analysis + measurement,
+the mentor's space conventions, targets and the correctness check, the golden test suite). The old
+"estimate by running only" approach is replaced by it.
 
 ## Trace (step through)
 

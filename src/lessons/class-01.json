@@ -559,6 +559,44 @@
               "intervalMs": 1800,
               "intro": "Press ▶| to run one line at a time. Watch the Variables panel and the highlighted line."
             }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "notes",
+              "page": 4,
+              "basis": "\"Above code for input N = N iterations\""
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra",
+              "basis": "only c and i: a few bytes"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                1,
+                1000000000
+              ]
+            },
+            "edgeCases": [
+              {
+                "N": 1
+              },
+              {
+                "N": 2
+              },
+              {
+                "N": 16
+              },
+              {
+                "N": 36
+              },
+              {
+                "N": 97
+              }
+            ]
           }
         },
         {
@@ -971,6 +1009,47 @@
               "intervalMs": 1800,
               "intro": "Press ▶| to run one line at a time. This time i stops early, at √36."
             }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(√N)",
+              "source": "notes",
+              "page": 6,
+              "basis": "\"Above code for input N = √N iterations\""
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra",
+              "basis": "only c and i"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                1,
+                1000000000
+              ]
+            },
+            "edgeCases": [
+              {
+                "N": 1
+              },
+              {
+                "N": 2
+              },
+              {
+                "N": 16
+              },
+              {
+                "N": 36
+              },
+              {
+                "N": 49
+              },
+              {
+                "N": 97
+              }
+            ]
           }
         },
         {

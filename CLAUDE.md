@@ -125,6 +125,16 @@ Specified in docs/PLAYGROUND.md. Rules:
 - Code highlighting in lessons must follow the "Sync rule" in docs/LESSON_FORMAT.md: one frame = one
   code event, and line, Variables and narration always agree.
 
+## Complexity analyzer
+
+Specified in docs/COMPLEXITY.md. Non-negotiable:
+- Never show a confident wrong complexity. Not sure → "Can't determine exactly" + what was measured.
+- Follow the mentor's conventions: worst-case Big-O; auxiliary space (extra space) as the main SC, with
+  int 4 B / long 8 B sizes and recursion = max stack depth.
+- `tests/complexity-golden.json` must pass with 0 wrong verdicts; every lesson code step with a
+  `complexity` target is part of it.
+- Check correctness against the notes' code before comparing speed.
+
 ## Design direction
 
 Our own identity, inspired by the **mentor's notebook**: warm off-white paper background with faint

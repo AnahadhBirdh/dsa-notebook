@@ -1,7 +1,8 @@
 // The code playground (docs/PLAYGROUND.md): #/playground (an empty template) and
 // #/playground/:lessonId/:stepNumber (an editable COPY of that step's code; the notes' code itself
 // never changes). Students edit, run (in a Web Worker with a 3-second limit), and see the output,
-// how many times each loop ran, an estimated time complexity, and a line-by-line trace.
+// how many times each loop ran, its time & space complexity (docs/COMPLEXITY.md: with reasons, checked
+// by running, compared with the step's target after a correctness check), and a line-by-line trace.
 // Always labelled "Playground: your own experiments, not part of the notes".
 // "Ask Satya": select code → "Ask about this"; "Ask about my code"; "Ask about this error".
 
@@ -11,20 +12,21 @@ import { AskAssistant, type AskAbout } from '../components/assistant/AskAssistan
 import { AskChip, EXPLAIN_PROMPT } from '../components/assistant/AskChip';
 import { openAsk } from '../components/assistant/assistantBus';
 import { GuideIcon } from '../components/guide/GuideIcon';
-import { ComplexityTab, IterationsTab, OutputTab } from '../components/playground/ResultTabs';
+import { ComplexityPanel, type TargetInfo } from '../components/playground/ComplexityPanel';
+import { IterationsTab, OutputTab } from '../components/playground/ResultTabs';
 import { TraceView } from '../components/playground/TraceView';
 import { APP_NAME, ASK_LIMITS, ASSISTANT_NAME } from '../config';
 import { PLAYGROUND_LESSON } from '../lib/assistantContext';
 import { loadLessons } from '../lib/loadLessons';
 import { flattenSteps, stepPath } from '../lib/steps';
 import { CodeEditor, type EditorSelection } from '../playground/CodeEditor';
-import { growingParam } from '../playground/complexity';
 import { clearDraft, draftKey, loadDraft, saveDraft, TEMPLATE } from '../playground/drafts';
 import { PlaygroundError } from '../playground/errors';
 import { defaultArg, defaultEntry, listFunctions, typeName, type FunctionInfo } from '../playground/interpreter';
 import { parseProgram } from '../playground/parser';
-import type { EstimateInfo, RunInfo } from '../playground/protocol';
-import { estimateJob, runJob } from '../playground/runner';
+import type { Problem } from '../types/lesson';
+import type { AnalysisInfo, RunInfo } from '../playground/protocol';
+import { analyzeJob, runJob } from '../playground/runner';
 
 export const PLAYGROUND_LABEL = 'Playground: your own experiments, not part of the notes';
 
@@ -34,6 +36,11 @@ export interface PlaygroundOrigin {
   stepNumber: number;
   stepTitle: string;
   code: string;
+  /** "What it should be" for this step's code (docs/COMPLEXITY.md). */
+  targets: TargetInfo | null;
+  /** The code to compare answers with, and how to test (problem.reference or the notes' code). */
+  reference: string;
+  problem: Problem | null;
 }
 
 export default function PlaygroundPage() {
@@ -43,7 +50,18 @@ export default function PlaygroundPage() {
     const lesson = loadLessons().lessons.find((l) => l.id === lessonId);
     const flat = lesson ? flattenSteps(lesson)[Number(stepNumber) - 1] : undefined;
     if (!lesson || !flat?.step.code) return null;
-    return { lessonId: lesson.id, classNumber: lesson.classNumber, stepNumber: flat.number, stepTitle: flat.step.title, code: flat.step.code.content };
+    const step = flat.step;
+    const code = step.code as NonNullable<typeof step.code>;
+    return {
+      lessonId: lesson.id,
+      classNumber: lesson.classNumber,
+      stepNumber: flat.number,
+      stepTitle: step.title,
+      code: code.content,
+      targets: step.complexity ? { classNumber: lesson.classNumber, stepNumber: flat.number, ...step.complexity } : null,
+      reference: step.problem?.reference ?? code.content,
+      problem: step.problem ?? null,
+    };
   }, [lessonId, stepNumber]);
   const key = draftKey(origin?.lessonId ?? null, origin?.stepNumber ?? null);
   return <PlaygroundView key={key} origin={origin} draft={key} missing={Boolean(lessonId) && origin === null} />;
@@ -80,11 +98,11 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
   const [tab, setTab] = useState<Tab>('output');
   const [entryChoice, setEntryChoice] = useState<string | null>(null);
   const [args, setArgs] = useState<Record<string, string>>({});
-  const [running, setRunning] = useState<'run' | 'estimate' | 'trace' | null>(null);
+  const [running, setRunning] = useState<'run' | 'analyze' | 'trace' | null>(null);
   const [runResult, setRunResult] = useState<RunInfo | null>(null);
   const [runFailure, setRunFailure] = useState<string | null>(null);
-  const [estimate, setEstimate] = useState<EstimateInfo | null>(null);
-  const [estimateFailure, setEstimateFailure] = useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<{ result: AnalysisInfo; code: string } | null>(null);
+  const [analysisFailure, setAnalysisFailure] = useState<string | null>(null);
   const [trace, setTrace] = useState<{ result: RunInfo; id: number } | null>(null);
   const [traceFailure, setTraceFailure] = useState<string | null>(null);
   const [activeLine, setActiveLine] = useState<number | null>(null);
@@ -136,33 +154,27 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
     () => Object.fromEntries((fn?.params ?? []).map((p) => [p.name, args[p.name] ?? String(defaultArg(p.name))])),
     [fn, args],
   );
-  const growing = useMemo(() => {
-    if (!entry) return null;
-    try {
-      return growingParam(parseProgram(code), entry);
-    } catch {
-      return null;
-    }
-  }, [code, entry]);
+  const canAnalyze = entry !== null && parsed.error === null;
 
   const tracing = trace !== null && tab === 'trace';
   /** The error to ask about: a syntax error while typing, or the last run's error. */
   const currentError = parsed.error ?? runResult?.error?.message ?? runFailure ?? null;
   const onLine = useCallback((line: number | null) => setActiveLine(line), []);
 
-  const start = async (kind: 'run' | 'estimate' | 'trace') => {
+  const start = async (kind: 'run' | 'analyze' | 'trace') => {
     cancel.current?.();
     setRunning(kind);
     const input = { source: code, entry, args: argValues };
-    if (kind === 'estimate') {
+    if (kind === 'analyze') {
       setTab('complexity');
-      setEstimateFailure(null);
-      const job = estimateJob(input);
+      setAnalysisFailure(null);
+      const analysed = code;
+      const job = analyzeJob({ ...input, reference: origin?.reference ?? null, problem: origin?.problem ?? null });
       cancel.current = job.cancel;
       const outcome = await job.promise;
       setRunning(null);
-      if (outcome.ok) setEstimate(outcome.value);
-      else if (outcome.message !== 'Stopped.') setEstimateFailure(outcome.message);
+      if (outcome.ok) setAnalysis({ result: outcome.value, code: analysed });
+      else if (outcome.message !== 'Stopped.') setAnalysisFailure(outcome.message);
       return;
     }
     const job = runJob(input, kind === 'trace');
@@ -365,12 +377,14 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
             {tab === 'output' && <OutputTab result={runResult} failure={runFailure} />}
             {tab === 'iterations' && <IterationsTab result={runResult} />}
             {tab === 'complexity' && (
-              <ComplexityTab
-                estimate={estimate}
-                failure={estimateFailure}
-                running={running === 'estimate'}
-                growing={growing}
-                onEstimate={() => void start('estimate')}
+              <ComplexityPanel
+                analysis={analysis && analysis.code === code ? analysis.result : null}
+                failure={analysisFailure}
+                running={running === 'analyze'}
+                canAnalyze={canAnalyze}
+                targets={origin?.targets ?? null}
+                code={code}
+                onAnalyze={() => void start('analyze')}
               />
             )}
             {tab === 'trace' && (

@@ -246,6 +246,18 @@
               "intervalMs": 1800,
               "intro": "Let N = 5. Press ▶| and count the iterations: the count does not depend on the computer."
             }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "notes",
+              "page": 2,
+              "basis": "\"i = [1..N]: N iterations\""
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
           }
         }
       ]
@@ -700,6 +712,17 @@
               "intervalMs": 1800,
               "intro": "i takes every value from 1 to 100. Watch the counter."
             }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "extra",
+              "basis": "the notes count 100 iterations: a fixed number, not depending on N"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
           }
         },
         {
@@ -747,6 +770,17 @@
               "autoplay": true,
               "intervalMs": 1800
             }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "extra",
+              "basis": "the notes count 48 iterations: a fixed number"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
           }
         },
         {
@@ -790,6 +824,18 @@
               "autoplay": true,
               "intervalMs": 1800,
               "intro": "Let N = 6. The loop runs once for each i from 1 to 6."
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "notes",
+              "page": 5,
+              "basis": "\"N − 1 + 1 = N\""
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
             }
           }
         },
@@ -837,6 +883,18 @@
               "autoplay": true,
               "intervalMs": 1800,
               "intro": "Let N = 6: i goes 0, 1, 2, 3, 4, 5."
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "notes",
+              "page": 6,
+              "basis": "\"[0 N−1]: N\""
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
             }
           }
         },
@@ -888,6 +946,18 @@
               "intervalMs": 1800,
               "intro": "Let N = 4 and M = 3. The first loop finishes completely before the second starts."
             }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N + M)",
+              "source": "notes",
+              "page": 6,
+              "basis": "\"N + M iterations\""
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
           }
         },
         {
@@ -933,6 +1003,18 @@
               "autoplay": true,
               "intervalMs": 1800,
               "intro": "Let N = 16. Watch the bar halve each time."
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(log N)",
+              "source": "notes",
+              "page": 7,
+              "basis": "\"k = log₂N\""
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
             }
           }
         },
@@ -1078,6 +1160,18 @@
               "intervalMs": 1800,
               "intro": "Let N = 10. Watch the bar double each time."
             }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(log N)",
+              "source": "notes",
+              "page": 8,
+              "basis": "\"Approx k = log₂N\""
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
           }
         },
         {
@@ -1210,6 +1304,17 @@
               "intervalMs": 2000,
               "intro": "Each row of the table is one value of i. Watch how many times j runs in that row."
             }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "extra",
+              "basis": "outer loop is fixed at 4: 14 iterations whatever N is"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
           }
         },
         {
@@ -1279,6 +1384,17 @@
               "autoplay": true,
               "intervalMs": 1800,
               "intro": "Let N = 3. Every row has the same 3 inner iterations."
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra",
+              "basis": "10 + 10N"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
             }
           }
         },
@@ -1350,6 +1466,17 @@
               "intervalMs": 1800,
               "intro": "Let N = 3. The table becomes a square: 3 rows of 3."
             }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N²)",
+              "source": "extra",
+              "basis": "N + N²"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
           }
         },
         {
@@ -1419,6 +1546,17 @@
               "autoplay": true,
               "intervalMs": 2000,
               "intro": "Let N = 4. The table becomes a triangle: 1, 2, 3, 4."
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N²)",
+              "source": "extra",
+              "basis": "N + N(N+1)/2"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
             }
           }
         },
@@ -1492,6 +1630,17 @@
               "autoplay": true,
               "intervalMs": 2000,
               "intro": "Let N = 3. Watch the value of l between the rows."
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra",
+              "basis": "N + 10: l is never reset"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
             }
           }
         }

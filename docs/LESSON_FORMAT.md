@@ -43,6 +43,8 @@ This document is the source of truth. `src/types/lesson.ts` and `src/lib/lessonS
 | `interaction?` | Interaction | See below |
 | `code?` | `{ language: string, content: string, source?: string }` | Code from the notes. `content` uses `\n` for new lines. Shown with line numbers in the step panel; a diagram with `codeSync` highlights its lines |
 | `diagram` | Diagram | What to draw for this step |
+| `complexity?` | `{ time: Target, space: Target }` | The target ("what it should be") for this step's code, used by the playground's comparison card. `Target` = `{ value: string, source: "notes" \| "extra", page?: number, basis?: string }`: `value` is Big-O text ("O(√N)"); `source: "notes"` only when the notes state it (with `page` and the notes' words in `basis`), otherwise `"extra"` (shown with the Extra label). See docs/COMPLEXITY.md |
+| `problem?` | object | How to test student versions of this step's code: `{ reference?: string (code; default: this step's code), constraints?: { [param]: [min, max] }, edgeCases?: { [param]: value }[], tests?: { args: { [param]: value }, expect?: value }[], inputs?: { [param]: string[] } (generators for arrays/strings: "random", "sorted", "reverse", "equal", "missing", …) }`. See docs/COMPLEXITY.md "What it should be" |
 
 ## Interaction
 
@@ -530,6 +532,7 @@ Answers are hidden behind a "Show answer" button.
   are inside their array bounds.
 - `source.page` is between 1 and `lesson.source.pages`.
 - `intro` (if set) is one sentence, at most 160 characters.
+- `complexity` and `problem` only on steps that have `code`; `source: "notes"` targets must have `page`.
 - `card-sort`: `reasons` (if set) has the same length as `order`.
 - No silent frames: `derivation` lines, `trace-table` rows, `time-compare` rows, `grouping` groups
   (unless `startGrouped`) and legend rows all have `say`; `stack` frames have `caption`;

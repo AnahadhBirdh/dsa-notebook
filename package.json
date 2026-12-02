@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json && vite build",
+    "build": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json && npm run check:complexity && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "check:lessons": "tsx scripts/check-lessons.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:complexity": "vitest run tests/complexity-golden.test.ts"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",

@@ -734,6 +734,25 @@ const DiagramSchema = z
 
 // ---------- step, section, practice, lesson ----------
 
+// "What it should be" (docs/COMPLEXITY.md): the target complexity of a code step.
+const ComplexityTargetSchema = z.strictObject({
+  value: nonEmptyString.regex(/^O\(.+\)$/, 'a target value is Big-O text like "O(√N)"'),
+  source: z.enum(['notes', 'extra']),
+  page: z.number().int().positive().optional(),
+  basis: nonEmptyString.optional(),
+});
+
+const ArgValueSchema = z.union([z.number(), z.string()]);
+
+// How to test a student's version of this step's code (docs/COMPLEXITY.md, "correctness").
+const ProblemSchema = z.strictObject({
+  reference: nonEmptyString.optional(),
+  constraints: z.record(z.string(), z.tuple([z.number(), z.number()])).optional(),
+  edgeCases: z.array(z.record(z.string(), ArgValueSchema)).optional(),
+  tests: z.array(z.strictObject({ args: z.record(z.string(), ArgValueSchema), expect: ArgValueSchema.optional() })).optional(),
+  inputs: z.record(z.string(), z.array(nonEmptyString).min(1)).optional(),
+});
+
 const StepSchema = z
   .strictObject({
   id: nonEmptyString,
@@ -758,8 +777,25 @@ const StepSchema = z
     })
     .optional(),
   diagram: DiagramSchema,
+  complexity: z.strictObject({ time: ComplexityTargetSchema, space: ComplexityTargetSchema }).optional(),
+  problem: ProblemSchema.optional(),
 })
   .superRefine((step, ctx) => {
+    // complexity / problem: only on steps with code; a "notes" target says which page.
+    for (const key of ['complexity', 'problem'] as const) {
+      if (step[key] !== undefined && !step.code) {
+        ctx.addIssue({ code: 'custom', path: [key], message: `\`${key}\` is only allowed on steps that have \`code\`` });
+      }
+    }
+    for (const part of ['time', 'space'] as const) {
+      const target = step.complexity?.[part];
+      if (target?.source === 'notes' && target.page === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['complexity', part, 'page'], message: 'a target from the notes needs its `page`' });
+      }
+    }
+    for (const [param, range] of Object.entries(step.problem?.constraints ?? {})) {
+      if (range[0] > range[1]) ctx.addIssue({ code: 'custom', path: ['problem', 'constraints', param], message: 'min is larger than max' });
+    }
     if (step.extraOnly === true && step.notes.length > 0) {
       ctx.addIssue({ code: 'custom', path: ['notes'], message: '`notes` must be [] when `extraOnly` is true' });
     }

@@ -11,8 +11,11 @@
 //   / and %    truncate toward zero (-7 / 2 = -3, -7 % 2 = -1); dividing by 0 is an error
 //
 // It records: output, the return value, each loop's iteration count (by line; for nested loops the
-// count per value of the outer loop's variable), the total work (loop-body runs + calls) and, when
-// asked, a trace of events for step-through (at most 2,000).
+// count per value of the outer loop's variable), the total work (loop-body runs + calls + the
+// library cost model), the PEAK AUXILIARY MEMORY in bytes (docs/COMPLEXITY.md: int 4 B, long /
+// long long 8 B, double 8 B, bool 1 B; each block's local variables while it runs, plus every
+// recursive call's parameters on the stack; the entry function's parameters are the input, so they
+// don't count) and, when asked, a trace of events for step-through (at most 2,000).
 
 import type { Expr, FunctionDecl, Program, Stmt, TypeName } from './ast';
 import { PlaygroundError, at, unsupported } from './errors';
@@ -20,6 +23,9 @@ import { formatValue, withCommas, type RuntimeType } from './format';
 import { parseProgram } from './parser';
 
 export const RUNAWAY_ITERATIONS = 10_000_000;
+
+/** Bytes per variable, as in the mentor's notes ("int → 4B", "long z → 8B"). */
+export const TYPE_BYTES: Record<TypeName, number> = { int: 4, ll: 8, double: 8, bool: 1, void: 0 };
 export const MAX_DEPTH = 2000;
 export const TRACE_CAP = 2000;
 const OUTPUT_CAP = 100_000; // characters
@@ -91,9 +97,11 @@ export interface RunResult {
   returnType: TypeName | null;
   returnValue: string | null;
   loops: LoopStat[];
-  /** Loop-body runs + function calls. */
+  /** Loop-body runs + function calls + library calls (cost model). */
   work: number;
   calls: number;
+  /** The largest amount of auxiliary memory in use at one moment, in bytes. */
+  peakBytes: number;
   warnings: string[];
   trace: TraceEvent[] | null;
   traceCut: boolean;
@@ -150,6 +158,11 @@ interface Runtime {
   traceCut: boolean;
   lastCallLine: number;
   maxDepth: number;
+  /** Auxiliary bytes in use now, and the most at any moment. */
+  mem: number;
+  peakMem: number;
+  /** Work added by library calls (cost model: sqrt, abs, min, max, pow cost 1). */
+  libWork: number;
 }
 
 let RT: Runtime;
@@ -199,6 +212,8 @@ interface CompiledFn {
   decl: FunctionDecl;
   nSlots: number;
   paramSlots: number[];
+  /** The parameters' bytes: on the stack for every call except the first (the input). */
+  paramBytes: number;
   body: (env: Env) => Signal;
 }
 
@@ -357,11 +372,12 @@ class Compiler {
   // ----- program -----
 
   compileProgram(): { top: (env: Env) => void; globalsCount: () => number } {
-    for (const f of this.program.functions) {
-      if (BUILTINS.has(f.name)) throw this.error('name', f.line, `\`${f.name}\` is a built-in name; please call your function something else`);
-    }
+    // A function the student writes may reuse a built-in name (like pow): theirs wins (call() checks it first).
     // Signatures first, so functions can call each other (and themselves) in any order.
-    for (const f of this.program.functions) this.fns.set(f.name, { decl: f, nSlots: 0, paramSlots: [], body: () => NORMAL });
+    for (const f of this.program.functions) {
+      const paramBytes = f.params.reduce((sum, p) => sum + TYPE_BYTES[p.type], 0);
+      this.fns.set(f.name, { decl: f, nSlots: 0, paramSlots: [], paramBytes, body: () => NORMAL });
+    }
     const top = this.program.topLevel.map((s) => this.stmt(s, this.globalScope));
     for (const f of this.program.functions) this.compileFunction(f);
     return {
@@ -394,14 +410,17 @@ class Compiler {
   private block(b: Stmt & { kind: 'block' }, parent: Scope): (env: Env) => Signal {
     const scope = new Scope(parent);
     const parts = b.body.map((s) => this.stmt(s, scope));
-    if (parts.length === 1) return parts[0] as (env: Env) => Signal;
-    return (env) => {
-      for (let k = 0; k < parts.length; k++) {
-        const sig = (parts[k] as (env: Env) => Signal)(env);
-        if (sig !== NORMAL) return sig;
-      }
-      return NORMAL;
-    };
+    const run =
+      parts.length === 1
+        ? (parts[0] as (env: Env) => Signal)
+        : (env: Env): Signal => {
+            for (let k = 0; k < parts.length; k++) {
+              const sig = (parts[k] as (env: Env) => Signal)(env);
+              if (sig !== NORMAL) return sig;
+            }
+            return NORMAL;
+          };
+    return withMemory(this.fn === null ? 0 : scopeBytes(scope), run);
   }
 
   /** A statement used as a loop / if body gets its own scope. */
@@ -596,7 +615,7 @@ class Compiler {
           line,
         );
       }
-      if (RT.totalIters + RT.calls > RT.maxWork) throw new PlaygroundError('limit', 'Stopped: too much work for this measurement.', s.line);
+      if (RT.totalIters + RT.calls + RT.libWork > RT.maxWork) throw new PlaygroundError('limit', 'Stopped: too much work for this measurement.', s.line);
     };
     const recordRun = (env: Env, startCount: number) => {
       if (!readParent) return;
@@ -604,8 +623,9 @@ class Compiler {
       if (info.runs.length < 10) info.runs.push({ outer: formatValue(readParent(env), parentType), count: (RT.loopIters[id] ?? 0) - startCount });
     };
     const isDo = s.kind === 'dowhile';
+    const bytes = this.fn === null ? 0 : scopeBytes(scope); // the for's own variables (int i)
 
-    return (env) => {
+    return withMemory(bytes, (env) => {
       if (init) init(env);
       const startCount = RT.loopIters[id] ?? 0;
       let first = true;
@@ -627,7 +647,7 @@ class Compiler {
       }
       recordRun(env, startCount);
       return NORMAL;
-    };
+    });
   }
 
   private loopVariable(s: Stmt & { kind: 'for' | 'while' | 'dowhile' }, scope: Scope): VarInfo | null {
@@ -990,7 +1010,7 @@ class Compiler {
         const a = args[0] as CExpr;
         const c = converter(this.num(a), 'double', line);
         const ae = a.ev;
-        return { ty: 'double', ev: (env) => Math.sqrt(c(ae(env)) as number), pure: a.pure, node: e };
+        return { ty: 'double', ev: (env) => (RT.libWork++, Math.sqrt(c(ae(env)) as number)), pure: a.pure, node: e };
       }
       case 'pow': {
         argCount(2);
@@ -999,7 +1019,7 @@ class Compiler {
         const cb = converter(this.num(b), 'double', line);
         const ae = a.ev;
         const be = b.ev;
-        return { ty: 'double', ev: (env) => Math.pow(ca(ae(env)) as number, cb(be(env)) as number), pure: a.pure && b.pure, node: e };
+        return { ty: 'double', ev: (env) => (RT.libWork++, Math.pow(ca(ae(env)) as number, cb(be(env)) as number)), pure: a.pure && b.pure, node: e };
       }
       case 'abs': {
         argCount(1);
@@ -1018,7 +1038,7 @@ class Compiler {
             : ty === 'll'
               ? (x: unknown) => ((x as bigint) < 0n ? -(x as bigint) : (x as bigint))
               : (x: unknown) => Math.abs(x as number);
-        return { ty, ev: (env) => f(c(ae(env))), pure: a.pure, node: e };
+        return { ty, ev: (env) => (RT.libWork++, f(c(ae(env)))), pure: a.pure, node: e };
       }
       case 'min':
       case 'max': {
@@ -1034,6 +1054,7 @@ class Compiler {
         return {
           ty,
           ev: (env) => {
+            RT.libWork++;
             const x = ca(ae(env)) as number;
             const y = cb(be(env)) as number;
             return isMin ? (y < x ? y : x) : x < y ? y : x;
@@ -1077,9 +1098,29 @@ class Compiler {
   }
 }
 
-function invoke(fn: CompiledFn, values: unknown[], line: number): unknown {
+/** Local variables of a scope, in bytes. */
+function scopeBytes(scope: Scope): number {
+  return scope.order.reduce((sum, v) => sum + TYPE_BYTES[v.type], 0);
+}
+
+/** Counts `bytes` as in use while `run` runs (the variables of a block / loop). */
+function withMemory(bytes: number, run: (env: Env) => Signal): (env: Env) => Signal {
+  if (bytes === 0) return run;
+  return (env) => {
+    RT.mem += bytes;
+    if (RT.mem > RT.peakMem) RT.peakMem = RT.mem;
+    const sig = run(env);
+    RT.mem -= bytes;
+    return sig;
+  };
+}
+
+function invoke(fn: CompiledFn, values: unknown[], line: number, entry = false): unknown {
   RT.calls++;
-  if (RT.totalIters + RT.calls > RT.maxWork) throw new PlaygroundError('limit', 'Stopped: too much work for this measurement.', line);
+  const frame = entry ? 0 : fn.paramBytes; // the entry call's parameters are the input
+  RT.mem += frame;
+  if (RT.mem > RT.peakMem) RT.peakMem = RT.mem;
+  if (RT.totalIters + RT.calls + RT.libWork > RT.maxWork) throw new PlaygroundError('limit', 'Stopped: too much work for this measurement.', line);
   if (++RT.depth > MAX_DEPTH) {
     throw new PlaygroundError('recursion', `Stopped: more than ${MAX_DEPTH_TEXT} nested calls (Line ${line}). Is the base case missing?`, line);
   }
@@ -1090,6 +1131,7 @@ function invoke(fn: CompiledFn, values: unknown[], line: number): unknown {
   RT.ret = undefined;
   const sig = fn.body(env);
   RT.depth--;
+  RT.mem -= frame;
   if (sig !== RETURN) {
     if (fn.decl.returnType !== 'void' && fn.decl.name !== 'main') {
       throw new PlaygroundError('runtime', at(fn.decl.line, null, `\`${fn.decl.name}\` ended without a return value`), fn.decl.line);
@@ -1172,7 +1214,7 @@ function argValue(raw: number | string | bigint, type: TypeName, name: string): 
 export function run(source: string | Program, options: RunOptions = {}): RunResult {
   RT = {
     out: [], outLen: 0, outputCut: false, warnings: [], warned: new Set(), loopIters: [], totalIters: 0, calls: 0, depth: 0,
-    maxWork: options.maxWork ?? Infinity, globals: [], ret: undefined, trace: options.trace ? [] : null, traceCut: false, lastCallLine: 0, maxDepth: 0,
+    maxWork: options.maxWork ?? Infinity, globals: [], ret: undefined, trace: options.trace ? [] : null, traceCut: false, lastCallLine: 0, maxDepth: 0, mem: 0, peakMem: 0, libWork: 0,
   };
   let compiler: Compiler | null = null;
   let entryCall: string | null = null;
@@ -1192,7 +1234,7 @@ export function run(source: string | Program, options: RunOptions = {}): RunResu
       const values = fn.decl.params.map((p) => argValue(options.args?.[p.name] ?? defaultArg(p.name), p.type, p.name));
       entryCall = `${fn.decl.name}(${values.map((v, k) => formatValue(v, (fn.decl.params[k] as { type: RuntimeType }).type)).join(', ')})`;
       returnType = fn.decl.returnType;
-      const r = invoke(fn, values, fn.decl.line);
+      const r = invoke(fn, values, fn.decl.line, true);
       if (fn.decl.returnType !== 'void' && r !== undefined) returnValue = formatValue(r, fn.decl.returnType as RuntimeType);
     }
   } catch (e) {
@@ -1213,8 +1255,9 @@ export function run(source: string | Program, options: RunOptions = {}): RunResu
     returnType,
     returnValue,
     loops,
-    work: RT.totalIters + RT.calls,
+    work: RT.totalIters + RT.calls + RT.libWork,
     calls: RT.calls,
+    peakBytes: RT.peakMem,
     warnings: [...RT.warnings],
     trace: RT.trace,
     traceCut: RT.traceCut,

@@ -1,11 +1,11 @@
 // Runs a playground job in a fresh Web Worker with a hard time limit: after the limit the worker is
 // terminated, so even code that never stops cannot freeze the page.
 
-import type { EstimateInfo, JobInput, RunInfo, WorkerResponse } from './protocol';
+import type { AnalysisInfo, AnalyzeInput, JobInput, RunInfo, WorkerResponse } from './protocol';
 
 export const RUN_TIMEOUT_MS = 3000;
-/** The estimate runs the code many times (≈ 2 s budget), so it gets a little longer. */
-export const ESTIMATE_TIMEOUT_MS = 5000;
+/** The analysis runs the code many times (growing sizes + the correctness check). */
+export const ANALYZE_TIMEOUT_MS = 10000;
 
 export type JobOutcome<T> = { ok: true; value: T } | { ok: false; message: string };
 
@@ -49,6 +49,6 @@ export function runJob(input: JobInput, trace: boolean) {
   return job<RunInfo>({ ...input, kind: trace ? 'trace' : 'run' }, RUN_TIMEOUT_MS, (r) => (r.kind === 'run' ? r.result : null));
 }
 
-export function estimateJob(input: JobInput) {
-  return job<EstimateInfo>({ ...input, kind: 'estimate' }, ESTIMATE_TIMEOUT_MS, (r) => (r.kind === 'estimate' ? r.result : null));
+export function analyzeJob(input: AnalyzeInput) {
+  return job<AnalysisInfo>({ ...input, kind: 'analyze' }, ANALYZE_TIMEOUT_MS, (r) => (r.kind === 'analyze' ? r.result : null));
 }

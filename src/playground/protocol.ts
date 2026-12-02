@@ -1,7 +1,11 @@
 // Messages between the playground page and its Web Worker (src/playground/worker.ts). Everything
 // is plain data (errors become ErrorInfo), so it can be posted between threads.
 
-import type { Estimate, Fit, Prediction, Sample } from './complexity';
+import type { Part } from '../analysis/analyze';
+import type { Correctness } from '../analysis/correctness';
+import type { Fit, Sample } from '../analysis/measure';
+import type { Prediction } from '../analysis/predict';
+import type { Problem } from '../types/lesson';
 import type { PlaygroundError, PlaygroundErrorKind } from './errors';
 import type { RunResult } from './interpreter';
 
@@ -16,13 +20,21 @@ export const errorInfo = (e: PlaygroundError): ErrorInfo => ({ kind: e.kind, mes
 
 export type RunInfo = Omit<RunResult, 'error'> & { error: ErrorInfo | null };
 
-export type EstimateInfo =
-  | { kind: 'ok'; samples: Sample[]; best: Fit; fits: Fit[]; growth: string; predictions: Prediction[]; verdict: string }
-  | { kind: 'irregular'; samples: Sample[]; fits: Fit[]; verdict: string }
-  | { kind: 'too-slow'; samples: Sample[]; verdict: string }
-  | { kind: 'error'; samples: Sample[]; error: ErrorInfo; verdict: string };
-
-export const estimateInfo = (e: Estimate): EstimateInfo => (e.kind === 'error' ? { ...e, error: errorInfo(e.error) } : e);
+/** The complexity analysis, ready to show (docs/COMPLEXITY.md). */
+export interface AnalysisInfo {
+  entry: string | null;
+  time: Part;
+  space: Part;
+  reasons: string[];
+  why: string | null;
+  spaceFormula: string | null;
+  /** One measurement series per size parameter (N, M). */
+  params: { param: string; letter: string; samples: Sample[]; time: Fit; space: Fit }[];
+  error: ErrorInfo | null;
+  /** Same answers as the reference? (null: no reference for this code) */
+  correctness: Correctness | null;
+  predictions: Prediction[];
+}
 
 export interface JobInput {
   source: string;
@@ -30,6 +42,12 @@ export interface JobInput {
   args: Record<string, string>;
 }
 
-export type WorkerRequest = (JobInput & { kind: 'run' | 'trace' }) | (JobInput & { kind: 'estimate' });
+export interface AnalyzeInput extends JobInput {
+  /** The code to compare answers with (the notes' code or problem.reference), if any. */
+  reference: string | null;
+  problem: Problem | null;
+}
 
-export type WorkerResponse = { kind: 'run'; result: RunInfo } | { kind: 'estimate'; result: EstimateInfo };
+export type WorkerRequest = (JobInput & { kind: 'run' | 'trace' }) | (AnalyzeInput & { kind: 'analyze' });
+
+export type WorkerResponse = { kind: 'run'; result: RunInfo } | { kind: 'analyze'; result: AnalysisInfo };
