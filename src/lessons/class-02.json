@@ -1,0 +1,2260 @@
+{
+  "schemaVersion": 1,
+  "id": "class-02",
+  "classNumber": 2,
+  "title": "Intro to Algorithms: Fire at Petrol Bunk (Dijkstra) & Course Overview",
+  "source": {
+    "file": "Class 2 Algorithms Ske Copy  1.pdf",
+    "pages": 18,
+    "language": "none (no code in this class)"
+  },
+  "conventions": {
+    "notes": "Mentor's text, lightly cleaned (spelling); meaning and order unchanged. The course plan table (pages 5-18) is reproduced class by class.",
+    "extra": "Added explanation, NOT in the notes. Always shown with the Extra label.",
+    "diagrams": "Graph positions are traced from the drawings. Blast times are computed by the app and match the notes exactly (tested)."
+  },
+  "datasets": {
+    "syllabus": {
+      "modules": [
+        {
+          "name": "Intro to Algorithms, TC and SC",
+          "page": 5,
+          "classes": [
+            {
+              "name": "Intro to Optimisations",
+              "page": 5,
+              "subtopics": [
+                "Whats Data Structures and Algorithms",
+                "Factors Count Optimisation"
+              ]
+            },
+            {
+              "name": "Intro to Algorithms [Master Class]",
+              "page": 5,
+              "subtopics": [
+                "Dijkstra's Algo : If Time Permits",
+                "Overview of Content + Expectation Setting on Course"
+              ]
+            },
+            {
+              "name": "TC and SC Complexity 1 [Master Class]",
+              "page": 5,
+              "subtopics": [
+                "Why execution time is bad factor to compare 2 algorithms",
+                "Basic Maths",
+                "How to calculate iterations a. Linear loops b. Nested loops"
+              ]
+            },
+            {
+              "name": "TC and SC Complexity 2 [Master Class]",
+              "page": 5,
+              "subtopics": [
+                "Issues with comparing with iterations",
+                "Introduction to BigO",
+                "What Why How about BigO",
+                "Issues with BigO",
+                "Working of online servers and why TLE comes ?"
+              ]
+            },
+            {
+              "name": "TC and SC Complexity 3 [Master Class]",
+              "page": 5,
+              "subtopics": [
+                "Data type based on constraints",
+                "Space Complexity a. Explain total SC b. Explain about auxiliary space",
+                "Few tricky TC questions a. N/2LogN 1st question in Notes b. N 2nd question in Notes c. N 4th question nested loop one in Notes d. 4^N Q5 in Notes [If time permits]"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Problem Solving Classes & C--> C++ [Need work on this entire part]",
+          "page": 5,
+          "classes": [
+            {
+              "name": "C to CPP 1",
+              "page": 5,
+              "subtopics": [
+                "Variables / Reading Input / Printing Output / in C++",
+                "If Else in C++",
+                "Functions Rules basic in C++",
+                "Explain pair<> also in C++"
+              ]
+            },
+            {
+              "name": "If Else",
+              "page": 6,
+              "subtopics": [
+                "Fizz Buzz",
+                "3 sides of a triangle",
+                "More If/Else based questions",
+                "Simple MCQ's needed in class to guess the output {MUST}",
+                "Show in assignments only implement functions"
+              ]
+            },
+            {
+              "name": "Loop and Maths 1",
+              "page": 6,
+              "subtopics": [
+                "While Loops in C++, MCQ's Must",
+                "Count of Digits of N",
+                "Sum of Digits of N",
+                "Reverse number",
+                "Armstrong number [If time permits]"
+              ]
+            },
+            {
+              "name": "Loop and Maths 2",
+              "page": 6,
+              "subtopics": [
+                "For Loops in C++, MCQ's Must",
+                "Pow(a,n)",
+                "Factorial of a number",
+                "Trailing Zeros"
+              ]
+            },
+            {
+              "name": "Loop and Maths 3",
+              "page": 6,
+              "subtopics": [
+                "Explain GCD Calculate GCD",
+                "Explain LCM Calculate LCM",
+                "More maths coding questions"
+              ]
+            },
+            {
+              "name": "C to CPP 2",
+              "page": 6,
+              "subtopics": [
+                "1D Arrays and Passing to functions in C++ MCQ's Must",
+                "Issues in Arrays",
+                "Vector Intro and inbuilt functions of vector",
+                "Passing vector as parameter",
+                "Take vector inc all val by 1 and return it"
+              ]
+            },
+            {
+              "name": "Arrays 1",
+              "page": 6,
+              "subtopics": [
+                "Max / Min",
+                "Freq of K in arr[]",
+                "Check if the array is Strictly Increasing"
+              ]
+            },
+            {
+              "name": "Arrays 2",
+              "page": 7,
+              "subtopics": [
+                "Rotate one",
+                "Reverse Entire array",
+                "Reverse Part of array"
+              ]
+            },
+            {
+              "name": "Arrays 3",
+              "page": 7,
+              "subtopics": [
+                "Rotate arr[] by k times and optimisation",
+                "Explain pass by value and pass by reference clearly"
+              ]
+            },
+            {
+              "name": "Arrays 4",
+              "page": 7,
+              "subtopics": [
+                "Return all elements which have at least 1 element greater than itself O(N^2) and O(N) approach",
+                "Return count of unique elements Teach optimisation with sorting",
+                "Sorting Libraries in both array and vector introduce here"
+              ]
+            },
+            {
+              "name": "Arrays 5",
+              "page": 7,
+              "subtopics": [
+                "Count pairs with sum = k",
+                "Count Triplets i<j<k && ar[i] < arr[j] < arr[k]"
+              ]
+            },
+            {
+              "name": "2D Mat 1",
+              "page": 7,
+              "subtopics": [
+                "2D Mat and passing to functions in C++",
+                "Vector<Vector> in C++ Intro, functions, passing to function as parameter",
+                "Printing 2D mat row by row",
+                "Print col sum"
+              ]
+            },
+            {
+              "name": "2D Mat 2",
+              "page": 7,
+              "subtopics": [
+                "Transpose in Rectangular Matrix",
+                "Transpose in square Matrix",
+                "Rotate 90 degrees in square matrix"
+              ]
+            },
+            {
+              "name": "2D Mat : 3",
+              "page": 8,
+              "subtopics": [
+                "Boundary printing",
+                "Spiral Printing in Square",
+                "Spiral Printing in Rectangle [If time permits]"
+              ]
+            },
+            {
+              "name": "2D Mat : 4",
+              "page": 8,
+              "subtopics": [
+                "Identity Matrix",
+                "Matrix multiplication"
+              ]
+            },
+            {
+              "name": "Strings",
+              "page": 8,
+              "subtopics": [
+                "Strings in C++ and its functions",
+                "Concatenation of strings and their diff in TC",
+                "Count of vowels and consonants",
+                "Length of longest word input string"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Array Optimization Techniques",
+          "page": 8,
+          "classes": [
+            {
+              "name": "CarryForward 1",
+              "page": 8,
+              "subtopics": [
+                "Leaders in Array",
+                "Ag Pairs"
+              ]
+            },
+            {
+              "name": "CarryForward 2",
+              "page": 8,
+              "subtopics": [
+                "GFG Triplets",
+                "Equilibrium Index",
+                "Special Index [If time permits teach here]"
+              ]
+            },
+            {
+              "name": "Precomputation : Pf Sums 1",
+              "page": 8,
+              "subtopics": [
+                "Range Sum Queries"
+              ]
+            },
+            {
+              "name": "Precomputation : Pf Sums 2",
+              "page": 8,
+              "subtopics": [
+                "Count of even numbers in the given range",
+                "Few More questions on Prefix Sum"
+              ]
+            },
+            {
+              "name": "Subarrays 1 : Intro & Contribution Technique",
+              "page": 8,
+              "subtopics": [
+                "Subarray Intro",
+                "Printing all subarrays",
+                "Return sum of all subarray sums"
+              ]
+            },
+            {
+              "name": "Subarrays 2 : Sliding Window",
+              "page": 9,
+              "subtopics": [
+                "Max subarray sum of len = k",
+                "Min swaps to bring <= K elements together [If time permits]"
+              ]
+            },
+            {
+              "name": "Subarrays 3 : Kadane's Algorithm",
+              "page": 9,
+              "subtopics": [
+                "Max subarray sum",
+                "Need 1 more question here"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Bit Manipulations",
+          "page": 9,
+          "classes": [
+            {
+              "name": "Bit Manipulations 1 [Master Class]",
+              "page": 9,
+              "subtopics": [
+                "Number System Basics",
+                "Binary to Decimal and viceversa",
+                "Adding 2 binary numbers",
+                "MSB bit how -ve numbers are stored",
+                "Data type ranges",
+                "What happens when we multiply 2 numbers"
+              ]
+            },
+            {
+              "name": "Bit Manipulations 2 [Master Class]",
+              "page": 9,
+              "subtopics": [
+                "Bit wise operators",
+                "Unique element 1",
+                "Left shift and Right shift operators",
+                "Properties of Bit Wise operators",
+                "Check Bit",
+                "Set Bit"
+              ]
+            },
+            {
+              "name": "Bit Manipulations 3 [Master Class]",
+              "page": 9,
+              "subtopics": [
+                "Count set bits All 3 approaches",
+                "Set x and yth bit",
+                "Set x continuous set bits and y unset bits",
+                "Unset ith bit"
+              ]
+            },
+            {
+              "name": "Bit Manipulations 4 [Master Class]",
+              "page": 10,
+              "subtopics": [
+                "Unique element 1 Approach1 : Xor of all elements Approach2 : Count set bits at each bit and find unique element",
+                "Unique element 2 : Every elements repeats thrice except 1 find the unique element",
+                "Unique element 3 : Every element repeats twice, except 2 find the 2 unique elements"
+              ]
+            },
+            {
+              "name": "Bit Manipulation 5 [Master Class]",
+              "page": 10,
+              "subtopics": [
+                "Missing and repeating elements",
+                "Check if there exists a subsequence with sum = 0 a. Using bit manipulations"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Maths",
+          "page": 10,
+          "classes": [
+            {
+              "name": "Maths 1 : % Modular Arithmetic 1 [Master Class]",
+              "page": 10,
+              "subtopics": [
+                "% Basics",
+                "Modular Arithmetic",
+                "Given ar[N], consider it as number and take % P"
+              ]
+            },
+            {
+              "name": "Maths 2 : % Modular Arithmetic 2 [Master Class]",
+              "page": 10,
+              "subtopics": [
+                "Re-arrange array such that ar[i] = ar[ar[i]]",
+                "Print frequency of each element from 0 to N-1"
+              ]
+            },
+            {
+              "name": "Maths 3 : Primes",
+              "page": 10,
+              "subtopics": [
+                "Given N check if a number is prime or not ?",
+                "Given N. Print all the primes from 1 to N",
+                "Given N. Print factors for all numbers from 1 to N"
+              ]
+            },
+            {
+              "name": "Maths 4 : Permutations",
+              "page": 10,
+              "subtopics": [
+                "And Or Principles",
+                "Permutation basics and NpR formula",
+                "Combination basics NcR Formula",
+                "Pascal Triangles"
+              ]
+            },
+            {
+              "name": "Maths 5 : GCD",
+              "page": 10,
+              "subtopics": [
+                "GCD Intro",
+                "GCD calculation with iterative code",
+                "GCD calculation using recursive code",
+                "Check if there exists a subsequence with GCD 1",
+                "Remove an elements so that we get max GCD"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HashMaps/HashSets",
+          "page": 11,
+          "classes": [
+            {
+              "name": "Hashing 1 [Master Class]",
+              "page": 11,
+              "subtopics": [
+                "Given N students ids and marks, and q queries perform the actions",
+                "Intro to HashMap",
+                "Create / Insert / Update / Access / Search / Remove / Size",
+                "Iterate on Hashmap a. Using pointer logic : for(auto it = um.begin()..) 2. Using variable : for(auto it : um)",
+                "Print frequency of each query in the array"
+              ]
+            },
+            {
+              "name": "Hashing 2 [Master Class]",
+              "page": 11,
+              "subtopics": [
+                "HashSet Intro / Insert / Search / Remove /",
+                "Check if all the elements are distinct in the array or not",
+                "Check if there exists a subarray with sum = 0"
+              ]
+            },
+            {
+              "name": "Hashing 3 [Master Class]",
+              "page": 11,
+              "subtopics": [
+                "Length of longest subarray with sum = 0",
+                "Length of longest subarray with equal 1's and 0's",
+                "Given ar[N] k calculate no of pairs (i,j) ar[i] + ar[j] = k"
+              ]
+            },
+            {
+              "name": "Hashing 4 [Master Class]",
+              "page": 11,
+              "subtopics": [
+                "Count of subarrays with sum = k",
+                "Distinct elements in every window in size k"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Recursion",
+          "page": 11,
+          "classes": [
+            {
+              "name": "Recursion 1 : Intro and Basic Problems [Master Class]",
+              "page": 11,
+              "subtopics": [
+                "Recursion Intro",
+                "3 Steps for recursion",
+                "Sum() / Fact()",
+                "Print 1 to N",
+                "Print N to 1",
+                "Print N to 1 1 to N"
+              ]
+            },
+            {
+              "name": "Recursion 2 : More Problems [Master Class]",
+              "page": 12,
+              "subtopics": [
+                "Sum of digits of N",
+                "Print 1 2 2 3 3 3 4 4 4 4 ..",
+                "Fibonacci Series",
+                "Pow(a,n) : All 3 approaches",
+                "Pow(a,n,m) : Direct logN approach"
+              ]
+            },
+            {
+              "name": "Recursion 3 : TC and SC [Master Class]",
+              "page": 12,
+              "subtopics": [
+                "Basic functions and recursive functions",
+                "TC for recursion using recursive relations",
+                "Recursive Relations Sum(N) Fact(N) Pow(N) all 3 functions",
+                "2nd Method to calculate TC for Recursive codes Fib()",
+                "More about recursive relations",
+                "Space complexity in recursion"
+              ]
+            },
+            {
+              "name": "Recursion 4 : Array Based [Master Class]",
+              "page": 12,
+              "subtopics": [
+                "Print arr[] using recursion",
+                "Arr[] based recursion problems",
+                "Simplified Masters Theorem"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sorting",
+          "page": 12,
+          "classes": [
+            {
+              "name": "Sorting 1",
+              "page": 12,
+              "subtopics": [
+                "Sorting Intro",
+                "Stable sorting and inplace sorting",
+                "Selection sort a. Idea b.Code c. Stability",
+                "Bubble Sort a. Idea b. Code c. Stability"
+              ]
+            },
+            {
+              "name": "Sorting 2",
+              "page": 12,
+              "subtopics": [
+                "Insertion sort a. Idea b. Code",
+                "Merge 2 sorted arrays a. BruteForce b. Optimisation linear",
+                "Merge 2 consecutive sorted subarrays"
+              ]
+            },
+            {
+              "name": "Sorting 3",
+              "page": 13,
+              "subtopics": [
+                "Merge sort a. Idea b. Code c. TC",
+                "Inversion count a. Brute Force : O(N^2) b. Using merge sort : O(NlogN)"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Searching & 2 Pointers",
+          "page": 13,
+          "classes": [
+            {
+              "name": "Searching 1 : In sorted arr[]",
+              "page": 13,
+              "subtopics": [
+                "Searching Intro a. Why land at mid b. When to apply Binary Search",
+                "Search in a sorted binary search",
+                "Return floor of K in sorted array",
+                "Search 1st occurence index of k"
+              ]
+            },
+            {
+              "name": "Searching 2 : In arr[]",
+              "page": 13,
+              "subtopics": [
+                "Search Peak Element.",
+                "Single Element in a arr[] where every elements repeats twice except 1"
+              ]
+            },
+            {
+              "name": "Searching 3 : In Imaginary Search Space [Master Class]",
+              "page": 13,
+              "subtopics": [
+                "Square root",
+                "Painter's Partition Problem"
+              ]
+            },
+            {
+              "name": "Searching 4 : In Imaginary Search Space [Master Class]",
+              "page": 13,
+              "subtopics": [
+                "Aggressive Cows",
+                "When to apply Binary Search"
+              ]
+            },
+            {
+              "name": "2 Pointers 1",
+              "page": 13,
+              "subtopics": [
+                "2 Pointers Intro",
+                "Pair sum = k",
+                "Pair diff = k",
+                "Steps in 2 Pointers a. Initialization b. Discard an pointer"
+              ]
+            },
+            {
+              "name": "2 Pointers 2",
+              "page": 14,
+              "subtopics": [
+                "Given 2 sorted arrays A[] and B[] closest pair sum to k",
+                "Given 3 sorted arrays A[], B[], C[] Min expression {max(A[i], B[j], C[k]) - min(A[i], B[j], C[k])}"
+              ]
+            },
+            {
+              "name": "2 Pointers 3",
+              "page": 14,
+              "subtopics": [
+                "Given sorted matrix, row wise and column wise, search k",
+                "Given sorted binary matrix row wise, find min col with at least a single 1",
+                "Given ar[N] each cell representing walls, find max water accumulated between 2 walls"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Strings",
+          "page": 14,
+          "classes": [
+            {
+              "name": "Basic Strings [Master Class]",
+              "page": 14,
+              "subtopics": [
+                "Basic Strings a. Inbuilt String b. String Comparison c. String concatenation d. String pass by value and reference",
+                "Check if string is palindrome or not",
+                "Length of longest palindromic substring"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Pattern Matching",
+          "page": 14,
+          "classes": [
+            {
+              "name": "String Pattern Matching 1 [Master Class]",
+              "page": 14,
+              "subtopics": [
+                "Rabin Karp Intro"
+              ]
+            },
+            {
+              "name": "String Pattern Matching 2 [Master Class]",
+              "page": 14,
+              "subtopics": [
+                "Pattern Matching with Rolling Hash"
+              ]
+            },
+            {
+              "name": "String Pattern Matching 3 [Master Class]",
+              "page": 14,
+              "subtopics": [
+                "Interview questions with Rolling Hash 1"
+              ]
+            },
+            {
+              "name": "String Pattern Matching 4 [Master Class]",
+              "page": 14,
+              "subtopics": [
+                "Interview questions with Rolling Hash 2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "TreeMap",
+          "page": 14,
+          "classes": [
+            {
+              "name": "Tree Map 1 [Master Class]",
+              "page": 14,
+              "subtopics": [
+                "TreeMap Introduction",
+                "For every query get the nearest 1"
+              ]
+            },
+            {
+              "name": "Tree Map 2 [Master Class]",
+              "page": 14,
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "name": "Linked List",
+          "page": 14,
+          "classes": [
+            {
+              "name": "Linked List 1",
+              "page": 14,
+              "subtopics": [
+                "Class and Object Basics",
+                "Create/ Search",
+                "Insert if time permits"
+              ]
+            },
+            {
+              "name": "Linked List 2",
+              "page": 14,
+              "subtopics": [
+                "Insert x at position p",
+                "Delete x in linked list",
+                "Delete all occurrences of x [If time permits]"
+              ]
+            },
+            {
+              "name": "Linked List 3",
+              "page": 15,
+              "subtopics": [
+                "Reverse Linked List",
+                "Middle of a linked list",
+                "Check if given linked list is palindrome or not"
+              ]
+            },
+            {
+              "name": "Linked List 4",
+              "page": 15,
+              "subtopics": [
+                "Check if given linked list has cycle.",
+                "Find Intersection of 2 Linked Lists"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Advance Topics [Master Classes]",
+          "page": 15,
+          "classes": [
+            {
+              "name": "Adv Arrays 1",
+              "page": 15,
+              "subtopics": [
+                "Continuous Sum Query",
+                "Product array puzzle"
+              ]
+            },
+            {
+              "name": "Adv Arrays 2",
+              "page": 15,
+              "subtopics": [
+                "Rain water trapped a. Using prefix and suffix b. O(1) extra space [If time permits]"
+              ]
+            },
+            {
+              "name": "Adv Arrays 3",
+              "page": 15,
+              "subtopics": [
+                "First missing +ve Integer"
+              ]
+            },
+            {
+              "name": "Adv Arrays 4",
+              "page": 15,
+              "subtopics": [
+                "Majority Elements"
+              ]
+            },
+            {
+              "name": "Adv Arrays 5",
+              "page": 15,
+              "subtopics": [
+                "Overlapping Intervals",
+                "Insert in overlapping Intervals"
+              ]
+            },
+            {
+              "name": "Adv Arrays 6",
+              "page": 15,
+              "subtopics": [
+                "Next permutation for a given ar[] distinct elements",
+                "Wave Array a. Using sorting b. Linear Approach"
+              ]
+            },
+            {
+              "name": "Adv Arrays 7",
+              "page": 15,
+              "subtopics": [
+                "Intro to Submatrix",
+                "Submatrix sum intro",
+                "Creating Pfmat[] a. Relating it to pf[]",
+                "Ans Submatrix queries using Pfmat[] a. Relating to pf[]",
+                "Given a mat[][] rowwise and column wise sorted matrix. Return max submatrix sum. a. Brute Force approach O(N*N*M*M) b. Optimised with pf[][] O(N*M)"
+              ]
+            },
+            {
+              "name": "Adv Arrays 8",
+              "page": 16,
+              "subtopics": [
+                "Max Submatrix sum a. TC : O(N^3 * M^3) b. TC : O(N^2 * M^2) c. TC : O(N^2 * M) or O(N*M^2) : Using 2D Kadane's.",
+                "Max value of expression |ar[i] - ar[j]| + |i-j| Good intuition use this for the future classes as well"
+              ]
+            },
+            {
+              "name": "Adv Arrays 9",
+              "page": 16,
+              "subtopics": [
+                "Make zero mat[][] no extra space"
+              ]
+            },
+            {
+              "name": "Adv Bits 1",
+              "page": 16,
+              "subtopics": [
+                "Sum of xor of all pairs",
+                "Min xor pair"
+              ]
+            },
+            {
+              "name": "Adv Bits 2",
+              "page": 16,
+              "subtopics": [
+                "Max AND Pair",
+                "1 More Bits Question Here"
+              ]
+            },
+            {
+              "name": "Adv Bits 3",
+              "page": 16,
+              "subtopics": [
+                "Number of bits from 1 to N",
+                "Sum of all subarray OR"
+              ]
+            },
+            {
+              "name": "Adv Recursion",
+              "page": 16,
+              "subtopics": [
+                "Towers of Hanoi"
+              ]
+            },
+            {
+              "name": "Adv Sorting 1",
+              "page": 16,
+              "subtopics": [
+                "Count sort",
+                "Count sort vs Merge sort",
+                "Radix Sort [If time permits]"
+              ]
+            },
+            {
+              "name": "Adv Sorting 2",
+              "page": 16,
+              "subtopics": [
+                "Re-arrange the array",
+                "Quick Sort"
+              ]
+            },
+            {
+              "name": "Adv Sorting 3",
+              "page": 16,
+              "subtopics": [
+                "Overriding Comparator and its problem",
+                "Largest Element",
+                "Sorting elements based on factors"
+              ]
+            },
+            {
+              "name": "Adv Sorting 4",
+              "page": 17,
+              "subtopics": [
+                "Smallest subarray when sorted will sort entire array",
+                "Min operations to make all elements equal"
+              ]
+            },
+            {
+              "name": "Adv Hashing 1",
+              "page": 17,
+              "subtopics": [
+                "Length of longest subset which can be re-arranged by 1"
+              ]
+            },
+            {
+              "name": "Adv Hashing 2",
+              "page": 17,
+              "subtopics": [
+                "Given N points calculate no of distinct points [Teach it above if time permits]",
+                "Given N points no of triangles are possible",
+                "Given N points no of rectangles"
+              ]
+            },
+            {
+              "name": "Adv Searching 1",
+              "page": 17,
+              "subtopics": [
+                "Search in rotated sorted arr[]",
+                "Get 1st missing +ve integer"
+              ]
+            },
+            {
+              "name": "Adv Searching 2",
+              "page": 17,
+              "subtopics": [
+                "Kth index element in arr[]"
+              ]
+            },
+            {
+              "name": "Adv Searching 3",
+              "page": 17,
+              "subtopics": [
+                "Median of 2 sorted arr[]",
+                "Median of N sorted arr[]"
+              ]
+            },
+            {
+              "name": "Adv Searching 4",
+              "page": 17,
+              "subtopics": [
+                "Median of 2 sorted array in log(N+M) approach"
+              ]
+            },
+            {
+              "name": "Adv 2 Pointer 1",
+              "page": 17,
+              "subtopics": [
+                "Increasing window 2 Pointer Intro"
+              ]
+            },
+            {
+              "name": "Adv 2 Pointer 2",
+              "page": 17,
+              "subtopics": [
+                "Length of longest substring with all distinct char"
+              ]
+            },
+            {
+              "name": "Adv 2 Pointer 3",
+              "page": 17,
+              "subtopics": [
+                "Decreasing window 2 Pointer Intro"
+              ]
+            },
+            {
+              "name": "Adv 2 Pointer 4",
+              "page": 17,
+              "subtopics": [
+                "Length of smallest substring of B which contain all characters of A"
+              ]
+            },
+            {
+              "name": "Adv Meet in the Middle",
+              "page": 17,
+              "subtopics": [
+                "Count of subsets with sum = k N = 40",
+                "When to apply Meet in the Middle",
+                "Given 4 sorted arrays count no of quadruplets with sum = k",
+                "Given ar[N] count no of quadruplets with sum = k [If time permits]"
+              ]
+            },
+            {
+              "name": "Adv Linked List 1",
+              "page": 17,
+              "subtopics": [
+                "Merge Two Sorted List.",
+                "Merge Sort LinkedList"
+              ]
+            },
+            {
+              "name": "Adv Linked List 2",
+              "page": 18,
+              "subtopics": [
+                "Merge N Sorted Linked Lists",
+                "Reverse LinkedList in groups of size k"
+              ]
+            },
+            {
+              "name": "Adv LinkedList 3",
+              "page": 18,
+              "subtopics": [
+                "Find the repeating Number [s vs f pointer]",
+                "Add 2 Linked Lists"
+              ]
+            },
+            {
+              "name": "Adv LinkedList 4",
+              "page": 18,
+              "subtopics": [
+                "Doubly Linked List Introduction",
+                "Insert a Node in DLL",
+                "LRU Cache"
+              ]
+            },
+            {
+              "name": "Adv LinkedList 5",
+              "page": 18,
+              "subtopics": [
+                "Flatten Linked List",
+                "Clone Linked List"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "sections": [
+    {
+      "id": "agenda",
+      "title": "Today's Content",
+      "steps": [
+        {
+          "id": "agenda-1",
+          "title": "Today's content",
+          "tag": "INTRO",
+          "source": {
+            "page": 1
+          },
+          "reviewFlag": "Item 3, Assignment {Online Editor}, has no pages in the notes, so the app has no step for it.",
+          "notes": [
+            "1. Fire Petrol Bunk",
+            "2. Detailed Content Overview",
+            "3. Assignment {Online Editor}"
+          ],
+          "diagram": {
+            "type": "agenda",
+            "items": [
+              "Fire Petrol Bunk",
+              "Detailed Content Overview",
+              "Assignment {Online Editor}"
+            ],
+            "active": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "fire",
+      "title": "Fire at Petrol Bunk",
+      "steps": [
+        {
+          "id": "fire-1",
+          "title": "Fire at the petrol bunks",
+          "tag": "PROBLEM",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "Q: Fire at Petrol Bunk",
+            "● Representing petrol pump",
+            "═══ line indicates petrol pipe between 2 bunks, filled with petrol",
+            "Petrol burns at 1 km/min.",
+            "Say bunk 1 is blasted, calculate time at which each bunk is blasted.",
+            "# Note: Bunk 1 blasted at t = 0"
+          ],
+          "extra": [
+            "The number on a pipe is its length: \"5k\" means 5 km. Fire moves at 1 km per minute, so a 5 km pipe takes 5 minutes to burn through.",
+            "When the fire reaches a bunk, that bunk blasts, and fire starts running into every pipe connected to it."
+          ],
+          "diagram": {
+            "type": "graph-fire",
+            "nodes": [
+              {
+                "id": "b1",
+                "x": 8,
+                "y": 55
+              },
+              {
+                "id": "b2",
+                "x": 38,
+                "y": 55
+              },
+              {
+                "id": "b3",
+                "x": 70,
+                "y": 12
+              },
+              {
+                "id": "b4",
+                "x": 70,
+                "y": 92
+              }
+            ],
+            "edges": [
+              {
+                "from": "b1",
+                "to": "b2",
+                "w": 5
+              },
+              {
+                "from": "b2",
+                "to": "b3",
+                "w": 10
+              },
+              {
+                "from": "b2",
+                "to": "b4",
+                "w": 20
+              }
+            ],
+            "source": "b1",
+            "edgeLabelSuffix": "k",
+            "mode": "fire",
+            "showLegend": true,
+            "showTable": false,
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1200
+            }
+          }
+        },
+        {
+          "id": "fire-2",
+          "title": "Example 1",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "# Ex1",
+            "b1: t=0, b2: t=5, b3: t=15, b4: t=25",
+            "# bunks : b1  b2  b3  b4",
+            "Time : 0  5  15  25"
+          ],
+          "extra": [
+            "Watch the fire run through the pipes. b2 blasts at t = 5 (5 km from b1). From b2, the fire needs 10 more minutes to reach b3 (t = 15) and 20 more to reach b4 (t = 25)."
+          ],
+          "diagram": {
+            "type": "graph-fire",
+            "nodes": [
+              {
+                "id": "b1",
+                "x": 8,
+                "y": 55
+              },
+              {
+                "id": "b2",
+                "x": 38,
+                "y": 55
+              },
+              {
+                "id": "b3",
+                "x": 70,
+                "y": 12
+              },
+              {
+                "id": "b4",
+                "x": 70,
+                "y": 92
+              }
+            ],
+            "edges": [
+              {
+                "from": "b1",
+                "to": "b2",
+                "w": 5
+              },
+              {
+                "from": "b2",
+                "to": "b3",
+                "w": 10
+              },
+              {
+                "from": "b2",
+                "to": "b4",
+                "w": 20
+              }
+            ],
+            "source": "b1",
+            "edgeLabelSuffix": "k",
+            "mode": "fire",
+            "showTable": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1200
+            }
+          }
+        },
+        {
+          "id": "fire-3",
+          "title": "Example 2: two fires reach b3",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "# Ex2: b1 is getting blasted at 0th time",
+            "{t = 40 → 35} # updating",
+            "# bunks : b1  b2  b3  b4",
+            "Time : 0  10  35  30"
+          ],
+          "extra": [
+            "When b2 blasts (t = 10), fire heads to b3 through the 30 km pipe: it would arrive at t = 40. So b3 is first marked t = 40.",
+            "But b4 blasts at t = 30, and its fire reaches b3 through the 5 km pipe at t = 35, earlier. So b3 is updated to t = 35."
+          ],
+          "diagram": {
+            "type": "graph-fire",
+            "nodes": [
+              {
+                "id": "b1",
+                "x": 8,
+                "y": 50
+              },
+              {
+                "id": "b2",
+                "x": 38,
+                "y": 50
+              },
+              {
+                "id": "b3",
+                "x": 70,
+                "y": 10
+              },
+              {
+                "id": "b4",
+                "x": 70,
+                "y": 90
+              }
+            ],
+            "edges": [
+              {
+                "from": "b1",
+                "to": "b2",
+                "w": 10
+              },
+              {
+                "from": "b2",
+                "to": "b3",
+                "w": 30
+              },
+              {
+                "from": "b2",
+                "to": "b4",
+                "w": 20
+              },
+              {
+                "from": "b4",
+                "to": "b3",
+                "w": 5
+              }
+            ],
+            "source": "b1",
+            "edgeLabelSuffix": "k",
+            "mode": "fire",
+            "showTable": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1200
+            }
+          }
+        },
+        {
+          "id": "fire-4",
+          "title": "Two observations",
+          "tag": "OBSERVATION",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "# obs1: When multiple fires are reaching same bunk, we will consider fire which takes least time.",
+            "# obs2: Every step: We blast bunk with least time."
+          ],
+          "extra": [
+            "In the diagram, both fires race to b3. Only the first to arrive matters: the bunk is already gone when the second one gets there."
+          ],
+          "diagram": {
+            "type": "graph-fire",
+            "nodes": [
+              {
+                "id": "b1",
+                "x": 8,
+                "y": 50
+              },
+              {
+                "id": "b2",
+                "x": 38,
+                "y": 50
+              },
+              {
+                "id": "b3",
+                "x": 70,
+                "y": 10
+              },
+              {
+                "id": "b4",
+                "x": 70,
+                "y": 90
+              }
+            ],
+            "edges": [
+              {
+                "from": "b1",
+                "to": "b2",
+                "w": 10
+              },
+              {
+                "from": "b2",
+                "to": "b3",
+                "w": 30
+              },
+              {
+                "from": "b2",
+                "to": "b4",
+                "w": 20
+              },
+              {
+                "from": "b4",
+                "to": "b3",
+                "w": 5
+              }
+            ],
+            "source": "b1",
+            "edgeLabelSuffix": "k",
+            "mode": "fire",
+            "focusNode": "b3",
+            "showTable": false,
+            "filledByExtra": false,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1200
+            }
+          }
+        },
+        {
+          "id": "fire-5",
+          "title": "Example 3",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "# Ex3: b1 is getting blasted at 0th time",
+            "b1: t=0, b4: t=5, b2: t=10, 7, b3: t=15, b6: t=27, 25, b5: t=45, 37, 30",
+            "# bunks : b1  b2  b3  b4  b5  b6",
+            "Time : 0  7  15  5  30  25"
+          ],
+          "extra": [
+            "The crossed-out times in the notes are the updates: a faster fire arrived and replaced the earlier guess. b5 is updated twice: 45 (from b4), then 37 (from b2), then 30 (from b6)."
+          ],
+          "diagram": {
+            "type": "graph-fire",
+            "nodes": [
+              {
+                "id": "b1",
+                "x": 6,
+                "y": 50
+              },
+              {
+                "id": "b2",
+                "x": 40,
+                "y": 50
+              },
+              {
+                "id": "b3",
+                "x": 22,
+                "y": 8
+              },
+              {
+                "id": "b4",
+                "x": 26,
+                "y": 92
+              },
+              {
+                "id": "b5",
+                "x": 70,
+                "y": 50
+              },
+              {
+                "id": "b6",
+                "x": 82,
+                "y": 8
+              }
+            ],
+            "edges": [
+              {
+                "from": "b1",
+                "to": "b3",
+                "w": 15
+              },
+              {
+                "from": "b1",
+                "to": "b2",
+                "w": 10
+              },
+              {
+                "from": "b1",
+                "to": "b4",
+                "w": 5
+              },
+              {
+                "from": "b3",
+                "to": "b6",
+                "w": 10
+              },
+              {
+                "from": "b2",
+                "to": "b6",
+                "w": 20
+              },
+              {
+                "from": "b2",
+                "to": "b5",
+                "w": 30
+              },
+              {
+                "from": "b2",
+                "to": "b4",
+                "w": 2
+              },
+              {
+                "from": "b4",
+                "to": "b5",
+                "w": 40
+              },
+              {
+                "from": "b5",
+                "to": "b6",
+                "w": 5
+              }
+            ],
+            "source": "b1",
+            "edgeLabelSuffix": "k",
+            "mode": "fire",
+            "showTable": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1200
+            }
+          }
+        },
+        {
+          "id": "fire-6",
+          "title": "The steps",
+          "tag": "ALGORITHM",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "# Steps:",
+            "Till all bunks are blasted:",
+            "1. We blast bunk with min time",
+            "2. From blasted bunk: Fire goes to its adjacent bunks & we update their blast time.",
+            "Note: We blast source first"
+          ],
+          "extra": [
+            "Each frame is one round of the two steps. Grey bunks are waiting, orange times are guesses that can still go down, and a bunk turns red once it is blasted: its time is final."
+          ],
+          "diagram": {
+            "type": "graph-fire",
+            "nodes": [
+              {
+                "id": "b1",
+                "x": 6,
+                "y": 50
+              },
+              {
+                "id": "b2",
+                "x": 40,
+                "y": 50
+              },
+              {
+                "id": "b3",
+                "x": 22,
+                "y": 8
+              },
+              {
+                "id": "b4",
+                "x": 26,
+                "y": 92
+              },
+              {
+                "id": "b5",
+                "x": 70,
+                "y": 50
+              },
+              {
+                "id": "b6",
+                "x": 82,
+                "y": 8
+              }
+            ],
+            "edges": [
+              {
+                "from": "b1",
+                "to": "b3",
+                "w": 15
+              },
+              {
+                "from": "b1",
+                "to": "b2",
+                "w": 10
+              },
+              {
+                "from": "b1",
+                "to": "b4",
+                "w": 5
+              },
+              {
+                "from": "b3",
+                "to": "b6",
+                "w": 10
+              },
+              {
+                "from": "b2",
+                "to": "b6",
+                "w": 20
+              },
+              {
+                "from": "b2",
+                "to": "b5",
+                "w": 30
+              },
+              {
+                "from": "b2",
+                "to": "b4",
+                "w": 2
+              },
+              {
+                "from": "b4",
+                "to": "b5",
+                "w": 40
+              },
+              {
+                "from": "b5",
+                "to": "b6",
+                "w": 5
+              }
+            ],
+            "source": "b1",
+            "edgeLabelSuffix": "k",
+            "mode": "steps",
+            "showTable": true,
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1500
+            }
+          }
+        },
+        {
+          "id": "fire-7",
+          "title": "This is Dijkstra's Algorithm",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "S: P1 (source)",
+            "d: P1 = 0, P3 = 7, P2 = 15, P4 = 5, P5 = 30, P6 = 25",
+            "# Above algorithm: Dijkstra's Algo",
+            "It is used to get shortest distance from source to dest."
+          ],
+          "extra": [
+            "Same map, new words: bunks are places (P1…P6), pipe lengths are distances, and the blast time of a bunk is its shortest distance d from the source S.",
+            "The thick lines show the route that gives each shortest distance. Dijkstra's algorithm comes back in detail in the Graphs module (DSA 2)."
+          ],
+          "diagram": {
+            "type": "graph-fire",
+            "nodes": [
+              {
+                "id": "b1",
+                "x": 6,
+                "y": 50
+              },
+              {
+                "id": "b2",
+                "x": 40,
+                "y": 50
+              },
+              {
+                "id": "b3",
+                "x": 22,
+                "y": 8
+              },
+              {
+                "id": "b4",
+                "x": 26,
+                "y": 92
+              },
+              {
+                "id": "b5",
+                "x": 70,
+                "y": 50
+              },
+              {
+                "id": "b6",
+                "x": 82,
+                "y": 8
+              }
+            ],
+            "edges": [
+              {
+                "from": "b1",
+                "to": "b3",
+                "w": 15
+              },
+              {
+                "from": "b1",
+                "to": "b2",
+                "w": 10
+              },
+              {
+                "from": "b1",
+                "to": "b4",
+                "w": 5
+              },
+              {
+                "from": "b3",
+                "to": "b6",
+                "w": 10
+              },
+              {
+                "from": "b2",
+                "to": "b6",
+                "w": 20
+              },
+              {
+                "from": "b2",
+                "to": "b5",
+                "w": 30
+              },
+              {
+                "from": "b2",
+                "to": "b4",
+                "w": 2
+              },
+              {
+                "from": "b4",
+                "to": "b5",
+                "w": 40
+              },
+              {
+                "from": "b5",
+                "to": "b6",
+                "w": 5
+              }
+            ],
+            "source": "b1",
+            "edgeLabelSuffix": "k",
+            "mode": "distances",
+            "labels": {
+              "b1": "P1",
+              "b3": "P2",
+              "b2": "P3",
+              "b4": "P4",
+              "b5": "P5",
+              "b6": "P6"
+            },
+            "labelPrefix": "d:",
+            "sourceLabel": "S:",
+            "showTable": false,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 900
+            }
+          }
+        },
+        {
+          "id": "fire-try",
+          "title": "Try it: start the fire anywhere",
+          "tag": "TRY IT",
+          "extraOnly": true,
+          "source": {
+            "page": 3,
+            "note": "Interactive step added for practice; not in the notes."
+          },
+          "notes": [],
+          "extra": [
+            "Tap any bunk to make it the source, then press Play. Before the fire reaches each bunk, try to predict its blast time."
+          ],
+          "diagram": {
+            "type": "graph-fire",
+            "nodes": [
+              {
+                "id": "b1",
+                "x": 6,
+                "y": 50
+              },
+              {
+                "id": "b2",
+                "x": 40,
+                "y": 50
+              },
+              {
+                "id": "b3",
+                "x": 22,
+                "y": 8
+              },
+              {
+                "id": "b4",
+                "x": 26,
+                "y": 92
+              },
+              {
+                "id": "b5",
+                "x": 70,
+                "y": 50
+              },
+              {
+                "id": "b6",
+                "x": 82,
+                "y": 8
+              }
+            ],
+            "edges": [
+              {
+                "from": "b1",
+                "to": "b3",
+                "w": 15
+              },
+              {
+                "from": "b1",
+                "to": "b2",
+                "w": 10
+              },
+              {
+                "from": "b1",
+                "to": "b4",
+                "w": 5
+              },
+              {
+                "from": "b3",
+                "to": "b6",
+                "w": 10
+              },
+              {
+                "from": "b2",
+                "to": "b6",
+                "w": 20
+              },
+              {
+                "from": "b2",
+                "to": "b5",
+                "w": 30
+              },
+              {
+                "from": "b2",
+                "to": "b4",
+                "w": 2
+              },
+              {
+                "from": "b4",
+                "to": "b5",
+                "w": 40
+              },
+              {
+                "from": "b5",
+                "to": "b6",
+                "w": 5
+              }
+            ],
+            "source": "b1",
+            "edgeLabelSuffix": "k",
+            "mode": "fire",
+            "interactiveSource": true,
+            "showTable": true,
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1200
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "overview",
+      "title": "Detailed Content Overview",
+      "steps": [
+        {
+          "id": "overview-1",
+          "title": "Detailed content overview",
+          "tag": "OVERVIEW",
+          "source": {
+            "page": 4
+          },
+          "reviewFlag": "Pages 5-18 are the course plan table. It includes teacher-facing remarks such as '[Need work on this entire part]', '[If time permits]', \"MCQ's Must\" and 'Show in assignments only implement functions'. Mentor to confirm students may see them. Spelling was lightly corrected (e.g. Dijktras → Dijkstra's).",
+          "notes": [
+            "# Detailed content overview:",
+            "1. # Explain in laptop.",
+            "2. # Draw dependency on topics & keep it in notes."
+          ],
+          "extra": [
+            "The full course plan from the next 14 pages: every module, every class, every subtopic. Tap a module to open it, or search for a topic.",
+            "Classes marked \"In this app\" already have a lesson here.",
+            "Task from the notes: draw how the topics depend on each other (for example, Prefix Sums before Subarrays) and keep it in your notes."
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "search": true,
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-1",
+          "title": "Module 1: Intro to Algorithms, TC and SC",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "Module: Intro to Algorithms, TC and SC",
+            "Intro to Optimisations: Whats Data Structures and Algorithms · Factors Count Optimisation",
+            "Intro to Algorithms [Master Class]: Dijkstra's Algo : If Time Permits · Overview of Content + Expectation Setting on Course",
+            "TC and SC Complexity 1 [Master Class]: Why execution time is bad factor to compare 2 algorithms · Basic Maths · How to calculate iterations a. Linear loops b. Nested loops",
+            "TC and SC Complexity 2 [Master Class]: Issues with comparing with iterations · Introduction to BigO · What Why How about BigO · Issues with BigO · Working of online servers and why TLE comes ?",
+            "TC and SC Complexity 3 [Master Class]: Data type based on constraints · Space Complexity a. Explain total SC b. Explain about auxiliary space · Few tricky TC questions a. N/2LogN 1st question in Notes b. N 2nd question in Notes c. N 4th question nested loop one in Notes d. 4^N Q5 in Notes [If time permits]"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "Intro to Algorithms, TC and SC",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-2",
+          "title": "Module 2: Problem Solving Classes & C--> C++",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "Module: Problem Solving Classes & C--> C++ [Need work on this entire part]",
+            "C to CPP 1: Variables / Reading Input / Printing Output / in C++ · If Else in C++ · Functions Rules basic in C++ · Explain pair<> also in C++",
+            "If Else: Fizz Buzz · 3 sides of a triangle · More If/Else based questions · Simple MCQ's needed in class to guess the output {MUST} · Show in assignments only implement functions",
+            "Loop and Maths 1: While Loops in C++, MCQ's Must · Count of Digits of N · Sum of Digits of N · Reverse number · Armstrong number [If time permits]",
+            "Loop and Maths 2: For Loops in C++, MCQ's Must · Pow(a,n) · Factorial of a number · Trailing Zeros",
+            "Loop and Maths 3: Explain GCD Calculate GCD · Explain LCM Calculate LCM · More maths coding questions",
+            "C to CPP 2: 1D Arrays and Passing to functions in C++ MCQ's Must · Issues in Arrays · Vector Intro and inbuilt functions of vector · Passing vector as parameter · Take vector inc all val by 1 and return it",
+            "Arrays 1: Max / Min · Freq of K in arr[] · Check if the array is Strictly Increasing",
+            "Arrays 2: Rotate one · Reverse Entire array · Reverse Part of array",
+            "Arrays 3: Rotate arr[] by k times and optimisation · Explain pass by value and pass by reference clearly",
+            "Arrays 4: Return all elements which have at least 1 element greater than itself O(N^2) and O(N) approach · Return count of unique elements Teach optimisation with sorting · Sorting Libraries in both array and vector introduce here",
+            "Arrays 5: Count pairs with sum = k · Count Triplets i<j<k && ar[i] < arr[j] < arr[k]",
+            "2D Mat 1: 2D Mat and passing to functions in C++ · Vector<Vector> in C++ Intro, functions, passing to function as parameter · Printing 2D mat row by row · Print col sum",
+            "2D Mat 2: Transpose in Rectangular Matrix · Transpose in square Matrix · Rotate 90 degrees in square matrix",
+            "2D Mat : 3: Boundary printing · Spiral Printing in Square · Spiral Printing in Rectangle [If time permits]",
+            "2D Mat : 4: Identity Matrix · Matrix multiplication",
+            "Strings: Strings in C++ and its functions · Concatenation of strings and their diff in TC · Count of vowels and consonants · Length of longest word input string"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "Problem Solving Classes & C--> C++ [Need work on this entire part]",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-3",
+          "title": "Module 3: Array Optimization Techniques",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 8
+          },
+          "notes": [
+            "Module: Array Optimization Techniques",
+            "CarryForward 1: Leaders in Array · Ag Pairs",
+            "CarryForward 2: GFG Triplets · Equilibrium Index · Special Index [If time permits teach here]",
+            "Precomputation : Pf Sums 1: Range Sum Queries",
+            "Precomputation : Pf Sums 2: Count of even numbers in the given range · Few More questions on Prefix Sum",
+            "Subarrays 1 : Intro & Contribution Technique: Subarray Intro · Printing all subarrays · Return sum of all subarray sums",
+            "Subarrays 2 : Sliding Window: Max subarray sum of len = k · Min swaps to bring <= K elements together [If time permits]",
+            "Subarrays 3 : Kadane's Algorithm: Max subarray sum · Need 1 more question here"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "Array Optimization Techniques",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-4",
+          "title": "Module 4: Bit Manipulations",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 9
+          },
+          "notes": [
+            "Module: Bit Manipulations",
+            "Bit Manipulations 1 [Master Class]: Number System Basics · Binary to Decimal and viceversa · Adding 2 binary numbers · MSB bit how -ve numbers are stored · Data type ranges · What happens when we multiply 2 numbers",
+            "Bit Manipulations 2 [Master Class]: Bit wise operators · Unique element 1 · Left shift and Right shift operators · Properties of Bit Wise operators · Check Bit · Set Bit",
+            "Bit Manipulations 3 [Master Class]: Count set bits All 3 approaches · Set x and yth bit · Set x continuous set bits and y unset bits · Unset ith bit",
+            "Bit Manipulations 4 [Master Class]: Unique element 1 Approach1 : Xor of all elements Approach2 : Count set bits at each bit and find unique element · Unique element 2 : Every elements repeats thrice except 1 find the unique element · Unique element 3 : Every element repeats twice, except 2 find the 2 unique elements",
+            "Bit Manipulation 5 [Master Class]: Missing and repeating elements · Check if there exists a subsequence with sum = 0 a. Using bit manipulations"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "Bit Manipulations",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-5",
+          "title": "Module 5: Maths",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 10
+          },
+          "notes": [
+            "Module: Maths",
+            "Maths 1 : % Modular Arithmetic 1 [Master Class]: % Basics · Modular Arithmetic · Given ar[N], consider it as number and take % P",
+            "Maths 2 : % Modular Arithmetic 2 [Master Class]: Re-arrange array such that ar[i] = ar[ar[i]] · Print frequency of each element from 0 to N-1",
+            "Maths 3 : Primes: Given N check if a number is prime or not ? · Given N. Print all the primes from 1 to N · Given N. Print factors for all numbers from 1 to N",
+            "Maths 4 : Permutations: And Or Principles · Permutation basics and NpR formula · Combination basics NcR Formula · Pascal Triangles",
+            "Maths 5 : GCD: GCD Intro · GCD calculation with iterative code · GCD calculation using recursive code · Check if there exists a subsequence with GCD 1 · Remove an elements so that we get max GCD"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "Maths",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-6",
+          "title": "Module 6: HashMaps/HashSets",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 11
+          },
+          "notes": [
+            "Module: HashMaps/HashSets",
+            "Hashing 1 [Master Class]: Given N students ids and marks, and q queries perform the actions · Intro to HashMap · Create / Insert / Update / Access / Search / Remove / Size · Iterate on Hashmap a. Using pointer logic : for(auto it = um.begin()..) 2. Using variable : for(auto it : um) · Print frequency of each query in the array",
+            "Hashing 2 [Master Class]: HashSet Intro / Insert / Search / Remove / · Check if all the elements are distinct in the array or not · Check if there exists a subarray with sum = 0",
+            "Hashing 3 [Master Class]: Length of longest subarray with sum = 0 · Length of longest subarray with equal 1's and 0's · Given ar[N] k calculate no of pairs (i,j) ar[i] + ar[j] = k",
+            "Hashing 4 [Master Class]: Count of subarrays with sum = k · Distinct elements in every window in size k"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "HashMaps/HashSets",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-7",
+          "title": "Module 7: Recursion",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 11
+          },
+          "notes": [
+            "Module: Recursion",
+            "Recursion 1 : Intro and Basic Problems [Master Class]: Recursion Intro · 3 Steps for recursion · Sum() / Fact() · Print 1 to N · Print N to 1 · Print N to 1 1 to N",
+            "Recursion 2 : More Problems [Master Class]: Sum of digits of N · Print 1 2 2 3 3 3 4 4 4 4 .. · Fibonacci Series · Pow(a,n) : All 3 approaches · Pow(a,n,m) : Direct logN approach",
+            "Recursion 3 : TC and SC [Master Class]: Basic functions and recursive functions · TC for recursion using recursive relations · Recursive Relations Sum(N) Fact(N) Pow(N) all 3 functions · 2nd Method to calculate TC for Recursive codes Fib() · More about recursive relations · Space complexity in recursion",
+            "Recursion 4 : Array Based [Master Class]: Print arr[] using recursion · Arr[] based recursion problems · Simplified Masters Theorem"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "Recursion",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-8",
+          "title": "Module 8: Sorting",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 12
+          },
+          "notes": [
+            "Module: Sorting",
+            "Sorting 1: Sorting Intro · Stable sorting and inplace sorting · Selection sort a. Idea b.Code c. Stability · Bubble Sort a. Idea b. Code c. Stability",
+            "Sorting 2: Insertion sort a. Idea b. Code · Merge 2 sorted arrays a. BruteForce b. Optimisation linear · Merge 2 consecutive sorted subarrays",
+            "Sorting 3: Merge sort a. Idea b. Code c. TC · Inversion count a. Brute Force : O(N^2) b. Using merge sort : O(NlogN)"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "Sorting",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-9",
+          "title": "Module 9: Searching & 2 Pointers",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 13
+          },
+          "notes": [
+            "Module: Searching & 2 Pointers",
+            "Searching 1 : In sorted arr[]: Searching Intro a. Why land at mid b. When to apply Binary Search · Search in a sorted binary search · Return floor of K in sorted array · Search 1st occurence index of k",
+            "Searching 2 : In arr[]: Search Peak Element. · Single Element in a arr[] where every elements repeats twice except 1",
+            "Searching 3 : In Imaginary Search Space [Master Class]: Square root · Painter's Partition Problem",
+            "Searching 4 : In Imaginary Search Space [Master Class]: Aggressive Cows · When to apply Binary Search",
+            "2 Pointers 1: 2 Pointers Intro · Pair sum = k · Pair diff = k · Steps in 2 Pointers a. Initialization b. Discard an pointer",
+            "2 Pointers 2: Given 2 sorted arrays A[] and B[] closest pair sum to k · Given 3 sorted arrays A[], B[], C[] Min expression {max(A[i], B[j], C[k]) - min(A[i], B[j], C[k])}",
+            "2 Pointers 3: Given sorted matrix, row wise and column wise, search k · Given sorted binary matrix row wise, find min col with at least a single 1 · Given ar[N] each cell representing walls, find max water accumulated between 2 walls"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "Searching & 2 Pointers",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-10",
+          "title": "Module 10: Strings",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 14
+          },
+          "notes": [
+            "Module: Strings",
+            "Basic Strings [Master Class]: Basic Strings a. Inbuilt String b. String Comparison c. String concatenation d. String pass by value and reference · Check if string is palindrome or not · Length of longest palindromic substring"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "Strings",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-11",
+          "title": "Module 11: Pattern Matching",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 14
+          },
+          "notes": [
+            "Module: Pattern Matching",
+            "String Pattern Matching 1 [Master Class]: Rabin Karp Intro",
+            "String Pattern Matching 2 [Master Class]: Pattern Matching with Rolling Hash",
+            "String Pattern Matching 3 [Master Class]: Interview questions with Rolling Hash 1",
+            "String Pattern Matching 4 [Master Class]: Interview questions with Rolling Hash 2"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "Pattern Matching",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-12",
+          "title": "Module 12: TreeMap",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 14
+          },
+          "notes": [
+            "Module: TreeMap",
+            "Tree Map 1 [Master Class]: TreeMap Introduction · For every query get the nearest 1",
+            "Tree Map 2 [Master Class]: (no subtopics listed)"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "TreeMap",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-13",
+          "title": "Module 13: Linked List",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 14
+          },
+          "notes": [
+            "Module: Linked List",
+            "Linked List 1: Class and Object Basics · Create/ Search · Insert if time permits",
+            "Linked List 2: Insert x at position p · Delete x in linked list · Delete all occurrences of x [If time permits]",
+            "Linked List 3: Reverse Linked List · Middle of a linked list · Check if given linked list is palindrome or not",
+            "Linked List 4: Check if given linked list has cycle. · Find Intersection of 2 Linked Lists"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "Linked List",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        },
+        {
+          "id": "module-14",
+          "title": "Module 14: Advance Topics [Master Classes]",
+          "tag": "SYLLABUS",
+          "source": {
+            "page": 15
+          },
+          "notes": [
+            "Module: Advance Topics [Master Classes]",
+            "Adv Arrays 1: Continuous Sum Query · Product array puzzle",
+            "Adv Arrays 2: Rain water trapped a. Using prefix and suffix b. O(1) extra space [If time permits]",
+            "Adv Arrays 3: First missing +ve Integer",
+            "Adv Arrays 4: Majority Elements",
+            "Adv Arrays 5: Overlapping Intervals · Insert in overlapping Intervals",
+            "Adv Arrays 6: Next permutation for a given ar[] distinct elements · Wave Array a. Using sorting b. Linear Approach",
+            "Adv Arrays 7: Intro to Submatrix · Submatrix sum intro · Creating Pfmat[] a. Relating it to pf[] · Ans Submatrix queries using Pfmat[] a. Relating to pf[] · Given a mat[][] rowwise and column wise sorted matrix. Return max submatrix sum. a. Brute Force approach O(N*N*M*M) b. Optimised with pf[][] O(N*M)",
+            "Adv Arrays 8: Max Submatrix sum a. TC : O(N^3 * M^3) b. TC : O(N^2 * M^2) c. TC : O(N^2 * M) or O(N*M^2) : Using 2D Kadane's. · Max value of expression |ar[i] - ar[j]| + |i-j| Good intuition use this for the future classes as well",
+            "Adv Arrays 9: Make zero mat[][] no extra space",
+            "Adv Bits 1: Sum of xor of all pairs · Min xor pair",
+            "Adv Bits 2: Max AND Pair · 1 More Bits Question Here",
+            "Adv Bits 3: Number of bits from 1 to N · Sum of all subarray OR",
+            "Adv Recursion: Towers of Hanoi",
+            "Adv Sorting 1: Count sort · Count sort vs Merge sort · Radix Sort [If time permits]",
+            "Adv Sorting 2: Re-arrange the array · Quick Sort",
+            "Adv Sorting 3: Overriding Comparator and its problem · Largest Element · Sorting elements based on factors",
+            "Adv Sorting 4: Smallest subarray when sorted will sort entire array · Min operations to make all elements equal",
+            "Adv Hashing 1: Length of longest subset which can be re-arranged by 1",
+            "Adv Hashing 2: Given N points calculate no of distinct points [Teach it above if time permits] · Given N points no of triangles are possible · Given N points no of rectangles",
+            "Adv Searching 1: Search in rotated sorted arr[] · Get 1st missing +ve integer",
+            "Adv Searching 2: Kth index element in arr[]",
+            "Adv Searching 3: Median of 2 sorted arr[] · Median of N sorted arr[]",
+            "Adv Searching 4: Median of 2 sorted array in log(N+M) approach",
+            "Adv 2 Pointer 1: Increasing window 2 Pointer Intro",
+            "Adv 2 Pointer 2: Length of longest substring with all distinct char",
+            "Adv 2 Pointer 3: Decreasing window 2 Pointer Intro",
+            "Adv 2 Pointer 4: Length of smallest substring of B which contain all characters of A",
+            "Adv Meet in the Middle: Count of subsets with sum = k N = 40 · When to apply Meet in the Middle · Given 4 sorted arrays count no of quadruplets with sum = k · Given ar[N] count no of quadruplets with sum = k [If time permits]",
+            "Adv Linked List 1: Merge Two Sorted List. · Merge Sort LinkedList",
+            "Adv Linked List 2: Merge N Sorted Linked Lists · Reverse LinkedList in groups of size k",
+            "Adv LinkedList 3: Find the repeating Number [s vs f pointer] · Add 2 Linked Lists",
+            "Adv LinkedList 4: Doubly Linked List Introduction · Insert a Node in DLL · LRU Cache",
+            "Adv LinkedList 5: Flatten Linked List · Clone Linked List"
+          ],
+          "diagram": {
+            "type": "syllabus",
+            "dataset": "syllabus",
+            "focusModule": "Advance Topics [Master Classes]",
+            "lessonLinks": [
+              {
+                "class": "Intro to Optimisations",
+                "lessonId": "class-01"
+              },
+              {
+                "class": "Intro to Algorithms [Master Class]",
+                "lessonId": "class-02"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "label": "Extra",
+    "note": "Not in the notes. Added for practice; mentor may edit or remove.",
+    "questions": [
+      {
+        "level": "easy",
+        "q": "In Example 1, if the pipe b2-b4 were 3 km instead of 20 km, when would b4 blast?",
+        "answer": "t = 5 + 3 = 8"
+      },
+      {
+        "level": "medium",
+        "q": "In Example 2, if the pipe b4-b3 were 15 km instead of 5 km, when would b3 blast, and which fire gets there first?",
+        "answer": "From b2: 10 + 30 = 40. From b4: 30 + 15 = 45. The fire from b2 wins: t = 40."
+      },
+      {
+        "level": "medium",
+        "q": "In Example 3, start the fire at b6 instead of b1. What is the blast time of b1?",
+        "answer": "b6=0, b5=5, b3=10, b2=20, b4=22, b1=25 (b1 is reached through b3: 10 + 15 = 25)."
+      },
+      {
+        "level": "thinking",
+        "q": "Why must we always blast the bunk with the least time next, and not just any bunk that has a time?",
+        "answer": "The bunk with the least time cannot get any faster fire later: every other fire starts at a bunk with an equal or bigger time and pipes only add time. Any other bunk might still be reached sooner by a fire that has not started yet."
+      }
+    ]
+  }
+}

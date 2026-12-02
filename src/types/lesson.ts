@@ -20,6 +20,8 @@ export interface Lesson {
   conventions?: Record<string, string>;
   sections: Section[];
   practice?: Practice;
+  /** Named data shared by several steps (e.g. a big table). A diagram refers to it by name. */
+  datasets?: Record<string, unknown>;
 }
 
 // ---------- Section & Step ----------
@@ -303,6 +305,69 @@ export interface AlgoRaceDiagram extends DiagramBase {
   maxExponent: number;
 }
 
+// ---------- graph-fire and syllabus (Class 2) ----------
+
+export interface GraphFireNode {
+  id: string;
+  /** 0 … 100, traced from the notes' drawing. */
+  x: number;
+  y: number;
+}
+
+export interface GraphFireEdge {
+  from: string;
+  to: string;
+  /** Length in km (> 0). */
+  w: number;
+}
+
+export interface GraphFireDiagram extends AnimatedBase {
+  type: 'graph-fire';
+  nodes: GraphFireNode[];
+  edges: GraphFireEdge[];
+  source: string;
+  mode: 'fire' | 'steps' | 'distances';
+  edgeLabelSuffix?: string;
+  labels?: Record<string, string>;
+  labelPrefix?: string;
+  sourceLabel?: string;
+  showLegend?: boolean;
+  showTable?: boolean;
+  focusNode?: string;
+  interactiveSource?: boolean;
+}
+
+export interface SyllabusClass {
+  name: string;
+  page: number;
+  subtopics: string[];
+}
+
+export interface SyllabusModule {
+  name: string;
+  page: number;
+  classes: SyllabusClass[];
+}
+
+/** The shape of a dataset used by `syllabus`. */
+export interface SyllabusDataset {
+  modules: SyllabusModule[];
+}
+
+export interface LessonLink {
+  class: string;
+  lessonId: string;
+}
+
+export interface SyllabusDiagram extends DiagramBase {
+  type: 'syllabus';
+  /** Name of an entry in `lesson.datasets`. */
+  dataset: string;
+  focusModule?: string;
+  search?: boolean;
+  lessonLinks?: LessonLink[];
+}
+
 /** Every diagram type described in docs/LESSON_FORMAT.md. */
 export type KnownDiagram =
   | AgendaDiagram
@@ -319,7 +384,9 @@ export type KnownDiagram =
   | FactorPairsDiagram
   | TraceTableDiagram
   | TimeCompareDiagram
-  | AlgoRaceDiagram;
+  | AlgoRaceDiagram
+  | GraphFireDiagram
+  | SyllabusDiagram;
 
 export type KnownDiagramType = KnownDiagram['type'];
 

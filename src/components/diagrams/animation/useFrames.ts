@@ -15,6 +15,9 @@
 //   - Play while on the last frame starts again from frame 1.
 //   - Prev / Next / Restart are manual: Prev and Next pause; Restart plays from frame 1.
 //   - speed 0.5× / 1× / 2× divides the time per frame (intervalMs, default 900).
+//   - Optional `durations`: a different wait after each frame (ms at 1×), for diagrams whose
+//     frames are not evenly spaced (graph-fire: the gap between two blasts is proportional to
+//     the minutes between them).
 //   - Leaving the step unmounts the diagram, which clears the timer (stops it). Coming back
 //     mounts it again, so it starts fresh (restarts it).
 
@@ -51,7 +54,11 @@ interface PlayState {
   playing: boolean;
 }
 
-export function useFrames(frameCount: number, animation?: AnimationSettings): Frames {
+export function useFrames(
+  frameCount: number,
+  animation?: AnimationSettings,
+  durations?: readonly number[],
+): Frames {
   const count = Math.max(1, Math.floor(frameCount));
   const last = count - 1;
   const reducedMotion = usePrefersReducedMotion();
@@ -72,6 +79,7 @@ export function useFrames(frameCount: number, animation?: AnimationSettings): Fr
 
   // The clock: while playing, wait one interval, then show the next frame.
   // Stops by itself on the last frame. Cleared on pause, on any change, and on unmount.
+  const wait = (durations?.[frame] ?? intervalMs) / speed;
   useEffect(() => {
     if (!playing) return;
     const timer = window.setTimeout(() => {
@@ -79,9 +87,9 @@ export function useFrames(frameCount: number, animation?: AnimationSettings): Fr
         const nextFrame = Math.min(s.frame + 1, last);
         return { frame: nextFrame, playing: nextFrame < last };
       });
-    }, intervalMs / speed);
+    }, wait);
     return () => window.clearTimeout(timer);
-  }, [playing, frame, intervalMs, speed, last]);
+  }, [playing, frame, wait, last]);
 
   const play = useCallback(
     () => setState((s) => (s.frame >= last ? { frame: 0, playing: count > 1 } : { ...s, playing: true })),

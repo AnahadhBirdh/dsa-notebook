@@ -5,7 +5,8 @@
 // section of the docs. Every object is strict, so an unknown (e.g. misspelled) field is an error.
 
 import { z } from 'zod';
-import type { Diagram, KnownDiagramType, Lesson } from '../types/lesson';
+import type { Diagram, KnownDiagramType, Lesson, SyllabusDataset } from '../types/lesson';
+import { isConnected } from './graph';
 
 // ---------- helpers ----------
 
@@ -364,6 +365,82 @@ const AlgoRaceDiagramSchema = z.strictObject({
   maxExponent: z.number().int().positive(),
 });
 
+// ---------- graph-fire and syllabus ----------
+
+const coordinate = z.number().min(0).max(100);
+
+const GraphFireDiagramSchema = z
+  .strictObject({
+    type: z.literal('graph-fire'),
+    filledByExtra,
+    animation,
+    nodes: z.array(z.strictObject({ id: nonEmptyString, x: coordinate, y: coordinate })).min(1),
+    edges: z.array(z.strictObject({ from: nonEmptyString, to: nonEmptyString, w: z.number().positive() })),
+    source: nonEmptyString,
+    mode: z.enum(['fire', 'steps', 'distances']),
+    edgeLabelSuffix: z.string().optional(),
+    labels: z.record(z.string(), nonEmptyString).optional(),
+    labelPrefix: z.string().optional(),
+    sourceLabel: nonEmptyString.optional(),
+    showLegend: z.boolean().optional(),
+    showTable: z.boolean().optional(),
+    focusNode: nonEmptyString.optional(),
+    interactiveSource: z.boolean().optional(),
+  })
+  .superRefine((d, ctx) => {
+    const ids = new Set<string>();
+    d.nodes.forEach((node, i) => {
+      if (ids.has(node.id)) {
+        ctx.addIssue({ code: 'custom', path: ['nodes', i, 'id'], message: `duplicate node id "${node.id}"` });
+      }
+      ids.add(node.id);
+    });
+    const known = (id: string, path: (string | number)[], what: string) => {
+      if (!ids.has(id)) ctx.addIssue({ code: 'custom', path, message: `${what} "${id}" is not a node id` });
+    };
+    d.edges.forEach((edge, i) => {
+      known(edge.from, ['edges', i, 'from'], 'edge end');
+      known(edge.to, ['edges', i, 'to'], 'edge end');
+    });
+    known(d.source, ['source'], 'source');
+    if (d.focusNode !== undefined) known(d.focusNode, ['focusNode'], 'focusNode');
+    for (const key of Object.keys(d.labels ?? {})) known(key, ['labels', key], 'labels key');
+    if (d.edges.every((e) => ids.has(e.from) && ids.has(e.to)) && !isConnected(d.nodes, d.edges)) {
+      ctx.addIssue({ code: 'custom', path: ['edges'], message: 'the graph is not connected: some bunk can never be reached' });
+    }
+  });
+
+/** Checked at lesson level against `lesson.datasets` (dataset, focusModule, lessonLinks). */
+const SyllabusDiagramSchema = z.strictObject({
+  type: z.literal('syllabus'),
+  filledByExtra,
+  dataset: nonEmptyString,
+  focusModule: nonEmptyString.optional(),
+  search: z.boolean().optional(),
+  lessonLinks: z.array(z.strictObject({ class: nonEmptyString, lessonId: nonEmptyString })).min(1).optional(),
+});
+
+/** The shape a dataset must have when a `syllabus` diagram uses it. */
+export const SyllabusDatasetSchema = z.strictObject({
+  modules: z
+    .array(
+      z.strictObject({
+        name: nonEmptyString,
+        page: z.number().int().positive(),
+        classes: z
+          .array(
+            z.strictObject({
+              name: nonEmptyString,
+              page: z.number().int().positive(),
+              subtopics: z.array(nonEmptyString),
+            }),
+          )
+          .min(1),
+      }),
+    )
+    .min(1),
+});
+
 const KnownDiagramSchema = z.discriminatedUnion('type', [
   AgendaDiagramSchema,
   PollDiagramSchema,
@@ -380,6 +457,8 @@ const KnownDiagramSchema = z.discriminatedUnion('type', [
   TraceTableDiagramSchema,
   TimeCompareDiagramSchema,
   AlgoRaceDiagramSchema,
+  GraphFireDiagramSchema,
+  SyllabusDiagramSchema,
 ]);
 
 export const KNOWN_DIAGRAM_TYPES: readonly KnownDiagramType[] = [
@@ -398,6 +477,8 @@ export const KNOWN_DIAGRAM_TYPES: readonly KnownDiagramType[] = [
   'trace-table',
   'time-compare',
   'algo-race',
+  'graph-fire',
+  'syllabus',
 ];
 
 function isKnownDiagramType(type: string): type is KnownDiagramType {
@@ -517,6 +598,7 @@ export const LessonSchema = z
     conventions: z.record(z.string(), z.string()).optional(),
     sections: z.array(SectionSchema).min(1),
     practice: PracticeSchema.optional(),
+    datasets: z.record(z.string(), z.unknown()).optional(),
   })
   .superRefine((lesson, ctx) => {
     // Section ids are unique.
@@ -558,6 +640,48 @@ export const LessonSchema = z
             path: [...stepPath, 'source', 'page'],
             message: `page ${step.source.page} is outside the notes (they have ${lesson.source.pages} pages)`,
           });
+        }
+
+        // syllabus: the dataset exists and has the syllabus shape; focusModule and lessonLinks
+        // name modules / classes that are in it.
+        const diagram = step.diagram;
+        if (diagram.type === 'syllabus') {
+          const dataPath = [...stepPath, 'diagram', 'dataset'];
+          const raw = lesson.datasets?.[diagram.dataset];
+          if (raw === undefined) {
+            ctx.addIssue({ code: 'custom', path: dataPath, message: `no dataset named "${diagram.dataset}" in lesson.datasets` });
+          } else {
+            const parsed = SyllabusDatasetSchema.safeParse(raw);
+            if (!parsed.success) {
+              for (const issue of parsed.error.issues) {
+                ctx.addIssue({ code: 'custom', path: ['datasets', diagram.dataset, ...issue.path], message: issue.message });
+              }
+            } else {
+              const data: SyllabusDataset = parsed.data;
+              data.modules.forEach((module, mi) =>
+                module.classes.forEach((cls, ci) => {
+                  for (const [what, page] of [['module', module.page], ['class', cls.page]] as const) {
+                    if (page > lesson.source.pages) {
+                      ctx.addIssue({
+                        code: 'custom',
+                        path: ['datasets', diagram.dataset, 'modules', mi, ...(what === 'class' ? ['classes', ci] : []), 'page'],
+                        message: `page ${page} is outside the notes (they have ${lesson.source.pages} pages)`,
+                      });
+                    }
+                  }
+                }),
+              );
+              if (diagram.focusModule !== undefined && !data.modules.some((m) => m.name === diagram.focusModule)) {
+                ctx.addIssue({ code: 'custom', path: [...stepPath, 'diagram', 'focusModule'], message: `no module named "${diagram.focusModule}" in dataset "${diagram.dataset}"` });
+              }
+              const classNames = new Set(data.modules.flatMap((m) => m.classes.map((c) => c.name)));
+              diagram.lessonLinks?.forEach((link, li) => {
+                if (!classNames.has(link.class)) {
+                  ctx.addIssue({ code: 'custom', path: [...stepPath, 'diagram', 'lessonLinks', li, 'class'], message: `no class named "${link.class}" in dataset "${diagram.dataset}"` });
+                }
+              });
+            }
+          }
         }
 
         // Interactions refer to existing step ids.

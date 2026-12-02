@@ -17,6 +17,7 @@ This document is the source of truth. `src/types/lesson.ts` and `src/lib/lessonS
 | `conventions?` | object of strings | Human notes about the format; the app ignores it |
 | `sections` | Section[] | At least 1 |
 | `practice?` | Practice | Practice questions shown at the end |
+| `datasets?` | object | Named data shared by several steps (e.g. a big table), so it is written once. A diagram refers to it by name (`dataset`) |
 
 ## Section
 
@@ -206,6 +207,52 @@ Rows of input → iterations → execution time, with a bar per row on a **log s
 - Frames: one per row: the row appears, then its bar grows. Add a fixed axis with marks at
   1 sec, 1 min, 1 hour, 1 day, 1 year, 100 years.
 
+### `graph-fire` (animated, computed)
+The "Fire at Petrol Bunk" map: bunks (nodes) joined by petrol pipes (edges). Fire burns along a pipe
+at 1 km per minute. The renderer **computes** every blast time (Dijkstra's algorithm) from the edges,
+so the values are always right.
+- `nodes`: `{ id: string, x: number, y: number }[]`: x and y from 0 to 100 (positions traced from the
+  notes' drawing). Drawn as green circles, like the notes.
+- `edges`: `{ from: string, to: string, w: number }[]`: undirected pipes; `w` > 0 is the length in km
+- `source`: node id that blasts at t = 0
+- `edgeLabelSuffix?`: string added after each length (the notes write "5k")
+- `labels?`: `{ [id]: string }`: display names (e.g. `P1`); default is the id
+- `labelPrefix?`: string before each time (default `"t="`; the Dijkstra step uses `"d:"`)
+- `sourceLabel?`: badge on the source (e.g. `"S:"`, drawn as a box, like the notes)
+- `showLegend?`: boolean: a key: green circle = petrol pump, double line = petrol pipe, "1 km / min"
+- `showTable?`: boolean: the notes' table `# bunks : b1 b2 …` / `Time : …`, filled in as bunks blast
+- `focusNode?`: node id: zoom the story on this bunk: show every fire heading to it with its arrival
+  time, and mark the first one "wins"
+- `interactiveSource?`: boolean: tap a node to make it the source and restart (for `extraOnly` steps)
+- `mode`:
+  - `"fire"`: a clock runs from t = 0. Fire travels along each pipe at 1 km/min as an orange glow that
+    moves along the double line. A bunk blasts (red halo, small burst) when the first fire arrives.
+    While a fire is on its way, the target bunk shows its **expected** time; if a faster fire starts
+    later, the old time is struck through and the new one written next to it (exactly like the notes:
+    `t = 40 → 35`). Frames = each blast event; between frames the clock and the flames move smoothly.
+  - `"steps"`: Dijkstra step by step, as in the notes' "# Steps": each frame = (1) blast the unblasted
+    bunk with the least time (highlight it), (2) update the times of its neighbours. Every bunk keeps
+    its history of times, old ones struck through (b5: ~~45~~ ~~37~~ 30). Caption says which step.
+  - `"distances"`: final state: each node shows `labelPrefix + distance`, the edges that give each
+    shortest distance are drawn thick (shortest-path tree), the source has `sourceLabel`. Frames
+    reveal one node per frame in blast order.
+- Unit-test the computed times against the notes: Ex1 (0, 5, 15, 25), Ex2 (0, 10, 35, 30), Ex3
+  (0, 7, 15, 5, 30, 25), and the update histories b2 10→7, b5 45→37→30, b6 27→25 (Ex3), b3 40→35 (Ex2).
+
+### `syllabus` (interactive)
+An explorer for the course plan table.
+- `dataset`: name of a lesson dataset shaped `{ modules: { name, page, classes: { name, page,
+  subtopics: string[] }[] }[] }`
+- `focusModule?`: module name: open this module and scroll to it; others stay closed
+- `search?`: boolean: a search box that filters classes and subtopics as you type, highlighting matches
+- `lessonLinks?`: `{ class: string, lessonId: string }[]`: classes that have a lesson in the app get an
+  "In this app →" chip linking to it
+- Layout: one card per module (number, name, class count); open it to see its classes as a numbered
+  list, each with its subtopics as small chips. Classes whose name contains "[Master Class]" get a
+  star badge, and the text "[Master Class]" is shown as that badge rather than in the name.
+  Each class shows its source page in Review mode.
+- Not animated: opening a module slides it open (200 ms).
+
 ### `algo-race` (interactive, own controls; for `extraOnly` steps)
 Two codes counting the factors of N side by side.
 - `defaultN`: number
@@ -242,3 +289,7 @@ Answers are hidden behind a "Show answer" button.
 - `factor-pairs`: `n` in 1…10,000; `focus` (if set) divides `n`.
 - `trace-table`: every row has exactly as many `cells` as `columns`; `markCell` is a valid index.
 - `time-compare`: `seconds` > 0.
+- `graph-fire`: node ids unique; every edge joins existing nodes; `w` > 0; `source`, `focusNode` and
+  every key of `labels` are node ids; the graph is connected.
+- `syllabus`: `dataset` names an existing entry in `lesson.datasets`; `focusModule` (if set) is one of
+  its module names; every `lessonLinks[].class` is one of its class names.

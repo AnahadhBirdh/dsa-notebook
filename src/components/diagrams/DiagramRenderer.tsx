@@ -15,11 +15,13 @@ import { DiagramPlaceholder } from './DiagramPlaceholder';
 import { FactorColumnsDiagram } from './FactorColumnsDiagram';
 import { FactorPairsDiagram } from './FactorPairsDiagram';
 import { FactorScanDiagram } from './FactorScanDiagram';
+import { GraphFireDiagram } from './GraphFireDiagram';
 import { GroupingDiagram } from './GroupingDiagram';
 import { ModuleMapDiagram } from './ModuleMapDiagram';
 import { NumberLineDiagram } from './NumberLineDiagram';
 import { PollDiagram } from './PollDiagram';
 import { StackDiagram } from './StackDiagram';
+import { SyllabusDiagram } from './SyllabusDiagram';
 import { TimeCompareDiagram } from './TimeCompareDiagram';
 import { TimelineDiagram } from './TimelineDiagram';
 import { TraceTableDiagram } from './TraceTableDiagram';
@@ -93,6 +95,11 @@ function DiagramForType({ lesson, step }: DiagramRendererProps) {
       return <FactorPairsDiagram diagram={diagram} />;
     case 'algo-race':
       return <AlgoRaceDiagram diagram={diagram} />;
+    case 'graph-fire':
+      return <GraphFireDiagram diagram={diagram} />;
+    // Reads its table from the lesson's datasets (written once, shared by many steps).
+    case 'syllabus':
+      return <SyllabusDiagram diagram={diagram} datasets={lesson.datasets} />;
     // A type the app does not know: visible placeholder naming it.
     case 'unsupported':
       return <DiagramPlaceholder diagram={diagram} />;
