@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
-import { DiagramPlaceholder } from '../components/diagrams/DiagramPlaceholder';
+import { DiagramRenderer } from '../components/diagrams/DiagramRenderer';
 import { StepPanel } from '../components/lesson/StepPanel';
 import { StepTimeline } from '../components/lesson/StepTimeline';
 import { APP_NAME } from '../config';
@@ -92,7 +92,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
 
       <div className="lesson-layout">
         <section className="diagram-panel" aria-label="Diagram">
-          <DiagramPlaceholder diagram={flat.step.diagram} />
+          <DiagramRenderer lesson={lesson} step={flat.step} />
         </section>
 
         <StepPanel

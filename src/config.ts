@@ -9,4 +9,6 @@ export const APP_TAGLINE =
 export const STORAGE_KEYS = {
   theme: 'dsa-notebook:theme',
   notesOnly: 'dsa-notebook:notes-only',
+  /** + lesson id, e.g. "dsa-notebook:polls:class-00" → { "primes-2": "Infinite" } */
+  pollsPrefix: 'dsa-notebook:polls:',
 } as const;
