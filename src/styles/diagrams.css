@@ -308,3 +308,173 @@ button.poll-card:hover {
   font-size: var(--text-sm);
   color: var(--ink-muted);
 }
+
+/* ----- number-line ----- */
+
+.nl-axis {
+  stroke: var(--ink-muted);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.nl-band {
+  fill: color-mix(in srgb, var(--ink-blue) 14%, transparent);
+  stroke: color-mix(in srgb, var(--ink-blue) 45%, transparent);
+  stroke-width: 1.5;
+}
+
+.nl-prime {
+  fill: var(--paper-raised);
+  stroke: var(--ink-purple);
+  stroke-width: 2.5;
+  filter: var(--svg-shadow);
+}
+
+.nl-plain {
+  fill: var(--paper-raised);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  filter: var(--svg-shadow);
+}
+
+.nl-prime.is-highlighted,
+.nl-plain.is-highlighted {
+  stroke: var(--ink-green);
+  stroke-width: 3.5;
+}
+
+.nl-backing {
+  fill: var(--paper-raised);
+}
+
+.nl-label {
+  fill: var(--ink-blue);
+  font-size: 22px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.nl-label--prime {
+  fill: var(--ink-purple);
+}
+
+.nl-label--marker {
+  fill: var(--ink-purple);
+  font-size: 28px;
+  font-style: italic;
+  font-weight: 800;
+}
+
+.nl-label--gap {
+  fill: var(--ink-muted);
+  font-size: 28px;
+}
+
+.nl-label.is-highlighted {
+  fill: var(--ink-green);
+}
+
+.nl-bracket {
+  fill: none;
+  stroke: var(--ink-green);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.nl-pair-label {
+  fill: var(--ink-green);
+  font-size: 20px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.nl-arrow {
+  fill: none;
+  stroke: var(--ink-text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.nl-arrowhead {
+  fill: var(--ink-text);
+}
+
+.nl-arrow-label {
+  fill: var(--ink-text);
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.nl-stamp {
+  fill: color-mix(in srgb, var(--paper-raised) 85%, transparent);
+  stroke: var(--ink-red);
+  stroke-width: 3;
+}
+
+.nl-stamp-inner {
+  fill: none;
+  stroke: var(--ink-red);
+  stroke-width: 1.2;
+}
+
+.nl-stamp-text {
+  fill: var(--ink-red);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* ----- module-map ----- */
+
+/* Wrapper that measures the panel width (module-map picks side-by-side or stacked). */
+.diagram-fit {
+  width: 100%;
+}
+
+/* Tall diagrams (stacked roadmap) may be taller than the usual height limit. */
+.diagram-fit.is-tall .diagram-svg {
+  max-height: none;
+}
+
+.mm-name {
+  fill: var(--ink-purple);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.mm-num {
+  fill: var(--ink-muted);
+  font-size: 17px;
+  font-weight: 600;
+  text-anchor: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.mm-item {
+  fill: var(--ink-blue);
+  font-size: 17px;
+}
+
+/* ----- timeline ----- */
+
+.tl-rule {
+  stroke: var(--border-strong);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.tl-dot {
+  fill: var(--paper-raised);
+  stroke: var(--ink-purple);
+  stroke-width: 3;
+}
+
+.tl-text {
+  fill: var(--ink-blue);
+  font-size: 21px;
+}
