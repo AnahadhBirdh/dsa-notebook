@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "check:lessons": "tsx scripts/check-lessons.ts",
     "test": "vitest run",
-    "check:complexity": "vitest run tests/complexity-golden.test.ts"
+    "check:complexity": "vitest run tests/complexity-golden.test.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",

@@ -26,13 +26,15 @@ interface StepPanelProps {
   tools?: ReactNode;
   /** "Guess first" steps: the `answer` is shown only after the guess (or "Show answer"). */
   answerShown?: boolean;
+  /** The code (and Variables) are shown in the stage under the animation, not here. */
+  codeInStage?: boolean;
 }
 
 /**
  * The text side of a step: tag · title · notes · Extra · source · Back / Next.
  * Review mode: the source badge moves to the top and grows, the review flag (if any) is shown.
  */
-export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath, tools, answerShown = true }: StepPanelProps) {
+export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath, tools, answerShown = true, codeInStage = false }: StepPanelProps) {
   const review = useReviewMode();
   const { line: codeLine, variables } = useCodeHighlight();
   const extraOnly = step.extraOnly === true;
@@ -78,7 +80,7 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
         </div>
       )}
 
-      {step.code && (
+      {step.code && !codeInStage && (
         <div className="code-with-vars">
           <CodeBlock code={step.code} highlightLine={codeLine} />
           {variables && <VariablesPanel rows={variables} />}

@@ -213,3 +213,46 @@ export function changedLines(notes: string, runAs: string): Set<number> {
 /** The diagram's sample inputs as the interpreter expects them. */
 export const argStrings = (args: CodeRunDiagram['args']) =>
   Object.fromEntries(Object.entries(args ?? {}).map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v) : String(v)]));
+
+/**
+ * For each line of `runAs` (1-based), the matching line of the notes' code, or null. Lines match when
+ * they are the same apart from spaces and type words (`for(i=1;…` = `for(int i=1;…`); between two
+ * matches, a block of changed lines maps line by line when both sides have the same number of lines
+ * (`i<pow(2,N)` ↔ `i<2^N`); an added line (`int i;`) maps to nothing.
+ * So the notes' code panel can highlight the line the runnable version is running.
+ */
+export function mapRunAsLines(notes: string, runAs: string): (number | null)[] {
+  const norm = (l: string) => l.replace(/\b(long long|long|int|bool|double)\b/g, '').replace(/\s+/g, '');
+  const a = runAs.split('\n').map(norm);
+  const b = notes.split('\n').map(norm);
+  // longest common subsequence of the non-empty lines
+  const dp: number[][] = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      const rowNext = dp[i + 1] as number[];
+      const row = dp[i] as number[];
+      row[j] = a[i] !== '' && a[i] === b[j] ? (rowNext[j + 1] as number) + 1 : Math.max(rowNext[j] as number, row[j + 1] as number);
+    }
+  }
+  const pairs: [number, number][] = [];
+  for (let i = 0, j = 0; i < a.length && j < b.length; ) {
+    if (a[i] !== '' && a[i] === b[j]) {
+      pairs.push([i, j]);
+      i++;
+      j++;
+    } else if ((dp[i + 1]?.[j] ?? 0) >= (dp[i]?.[j + 1] ?? 0)) i++;
+    else j++;
+  }
+  const out: (number | null)[] = new Array<number | null>(a.length).fill(null);
+  let pi = -1;
+  let pj = -1;
+  for (const [i, j] of [...pairs, [a.length, b.length] as [number, number]]) {
+    // the gap between two matches: same size → line by line
+    if (i - pi === j - pj) for (let k = 1; k < i - pi; k++) out[pi + k] = pj + k + 1;
+    if (i < a.length) out[i] = j + 1;
+    pi = i;
+    pj = j;
+  }
+  return out;
+}
+

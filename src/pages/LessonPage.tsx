@@ -21,7 +21,9 @@ import { toggleBookmark } from '../user/actions';
 import { useUser } from '../user/context';
 import { notesForStep, stepKey } from '../user/model';
 import { usePredict } from '../user/predict';
+import { CodeDock } from '../components/lesson/CodeDock';
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
+import { LessonStage } from '../components/lesson/LessonStage';
 import { ProgressBar } from '../components/lesson/ProgressBar';
 import { StepPanel } from '../components/lesson/StepPanel';
 import { StepList, StepPicker } from '../components/lesson/StepList';
@@ -184,8 +186,30 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     return <Navigate to={stepPath(lesson.id, 1, search)} replace />;
   }
 
+  const stepPanel = (codeInStage: boolean) => (
+    <StepPanel
+      step={flat.step}
+      classNumber={lesson.classNumber}
+      prevPath={prevPath}
+      nextPath={nextPath}
+      homePath={homePath}
+      playgroundPath={`/playground/${lesson.id}/${current}${search}`}
+      tools={!mentorReview && key ? <StepTools stepKey={key} onOpenNotes={() => setNotesOpen(true)} /> : null}
+      answerShown={predictState.answered}
+      codeInStage={codeInStage}
+    />
+  );
+  const stepList = (
+    <>
+      <StepList steps={steps} current={current} pathFor={(n) => stepPath(lesson.id, n, search)} markers={mentorReview ? undefined : markers} />
+      <p className="keys-hint" aria-hidden="true">
+        Tip: use the <kbd>←</kbd> <kbd>→</kbd> keys to move between steps.
+      </p>
+    </>
+  );
+
   return (
-    <div className="lesson-page">
+    <div className={`lesson-page${flat.step.code ? ' has-code' : ''}`}>
       <header className="lesson-head">
         <Link to={homePath} className="lesson-head__back">
           <span aria-hidden="true">←</span> All lessons
@@ -212,32 +236,31 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       </header>
 
       <CodeHighlightContext.Provider value={codeHighlight}>
+      {flat.step.code ? (
+        // A step with code: the animation and the code + Variables stay together (the stage);
+        // the text and the step list ("All steps", closed) go on the right / below.
+        <div className="lesson-layout has-code">
+          <LessonStage>
+            <DiagramPanel lesson={lesson} step={flat.step} />
+            <CodeDock code={flat.step.code} />
+          </LessonStage>
+          <div className="lesson-side">
+            {stepPanel(true)}
+            <details className="all-steps">
+              <summary>All steps</summary>
+              {stepList}
+            </details>
+          </div>
+        </div>
+      ) : (
       <div className="lesson-layout">
         <DiagramPanel lesson={lesson} step={flat.step} />
 
-        <StepPanel
-          step={flat.step}
-          classNumber={lesson.classNumber}
-          prevPath={prevPath}
-          nextPath={nextPath}
-          homePath={homePath}
-          playgroundPath={`/playground/${lesson.id}/${current}${search}`}
-          tools={!mentorReview && key ? <StepTools stepKey={key} onOpenNotes={() => setNotesOpen(true)} /> : null}
-          answerShown={predictState.answered}
-        />
+        {stepPanel(false)}
 
-        <div className="lesson-layout__timeline">
-          <StepList
-            steps={steps}
-            current={current}
-            pathFor={(n) => stepPath(lesson.id, n, search)}
-            markers={mentorReview ? undefined : markers}
-          />
-          <p className="keys-hint" aria-hidden="true">
-            Tip: use the <kbd>←</kbd> <kbd>→</kbd> keys to move between steps.
-          </p>
-        </div>
+        <div className="lesson-layout__timeline">{stepList}</div>
       </div>
+      )}
       </CodeHighlightContext.Provider>
 
       {isLast && lesson.practice && <PracticeSection practice={lesson.practice} />}

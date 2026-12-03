@@ -8,13 +8,13 @@
 // panel always shows the notes' code, unchanged.
 
 import { motion } from 'motion/react';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useCodeHighlight } from '../../lib/codeHighlight';
-import { argStrings, buildCodeRun, changedLines, DIAGRAM_RUNAWAY, type CodeRunPlan, type RunLike } from '../../lib/codeRun';
+import { argStrings, buildCodeRun, changedLines, DIAGRAM_RUNAWAY, mapRunAsLines, type CodeRunPlan, type RunLike } from '../../lib/codeRun';
 import { runJob } from '../../playground/runner';
+import { scrollWithin } from '../../lib/scrollWithin';
 import type { CodeRunDiagram as CodeRunData } from '../../types/lesson';
 import { ExtraLabel } from '../lesson/ExtraBox';
-import { VariablesPanel } from '../lesson/VariablesPanel';
 import { tokenizeCode } from '../lesson/codeTokens';
 import { SummarySlots } from './LoopRunDiagram';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
@@ -102,13 +102,16 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
   const frame = plan?.frames[frames.frame] ?? null;
   const isLast = plan !== null && frames.frame === plan.frames.length - 1;
 
-  // The highlighted line and the Variables: on the notes' code panel when the notes' code ran.
+  // The highlighted line and the Variables go to the notes' code panel (under the animation). When
+  // the runnable version ran, its line is mapped to the matching line of the notes' code.
   const onNotes = plan?.source === 'notes';
+  const lineMap = useMemo(() => (diagram.runAs ? mapRunAsLines(code, diagram.runAs) : null), [code, diagram.runAs]);
   const { setLine, setVariables } = useCodeHighlight();
   useEffect(() => {
-    setLine(onNotes && frame ? frame.line : null);
-    setVariables(onNotes && frame?.rows ? frame.rows : null);
-  }, [onNotes, frame, setLine, setVariables]);
+    const line = frame?.line ?? null;
+    setLine(line === null ? null : onNotes ? line : (lineMap?.[line - 1] ?? null));
+    setVariables(frame?.rows ?? null);
+  }, [onNotes, frame, lineMap, setLine, setVariables]);
   useEffect(
     () => () => {
       setLine(null);
@@ -170,7 +173,6 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
             </span>
           </p>
         )}
-        {!onNotes && frame?.rows && <VariablesPanel rows={frame.rows} />}
         {frame && (frame.kind === 'event' || frame.kind === 'gap' || frame.kind === 'infinite') && (
           <div>
             <p className="pg-output__label">Output so far</p>
@@ -185,7 +187,7 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
           </motion.p>
         )}
         {diagram.summary && <SummarySlots summary={diagram.summary} filled={isLast} />}
-        {diagram.runAs && <RunnableVersion notes={code} runAs={diagram.runAs} note={diagram.runAsNote} open={plan?.source === 'runAs'} line={plan?.source === 'runAs' ? (frame?.line ?? null) : null} />}
+        {diagram.runAs && <RunnableVersion notes={code} runAs={diagram.runAs} note={diagram.runAsNote} open={false} line={plan?.source === 'runAs' ? (frame?.line ?? null) : null} />}
       </div>
     </AnimatedDiagram>
   );
@@ -195,12 +197,18 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
 function RunnableVersion({ notes, runAs, note, open, line }: { notes: string; runAs: string; note?: string; open: boolean; line: number | null }) {
   const lines = useMemo(() => tokenizeCode(runAs), [runAs]);
   const changed = useMemo(() => changedLines(notes, runAs), [notes, runAs]);
+  // keep the running line in view by scrolling the panel around it (never the page)
+  const pre = useRef<HTMLPreElement>(null);
+  useEffect(() => {
+    const active = pre.current?.querySelector<HTMLElement>('.code-line.is-active');
+    if (active) scrollWithin(active);
+  }, [line]);
   return (
-    <details className="runas" open={open}>
+    <details className="runas" open={open || undefined}>
       <summary>Runnable version (Extra)</summary>
       <ExtraLabel />
       {note && <p className="runas__note">{note}</p>}
-      <pre className="runas__code" tabIndex={0} aria-label="Runnable version of the code">
+      <pre ref={pre} className="runas__code" tabIndex={0} aria-label="Runnable version of the code">
         <code>
           {lines.map((tokens, k) => (
             <span key={k} className={`code-line${changed.has(k + 1) ? ' is-changed' : ''}${line === k + 1 ? ' is-active' : ''}`}>

@@ -44,3 +44,13 @@ describe('code-run on the lesson steps', () => {
     expect([...changedLines('int a=1;\nprint(i);', 'int a=1;\nint i;\nprint(i);')]).toEqual([2]);
   });
 });
+
+describe('runnable version → notes lines', () => {
+  it('maps matching, changed and added lines', async () => {
+    const { mapRunAsLines } = await import('./codeRun');
+    const notes = 'void fun(int N){\n    int s=0;\n    for(int i=1; i<=N; i=i+2){\n        s=s+i;\n    }\n    print(i);\n}';
+    const runAs = 'void fun(int N){\n    int s=0;\n    int i;\n    for(i=1; i<=N; i=i+2){\n        s=s+i;\n    }\n    print(i);\n}';
+    expect(mapRunAsLines(notes, runAs)).toEqual([1, 2, null, 3, 4, 5, 6, 7]);
+    expect(mapRunAsLines('for(int i=1; i<2^N; i++){\n  x++;\n}', 'for(int i=1; i<pow(2,N); i++){\n  x++;\n}')).toEqual([1, 2, 3]);
+  });
+});

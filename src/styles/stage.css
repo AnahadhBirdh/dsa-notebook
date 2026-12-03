@@ -1,0 +1,285 @@
+/* Steps with code: the animation and the code + Variables are seen at the same moment.
+   desktop ≥ 1100 px  sticky stage on the left (diagram card + code row), text on the right
+   768–1099 px        one column: stage first (sticky only if it fits in 85% of the window: JS)
+   < 768 px           diagram, a 5-line code window, the Variables as chips; notes after */
+
+.anim__dock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lesson-layout.has-code {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'stage'
+    'side';
+  grid-template-rows: auto;
+  align-items: start;
+}
+
+.lesson-stage {
+  grid-area: stage;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.lesson-side {
+  grid-area: side;
+  min-width: 0;
+}
+
+.lesson-layout.has-code .step-panel {
+  position: static;
+}
+
+/* the diagram card scrolls inside itself; its narration + controls stay visible at its bottom */
+.lesson-stage .diagram-panel {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.lesson-stage .anim__dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: var(--paper-raised);
+}
+
+/* ----- the code row ----- */
+.code-dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.code-dock .code-block {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--paper-raised);
+}
+
+.code-dock .code-block pre {
+  overflow: auto;
+  min-height: 0;
+}
+
+.code-dock .vars {
+  min-width: 0;
+  overflow: auto;
+}
+
+.code-block__toggle {
+  display: none;
+}
+
+/* All steps (code steps): collapsible, closed */
+.all-steps {
+  margin-top: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--paper-raised);
+  padding: var(--space-2) var(--space-3);
+}
+
+.all-steps > summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.all-steps .step-list {
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 899px) {
+  /* phones and small tablets have the step dropdown in the lesson head */
+  .all-steps {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .code-dock.has-vars {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+/* ----- every size: the stage fits the window (--stage-avail is measured by LessonStage) ----- */
+.lesson-stage {
+  max-height: var(--stage-avail, none);
+}
+
+.lesson-stage .diagram-panel {
+  flex: 0 1 auto;
+}
+
+.lesson-stage .code-dock {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.lesson-stage .code-dock .code-block,
+.lesson-stage .code-dock .vars {
+  max-height: calc(var(--stage-avail, 100vh) * 0.38);
+}
+
+/* ----- desktop: the sticky stage on the left; the lesson heading moves to the right column ----- */
+@media (min-width: 1100px) {
+  .lesson-page.has-code {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+
+  .lesson-page.has-code > * {
+    grid-column: 1 / -1;
+  }
+
+  .lesson-page.has-code > .lesson-head {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .lesson-page.has-code > .lesson-layout {
+    display: contents;
+  }
+
+  .lesson-page.has-code .lesson-stage {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: calc(var(--header-height) + 16px);
+  }
+
+  .lesson-page.has-code .lesson-side {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+/* ----- tablet: one column ----- */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .lesson-stage.is-sticky {
+    position: sticky;
+    top: calc(var(--header-height) + 8px);
+    z-index: 5;
+    background: var(--paper);
+    padding-bottom: var(--space-2);
+  }
+}
+
+/* ----- phone: the whole block stays together ----- */
+@media (max-width: 767px) {
+  .lesson-stage {
+    gap: var(--space-2);
+  }
+
+  .lesson-stage .code-dock {
+    gap: var(--space-2);
+  }
+
+  .lesson-stage .code-dock .code-block {
+    max-height: none;
+  }
+
+  .lesson-stage .code-block__head {
+    display: none;
+  }
+
+  .lesson-stage .code-dock .vars {
+    max-height: 96px;
+  }
+
+  .lesson-stage .code-block.is-compact pre {
+    /* the highlighted line with 2 lines above and below */
+    max-height: calc(5 * 1.55em + 2 * var(--space-2));
+  }
+
+  .lesson-stage .code-block:not(.is-compact) pre {
+    max-height: calc(var(--stage-avail, 100vh) * 0.45);
+  }
+  .code-block__toggle {
+    display: block;
+    width: 100%;
+    min-height: 36px;
+    border: 0;
+    border-top: 1px solid var(--border);
+    background: var(--paper-sunken);
+    color: var(--ink-blue);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Variables: one row of chips (N = 4 · i = 2 · tested: 2 <= 4) */
+  .lesson-stage .vars {
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .lesson-stage .vars .guide__label {
+    display: none;
+  }
+
+  .lesson-stage .vars__table,
+  .lesson-stage .vars__table tbody {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    margin: 0;
+  }
+
+  .lesson-stage .vars__table tr {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    max-width: 100%;
+    padding: 1px 8px;
+    border: 1px solid var(--guide-border);
+    border-radius: 999px;
+    background: var(--paper-raised);
+  }
+
+  .lesson-stage .vars__table tr.is-tested {
+    background: var(--highlighter);
+  }
+
+  .lesson-stage .vars__table th,
+  .lesson-stage .vars__table td {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .lesson-stage .vars__table th::after {
+    content: ' =';
+    white-space: pre;
+  }
+
+  .lesson-stage .vars__table tr.is-tested th::before {
+    content: 'tested: ';
+    font-family: var(--font-ui);
+    font-weight: 400;
+    white-space: pre;
+  }
+
+  .lesson-stage .vars__tested {
+    display: none;
+  }
+
+  .lesson-stage .vars-arr {
+    max-width: calc(100vw - 80px);
+  }
+}

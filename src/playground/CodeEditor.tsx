@@ -118,10 +118,18 @@ export function CodeEditor({ value, onChange, readOnly = false, activeLine = nul
     const editor = view.current;
     if (!editor) return;
     const effects: StateEffect<unknown>[] = [setActiveLine.of(activeLine)];
-    if (activeLine !== null && activeLine >= 1 && activeLine <= editor.state.doc.lines) {
-      effects.push(EditorView.scrollIntoView(editor.state.doc.line(activeLine).from, { y: 'nearest' }));
-    }
     editor.dispatch({ effects });
+    // Keep the traced line in view by scrolling the EDITOR only (EditorView.scrollIntoView would
+    // also scroll the page, moving the step-through controls away).
+    if (activeLine !== null && activeLine >= 1 && activeLine <= editor.state.doc.lines) {
+      const block = editor.lineBlockAt(editor.state.doc.line(activeLine).from);
+      const scroller = editor.scrollDOM;
+      const top = block.top + editor.documentPadding.top;
+      if (top < scroller.scrollTop || top + block.height > scroller.scrollTop + scroller.clientHeight) {
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+        scroller.scrollTo({ top: Math.max(0, top - (scroller.clientHeight - block.height) / 2), behavior: reduced ? 'auto' : 'smooth' });
+      }
+    }
   }, [activeLine]);
 
   return <div ref={host} className={`pg-editor${readOnly ? ' is-readonly' : ''}`} />;

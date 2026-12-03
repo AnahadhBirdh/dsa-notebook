@@ -9,3 +9,9 @@ dist
 .env
 .env.local
 .env*.local
+
+# Playwright results
+tests/e2e/.results/
+tests/e2e/screenshots/
+playwright-report/
+tests/e2e/.layout/

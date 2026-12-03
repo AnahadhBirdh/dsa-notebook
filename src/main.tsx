@@ -15,6 +15,7 @@ import './styles/assistant.css';
 import './styles/playground.css';
 import './styles/mynotes.css';
 import './styles/growth.css';
+import './styles/stage.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element in index.html');

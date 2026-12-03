@@ -31,8 +31,11 @@ export function AnimatedDiagram({ frames, narration, children }: AnimatedDiagram
   return (
     <div className="anim">
       <div className="anim__stage">{children}</div>
-      {(text || opening) && <NarrationBox text={text} opening={opening} flashKey={frames.frame} />}
-      {frames.count > 1 && <AnimationControls frames={frames} />}
+      {/* narration + controls: on a code step they stay visible while the picture scrolls */}
+      <div className="anim__dock">
+        {(text || opening) && <NarrationBox text={text} opening={opening} flashKey={frames.frame} />}
+        {frames.count > 1 && <AnimationControls frames={frames} />}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,19 @@
+// Steps with code: the code panel and the Variables panel, kept right under the animation (the
+// lesson "stage"), so the highlighted line, the Variables and the narration are seen together.
+//   desktop / tablet  code (about 60%) and Variables (about 40%) side by side
+//   phone             a 5-line code window around the highlighted line ("Show full code"), and the
+//                     Variables as a row of chips under it
+import { useCodeHighlight } from '../../lib/codeHighlight';
+import type { CodeBlock as CodeBlockData } from '../../types/lesson';
+import { CodeBlock } from './CodeBlock';
+import { VariablesPanel } from './VariablesPanel';
+
+export function CodeDock({ code }: { code: CodeBlockData }) {
+  const { line, variables } = useCodeHighlight();
+  return (
+    <div className={`code-dock${variables ? ' has-vars' : ''}`}>
+      <CodeBlock code={code} highlightLine={line} collapsible />
+      {variables && <VariablesPanel rows={variables} />}
+    </div>
+  );
+}
