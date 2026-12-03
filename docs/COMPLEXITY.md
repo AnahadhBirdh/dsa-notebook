@@ -46,6 +46,97 @@ is the referee: **zero wrong confident verdicts** is a release requirement.
   10 sec". With a time limit of 1 sec: > 10⁸ iterations → "TLE", ≈ 10⁸ → "might fail or pass",
   < 10⁸ → "works" (Class 6, page 3).
 
+## Which code is analysed, and what N is (analyzer v2: fixes)
+
+These rules come first. Getting them wrong produced confident wrong answers (a student's binary
+search with a `main()` was reported "≈ O(1)", with its input array counted as auxiliary space).
+
+1. **Analyse algorithm functions, not `main`.** Find every function except `main`. The headline
+   verdict is for the **focus function**:
+   - the function the student picked in the entry dropdown, unless it is `main`;
+   - otherwise the function that `main` calls (directly or through others) that has a **size
+     input**; if several, show one verdict card per function, focus = the first one `main` calls.
+   - The entry dropdown defaults to that focus function, never to `main` when another exists.
+   - `main` itself gets a one-line note: "`main` only sets up fixed example data (n = 8) and calls
+     `binarySearch`. Its own time is constant; the complexity that matters is `binarySearch`'s."
+   - A program whose only function is `main` with fixed data (no input): verdict **O(1)** with the
+     reason "The input is fixed: nothing grows, so there is no N." Never a measured guess.
+2. **Find the size input(s).** For the focus function, a parameter is a size input if it is
+   - an array parameter (its length is the size), or
+   - an int parameter used as a loop bound, an array index bound, a recursion argument that shrinks
+     (`n-1`, `n/2`), or the upper end of a range (`hi`, `r`, `high`), whatever its name (`n`, `N`,
+     `size`, `len`, `hi`, `r`, …).
+   Name the size in the verdict: "N = n (the number of elements in arr)". For a range (`lo`, `hi`)
+   the size is `hi − lo + 1`. Two independent sizes (`n`, `m`) stay two letters: O(N + M), O(N·M).
+   A parameter that is only a value (`target`, `k`, `a` in power) is not a size.
+3. **Called functions cost what they cost.** A call inside a loop adds the callee's complexity (as a
+   function of its own arguments) per iteration: `countPrimes` calling `isPrime(i)` (√i) inside a
+   loop to N → O(N√N). Library calls use the cost-model table. The Explain trace and the playground
+   trace **step into** called functions (call stack shown), so the animation covers the algorithm,
+   not just `main`.
+
+## More loop and recursion shapes (static analysis must handle all of these)
+
+Each has golden cases in `tests/complexity-golden-v2.json`, where every program's growth was
+measured with g++.
+- **Update in the body, not the header**: `while(i < n){ …; i += 2; }`, `while(n > 0){ …; n /= 10; }`
+  (the parameter itself is changed), updates inside `if` branches when every branch moves forward
+  or the loop exits.
+- **Shrinking range (binary search)**: a loop `while(lo <= hi)` (or `lo < hi`) with `mid` computed
+  from lo and hi, where every branch either returns/breaks or sets `lo = mid + 1` / `hi = mid − 1`
+  (or `lo = mid` / `hi = mid` with `lo < hi`): the range halves → **O(log N)**. Same for the
+  recursive form (calls with `(mid+1, hi)` or `(lo, mid−1)`) → time O(log N), stack O(log N).
+- **Two pointers that only move towards each other** (`i++` / `j--`, while `i < j`): together at most
+  N moves → **O(N)**, even when the moves are inside `if` / `else`.
+- **Several pointers that only move forward** (merging two arrays, `while(i<n && j<m)` then the
+  leftovers): O(N + M).
+- **Early return / break**: the static answer is the worst case where the exit never happens
+  (search for a missing key, a palindrome, all-distinct, already sorted). It is an exact worst case,
+  not just an upper bound, when such an input exists for every N; mark it "worst case".
+  A `break` that depends on the loop variables (`if(j == i) break;`) changes the count: here the
+  inner loop runs i + 1 times → still O(N²) (golden `break-triangle`).
+- **Constant-size work**: loops to a number and arrays of fixed size (`int cnt[1001]`) are O(1) in
+  time/space, however big the number (golden `freq-fixed-table`: time O(N), aux O(1)).
+- **Divide and conquer with a local array of the range size** (merge sort's `int tmp[r - l + 1]`):
+  time O(N log N); aux = largest live array (N) + stack (log N) → O(N).
+
+## Space: input, output, auxiliary (revised)
+
+For the focus function (Class 6 rules, applied correctly):
+- **Input** (red): all parameters, including arrays passed in (4N B for `int arr[]` of size n),
+  sizes and values (`n`, `target`).
+- **Output** (red, tagged output): the returned variable(s), and array parameters the function only
+  writes into (e.g. `pf[]` in buildPrefix, `out[]` in mergeTwo).
+- **Auxiliary** (blue): everything the function creates (locals, local arrays, `new`), plus the
+  recursion stack (max depth × frame size), plus the auxiliary space of called functions at their
+  peak.
+- Variables of `main` are never shown as the focus function's auxiliary space.
+- Binary search (the student's program): input arr 4N + n 4 + target 4; auxiliary low, high, mid =
+  12 B → **O(1)**; total 4N + 24 B → O(N).
+
+## Measurement must grow the right thing
+
+- Measurement runs the **focus function**, growing its size input(s) with the generators, never
+  `main` (whose data is fixed). If no input can grow, there is nothing to measure: say so.
+- Generators by role: arrays get `random`, `sorted`, `reverse`, `equal`, `distinct`; a key/target
+  value gets `missing` and `present`. A binary-search shape (shrinking range comparing `arr[mid]`)
+  gets **sorted arrays**; the worst case is the maximum over all generator combinations.
+- Recursion depth is measured too, for the stack part of space.
+- The verdict table is unchanged, with one addition: if the measured function has no growing input,
+  the row "not analysable + measured" is **not allowed**: the result is "Can't determine: the input
+  doesn't grow" with the reason, never "≈ O(1) measured".
+
+## Release rule (all three must pass with 0 wrong)
+
+1. `tests/complexity-golden.json` (70 cases, short functions);
+2. `tests/complexity-golden-v2.json` (35 realistic programs with `main`, helpers, sorting,
+   searching, two pointers, prefix sums, recursion; each with measured growth);
+3. `tests/explain-fixtures.json` (14 programs).
+For v2 cases, also check: the focus function chosen equals `focus`; the size input equals `size`;
+time equals `time`; auxiliary equals `aux`; the input/output/auxiliary labels of each variable follow
+the rules above. A case with `allowUnknownMeasurement` must still get its answer from static
+analysis.
+
 ## Method 1: static analysis (the "why")
 
 Works on the program's syntax tree, gives a symbolic answer and the **reasoning lines** shown to the

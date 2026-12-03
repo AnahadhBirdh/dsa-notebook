@@ -1,0 +1,1576 @@
+{
+  "note": "Golden suite v2: realistic student programs. 'measured' = loop-body executions + function calls counted in an instrumented g++ build at each N with worst-case inputs; 'maxStackDepth' = deepest recursion. time/aux are the expected verdicts for the focus function (size = the size parameter). Release rule: 0 wrong.",
+  "cases": [
+    {
+      "id": "bs-iter-main",
+      "title": "Binary search (iterative) called from main",
+      "code": "#include <iostream>\nusing namespace std;\n\nint binarySearch(int arr[], int n, int target) {\n    int low = 0;\n    int high = n - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == target) {\n            return mid;\n        }\n        else if (arr[mid] < target) {\n            low = mid + 1;\n        }\n        else {\n            high = mid - 1;\n        }\n    }\n    return -1;\n}\n\nint main() {\n    int arr[] = {10, 20, 30, 40, 50, 60, 70, 80};\n    int n = 8;\n    int target = 60;\n    cout << binarySearch(arr, n, target);\n    return 0;\n}",
+      "focus": "binarySearch",
+      "size": "n",
+      "time": "O(log N)",
+      "aux": "O(1)",
+      "note": "The student's exact program. main has fixed data, so the analysis must be about binarySearch with size n. Worst case: target missing.",
+      "tags": [
+        "main-driver",
+        "binary-search"
+      ],
+      "inputs": {
+        "arr": [
+          "sorted"
+        ],
+        "target": [
+          "missing"
+        ]
+      },
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(log N)"
+    },
+    {
+      "id": "bs-recursive",
+      "title": "Binary search (recursive)",
+      "code": "int bs(int arr[], int lo, int hi, int target) {\n    if (lo > hi) {\n        return -1;\n    }\n    int mid = lo + (hi - lo) / 2;\n    if (arr[mid] == target) {\n        return mid;\n    }\n    if (arr[mid] < target) {\n        return bs(arr, mid + 1, hi, target);\n    }\n    return bs(arr, lo, mid - 1, target);\n}",
+      "focus": "bs",
+      "size": "hi",
+      "time": "O(log N)",
+      "aux": "O(log N)",
+      "note": "Size is the range hi - lo + 1. Each call halves it; the stack is log N deep.",
+      "tags": [
+        "binary-search",
+        "recursion"
+      ],
+      "inputs": {
+        "arr": [
+          "sorted"
+        ],
+        "target": [
+          "missing"
+        ]
+      },
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "maxStackDepth": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      },
+      "measuredFit": "O(log N)"
+    },
+    {
+      "id": "linear-search-main",
+      "title": "Linear search called from main",
+      "code": "#include <iostream>\nusing namespace std;\n\nint findIndex(int a[], int n, int k) {\n    for (int i = 0; i < n; i++) {\n        if (a[i] == k) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nint main() {\n    int a[] = {4, 8, 1, 9};\n    cout << findIndex(a, 4, 9);\n    return 0;\n}",
+      "focus": "findIndex",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "tags": [
+        "main-driver",
+        "early-return"
+      ],
+      "inputs": {
+        "a": [
+          "random"
+        ],
+        "k": [
+          "missing"
+        ]
+      },
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          33,
+          65,
+          129,
+          257,
+          513,
+          1025,
+          2049,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "bubble-sort",
+      "title": "Bubble sort",
+      "code": "void bubbleSort(int a[], int n) {\n    for (int i = 0; i < n - 1; i++) {\n        for (int j = 0; j < n - 1 - i; j++) {\n            if (a[j] > a[j + 1]) {\n                int t = a[j];\n                a[j] = a[j + 1];\n                a[j + 1] = t;\n            }\n        }\n    }\n}",
+      "focus": "bubbleSort",
+      "size": "n",
+      "time": "O(N²)",
+      "aux": "O(1)",
+      "inputs": {
+        "a": [
+          "reverse"
+        ]
+      },
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          16,
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024
+        ],
+        "work": [
+          136,
+          528,
+          2080,
+          8256,
+          32896,
+          131328,
+          524800
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N²)"
+    },
+    {
+      "id": "selection-sort",
+      "title": "Selection sort",
+      "code": "void selectionSort(int a[], int n) {\n    for (int i = 0; i < n; i++) {\n        int minIdx = i;\n        for (int j = i + 1; j < n; j++) {\n            if (a[j] < a[minIdx]) {\n                minIdx = j;\n            }\n        }\n        int t = a[i];\n        a[i] = a[minIdx];\n        a[minIdx] = t;\n    }\n}",
+      "focus": "selectionSort",
+      "size": "n",
+      "time": "O(N²)",
+      "aux": "O(1)",
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          16,
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024
+        ],
+        "work": [
+          137,
+          529,
+          2081,
+          8257,
+          32897,
+          131329,
+          524801
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N²)"
+    },
+    {
+      "id": "insertion-sort",
+      "title": "Insertion sort (worst case: reverse sorted)",
+      "code": "void insertionSort(int a[], int n) {\n    for (int i = 1; i < n; i++) {\n        int key = a[i];\n        int j = i - 1;\n        while (j >= 0 && a[j] > key) {\n            a[j + 1] = a[j];\n            j--;\n        }\n        a[j + 1] = key;\n    }\n}",
+      "focus": "insertionSort",
+      "size": "n",
+      "time": "O(N²)",
+      "aux": "O(1)",
+      "note": "Best case (sorted) is O(N); Big O reports the worst case.",
+      "inputs": {
+        "a": [
+          "random",
+          "sorted",
+          "reverse"
+        ]
+      },
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          16,
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024
+        ],
+        "work": [
+          136,
+          528,
+          2080,
+          8256,
+          32896,
+          131328,
+          524800
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N²)"
+    },
+    {
+      "id": "merge-sort",
+      "title": "Merge sort",
+      "code": "void merge(int a[], int l, int m, int r) {\n    int tmp[r - l + 1];\n    int i = l, j = m + 1, k = 0;\n    while (i <= m && j <= r) {\n        if (a[i] <= a[j]) {\n            tmp[k++] = a[i++];\n        } else {\n            tmp[k++] = a[j++];\n        }\n    }\n    while (i <= m) {\n        tmp[k++] = a[i++];\n    }\n    while (j <= r) {\n        tmp[k++] = a[j++];\n    }\n    for (int x = 0; x < k; x++) {\n        a[l + x] = tmp[x];\n    }\n}\n\nvoid mergeSort(int a[], int l, int r) {\n    if (l >= r) {\n        return;\n    }\n    int m = (l + r) / 2;\n    mergeSort(a, l, m);\n    mergeSort(a, m + 1, r);\n    merge(a, l, m, r);\n}",
+      "focus": "mergeSort",
+      "size": "r",
+      "time": "O(N log N)",
+      "aux": "O(N)",
+      "note": "Aux O(N): merge's tmp array has r - l + 1 elements (N at the top level), plus log N stack frames. Peak = N + log N → O(N).",
+      "tags": [
+        "recursion",
+        "divide-and-conquer",
+        "local-array-size-expr"
+      ],
+      "inputs": {
+        "a": [
+          "random"
+        ]
+      },
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          414,
+          958,
+          2174,
+          4862,
+          10750,
+          23550,
+          51198,
+          110590
+        ],
+        "maxStackDepth": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "measuredFit": "O(N log N)"
+    },
+    {
+      "id": "reverse-two-pointers",
+      "title": "Reverse an array with two pointers",
+      "code": "void reverseArr(int a[], int n) {\n    int i = 0, j = n - 1;\n    while (i < j) {\n        int t = a[i];\n        a[i] = a[j];\n        a[j] = t;\n        i++;\n        j--;\n    }\n}",
+      "focus": "reverseArr",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "tags": [
+        "two-pointers",
+        "update-in-body"
+      ],
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          17,
+          33,
+          65,
+          129,
+          257,
+          513,
+          1025,
+          2049
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "pair-sum-sorted",
+      "title": "Pair with sum k in a sorted array (two pointers)",
+      "code": "bool hasPair(int a[], int n, int k) {\n    int i = 0, j = n - 1;\n    while (i < j) {\n        int s = a[i] + a[j];\n        if (s == k) {\n            return true;\n        } else if (s < k) {\n            i++;\n        } else {\n            j--;\n        }\n    }\n    return false;\n}",
+      "focus": "hasPair",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "tags": [
+        "two-pointers",
+        "update-in-if"
+      ],
+      "inputs": {
+        "a": [
+          "sorted"
+        ],
+        "k": [
+          "missing"
+        ]
+      },
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "prefix-sum",
+      "title": "Build a prefix sum array",
+      "code": "void buildPrefix(int a[], int n, long pf[]) {\n    pf[0] = a[0];\n    for (int i = 1; i < n; i++) {\n        pf[i] = pf[i - 1] + a[i];\n    }\n}",
+      "focus": "buildPrefix",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "note": "pf is passed in by the caller and is the OUTPUT, so it is not auxiliary inside buildPrefix.",
+      "tags": [
+        "output-array"
+      ],
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "prefix-sum-local",
+      "title": "Prefix sums in a local array",
+      "code": "long rangeSum(int a[], int n, int l, int r) {\n    long pf[n];\n    pf[0] = a[0];\n    for (int i = 1; i < n; i++) {\n        pf[i] = pf[i - 1] + a[i];\n    }\n    if (l == 0) {\n        return pf[r];\n    }\n    return pf[r] - pf[l - 1];\n}",
+      "focus": "rangeSum",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(N)",
+      "note": "pf[n] is created inside the function: 8N B auxiliary.",
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "count-pairs-brute",
+      "title": "Count pairs with sum k (brute force)",
+      "code": "int countPairs(int a[], int n, int k) {\n    int c = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = i + 1; j < n; j++) {\n            if (a[i] + a[j] == k) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+      "focus": "countPairs",
+      "size": "n",
+      "time": "O(N²)",
+      "aux": "O(1)",
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          16,
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024
+        ],
+        "work": [
+          137,
+          529,
+          2081,
+          8257,
+          32897,
+          131329,
+          524801
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N²)"
+    },
+    {
+      "id": "kadane",
+      "title": "Maximum subarray sum (Kadane)",
+      "code": "int maxSubarray(int a[], int n) {\n    int best = a[0], cur = 0;\n    for (int i = 0; i < n; i++) {\n        cur = cur + a[i];\n        if (cur > best) {\n            best = cur;\n        }\n        if (cur < 0) {\n            cur = 0;\n        }\n    }\n    return best;\n}",
+      "focus": "maxSubarray",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          33,
+          65,
+          129,
+          257,
+          513,
+          1025,
+          2049,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "sliding-window",
+      "title": "Max sum of a window of size k",
+      "code": "int maxWindow(int a[], int n, int k) {\n    int s = 0;\n    for (int i = 0; i < k; i++) {\n        s += a[i];\n    }\n    int best = s;\n    for (int i = k; i < n; i++) {\n        s += a[i] - a[i - k];\n        if (s > best) {\n            best = s;\n        }\n    }\n    return best;\n}",
+      "focus": "maxWindow",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "note": "k + (N − k) = N iterations whatever k is.",
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          33,
+          65,
+          129,
+          257,
+          513,
+          1025,
+          2049,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "freq-fixed-table",
+      "title": "Frequencies with a fixed-size table",
+      "code": "int mostFrequent(int a[], int n) {\n    int cnt[1001] = {0};\n    for (int i = 0; i < n; i++) {\n        cnt[a[i]]++;\n    }\n    int best = 0;\n    for (int v = 1; v <= 1000; v++) {\n        if (cnt[v] > cnt[best]) {\n            best = v;\n        }\n    }\n    return best;\n}",
+      "focus": "mostFrequent",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "note": "cnt has 1001 ints = 4004 B, a constant: O(1) aux even though it is an array. Time N + 1000 → O(N).",
+      "tags": [
+        "trap-constant-array"
+      ],
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          4096,
+          8192,
+          16384,
+          32768,
+          65536,
+          131072,
+          262144,
+          524288
+        ],
+        "work": [
+          5097,
+          9193,
+          17385,
+          33769,
+          66537,
+          132073,
+          263145,
+          525289
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "transpose",
+      "title": "Transpose a square matrix in place",
+      "code": "void transpose(int m[][100], int n) {\n    for (int i = 0; i < n; i++) {\n        for (int j = i + 1; j < n; j++) {\n            int t = m[i][j];\n            m[i][j] = m[j][i];\n            m[j][i] = t;\n        }\n    }\n}",
+      "focus": "transpose",
+      "size": "n",
+      "time": "O(N²)",
+      "aux": "O(1)",
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          10,
+          20,
+          30,
+          40,
+          60,
+          80,
+          100
+        ],
+        "work": [
+          56,
+          211,
+          466,
+          821,
+          1831,
+          3241,
+          5051
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N²)"
+    },
+    {
+      "id": "matmul",
+      "title": "Multiply two N×N matrices",
+      "code": "void multiply(int a[][64], int b[][64], int c[][64], int n) {\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            c[i][j] = 0;\n            for (int k = 0; k < n; k++) {\n                c[i][j] += a[i][k] * b[k][j];\n            }\n        }\n    }\n}",
+      "focus": "multiply",
+      "size": "n",
+      "time": "O(N³)",
+      "aux": "O(1)",
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          8,
+          16,
+          24,
+          32,
+          48,
+          64
+        ],
+        "work": [
+          585,
+          4369,
+          14425,
+          33825,
+          112945,
+          266305
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N³)"
+    },
+    {
+      "id": "print-subarrays",
+      "title": "Sum of every subarray (three loops)",
+      "code": "long allSubarraySums(int a[], int n) {\n    long total = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = i; j < n; j++) {\n            for (int k = i; k <= j; k++) {\n                total += a[k];\n            }\n        }\n    }\n    return total;\n}",
+      "focus": "allSubarraySums",
+      "size": "n",
+      "time": "O(N³)",
+      "aux": "O(1)",
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          16,
+          32,
+          48,
+          64,
+          96,
+          128,
+          192
+        ],
+        "work": [
+          969,
+          6545,
+          20825,
+          47905,
+          156849,
+          366145,
+          1216865
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N³)"
+    },
+    {
+      "id": "subarray-running",
+      "title": "Sum of every subarray (running sum)",
+      "code": "long allSubarraySums2(int a[], int n) {\n    long total = 0;\n    for (int i = 0; i < n; i++) {\n        long s = 0;\n        for (int j = i; j < n; j++) {\n            s += a[j];\n            total += s;\n        }\n    }\n    return total;\n}",
+      "focus": "allSubarraySums2",
+      "size": "n",
+      "time": "O(N²)",
+      "aux": "O(1)",
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          16,
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024
+        ],
+        "work": [
+          153,
+          561,
+          2145,
+          8385,
+          33153,
+          131841,
+          525825
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N²)"
+    },
+    {
+      "id": "power-halving",
+      "title": "Fast power with a while loop",
+      "code": "long power(long a, int n) {\n    long res = 1;\n    while (n > 0) {\n        if (n % 2 == 1) {\n            res = res * a;\n        }\n        a = a * a;\n        n = n / 2;\n    }\n    return res;\n}",
+      "focus": "power",
+      "size": "n",
+      "time": "O(log N)",
+      "aux": "O(1)",
+      "tags": [
+        "update-in-body",
+        "param-modified"
+      ],
+      "requires": "v1",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(log N)"
+    },
+    {
+      "id": "reverse-number",
+      "title": "Reverse the digits of N",
+      "code": "int reverseNum(int n) {\n    int r = 0;\n    while (n > 0) {\n        r = r * 10 + n % 10;\n        n = n / 10;\n    }\n    return r;\n}",
+      "focus": "reverseNum",
+      "size": "n",
+      "time": "O(log N)",
+      "aux": "O(1)",
+      "requires": "v1",
+      "measured": {
+        "N": [
+          10,
+          100,
+          1000,
+          10000,
+          100000,
+          1000000,
+          10000000,
+          100000000,
+          1000000000
+        ],
+        "work": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(log N)"
+    },
+    {
+      "id": "palindrome-array",
+      "title": "Is the array a palindrome?",
+      "code": "bool isPal(int a[], int n) {\n    int i = 0;\n    int j = n - 1;\n    while (i < j) {\n        if (a[i] != a[j]) {\n            return false;\n        }\n        i++;\n        j--;\n    }\n    return true;\n}",
+      "focus": "isPal",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "note": "Worst case = it IS a palindrome (no early return).",
+      "inputs": {
+        "a": [
+          "equal",
+          "random"
+        ]
+      },
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          17,
+          33,
+          65,
+          129,
+          257,
+          513,
+          1025,
+          2049
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "fib-rec",
+      "title": "Fibonacci (recursive)",
+      "code": "int fib(int n) {\n    if (n <= 1) {\n        return n;\n    }\n    return fib(n - 1) + fib(n - 2);\n}",
+      "focus": "fib",
+      "size": "n",
+      "time": "O(2^N)",
+      "aux": "O(N)",
+      "tags": [
+        "recursion",
+        "exponential"
+      ],
+      "requires": "v1",
+      "measured": {
+        "N": [
+          10,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22,
+          24
+        ],
+        "work": [
+          177,
+          465,
+          1219,
+          3193,
+          8361,
+          21891,
+          57313,
+          150049
+        ],
+        "maxStackDepth": [
+          10,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22,
+          24
+        ]
+      },
+      "measuredFit": "O(2^N)"
+    },
+    {
+      "id": "fib-iter",
+      "title": "Fibonacci (loop)",
+      "code": "long fibIter(int n) {\n    long a = 0, b = 1;\n    for (int i = 0; i < n; i++) {\n        long c = a + b;\n        a = b;\n        b = c;\n    }\n    return a;\n}",
+      "focus": "fibIter",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "requires": "v1",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          33,
+          65,
+          129,
+          257,
+          513,
+          1025,
+          2049,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "fact-rec",
+      "title": "Factorial (recursive)",
+      "code": "long fact(int n) {\n    if (n == 0) {\n        return 1;\n    }\n    return n * fact(n - 1);\n}",
+      "focus": "fact",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(N)",
+      "tags": [
+        "recursion"
+      ],
+      "requires": "v1",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048
+        ],
+        "work": [
+          33,
+          65,
+          129,
+          257,
+          513,
+          1025,
+          2049
+        ],
+        "maxStackDepth": [
+          33,
+          65,
+          129,
+          257,
+          513,
+          1025,
+          2049
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "break-triangle",
+      "title": "Inner loop stops with break",
+      "code": "int f(int n) {\n    int c = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            if (j == i) {\n                break;\n            }\n            c++;\n        }\n    }\n    return c;\n}",
+      "focus": "f",
+      "size": "n",
+      "time": "O(N²)",
+      "aux": "O(1)",
+      "note": "break makes the inner loop run i+1 times: 1 + 2 + … + N ≈ N²/2. The static answer O(N²) is exact here, not just an upper bound.",
+      "requires": "v1",
+      "measured": {
+        "N": [
+          16,
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024
+        ],
+        "work": [
+          153,
+          561,
+          2145,
+          8385,
+          33153,
+          131841,
+          525825
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N²)"
+    },
+    {
+      "id": "harmonic",
+      "title": "Jumping by i (harmonic sum)",
+      "code": "int g(int n) {\n    int c = 0;\n    for (int i = 1; i <= n; i++) {\n        for (int j = i; j <= n; j += i) {\n            c++;\n        }\n    }\n    return c;\n}",
+      "focus": "g",
+      "size": "n",
+      "time": "O(N log N)",
+      "aux": "O(1)",
+      "requires": "v1",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          152,
+          345,
+          774,
+          1723,
+          3793,
+          8287,
+          17986,
+          38817
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N log N)"
+    },
+    {
+      "id": "while-step2",
+      "title": "while loop with the update inside",
+      "code": "int sumEven(int a[], int n) {\n    int s = 0;\n    int i = 0;\n    while (i < n) {\n        s += a[i];\n        i += 2;\n    }\n    return s;\n}",
+      "focus": "sumEven",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "tags": [
+        "update-in-body"
+      ],
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          17,
+          33,
+          65,
+          129,
+          257,
+          513,
+          1025,
+          2049
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "merge-two-sorted",
+      "title": "Merge two sorted arrays",
+      "code": "void mergeTwo(int a[], int n, int b[], int m, int out[]) {\n    int i = 0, j = 0, k = 0;\n    while (i < n && j < m) {\n        if (a[i] <= b[j]) {\n            out[k++] = a[i++];\n        } else {\n            out[k++] = b[j++];\n        }\n    }\n    while (i < n) {\n        out[k++] = a[i++];\n    }\n    while (j < m) {\n        out[k++] = b[j++];\n    }\n}",
+      "focus": "mergeTwo",
+      "size": "n",
+      "time": "O(N + M)",
+      "aux": "O(1)",
+      "note": "Measured with M = N; the analyzer must keep both letters: O(N + M). out is the output.",
+      "tags": [
+        "two-sizes"
+      ],
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          65,
+          129,
+          257,
+          513,
+          1025,
+          2049,
+          4097,
+          8193
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "is-sorted",
+      "title": "Check if the array is sorted",
+      "code": "bool isSorted(int a[], int n) {\n    for (int i = 1; i < n; i++) {\n        if (a[i] < a[i - 1]) {\n            return false;\n        }\n    }\n    return true;\n}",
+      "focus": "isSorted",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "note": "Worst case = already sorted.",
+      "inputs": {
+        "a": [
+          "sorted",
+          "random"
+        ]
+      },
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "work": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "has-duplicate",
+      "title": "Any duplicate? (nested, early return)",
+      "code": "bool hasDuplicate(int a[], int n) {\n    for (int i = 0; i < n; i++) {\n        for (int j = i + 1; j < n; j++) {\n            if (a[i] == a[j]) {\n                return true;\n            }\n        }\n    }\n    return false;\n}",
+      "focus": "hasDuplicate",
+      "size": "n",
+      "time": "O(N²)",
+      "aux": "O(1)",
+      "note": "Worst case = all distinct.",
+      "inputs": {
+        "a": [
+          "distinct",
+          "random"
+        ]
+      },
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          16,
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024
+        ],
+        "work": [
+          137,
+          529,
+          2081,
+          8257,
+          32897,
+          131329,
+          524801
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N²)"
+    },
+    {
+      "id": "three-sum",
+      "title": "Count triplets with sum 0",
+      "code": "int triplets(int a[], int n) {\n    int c = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = i + 1; j < n; j++) {\n            for (int k = j + 1; k < n; k++) {\n                if (a[i] + a[j] + a[k] == 0) {\n                    c++;\n                }\n            }\n        }\n    }\n    return c;\n}",
+      "focus": "triplets",
+      "size": "n",
+      "time": "O(N³)",
+      "aux": "O(1)",
+      "requires": "v2-arrays",
+      "measured": {
+        "N": [
+          16,
+          32,
+          48,
+          64,
+          96,
+          128,
+          192
+        ],
+        "work": [
+          697,
+          5489,
+          18473,
+          43745,
+          147537,
+          349633,
+          1179809
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "measuredFit": "O(N³)"
+    },
+    {
+      "id": "print-rec",
+      "title": "Print 1 to N with recursion",
+      "code": "void print1toN(int n) {\n    if (n == 0) {\n        return;\n    }\n    print1toN(n - 1);\n    cout << n << \" \";\n}",
+      "focus": "print1toN",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(N)",
+      "tags": [
+        "recursion"
+      ],
+      "requires": "v1",
+      "measured": {
+        "N": [
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048
+        ],
+        "work": [
+          33,
+          65,
+          129,
+          257,
+          513,
+          1025,
+          2049
+        ],
+        "maxStackDepth": [
+          33,
+          65,
+          129,
+          257,
+          513,
+          1025,
+          2049
+        ]
+      },
+      "measuredFit": "O(N)"
+    },
+    {
+      "id": "helper-call",
+      "title": "A loop that calls a helper with a loop",
+      "code": "bool isPrime(int x) {\n    if (x < 2) {\n        return false;\n    }\n    for (int d = 2; d * d <= x; d++) {\n        if (x % d == 0) {\n            return false;\n        }\n    }\n    return true;\n}\n\nint countPrimes(int n) {\n    int c = 0;\n    for (int i = 1; i <= n; i++) {\n        if (isPrime(i)) {\n            c++;\n        }\n    }\n    return c;\n}",
+      "focus": "countPrimes",
+      "size": "n",
+      "time": "O(N√N)",
+      "aux": "O(1)",
+      "note": "The cost of the called function must be added: N calls × up to √N each. Exactly it is below N√N for most i, but the worst-case bound O(N√N) is what is taught; measurement grows like N√N / log N, so the verdict must come from static analysis (allowUnknown for measurement-only).",
+      "tags": [
+        "calls-helper"
+      ],
+      "requires": "v1",
+      "measured": {
+        "N": [
+          256,
+          512,
+          1024,
+          2048,
+          4096,
+          8192,
+          16384,
+          32768
+        ],
+        "work": [
+          1371,
+          3200,
+          7521,
+          17918,
+          43359,
+          105994,
+          262725,
+          656624
+        ],
+        "maxStackDepth": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "measuredFit": "O(N√N)",
+      "allowUnknownMeasurement": true
+    },
+    {
+      "id": "main-only-fixed",
+      "title": "main with a fixed loop only",
+      "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int s = 0;\n    for (int i = 0; i < 100; i++) {\n        s += i;\n    }\n    cout << s;\n    return 0;\n}",
+      "time": "O(1)",
+      "aux": "O(1)",
+      "note": "No function with a size input: the answer is O(1) with the explanation \"the input is fixed (no N)\", not a measured guess.",
+      "tags": [
+        "main-driver"
+      ],
+      "requires": "v1"
+    }
+  ]
+}

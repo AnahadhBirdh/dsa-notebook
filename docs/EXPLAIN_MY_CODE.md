@@ -80,6 +80,7 @@ small chip ("Picture: iteration table") so students learn the names.
 
 | Code shape (from the syntax tree + trace) | Picture | Like the lesson diagram |
 |---|---|---|
+| a shrinking range over an array (`lo`/`hi`/`mid`, binary search) | **range on array cells**: lo, mid, hi pointers above the cells, the live range shaded, the discarded half greyed out each round | (new) |
 | a recursive function | **call stack**: frames pushed/popped, each with its arguments and local values; the return value travels down | (new) |
 | nested loops | **iteration table**: one row per outer value, the inner values and count, Outer / Inner / Total counters | `code-run` view `iterations` |
 | a loop that indexes an array with its loop variable | **array cells** with the index pointer, read/write outline | v2-arrays Variables view |
@@ -112,10 +113,28 @@ The Variables panel and code highlight are always present, whatever the picture.
 | `recursion-linear` | one recursive call with `N-1` | Recursion lessons when they exist; until then no link, just the explanation | |
 | `infinite-multiply-zero` | multiplicative update with start 0 (or `i = i*i` from 1) | Class 3 › it-8, Class 3.5 › q5 | "This loop never ends: i stays the same." |
 | `caret-is-xor` | `^` used where a power looks intended (`2^N`, `10^5`, `x^2`) | Class 4 › hw2, Class 6 › loop-1e5 | "`^` is XOR in C++, not power, and `<=` is checked before `^`: `i<=2^N` means `(i<=2)^N`. Use `pow(2, N)` or `1<<N`." |
+| `binary-search` | shrinking range `lo`/`hi` with `mid` (loop or recursion) | none yet (Searching classes later): explanation only, "the range halves each round → about log₂N rounds" | "Needs a sorted array." when the input is not sorted |
+| `two-pointers-converge` | `i` from the start and `j` from the end move towards each other | none yet: explanation only | |
 | `int-overflow` | the run produced an int overflow warning | Class 6 › con-q, con-code | "The value went past int's limit (≈ 2×10⁹) and wrapped around. Use long / long long." |
 
 Lesson links point to real step ids; a unit test fails if any link is broken. New lessons add
 patterns here (e.g. prefix sums, two pointers) as the course grows.
+
+## Programs with `main` (fix)
+
+Students usually paste a whole program. Then:
+- The page explains the **focus function** chosen by the analyzer rules (docs/COMPLEXITY.md,
+  "Which code is analysed"), e.g. `binarySearch`, and says so at the top: "`main` sets up example
+  data and calls `binarySearch`; here is how `binarySearch` works."
+- The **Run with** dropdown defaults to "the program (main)" when main exists, so the example data
+  from the student's own main is used. The trace **steps into every call** (call stack shown), and
+  chapters are per function: "main: setup", "binarySearch: loop", "binarySearch: return",
+  "main: print".
+- The summary line and the complexity card are about the focus function, with N named
+  ("N = n, the number of elements").
+- Golden v2 case `bs-iter-main` is the student's exact program: its explanation must show the range
+  picture with 2 rounds (mid = 3 → 40 < 60 → lo = 4; mid = 5 → found), return 5, print 5, and the
+  card O(log N) time, O(1) auxiliary (low, high, mid = 12 B).
 
 ## Limits and honesty
 
