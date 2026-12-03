@@ -84,6 +84,7 @@ Names: a variable the code declares **hides** a built-in with the same name, as 
 Errors, always with line and column and in plain words:
 - syntax: "Line 2, col 18: expected ';' after `i<N`"
 - unknown name: "Line 4: `s` is used but never declared"
+- same name twice: "Line 5: `ar` is already declared on line 2" (Class 6, page 5)
 - type: "Line 5: % needs whole numbers"
 - runtime: "Line 3: division by zero"
 - runaway: "Stopped after 10,000,000 loop iterations: this looks like an **infinite loop**. Check
@@ -141,5 +142,7 @@ overflow at 10^18, syntax errors report the right line.
 
 v2-arrays tests: Class 5 `search` with arr = [7, 3, 9, 1, 5], N = 5: k = 7 → true after 1 iteration,
 k = 5 → true after 5, k = 4 → false after 5; `max4` with [3, 8, 2, 5, 9, 1], N = 6 → 8 (loop runs 4
-times); reading an unset element and `arr[5]` on a 5-element array give the errors above; a local
+times); Class 6 `Sum4` with [5, 2, 7, 1, 9, 3] → 15, `maxarr` with [3, 8, 2, 5, 9, 1] → 9, `pSum`
+with three values of 10⁹ prints 3000000000 (long) and, with `int s`, wraps to -1294967296 with an
+overflow warning; `10^5` evaluates to 15 (XOR, as in C++); reading an unset element and `arr[5]` on a 5-element array give the errors above; a local
 `int max` hides the built-in `max`; changes to an array parameter are seen by the caller.

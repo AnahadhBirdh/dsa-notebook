@@ -29,12 +29,22 @@ is the referee: **zero wrong confident verdicts** is a release requirement.
   - Sizes: `int` 4 B, `long` 8 B, `long long` 8 B, `double` 8 B, `char` 1 B, `bool` 1 B;
     arrays = count × size (e.g. `int arr[N]` → 4N B, `long d[N][N]` → 8N² B). Parameters that are the
     input (e.g. the array passed in) are input space, not auxiliary.
+  - **Output is not auxiliary** (Class 6, page 6): the variable the function **returns** (e.g. `max` in
+    `maxarr`) is output space. `maxarr(int ar[], int N)` → auxiliary = `i` only = **4 B → O(1)**;
+    total = 4N (ar) + 4 (N) + 4 (max) + 4 (i) = **4N + 12 B**. Show both, labelled like the notes
+    (input/output in red, auxiliary in blue). If the returned value is an expression or several
+    variables are returned on different paths, count them all as output.
+  - Two declarations with the same name in one scope (the notes' `int ar[10]; … int ar[N];`) are a
+    compile error in C++: the playground reports it ("Line 5: `ar` is already declared on line 2"),
+    the analyzer does not guess.
   - The notes' worked example must come out exactly: `int x; int y; long z;` → 16 B → O(1);
     `+ int arr[10]; int arr[N];` → 56 + 4N B → O(N); `+ long d[N][N];` → 8N² + 4N + 16 B → O(N²).
   - **Recursion** (Recursion notes): function calls are stored in the stack; the **maximum stack size**
     during the program is the space used by recursion. `sum(N)` → TC O(N), SC O(N).
-- Time is shown with the course's rule of thumb: **10^8 iterations ≈ 1 second** (Class 1), e.g. "N =
-  10^9 → about 10 sec".
+- Time is shown with the course's rule of thumb: **10^8 iterations ≈ 1 second** (Class 1; derived in
+  Class 6: 1 GHz = 10⁹ instructions/sec, about 10 instructions per iteration), e.g. "N = 10^9 → about
+  10 sec". With a time limit of 1 sec: > 10⁸ iterations → "TLE", ≈ 10⁸ → "might fail or pass",
+  < 10⁸ → "works" (Class 6, page 3).
 
 ## Method 1: static analysis (the "why")
 

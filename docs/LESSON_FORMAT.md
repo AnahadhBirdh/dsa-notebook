@@ -81,13 +81,13 @@ Animated types build a list of **frames** (from their props) and play them in or
 - Leaving the step stops the animation. Coming back restarts it.
 - Animated types: `factor-columns`, `card-sort`, `grouping`, `stack`, `derivation`, `factor-scan`,
   `factor-pairs`, `trace-table`, `time-compare`, `graph-fire`, `env-compare`, `power-ladder`,
-  `pair-sum`, `loop-run`, `code-run`, `growth-chart`, `order-ladder`, `term-share`. (`algo-race` has
+  `pair-sum`, `loop-run`, `code-run`, `growth-chart`, `order-ladder`, `term-share`, `space-tally`, `tle-check`. (`algo-race` has
   its own controls.)
 
 ### Narration (every animated diagram explains itself)
 
 **Rule: no silent frames.** Every frame of every animated or interactive diagram has narration. Only
-static diagrams (`agenda`, `module-map`, `timeline`, `syllabus`, and `number-line` without a `script`)
+static diagrams (`agenda`, `module-map`, `timeline`, `syllabus`, `io-box`, and `number-line` without a `script`)
 have none. `check:lessons` fails if a data-driven frame has no `say`, and a unit test runs every
 computed type on every lesson and fails if any frame's narration is empty.
 
@@ -104,7 +104,7 @@ happening and why**, frame by frame.
 - Where the narration text comes from:
   1. **Computed types** (`factor-columns`, `card-sort` sorted, `factor-scan`, `factor-pairs`,
      `graph-fire`, `algo-race`, `power-ladder`, `pair-sum`, `loop-run`, `growth-chart`, `order-ladder`,
-     `term-share`) build it from the templates in "Narration templates" below, using
+     `term-share`, `space-tally`, `tle-check`) build it from the templates in "Narration templates" below, using
      the real values of that frame. Never hand-write these in components.
   2. **Data types** read it from the lesson file: a `say` string on the frame's item (a derivation
      line, a trace-table row, a grouping group, a time-compare row, a stack frame's `caption`). If an
@@ -625,6 +625,54 @@ How much of the total each term is, for growing N (Class 5, page 4).
 - Narration: "At N = **{n}**: {label₁} = {v₁}, {label₂} = {v₂}, total {t}. {label₂} is **{p}%** of the
   total." Last frame adds: "As N grows, {lower labels} shrink toward 0%."
 - Test: N² + 10N gives 50%, 9.09%, 0.0999% at N = 10, 100, 10⁴.
+
+### `space-tally` (animated, computed)
+Memory of a function, variable by variable, like the Class 6 space pages (red = input / output,
+blue = auxiliary). Computed from byte formulas (math expressions), so totals are always right.
+- `n`: sample N (to show real byte counts next to the formulas)
+- `items`: `{ line: number, decl: string, bytes: string (expr, e.g. "4", "4*N", "8*N^2"),
+  kind: "input" | "output" | "aux", say?: string }[]`: in order. `line` = the line of `step.code`
+  to highlight (1-based; parameters are on line 1).
+- `aux`: `{ expr: string, text: string, bigO: string }`: the auxiliary total as in the notes
+  ("56 + 4N B", "O(N)")
+- `total?`: `{ expr, text, bigO }`: total space (input + output + aux), when the notes give it
+- Picture: one row per item: the declaration, a strip of memory cells (1 cell = 4 B, so a long is 2
+  cells; arrays show up to 40 cells then "… = {bytes} B at N = {n}"), coloured red (input/output,
+  output also gets an "output" tag) or blue (aux). On the right a running auxiliary total. Final
+  frames: the total formula with its highest order term circled (like the notes), then the Big O.
+- Frames: one per item (highlighting `line` in the code panel; Variables panel not used), then
+  `aux`, then `total` if present.
+- Narration (computed; `{b}` = pretty(bytes), `{v}` = value at N):
+  - input: "`{decl}` is the **input**: {b} B. Not counted in auxiliary space."
+  - output: "`{decl}` is the **output** (it is returned): {b} B. Not auxiliary."
+  - aux, fixed: "`{decl}` → **{b} B** of extra space." (+ " (int = 4 B, long = 8 B)" on the first one)
+  - aux, grows with N: "`{decl}` → **{b} B** (with N = {n}: {v} B). It grows with N."
+  - aux total: "Auxiliary space = **{aux.text}**. Keep the highest order term, drop constants →
+    **{aux.bigO}**."
+  - total: "Total space = input + output + extra = **{total.text}** → {total.bigO}."
+- Validation: every `bytes` and total `expr` parses; the aux items' bytes add up to `aux.expr`, and
+  all items to `total.expr`, for N = 1 … 30 (so the notes' arithmetic is checked); every `line` is
+  within `step.code`.
+- Test: Class 6: 16 B; 56 + 4N; 8N² + 4N + 16; maxarr aux 4 B, total 4N + 12.
+
+### `tle-check` (animated + interactive, computed)
+"Will it TLE?": iterations of several complexities at one N, against the notes' rule (10⁸
+iterations per second, 1 second limit).
+- `n`: number; `exprs`: `{ label: string, expr: string }[]`
+- `interactive?`: boolean: an N picker (10¹ … 10¹⁸, powers of 10) in the Extra style
+- Each row: label, iterations at N, time (iterations / 10⁸ s, shown as "0.001 sec", "1.7 min",
+  "317 years"), and a verdict chip: **works** (< 5×10⁷, green), **might fail or pass** (5×10⁷ …
+  2×10⁸, orange), **TLE** (> 2×10⁸, red). The band is labelled Extra; the notes' words are used for
+  the verdicts.
+- Frames: one per row. Narration: "{label} with N = {n}: about **{iterations}** iterations ≈ {time}
+  → **{verdict}**."
+- Test: N = 10⁵: O(N) works, O(N log N) works (1.66×10⁶), O(N√N) works (3.16×10⁷), O(N²) TLE (10¹⁰).
+
+### `io-box` (static)
+The Input → [algorithm] → Output picture.
+- `left`: string, `right`: string, `middle`: string[] (lines inside the box), `title?`: string (first
+  line of the box, in the notes' purple)
+- Arrows drawn left → box → right; middle lines in green, like the notes. No frames, no narration.
 
 ## Practice
 

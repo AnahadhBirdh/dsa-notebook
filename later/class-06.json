@@ -1,0 +1,1204 @@
+{
+  "schemaVersion": 1,
+  "id": "class-06",
+  "classNumber": 6,
+  "title": "Time Complexity 4: TLE, Constraints and Space",
+  "source": {
+    "file": "Class 6 TC 4 Copy 2 1.pdf",
+    "pages": 7,
+    "language": "cpp"
+  },
+  "conventions": {
+    "notes": "Mentor's text, lightly cleaned; meaning and order unchanged. Page 1 lower half and page 6 lower half are blank.",
+    "extra": "Added explanation, NOT in the notes. Byte totals, sums and instruction counts were checked by a script.",
+    "code": "Code exactly as in the notes; where it is not valid C++ as written, the extra text explains it and code-run uses a labelled runnable copy."
+  },
+  "sections": [
+    {
+      "id": "agenda",
+      "title": "Today's Content",
+      "steps": [
+        {
+          "id": "agenda-1",
+          "title": "Today's content",
+          "intro": "Five topics: O(1), why TLE happens, constraints, space complexity and a trick question.",
+          "tag": "INTRO",
+          "source": {
+            "page": 1
+          },
+          "notes": [
+            "Todays Content",
+            "1. O(1)",
+            "2. Why TLE occurs",
+            "3. Importance of Constraints",
+            "4. Space Complexity",
+            "5. Trick Question"
+          ],
+          "diagram": {
+            "type": "agenda",
+            "items": [
+              "O(1)",
+              "Why TLE occurs",
+              "Importance of Constraints",
+              "Space Complexity",
+              "Trick Question"
+            ],
+            "active": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "o1",
+      "title": "O(1): constant iterations",
+      "steps": [
+        {
+          "id": "sum4",
+          "title": "Sum of the first 4 elements",
+          "intro": "The loop runs 4 times, whatever N is.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "#Estimate Iterations for below code",
+            "#N > 4    # Iterations = 4 → O(1)",
+            "O(1) → Notation, Constant Iterations",
+            "Constant iterations: Fixed / Not depending on input"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "int Sum4(int ar[], int N){\n    int s=0;\n    for(int i=0; i<4; i++){\n        s=s+ar[i];\n    }\n    return s;\n}",
+            "source": "Class 6, page 2"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "notes",
+              "page": 2,
+              "basis": "# Iterations = 4 → O(1)"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                5,
+                100000
+              ]
+            },
+            "inputs": {
+              "ar": [
+                "random"
+              ]
+            },
+            "tests": [
+              {
+                "args": {
+                  "ar": [
+                    5,
+                    2,
+                    7,
+                    1,
+                    9,
+                    3
+                  ],
+                  "N": 6
+                },
+                "expect": 15
+              }
+            ]
+          },
+          "extra": [
+            "This answers the max4 question from Class 5 (page 6): same loop `i < 4`, so 4 iterations → O(1).",
+            "In the example only 5 + 2 + 7 + 1 = 15 is added. The 9 and the 3 are never looked at."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "args": {
+              "ar": [
+                5,
+                2,
+                7,
+                1,
+                9,
+                3
+              ],
+              "N": 6
+            },
+            "view": "trace",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1400
+            }
+          }
+        },
+        {
+          "id": "loop-1e5",
+          "title": "A loop up to 10⁵ is still O(1)",
+          "intro": "Many iterations, but always the same number: still constant.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "# Iterations = 10⁵ → O(1)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=10^5; i++){\n        print(i);\n    }\n}",
+            "source": "Class 6, page 2"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "notes",
+              "page": 2,
+              "basis": "# Iterations = 10⁵ → O(1)"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "extra": [
+            "O(1) does not mean \"1 iteration\" or \"fast\". It means the count does not grow with N: 10⁵ for N = 10 and still 10⁵ for N = 10⁸. On the chart, the green line is flat.",
+            "Careful in real C++: `10^5` is not \"10 to the power 5\". `^` is XOR, so 10^5 = 15 and this loop would run only 15 times. Write `100000` (or `1e5`). It is still O(1) either way.",
+            "The playground runs the code exactly as written, so it will show 15 iterations. Change `10^5` to `100000` to see 100,000."
+          ],
+          "diagram": {
+            "type": "growth-chart",
+            "functions": [
+              {
+                "label": "This code: 10⁵",
+                "expr": "100000",
+                "color": "green"
+              },
+              {
+                "label": "A loop up to N",
+                "expr": "N",
+                "color": "red"
+              }
+            ],
+            "xMin": 1,
+            "xMax": 100000000,
+            "scale": "log",
+            "crossover": false,
+            "probes": [
+              10,
+              1000000,
+              100000000
+            ],
+            "interactive": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tle",
+      "title": "Why TLE occurs",
+      "steps": [
+        {
+          "id": "tle-power",
+          "title": "How fast is the online server?",
+          "intro": "From clock speed to instructions per second.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "TLE: Time Limit Exceeded",
+            "Online server processing power = 1 GHz = 10⁹ clock cycle/sec",
+            "1 clock cycle = 1 operation/instruction",
+            "→ 10⁹ instructions/sec",
+            "# 1 Instruction: Function call / Declare / operators on variable / re-initialization / …"
+          ],
+          "extra": [
+            "These are simple round numbers for estimating, not exact hardware facts. Real processors differ, but the estimate is good enough to predict TLE."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "Processing power = 1 GHz",
+                "say": "The online server (where your code is judged) runs at **1 GHz**."
+              },
+              {
+                "text": "1 GHz = 10⁹ clock cycles / sec",
+                "say": "Giga = 10⁹, so the processor ticks **10⁹** times every second."
+              },
+              {
+                "text": "1 clock cycle = 1 instruction",
+                "say": "The notes assume each tick does **one** instruction."
+              },
+              {
+                "text": "→ 10⁹ instructions / sec",
+                "highlight": "green",
+                "say": "So the server runs about **10⁹ instructions per second**."
+              },
+              {
+                "text": "1 instruction = a function call, a declaration, an operator, a re-initialization, …",
+                "say": "Anything small counts as one instruction: declaring `int c`, a `%`, a `<=`, `i++`."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "tle-count",
+          "title": "Counting instructions: countfactor",
+          "intro": "Finish the Class 5 page 7 question: how many instructions does countfactor run?",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 3,
+            "note": "Continues the countfactor question that Class 5, page 7 started."
+          },
+          "notes": [
+            "# For below code calculate number of instructions.",
+            "int c=0; → +1     int i=1 → +1     i<=N → +1     i++ → +1",
+            "N%i → +1     ==0 → +1     c++ → +1     return c → +1",
+            "# 1 iteration = 5 Instructions",
+            "# Total Instructions = 5N + 3"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "int countfactor(int N){\n    int c=0;\n    for(int i=1; i<=N; i++){\n        if(N%i==0){\n            c++;\n        }\n    }\n    return c;\n}",
+            "source": "Class 6, page 3"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra",
+              "basis": "5N + 3 instructions (notes, page 3)"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                1,
+                1000000
+              ]
+            },
+            "tests": [
+              {
+                "args": {
+                  "N": 10
+                },
+                "expect": 4
+              }
+            ]
+          },
+          "extra": [
+            "5N + 3 is a safe upper count. Exactly, `c++` runs only for factors, and there is one extra `i <= N` check at the end: 4N + (number of factors) + 4. For N = 10 that is 48 instead of 53. The Big O is the same: O(N).",
+            "5N + 3 → drop the 3 and the 5 (Class 5 rules) → O(N)."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "Once: int c=0 (+1), int i=1 (+1), return c (+1) = 3",
+                "say": "Three instructions run **only once**: create c, create i, and return c."
+              },
+              {
+                "text": "Every round: i<=N, i++, N%i, ==0, c++ = 5",
+                "say": "Every loop round does **5** instructions: the check, the update, the %, the == and c++."
+              },
+              {
+                "text": "N rounds × 5 = 5N",
+                "say": "The loop runs N times, so the rounds cost **5N**."
+              },
+              {
+                "text": "Total instructions = 5N + 3",
+                "highlight": "green",
+                "say": "Add them up: **5N + 3** instructions."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "tle-assume",
+          "title": "10⁸ iterations per second",
+          "intro": "Turn instructions per second into iterations per second.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "#Assume in our code: 1 iteration will contain 10 instructions.",
+            "Online server power = 10⁹ instructions/sec",
+            "= 10⁸ * 10 instructions/sec",
+            "Online server power = 10⁸ iterations/sec",
+            "#Online Time limit: 1 sec",
+            "→ Code Iteration limit = 10⁸ iterations"
+          ],
+          "extra": [
+            "This is where the \"10⁸ iterations ≈ 1 second\" rule from earlier classes comes from."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "Assume: 1 iteration = 10 instructions",
+                "say": "A typical loop round does about **10** small instructions."
+              },
+              {
+                "text": "10⁹ instructions/sec = 10⁸ × 10 instructions/sec",
+                "say": "Split 10⁹ into 10⁸ groups of 10."
+              },
+              {
+                "text": "Server power = 10⁸ iterations/sec",
+                "highlight": "green",
+                "say": "Each group of 10 is one iteration, so the server does **10⁸ iterations per second**."
+              },
+              {
+                "text": "Time limit = 1 sec → iteration limit = 10⁸",
+                "highlight": "green",
+                "say": "Online judges usually allow **1 second**, so your code may run about **10⁸ iterations**."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "tle-rule",
+          "title": "Will my code pass?",
+          "intro": "Compare your code's iterations with 10⁸.",
+          "tag": "CONCLUSION",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "# Code Iterations > 10⁸: TLE Time Limit Exceed.",
+            "# Code Iterations ≈ 10⁸: It might fail or pass",
+            "# Code Iterations < 10⁸: Code works",
+            "#Say In your code 1 itera = 20 ins",
+            "10⁸ iterations = 10⁸ * 20 = 2*10⁹ inst",
+            "2*10⁹ >> 10⁹ TLE."
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "columns": [
+              "Code iterations",
+              "Result"
+            ],
+            "rows": [
+              {
+                "cells": [
+                  "> 10⁸",
+                  "TLE: Time Limit Exceeded"
+                ],
+                "status": "error",
+                "markCell": 1,
+                "say": "More than 10⁸ iterations: more than 1 second → **TLE**."
+              },
+              {
+                "cells": [
+                  "≈ 10⁸",
+                  "It might fail or pass"
+                ],
+                "say": "About 10⁸: right at the limit. It **might fail or pass**, depending on how heavy each iteration is."
+              },
+              {
+                "cells": [
+                  "< 10⁸",
+                  "Code works"
+                ],
+                "status": "ok",
+                "say": "Less than 10⁸: comfortably under 1 second → **code works**."
+              }
+            ],
+            "footer": "1 iteration = 20 instructions: 10⁸ × 20 = 2×10⁹ >> 10⁹ → TLE",
+            "footerSay": "Why \"≈ 10⁸\" is risky: if each iteration does **20** instructions, 10⁸ iterations = 2×10⁹ instructions, twice what the server can do in 1 second → **TLE**.",
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "tle-try",
+          "title": "Try it: will it TLE?",
+          "intro": "Pick N and see which time complexities fit in 1 second.",
+          "tag": "TRY IT",
+          "source": {
+            "page": 3
+          },
+          "notes": [],
+          "extraOnly": true,
+          "extra": [
+            "Uses the notes' rule (10⁸ iterations per second, 1 second limit). The \"≈ 10⁸\" band shown here is 5×10⁷ to 2×10⁸, our choice for the demo.",
+            "This is why constraints matter (next section): N = 10⁵ allows O(N log N) but not O(N²)."
+          ],
+          "diagram": {
+            "type": "tle-check",
+            "n": 100000,
+            "exprs": [
+              {
+                "label": "O(N)",
+                "expr": "N"
+              },
+              {
+                "label": "O(N log N)",
+                "expr": "N*log2(N)"
+              },
+              {
+                "label": "O(N√N)",
+                "expr": "N*sqrt(N)"
+              },
+              {
+                "label": "O(N²)",
+                "expr": "N^2"
+              }
+            ],
+            "interactive": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "constraints",
+      "title": "Importance of constraints",
+      "steps": [
+        {
+          "id": "con-q",
+          "title": "Constraints tell you the range of the answer",
+          "intro": "From the input limits, work out the smallest and largest possible sum.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "#Importance of Constraints",
+            "#Q Given ar[] calculate sum of array elements",
+            "Constraints: → range of Inputs",
+            "1 <= N <= 10⁵",
+            "1 <= ar[i] <= 10⁹",
+            "sum: #min: ar[1] = {1}   sum: 1",
+            "#max: ar[10⁵] = {10⁹ 10⁹ 10⁹ … 10⁹}   sum = 10⁹ * 10⁵ = 10¹⁴",
+            "# [1 … 10¹⁴] ✗int  long"
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "1 <= N <= 10⁵,  1 <= ar[i] <= 10⁹",
+                "say": "Constraints are the **range of the inputs**: at most 10⁵ elements, each between 1 and 10⁹."
+              },
+              {
+                "text": "min: ar = {1} → sum = 1",
+                "say": "Smallest sum: the smallest array (N = 1) with the smallest value (1) → **1**."
+              },
+              {
+                "text": "max: ar = {10⁹, 10⁹, …, 10⁹} (10⁵ times) → sum = 10⁹ × 10⁵ = 10¹⁴",
+                "say": "Largest sum: the biggest array (10⁵ elements), every value 10⁹ → **10¹⁴**."
+              },
+              {
+                "text": "sum is in [1 … 10¹⁴] → int ✗, long ✓",
+                "highlight": "green",
+                "say": "10¹⁴ is far above int's limit (about 2×10⁹), so the sum needs a **long**."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "con-code",
+          "title": "pSum: use long for the sum",
+          "intro": "The notes cross out int and write long.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "void pSum: int (crossed out) → long s=0;",
+            "#int = -2*10⁹ … 2*10⁹",
+            "#long = -8*10¹⁸ … 8*10¹⁸",
+            "(data types → Future classes)",
+            "#Note: Using constraints we can estimate range of ans variables, using which we can also get it's datatype"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void pSum(int ar[], int N){\n    long s=0;\n    for(int i=0; i<N; i++){\n        s=s+ar[i];\n    }\n    print(s);\n}",
+            "source": "Class 6, page 4"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                1,
+                100000
+              ]
+            },
+            "inputs": {
+              "ar": [
+                "random"
+              ]
+            },
+            "tests": [
+              {
+                "args": {
+                  "ar": [
+                    1000000000,
+                    1000000000,
+                    1000000000
+                  ],
+                  "N": 3
+                }
+              }
+            ]
+          },
+          "extra": [
+            "With three values of 10⁹ the sum is 3,000,000,000, already more than an int can hold. As a long it prints correctly.",
+            "Exact limits: int is −2,147,483,648 … 2,147,483,647 (≈ ±2×10⁹, as in the notes); a 64-bit long is about ±9.2×10¹⁸ (the notes round to 8×10¹⁸).",
+            "On some compilers (e.g. Visual C++ on Windows) `long` is only 32 bits. `long long` is 64 bits everywhere, so it is the safe choice for 10¹⁴."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "args": {
+              "ar": [
+                1000000000,
+                1000000000,
+                1000000000
+              ],
+              "N": 3
+            },
+            "view": "trace",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1400
+            }
+          }
+        },
+        {
+          "id": "con-try",
+          "title": "Try it: what if s stays int?",
+          "intro": "Run the crossed-out version and watch the sum overflow.",
+          "tag": "TRY IT",
+          "source": {
+            "page": 4
+          },
+          "notes": [],
+          "extraOnly": true,
+          "code": {
+            "language": "cpp",
+            "content": "void pSum(int ar[], int N){\n    int s=0;\n    for(int i=0; i<N; i++){\n        s=s+ar[i];\n    }\n    print(s);\n}",
+            "source": "Extra: the notes' pSum with int (crossed out in the notes)"
+          },
+          "extra": [
+            "3,000,000,000 does not fit in an int, so it wraps around and prints −1,294,967,296: a wrong answer with no error. The playground shows an overflow warning on the line `s=s+ar[i];`.",
+            "That is exactly why the notes check the constraints first."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "args": {
+              "ar": [
+                1000000000,
+                1000000000,
+                1000000000
+              ],
+              "N": 3
+            },
+            "view": "trace",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1400
+            }
+          }
+        },
+        {
+          "id": "con-q2",
+          "title": "Negative values too",
+          "intro": "When values can be negative, the smallest sum is negative.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "#Q For below constraints, range of sum variable.",
+            "1 <= N <= 10⁵",
+            "-10⁹ <= ar[i] <= 10⁹",
+            "sum → min: ar[10⁵] = {-10⁹, -10⁹, -10⁹ …}   sum = -10⁹ * 10⁵ = -10¹⁴",
+            "max: ar[10⁵] = {10⁹ 10⁹ 10⁹ … 10⁹}   sum = 10⁹ * 10⁵ = 10¹⁴"
+          ],
+          "extra": [
+            "The notes stop at the two sums; the last line (\"→ long\") follows from the int/long ranges on the same page.",
+            "With negative values, the smallest sum is no longer \"one element of value 1\": the most elements with the most negative value gives the minimum."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "1 <= N <= 10⁵,  −10⁹ <= ar[i] <= 10⁹",
+                "say": "Same size limit, but now values can be **negative**, down to −10⁹."
+              },
+              {
+                "text": "min: 10⁵ values of −10⁹ → sum = −10⁹ × 10⁵ = −10¹⁴",
+                "say": "Smallest sum: the most elements, all at the smallest value → **−10¹⁴**."
+              },
+              {
+                "text": "max: 10⁵ values of 10⁹ → sum = 10⁹ × 10⁵ = 10¹⁴",
+                "say": "Largest sum: all at 10⁹ → **10¹⁴**."
+              },
+              {
+                "text": "sum is in [−10¹⁴ … 10¹⁴] → long",
+                "highlight": "green",
+                "note": "Extra conclusion",
+                "say": "Both ends are far outside int, so again the sum needs a **long**."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "space",
+      "title": "Space complexity",
+      "steps": [
+        {
+          "id": "sc-def",
+          "title": "Total space and auxiliary space",
+          "intro": "Two ways to measure memory: everything, or only the extra.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "#Space Complexity:",
+            "1. Total Space taken by program: Input + Output + Extra Space",
+            "2. Auxiliary space taken by program: Extra Space by Algo.",
+            "Input → [ Jeevan sathi: Extra space Used by Algo ] → Output"
+          ],
+          "extra": [
+            "Total space counts everything in memory: the input you were given, the output you return, and the extra variables the algorithm creates.",
+            "Auxiliary space counts only the extra. It is the \"SC\" (space complexity) usually asked for.",
+            "Colour code in the notes on the next pages: red = input / output (not auxiliary), blue = extra space (auxiliary)."
+          ],
+          "reviewFlag": "The box is labelled \"Jeevan sathi:\". Is this an example program (e.g. the Jeevansathi app: profile in → matches out)? The app shows the label as written with no explanation. Should we add one?",
+          "diagram": {
+            "type": "io-box",
+            "left": "Input",
+            "title": "Jeevan sathi:",
+            "middle": [
+              "Extra space",
+              "Used by Algo"
+            ],
+            "right": "Output"
+          }
+        },
+        {
+          "id": "sc-1",
+          "title": "Space: three variables = 16 B",
+          "intro": "Add up the bytes of every variable the function creates.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "#Auxiliary space = 16B",
+            "int x = N; → 4B",
+            "int y = x*x; → 4B",
+            "long z = x+y; → 8B",
+            "= 16B → constant = O(1)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    int x=N;\n    int y=x*x;\n    long z=x+y;\n}",
+            "source": "Class 6, page 5"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "notes",
+              "page": 5,
+              "basis": "16B → constant = O(1)"
+            }
+          },
+          "extra": [
+            "int is 4 bytes and long is 8 bytes (the notes' sizes). N is the input (red in the notes), so it is not counted.",
+            "16 B for every N: the memory does not grow → O(1)."
+          ],
+          "diagram": {
+            "type": "space-tally",
+            "n": 10,
+            "items": [
+              {
+                "line": 1,
+                "decl": "int N",
+                "bytes": "4",
+                "kind": "input"
+              },
+              {
+                "line": 2,
+                "decl": "int x=N;",
+                "bytes": "4",
+                "kind": "aux"
+              },
+              {
+                "line": 3,
+                "decl": "int y=x*x;",
+                "bytes": "4",
+                "kind": "aux"
+              },
+              {
+                "line": 4,
+                "decl": "long z=x+y;",
+                "bytes": "8",
+                "kind": "aux"
+              }
+            ],
+            "aux": {
+              "expr": "16",
+              "text": "16 B",
+              "bigO": "O(1)"
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        },
+        {
+          "id": "sc-2",
+          "title": "Space with an array of size N",
+          "intro": "An array of N ints takes 4N bytes, so the space grows with N.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "#Auxiliary space = 16B",
+            "int ar[10]; → 40B",
+            "int x,y; → 8B",
+            "long z; → 8B",
+            "int ar[N]; → 4N",
+            "= 56 + 4N = O(N)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    int ar[10];\n    int x,y;\n    long z;\n    int ar[N];\n}",
+            "source": "Class 6, page 5"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(N)",
+              "source": "notes",
+              "page": 5,
+              "basis": "56 + 4N = O(N)"
+            }
+          },
+          "extra": [
+            "`int ar[10]` is fixed: 10 × 4 = 40 B for any N. `int ar[N]` grows: N × 4 = 4N B. The 4N term decides the Big O (circled in the notes).",
+            "In real C++ two arrays in one function cannot both be named `ar`. The playground will report that; rename the second one (e.g. `arr`) to run it. The bytes are the same."
+          ],
+          "reviewFlag": "The comment on this function says \"#Auxiliary space = 16B\" (copied from the first example?), but the result is 56 + 4N. Also both arrays are named ar. Keep as written?",
+          "diagram": {
+            "type": "space-tally",
+            "n": 10,
+            "items": [
+              {
+                "line": 1,
+                "decl": "int N",
+                "bytes": "4",
+                "kind": "input"
+              },
+              {
+                "line": 2,
+                "decl": "int ar[10];",
+                "bytes": "40",
+                "kind": "aux"
+              },
+              {
+                "line": 3,
+                "decl": "int x,y;",
+                "bytes": "8",
+                "kind": "aux"
+              },
+              {
+                "line": 4,
+                "decl": "long z;",
+                "bytes": "8",
+                "kind": "aux"
+              },
+              {
+                "line": 5,
+                "decl": "int ar[N];",
+                "bytes": "4*N",
+                "kind": "aux"
+              }
+            ],
+            "aux": {
+              "expr": "56+4*N",
+              "text": "56 + 4N B",
+              "bigO": "O(N)"
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        },
+        {
+          "id": "sc-3",
+          "title": "Space with a 2D array",
+          "intro": "An N × N table of longs takes 8N² bytes.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "int x = N; → 4B",
+            "int y = x*x; → 4B",
+            "long z = x+y; → 8B",
+            "int arr[N]; → 4N",
+            "long d[N][N]; → 8N²",
+            "= 8N² + 4N + 16B = O(N²)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    int x=N;\n    int y=x*x;\n    long z=x+y;\n    int arr[N];\n    long d[N][N];\n}",
+            "source": "Class 6, page 5"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(N²)",
+              "source": "notes",
+              "page": 5,
+              "basis": "8N² + 4N + 16B = O(N²)"
+            }
+          },
+          "extra": [
+            "d[N][N] has N rows of N longs: N × N × 8 = 8N² bytes. With N = 1000 that is 8,000,000 bytes (8 MB) for this one table.",
+            "Same rules as time: keep the highest order term (8N²), drop the constant 8 → O(N²)."
+          ],
+          "diagram": {
+            "type": "space-tally",
+            "n": 10,
+            "items": [
+              {
+                "line": 1,
+                "decl": "int N",
+                "bytes": "4",
+                "kind": "input"
+              },
+              {
+                "line": 2,
+                "decl": "int x=N;",
+                "bytes": "4",
+                "kind": "aux"
+              },
+              {
+                "line": 3,
+                "decl": "int y=x*x;",
+                "bytes": "4",
+                "kind": "aux"
+              },
+              {
+                "line": 4,
+                "decl": "long z=x+y;",
+                "bytes": "8",
+                "kind": "aux"
+              },
+              {
+                "line": 5,
+                "decl": "int arr[N];",
+                "bytes": "4*N",
+                "kind": "aux"
+              },
+              {
+                "line": 6,
+                "decl": "long d[N][N];",
+                "bytes": "8*N^2",
+                "kind": "aux"
+              }
+            ],
+            "aux": {
+              "expr": "8*N^2+4*N+16",
+              "text": "8N² + 4N + 16 B",
+              "bigO": "O(N²)"
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        },
+        {
+          "id": "sc-maxarr",
+          "title": "Space of maxarr: auxiliary vs total",
+          "intro": "Input and output don't count as auxiliary space; only the loop variable does.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 6
+          },
+          "notes": [
+            "#Q Given an ar[N] return max of an array.",
+            "#Auxiliary space = 4B = O(1)",
+            "#Total space = 4N + 4 + 4 + 4B = 4N + 12"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "int maxarr(int ar[], int N){\n    int max=ar[0];\n    for(int i=0; i<N; i++){\n        if(ar[i]>max){\n            max=ar[i];\n        }\n    }\n    return max;\n}",
+            "source": "Class 6, page 6"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "notes",
+              "page": 6,
+              "basis": "#Auxiliary space = 4B = O(1)"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                1,
+                100000
+              ]
+            },
+            "inputs": {
+              "ar": [
+                "random",
+                "sorted",
+                "reverse"
+              ]
+            },
+            "tests": [
+              {
+                "args": {
+                  "ar": [
+                    3,
+                    8,
+                    2,
+                    5,
+                    9,
+                    1
+                  ],
+                  "N": 6
+                },
+                "expect": 9
+              }
+            ]
+          },
+          "extra": [
+            "In the notes, ar and N are red (input) and max is red too: it is the **output** (it is returned). Only i (blue) is extra space made by the algorithm.",
+            "Total = ar (4N) + N (4) + max (4) + i (4) = 4N + 12 → O(N) total, but auxiliary is only 4 B → O(1). When someone asks for \"space complexity\", they usually mean auxiliary: O(1).",
+            "Unlike max4 in Class 5, this loop goes to N, so this one finds the real maximum: 9 for {3, 8, 2, 5, 9, 1}."
+          ],
+          "diagram": {
+            "type": "space-tally",
+            "n": 10,
+            "items": [
+              {
+                "line": 1,
+                "decl": "int ar[]",
+                "bytes": "4*N",
+                "kind": "input"
+              },
+              {
+                "line": 1,
+                "decl": "int N",
+                "bytes": "4",
+                "kind": "input"
+              },
+              {
+                "line": 2,
+                "decl": "int max=ar[0];",
+                "bytes": "4",
+                "kind": "output"
+              },
+              {
+                "line": 3,
+                "decl": "int i=0",
+                "bytes": "4",
+                "kind": "aux"
+              }
+            ],
+            "aux": {
+              "expr": "4",
+              "text": "4 B",
+              "bigO": "O(1)"
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            },
+            "total": {
+              "expr": "4*N+12",
+              "text": "4N + 12 B",
+              "bigO": "O(N)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "trick",
+      "title": "Trick question",
+      "steps": [
+        {
+          "id": "trick",
+          "title": "Trick question: j up to i^k",
+          "intro": "Estimate the time complexity before you look.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 7
+          },
+          "notes": [
+            "#Q: Estimate TC for below code.",
+            "(The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes.)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        int p = pow(i,k);\n        for(int j=1; j<=p; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 6, page 7"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What is the time complexity, for a fixed k?",
+            "options": [
+              "O(N·k)",
+              "O(N^(k+1))",
+              "O(k^N)",
+              "O(N²)"
+            ],
+            "correct": 1,
+            "why": "The inner loop runs i^k times; adding i^k for i = 1 … N gives about N^(k+1)/(k+1)."
+          },
+          "answer": [
+            "Outer loop: N iterations. Inner loop: p = i^k iterations for each i.",
+            "Total inner: 1^k + 2^k + … + N^k ≈ N^(k+1)/(k+1). For k = 1 that is N(N+1)/2; for k = 2 it is N(N+1)(2N+1)/6 ≈ N³/3.",
+            "So the code is O(N^(k+1)). With k = 2 (the runnable copy): N = 5 → 55 inner iterations, O(N³).",
+            "The trick: it looks like two loops = O(N²), but the inner loop's bound is i^k, not i."
+          ],
+          "complexity": {
+            "time": {
+              "value": "O(N³)",
+              "source": "extra",
+              "basis": "with k = 2: O(N^(k+1))"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "extra": [
+            "This is the same code as Class 4 homework 4 (page 10)."
+          ],
+          "reviewFlag": "Same code as Class 4 homework 4: k is never declared. The app runs it with k = 2 and gives the general answer O(N^(k+1)). Same question as the Class 4 flag.",
+          "diagram": {
+            "type": "code-run",
+            "args": {
+              "N": 5
+            },
+            "view": "iterations",
+            "summary": {
+              "outer": "N",
+              "inner": "1^k + 2^k + … + N^k ≈ N^(k+1)/(k+1)",
+              "total": "N + N^(k+1)/(k+1) → O(N^(k+1))",
+              "source": "extra"
+            },
+            "runAs": "void fun(int N){\n    int k = 2;\n    for(int i=1; i<=N; i++){\n        int p = pow(i,k);\n        for(int j=1; j<=p; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "runAsNote": "k is not declared in the notes; the runnable copy fixes k = 2 to show the pattern.",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1800
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "label": "Extra",
+    "note": "Practice questions written for this lesson (not from the notes).",
+    "questions": [
+      {
+        "level": "easy",
+        "q": "What is the time complexity of a loop `for(int i=0; i<100; i++)` inside a function that takes N?",
+        "answer": "100 iterations for every N → constant → O(1)."
+      },
+      {
+        "level": "easy",
+        "q": "Auxiliary space of: `int a; long b; int c[20];`",
+        "answer": "4 + 8 + 80 = 92 B, fixed → O(1)."
+      },
+      {
+        "level": "medium",
+        "q": "Constraints: 1 <= N <= 10⁶, 1 <= ar[i] <= 10⁴. Is int enough for the sum?",
+        "answer": "Max sum = 10⁴ × 10⁶ = 10¹⁰ > 2×10⁹, so no: use long (long long)."
+      },
+      {
+        "level": "medium",
+        "q": "N <= 10⁵. Your idea is O(N²). TLE or not?",
+        "answer": "(10⁵)² = 10¹⁰ iterations > 10⁸ → TLE (about 100 seconds). You need O(N log N) or better: 10⁵ × 17 ≈ 1.7×10⁶."
+      },
+      {
+        "level": "hard",
+        "q": "Auxiliary and total space of a function `int f(int ar[], int N)` that creates `int pf[N]; long s = 0;` and returns s.",
+        "answer": "Auxiliary: pf = 4N (s is the output) → O(N). Total: 4N (ar) + 4 (N) + 4N (pf) + 8 (s) = 8N + 12 → O(N)."
+      },
+      {
+        "level": "thinking",
+        "q": "Why does the time limit rule talk about iterations and not seconds on your own laptop?",
+        "answer": "Your code is judged on the online server, not your laptop. Counting iterations (≈ 10⁸ per second there) predicts the server's time before you submit."
+      }
+    ]
+  }
+}

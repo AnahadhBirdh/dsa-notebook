@@ -629,6 +629,59 @@
           "random"
         ]
       }
+    },
+    {
+      "id": "c6-sum4-const",
+      "requires": "v2-arrays",
+      "code": "int Sum4(int ar[], int N){\n    int s=0;\n    for(int i=0; i<4; i++){\n        s=s+ar[i];\n    }\n    return s;\n}",
+      "time": "O(1)",
+      "auxSpace": "O(1)",
+      "source": "Class 6, page 2: # Iterations = 4 → O(1)",
+      "inputs": {
+        "ar": [
+          "random"
+        ]
+      }
+    },
+    {
+      "id": "c6-loop-1e5-const",
+      "requires": "v1",
+      "code": "void fun(int N){\n    for(int i=1; i<=100000; i++){\n        print(i);\n    }\n}",
+      "time": "O(1)",
+      "auxSpace": "O(1)",
+      "source": "Class 6, page 2 (runnable: 100000 instead of 10^5): # Iterations = 10⁵ → O(1)",
+      "why": "A large but fixed count. Measurement must not mistake it for growth: the work is the same at every N."
+    },
+    {
+      "id": "c6-maxarr-output",
+      "requires": "v2-arrays",
+      "code": "int maxarr(int ar[], int N){\n    int max=ar[0];\n    for(int i=0; i<N; i++){\n        if(ar[i]>max){\n            max=ar[i];\n        }\n    }\n    return max;\n}",
+      "time": "O(N)",
+      "auxSpace": "O(1)",
+      "source": "Class 6, page 6: auxiliary 4B = O(1), total 4N + 12",
+      "why": "max is the output, i is the only auxiliary variable.",
+      "auxBytes": "4",
+      "totalBytes": "4N + 12",
+      "inputs": {
+        "ar": [
+          "random",
+          "sorted",
+          "reverse"
+        ]
+      }
+    },
+    {
+      "id": "c6-psum-long",
+      "requires": "v2-arrays",
+      "code": "void pSum(int ar[], int N){\n    long s=0;\n    for(int i=0; i<N; i++){\n        s=s+ar[i];\n    }\n    print(s);\n}",
+      "time": "O(N)",
+      "auxSpace": "O(1)",
+      "source": "Class 6, page 4",
+      "inputs": {
+        "ar": [
+          "random"
+        ]
+      }
     }
   ]
 }
