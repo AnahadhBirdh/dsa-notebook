@@ -5,7 +5,7 @@ import { analyzeSource } from '../analysis/analyze';
 import { checkCorrectness } from '../analysis/correctness';
 import { cxEqual, evalCx, formatCx, vars, type Cx } from '../analysis/cx';
 import { letterOf } from '../analysis/measure';
-import { parseProgram } from './parser';
+import { parseSource, type LangId } from '../lang';
 import { predictTimes } from '../analysis/predict';
 import { formatNumber } from '../lib/mathExpr';
 import { iterationsText, PER_SECOND, timeText, verdictOf } from '../lib/space';
@@ -20,10 +20,13 @@ export interface AnalysisJob {
   inputs?: Record<string, string[]>;
   reference?: string | null;
   problem?: Problem | null;
+  lang?: LangId;
+  referenceLang?: LangId;
 }
 
 export function analysisInfo(job: AnalysisJob): AnalysisInfo {
-  const a = analyzeSource(job.source, job.entry ?? undefined, job.args, job.inputs ?? job.problem?.inputs ?? {});
+  const lang = job.lang ?? 'cpp';
+  const a = analyzeSource(job.source, job.entry ?? undefined, job.args, job.inputs ?? job.problem?.inputs ?? {}, lang);
   const m = a.measurement;
   const params = m ? m.params.map((p) => ({ param: p.param, letter: p.letter, samples: p.samples, time: p.time, space: p.space })) : [];
   // the fitted constant only when the measurement agrees with the verdict
@@ -43,7 +46,7 @@ export function analysisInfo(job: AnalysisJob): AnalysisInfo {
           totalBigO: a.staticResult.spaceBreakdown.totalCx ? formatCx(a.staticResult.spaceBreakdown.totalCx) : null,
         }
       : null,
-    tleLine: a.time.cx && a.focus ? tleLine(a.time.cx, job.args, (k) => letterOfSafe(job.source, a.focus as string, k)) : null,
+    tleLine: a.time.cx && a.focus ? tleLine(a.time.cx, job.args, (k) => letterOfSafe(job.source, a.focus as string, k, lang)) : null,
     focus: a.focus,
     sizeText: a.sizeText,
     mainNote: a.mainNote,
@@ -51,20 +54,20 @@ export function analysisInfo(job: AnalysisJob): AnalysisInfo {
     validUpTo: a.validUpTo,
     // one card per other algorithm function main calls (docs/COMPLEXITY.md)
     others: a.others.map((name) => {
-      const o = analyzeSource(job.source, name, {}, {});
+      const o = analyzeSource(job.source, name, {}, {}, lang);
       return { name, time: o.time.text, space: o.space.text, sizeText: o.sizeText };
     }),
     params,
     error: a.error ? errorInfo(a.error) : null,
-    correctness: job.reference ? checkCorrectness(job.source, job.entry, job.reference, job.problem ?? undefined) : null,
+    correctness: job.reference ? checkCorrectness(job.source, job.entry, job.reference, job.problem ?? undefined, lang, job.referenceLang ?? 'cpp') : null,
     predictions: a.time.cx ? predictTimes(a.time.cx, constant) : [],
   };
 }
 
 /** "N = 10⁵ → 10¹⁰ iterations ≈ 1.7 min → TLE" for the N the student typed (Class 6, page 3). */
-function letterOfSafe(source: string, fn: string, param: string): string {
+function letterOfSafe(source: string, fn: string, param: string, lang: LangId): string {
   try {
-    return letterOf(parseProgram(source), fn, param);
+    return letterOf(parseSource(source, lang), fn, param);
   } catch {
     return param;
   }

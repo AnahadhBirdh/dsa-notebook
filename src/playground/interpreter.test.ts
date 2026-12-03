@@ -174,8 +174,13 @@ describe('errors in plain words', () => {
     expect(error('void f(){ int* p; }')).toContain('Not supported in the playground yet: pointers');
     expect(error('void f(){ vector<int> v; }')).toContain('Not supported in the playground yet: vectors');
     expect(error('void f(){ string s = "hi"; }')).toContain('Not supported in the playground yet: strings');
-    expect(error('void f(){ int x; cin >> x; }')).toContain('Not supported in the playground yet: input (cin)');
     expect(error('void f(){ sort(1, 2); }')).toContain('Not supported in the playground yet: the function `sort`');
+  });
+  it('cin >> reads from the Input box (Part 16); past the end: the program wanted more input', () => {
+    const code = 'void f(){\n  int a, b;\n  long long c;\n  cin >> a >> b;\n  cin >> c;\n  print(a + b, c);\n}';
+    expect(run(code, { stdin: '3 4\n3000000000' }).output).toBe('7 3000000000\n');
+    expect(run(code, { stdin: '3 4' }).error?.message).toBe('The program wanted more input (line 5), but the Input box is empty.');
+    expect(run(code, { stdin: '3 x' }).error?.message).toBe('Line 4: the Input box has `x` next, but a whole number is expected');
   });
   it('recursion without a base case', () => {
     const r = run('int f(int n){\n  return f(n - 1);\n}');

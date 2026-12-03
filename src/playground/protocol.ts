@@ -8,6 +8,7 @@ import type { Correctness } from '../analysis/correctness';
 import type { Fit, Sample } from '../analysis/measure';
 import type { Prediction } from '../analysis/predict';
 import type { Problem } from '../types/lesson';
+import type { LangId } from '../lang';
 import type { PlaygroundError, PlaygroundErrorKind } from './errors';
 import type { RunResult } from './interpreter';
 
@@ -16,9 +17,11 @@ export interface ErrorInfo {
   message: string;
   line: number;
   col: number | null;
+  /** The real compiler's words for the same mistake, when we know them. */
+  compiler?: string | null;
 }
 
-export const errorInfo = (e: PlaygroundError): ErrorInfo => ({ kind: e.kind, message: e.message, line: e.line, col: e.col });
+export const errorInfo = (e: PlaygroundError): ErrorInfo => ({ kind: e.kind, message: e.message, line: e.line, col: e.col, compiler: e.compiler });
 
 export type RunInfo = Omit<RunResult, 'error'> & { error: ErrorInfo | null };
 
@@ -57,9 +60,14 @@ export interface JobInput {
   args: Record<string, string>;
   /** Loop iterations before an "infinite loop" stop (lesson diagrams use fewer than the playground). */
   runawayAt?: number;
+  /** The language of the source (default C++), and the Input (stdin) box. */
+  lang?: LangId;
+  stdin?: string;
 }
 
 export interface AnalyzeInput extends JobInput {
+  /** The language of `reference` (the notes' code is C++ unless the lesson says otherwise). */
+  referenceLang?: LangId;
   /** The code to compare answers with (the notes' code or problem.reference), if any. */
   reference: string | null;
   problem: Problem | null;
@@ -76,6 +84,8 @@ export interface ExplainInput {
   source: string;
   entry: string | null;
   args: Record<string, string>;
+  lang?: LangId;
+  stdin?: string;
 }
 
 export interface ExplainOutput {

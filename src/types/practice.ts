@@ -1,3 +1,4 @@
+import type { LangId } from '../lang';
 // The Practice question bank (docs/PRACTICE.md, "File format"): src/practice/class-NN.json.
 // Everything in Practice is written for this app, NOT from the class notes (always labelled).
 
@@ -14,6 +15,8 @@ export interface TopicRef {
 export type PracticeValue = number | string | boolean | number[] | number[][];
 
 export interface CodeSpec {
+  /** The language of starter and reference (default C++; tests/practice-c.json gives C versions). */
+  lang?: LangId;
   entry: string;
   params: { name: string; type: string }[];
   returns: string;

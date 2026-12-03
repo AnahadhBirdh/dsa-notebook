@@ -31,7 +31,7 @@ scope.onmessage = (event) => {
     scope.postMessage({ kind: 'explain', result: explainJob(job) });
     return;
   }
-  const result = run(job.source, { entry: job.entry ?? undefined, args: job.args, trace: job.kind === 'trace', runawayAt: job.runawayAt });
+  const result = run(job.source, { entry: job.entry ?? undefined, args: job.args, trace: job.kind === 'trace', runawayAt: job.runawayAt, lang: job.lang ?? 'cpp', stdin: job.stdin ?? '' });
   const info: RunInfo = { ...result, error: result.error ? errorInfo(result.error) : null };
   scope.postMessage({ kind: 'run', result: info });
 };

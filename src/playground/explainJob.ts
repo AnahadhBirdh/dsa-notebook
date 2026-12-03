@@ -6,7 +6,7 @@
 import { analysisInfo } from './analysisInfo';
 import { PlaygroundError } from './errors';
 import { defaultEntry, run } from './interpreter';
-import { parseProgram } from './parser';
+import { parseSource } from '../lang';
 import { errorInfo, type ExplainInput, type ExplainOutput } from './protocol';
 
 /** An infinite loop is stopped after this many rounds (the trace keeps the first 2,000 events). */
@@ -15,12 +15,12 @@ export const EXPLAIN_RUNAWAY = 100_000;
 export function explainJob(job: ExplainInput): ExplainOutput {
   let entry = job.entry;
   try {
-    entry ??= defaultEntry(parseProgram(job.source));
+    entry ??= defaultEntry(parseSource(job.source, job.lang ?? 'cpp'));
   } catch (e) {
     if (!(e instanceof PlaygroundError)) throw e;
   }
-  const r = run(job.source, { entry: entry ?? undefined, args: job.args, trace: true, runawayAt: EXPLAIN_RUNAWAY });
+  const r = run(job.source, { entry: entry ?? undefined, args: job.args, trace: true, runawayAt: EXPLAIN_RUNAWAY, lang: job.lang ?? 'cpp', stdin: job.stdin ?? '' });
   const result = { ...r, error: r.error ? errorInfo(r.error) : null };
-  const analysis = r.error && (r.error.kind === 'syntax' || r.error.kind === 'unsupported') ? null : analysisInfo({ source: job.source, entry, args: job.args, inputs: {} });
+  const analysis = r.error && (r.error.kind === 'syntax' || r.error.kind === 'unsupported') ? null : analysisInfo({ source: job.source, entry, args: job.args, inputs: {}, lang: job.lang ?? 'cpp' });
   return { run: result, analysis };
 }

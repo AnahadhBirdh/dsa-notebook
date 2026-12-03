@@ -16,7 +16,7 @@
 
 import { PlaygroundError } from '../playground/errors';
 import { run } from '../playground/interpreter';
-import { parseProgram } from '../playground/parser';
+import { parseSource, type LangId } from '../lang';
 import { cxEqual, cxLeq, formatCx, minParts, mono, ONE, vars, type Cx } from './cx';
 import { fit, measure, type Fit, type Measurement } from './measure';
 import { chooseFocus, FIXED_REASON, fixedArrayRisks, sizeRoles } from './roles';
@@ -134,11 +134,11 @@ function minAware(staticCx: Cx | null, m: Measurement & { kind: 'ok' }): Fit {
   return f.cx && cxEqual(f.cx, together) ? { cx: staticCx, ranking: f.ranking, constant: f.constant } : { cx: null, ranking: f.ranking, constant: NaN };
 }
 
-export function analyzeSource(source: string, entry?: string, args: Record<string, string> = {}, inputs: Record<string, string[]> = {}): Analysis {
+export function analyzeSource(source: string, entry?: string, args: Record<string, string> = {}, inputs: Record<string, string[]> = {}, lang: LangId = 'cpp'): Analysis {
   const none = { focus: null, sizes: [] as string[], sizeText: [] as string[], mainNote: null, others: [] as string[], warnings: [] as string[], validUpTo: null };
   let program;
   try {
-    program = parseProgram(source);
+    program = parseSource(source, lang);
   } catch (e) {
     if (e instanceof PlaygroundError) {
       return { entry: null, ...none, time: unknown(e.message), space: unknown(e.message), reasons: [], why: null, spaceFormula: null, staticResult: null, measurement: null, error: e };

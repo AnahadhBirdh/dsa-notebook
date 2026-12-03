@@ -7,6 +7,8 @@ export class PlaygroundError extends Error {
   readonly kind: PlaygroundErrorKind;
   readonly line: number;
   readonly col: number | null;
+  /** What the real compiler says about the same mistake ("gcc: invalid use of void expression"). */
+  compiler: string | null = null;
 
   constructor(kind: PlaygroundErrorKind, message: string, line: number, col: number | null = null) {
     super(message);

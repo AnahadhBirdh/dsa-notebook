@@ -13,7 +13,7 @@
 // check decides about speed.
 
 import { analyzeSource } from '../../analysis/analyze';
-import { parseProgram } from '../../playground/parser';
+import { parseSource } from '../../lang';
 import { cxEqual, cxLeq, evalCx, formatCx, minParts, parseCx, vars, type Cx } from '../../analysis/cx';
 import { letterOf, sizeLetter } from '../../analysis/measure';
 import { run, type ArgInput, type RunResult } from '../../playground/interpreter';
@@ -61,7 +61,7 @@ const showInput = (args: Record<string, PracticeValue>) =>
   Object.fromEntries(Object.entries(args).map(([k, v]) => [k, Array.isArray(v) ? (v.length > 12 ? `[${(v as number[]).slice(0, 12).join(', ')}, …] (${v.length} values)` : `[${v.join(', ')}]`) : valueText(v)]));
 
 const runOnce = (code: string, spec: CodeSpec, args: Record<string, PracticeValue>) =>
-  run(code, { entry: spec.entry, args: args as Record<string, ArgInput>, maxWork: WORK_PER_TEST, runawayAt: Number.MAX_SAFE_INTEGER });
+  run(code, { entry: spec.entry, args: args as Record<string, ArgInput>, maxWork: WORK_PER_TEST, runawayAt: Number.MAX_SAFE_INTEGER, lang: spec.lang ?? 'cpp' });
 
 /** Random inputs inside the constraints (and the `inputs` generators for arrays and keys). */
 export function randomInputs(spec: CodeSpec, count: number, seed: number): Record<string, PracticeValue>[] {
@@ -146,12 +146,12 @@ export function judge(student: string, spec: CodeSpec): Judgement {
 
   // 4. time: the student's complexity at the largest constraint
   const target = parseCx(spec.target.time);
-  const a = analyzeSource(student, spec.entry, {}, spec.inputs ?? {});
+  const a = analyzeSource(student, spec.entry, {}, spec.inputs ?? {}, spec.lang ?? 'cpp');
   const yours = a.time.cx;
   // the letters the analyzer gave the sizes (by role: an array's length is N whatever its name)
   let letter = sizeLetter;
   try {
-    const program = parseProgram(student);
+    const program = parseSource(student, spec.lang ?? 'cpp');
     letter = (name: string) => letterOf(program, spec.entry, name);
   } catch {
     // already reported as a compile error above

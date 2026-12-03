@@ -2,7 +2,7 @@
 // int / long long → plain digits; bool → 1 / 0; double → up to 6 significant digits (%g):
 // 3.14159, 1.41421, 1e+06, 1.5e-05, inf, nan.
 
-export type RuntimeType = 'int' | 'll' | 'double' | 'bool';
+export type RuntimeType = 'int' | 'll' | 'double' | 'bool' | 'char';
 
 export function formatDouble(x: number): string {
   if (Number.isNaN(x)) return 'nan';
@@ -30,7 +30,16 @@ export function formatValue(value: unknown, type: RuntimeType): string {
       return (value as bigint).toString();
     case 'int':
       return String((value as number) | 0);
+    case 'char':
+      return charText(value as number);
   }
+}
+
+/** A char as it is shown in the Variables panel: 'a', '\n', or its code when it can't be shown. */
+export function charText(code: number): string {
+  const escapes: Record<number, string> = { 0: "'\\0'", 9: "'\\t'", 10: "'\\n'", 13: "'\\r'", 39: "'\\''", 92: "'\\\\'" };
+  if (code in escapes) return escapes[code] as string;
+  return code >= 32 && code < 127 ? `'${String.fromCharCode(code)}'` : String(code);
 }
 
 /** "1,000,000" */

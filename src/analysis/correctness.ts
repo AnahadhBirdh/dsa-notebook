@@ -9,7 +9,7 @@
 import type { Param } from '../playground/ast';
 import { defaultArg, defaultEntry, run, type ArgInput } from '../playground/interpreter';
 import { generateArray, generateValue } from './measure';
-import { parseProgram } from '../playground/parser';
+import { parseSource, type LangId } from '../lang';
 import type { ArgValue, Problem } from '../types/lesson';
 
 export const RUN_CAP = 200_000; // counted steps per run: keeps the whole check quick
@@ -21,8 +21,8 @@ export type Correctness =
   | { kind: 'skipped'; reason: string };
 
 /** The answer a run gives: its return value and its output. */
-function answer(code: string, entry: string | null, args: Record<string, ArgInput>): { text: string } | { error: string } | { tooBig: true } {
-  const r = run(code, { entry: entry ?? undefined, args, maxWork: RUN_CAP });
+function answer(code: string, entry: string | null, args: Record<string, ArgInput>, lang: LangId = 'cpp'): { text: string } | { error: string } | { tooBig: true } {
+  const r = run(code, { entry: entry ?? undefined, args, maxWork: RUN_CAP, lang });
   if (r.error?.kind === 'limit') return { tooBig: true };
   if (r.error) return { error: r.error.message };
   const out = r.output.trimEnd();
@@ -38,18 +38,18 @@ function random(seed: number): () => number {
   };
 }
 
-export function checkCorrectness(student: string, studentEntry: string | null, reference: string, problem: Problem | undefined): Correctness {
+export function checkCorrectness(student: string, studentEntry: string | null, reference: string, problem: Problem | undefined, lang: LangId = 'cpp', refLang: LangId = 'cpp'): Correctness {
   let refEntry: string | null;
   let params: string[];
   let refParams: Param[];
   const gens = problem?.inputs ?? {};
   try {
-    const refProgram = parseProgram(reference);
+    const refProgram = parseSource(reference, refLang);
     refEntry = defaultEntry(refProgram);
     const fn = refProgram.functions.find((f) => f.name === refEntry);
     refParams = fn?.params ?? [];
     params = refParams.filter((p) => !p.dims && (p.type === 'int' || p.type === 'll') && !(p.name in gens)).map((p) => p.name);
-    const studentProgram = parseProgram(student);
+    const studentProgram = parseSource(student, lang);
     const mine = studentProgram.functions.find((f) => f.name === (studentEntry ?? defaultEntry(studentProgram)));
     const missing = refParams.map((p) => p.name).filter((p) => !mine?.params.some((q) => q.name === p));
     if (missing.length) return { kind: 'skipped', reason: `your function needs the parameter ${missing.join(', ')} to be compared with the notes' code` };
@@ -114,12 +114,12 @@ export function checkCorrectness(student: string, studentEntry: string | null, r
   let tests = 0;
   let skipped = 0;
   for (const input of inputs) {
-    const ref = input.expect !== undefined ? { text: `returns ${input.expect}` } : answer(reference, refEntry, input.args);
+    const ref = input.expect !== undefined ? { text: `returns ${input.expect}` } : answer(reference, refEntry, input.args, refLang);
     if ('tooBig' in ref || 'error' in ref) {
       skipped++;
       continue;
     }
-    const yours = answer(student, studentEntry, input.args);
+    const yours = answer(student, studentEntry, input.args, lang);
     if ('tooBig' in yours) {
       skipped++;
       continue;

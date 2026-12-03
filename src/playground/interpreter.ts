@@ -17,15 +17,16 @@
 // recursive call's parameters on the stack; the entry function's parameters are the input, so they
 // don't count) and, when asked, a trace of events for step-through (at most 2,000).
 
-import type { Declarator, Expr, FunctionDecl, Param, Program, Stmt, TypeName } from './ast';
+import type { Declarator, Expr, FunctionDecl, OpSemantics, Param, Program, Stmt, TypeName } from './ast';
 import { PlaygroundError, at, unsupported } from './errors';
 import { formatValue, withCommas, type RuntimeType } from './format';
-import { parseProgram } from './parser';
+import { parseSource, type LangId } from '../lang';
+import { formatPrintf, parsePrintfFormat, type PrintfSpec } from './printf';
 
 export const RUNAWAY_ITERATIONS = 10_000_000;
 
 /** Bytes per variable, as in the mentor's notes ("int → 4B", "long z → 8B"). */
-export const TYPE_BYTES: Record<TypeName, number> = { int: 4, ll: 8, double: 8, bool: 1, void: 0 };
+export const TYPE_BYTES: Record<TypeName, number> = { int: 4, ll: 8, double: 8, bool: 1, char: 1, void: 0 };
 export const MAX_DEPTH = 2000;
 export const TRACE_CAP = 2000;
 const OUTPUT_CAP = 100_000; // characters
@@ -166,6 +167,10 @@ export interface RunOptions {
   maxWork?: number;
   /** Loop iterations before an "infinite loop" stop (default 10,000,000; lesson diagrams use less). */
   runawayAt?: number;
+  /** The language of `source` (default C++). */
+  lang?: LangId;
+  /** The Input (stdin) box: what scanf / cin read. */
+  stdin?: string;
 }
 
 export type ArgInput = number | string | bigint | boolean | number[] | number[][];
@@ -227,6 +232,9 @@ interface Runtime {
   runawayAt: number;
   /** Array cells read / written since the last trace event. */
   access: { arr: ArrayValue; flat: number; write: boolean }[];
+  /** The Input (stdin) box, and how much of it has been read. */
+  stdin: string;
+  inPos: number;
 }
 
 let RT: Runtime;
@@ -295,7 +303,7 @@ const STD_UNSUPPORTED = new Set([
   'printf', 'scanf', 'to_string', 'rand', 'srand', 'time', 'fabs', 'cbrt', 'getline', 'puts',
 ]);
 
-const numeric = (t: Ty): t is RuntimeType => t === 'int' || t === 'll' || t === 'double' || t === 'bool';
+const numeric = (t: Ty): t is RuntimeType => t === 'int' || t === 'll' || t === 'double' || t === 'bool' || t === 'char';
 
 function common(a: RuntimeType, b: RuntimeType): RuntimeType {
   if (a === 'double' || b === 'double') return 'double';
@@ -352,6 +360,11 @@ function converter(from: RuntimeType, to: RuntimeType, line: number): (v: unknow
       if (from === 'bool') return (v) => (v ? 1 : 0);
       if (from === 'll') return (v) => Number(v as bigint);
       return (v) => v;
+    case 'char':
+      // 8-bit signed, like gcc on x86: 300 → 44
+      if (from === 'bool') return (v) => (v ? 1 : 0);
+      if (from === 'll') return (v) => Number(BigInt.asIntN(8, v as bigint));
+      return (v) => (Math.trunc(v as number) << 24) >> 24;
   }
 }
 
@@ -548,7 +561,7 @@ class Compiler {
         const snap = this.snapshot(scope);
         const line = s.line;
         const code = this.text(s.expr);
-        const printing = e.ty === 'stream' || (s.expr.kind === 'call' && s.expr.name === 'print');
+        const printing = e.ty === 'stream' || (s.expr.kind === 'call' && (s.expr.name === 'print' || (s.expr.name === 'printf' && this.program.lang === 'c')));
         if (!printing) {
           return (env) => {
             ev(env);
@@ -596,7 +609,7 @@ class Compiler {
     const parts = s.decls.map((d) => {
       if (d.dims) return this.arrayDecl(s, d, scope);
       const init = d.init ? this.expr(d.init, scope) : null;
-      if (init && !numeric(init.ty)) throw this.badValue(init, d.line);
+      if (init && !numeric(init.ty)) throw this.badValue(init, d.line, 'store');
       // declare AFTER compiling the initializer: `int x = x;` refers to an outer x
       const info = this.declare(scope, d.name, s.type, d.line);
       const write = this.writer(info);
@@ -849,8 +862,15 @@ class Compiler {
 
   // ----- expressions -----
 
-  private badValue(e: CExpr, line: number): PlaygroundError {
+  private badValue(e: CExpr, line: number, use: 'print' | 'store' | 'use' = 'use'): PlaygroundError {
     if (e.ty === 'str' || e.ty === 'endl') return unsupported('strings (text can only be printed)', line);
+    if (e.ty === 'void' && e.node.kind === 'call') {
+      // Class 6.5, rule 7: a call to a void function has no value to store or print
+      const what = use === 'print' ? 'nothing to print' : use === 'store' ? 'nothing to store' : 'no value to use';
+      const err = this.error('type', line, `${this.program.source.slice(e.node.start, e.node.end)} returns nothing (void), so there is ${what}. Rule 7 in the notes: you cannot store or print a call to a void function.`);
+      err.compiler = `${this.program.lang === 'c' ? 'gcc' : 'g++'} says: invalid use of void expression`;
+      return err;
+    }
     if (e.ty === 'void') return this.error('type', line, `\`${this.text(e.node)}\` doesn't give a value (it is void)`);
     if (e.ty === 'array') return this.error('type', line, `\`${this.text(e.node)}\` is a whole array: use one element, like \`${this.text(e.node)}[i]\``);
     return this.error('type', line, `\`${this.text(e.node)}\` can't be used as a value`);
@@ -865,6 +885,10 @@ class Compiler {
     switch (e.kind) {
       case 'num': {
         if (e.isFloat) return { ty: 'double', ev: () => e.value, pure: true, node: e };
+        if (e.char) {
+          const c = e.value;
+          return { ty: 'char', ev: () => c, pure: true, node: e };
+        }
         const big = BigInt(e.raw);
         if (e.long || big > BigInt(INT_MAX)) {
           if (big > 9223372036854775807n) throw this.error('type', e.line, `${e.raw} is too big even for long long`);
@@ -1016,6 +1040,7 @@ class Compiler {
   }
 
   private unary(e: Expr & { kind: 'unary' }, scope: Scope): CExpr {
+    if (e.op === '&') throw this.error('type', e.line, `&${this.text(e.arg)} (the address of a variable) is only used with scanf here: scanf("%d", &${this.text(e.arg)})`);
     const a = this.expr(e.arg, scope);
     const ty = this.num(a);
     const ae = a.ev;
@@ -1047,14 +1072,41 @@ class Compiler {
   }
 
   /** The arithmetic of one operator on two values of type `ty` (already converted). */
-  private arith(op: string, ty: RuntimeType, line: number): (a: unknown, b: unknown) => unknown {
+  private arith(op: string, ty: RuntimeType, line: number, sem: OpSemantics = { div: 'trunc', overflow: 'wrap' }): (a: unknown, b: unknown) => unknown {
+    const base = this.arithTrunc(op, ty, line);
+    if (sem.div !== 'floor' || (op !== '/' && op !== '%') || ty === 'double') return base;
+    // floor division (Python //): rounds down, and % takes the sign of the divisor
+    if (ty === 'll') {
+      return op === '/'
+        ? (a, b) => {
+            const q = base(a, b) as bigint;
+            return ((a as bigint) % (b as bigint) !== 0n && ((a as bigint) < 0n) !== ((b as bigint) < 0n)) ? q - 1n : q;
+          }
+        : (a, b) => {
+            const r = base(a, b) as bigint;
+            return r !== 0n && (r < 0n) !== ((b as bigint) < 0n) ? r + (b as bigint) : r;
+          };
+    }
+    return op === '/'
+      ? (a, b) => {
+          const q = base(a, b) as number;
+          return (a as number) % (b as number) !== 0 && ((a as number) < 0) !== ((b as number) < 0) ? q - 1 : q;
+        }
+      : (a, b) => {
+          const r = base(a, b) as number;
+          return r !== 0 && (r < 0) !== ((b as number) < 0) ? r + (b as number) : r;
+        };
+  }
+
+  /** C / C++ / Java arithmetic: `/` truncates towards 0, `%` has the sign of the dividend. */
+  private arithTrunc(op: string, ty: RuntimeType, line: number): (a: unknown, b: unknown) => unknown {
     const zero = () => new PlaygroundError('runtime', at(line, null, op === '%' ? 'division by zero (% 0)' : 'division by zero'), line);
     if (op === '^' || op === '&' || op === '|') {
       if (ty === 'double') throw this.error('type', line, `${op} needs whole numbers`);
       if (ty === 'll') return op === '^' ? (a, b) => (a as bigint) ^ (b as bigint) : op === '&' ? (a, b) => (a as bigint) & (b as bigint) : (a, b) => (a as bigint) | (b as bigint);
       return op === '^' ? (a, b) => ((a as number) ^ (b as number)) | 0 : op === '&' ? (a, b) => (a as number) & (b as number) : (a, b) => (a as number) | (b as number);
     }
-    if (ty === 'int' || ty === 'bool') {
+    if (ty === 'int' || ty === 'bool' || ty === 'char') {
       switch (op) {
         case '+':
           return (a, b) => {
@@ -1158,7 +1210,12 @@ class Compiler {
       const l0 = e.left.kind === 'num' ? e.left.raw : this.text(e.left);
       const r0 = e.right.kind === 'num' ? e.right.raw : this.text(e.right);
       const line = e.line;
-      const text = at(line, null, `\`${l0}^${r0}\` is XOR (a bit operation) in C++, not a power. For ${l0} to the power ${r0} use pow(${l0}, ${r0})${e.left.kind === 'num' && e.right.kind === 'num' && e.left.raw === '10' ? ` or write 1${'0'.repeat(Number(e.right.raw))}` : ''}.`);
+      const langName = this.program.lang === 'c' ? 'C' : 'C++';
+      const cmp = e.left.kind === 'binary' && ['<', '<=', '>', '>=', '==', '!='].includes(e.left.op) ? e.left : null;
+      const text = cmp
+        ? // `i<=10^5`: the comparison is checked first, so this is (i<=10)^5, which is never 0
+          at(line, null, `\`${this.text(e)}\` is (${l0})^${r0} in ${langName}: \`${cmp.op}\` is checked before \`^\`, and \`^\` is XOR (a bit operation), not a power. Write the number instead${cmp.right.kind === 'num' && cmp.right.raw === '10' && e.right.kind === 'num' ? ` (1${'0'.repeat(Number(e.right.raw))})` : ''}.`)
+        : at(line, null, `\`${l0}^${r0}\` is XOR (a bit operation) in ${langName}, not a power. For ${l0} to the power ${r0} use pow(${l0}, ${r0})${e.left.kind === 'num' && e.right.kind === 'num' && e.left.raw === '10' ? ` or write 1${'0'.repeat(Number(e.right.raw))}` : ''}.`);
       const f0 = this.arith('^', ty, line);
       const lc0 = converter(lt, ty, line);
       const rc0 = converter(rt, ty, line);
@@ -1172,7 +1229,7 @@ class Compiler {
         node: e,
       };
     }
-    const f = this.arith(e.op, ty, e.line);
+    const f = this.arith(e.op, ty, e.line, e.sem);
     // the common case int ⊕ int needs no conversion
     if (lt === ty && rt === ty) return { ty, ev: (env) => f(le(env), re(env)), pure, node: e };
     return { ty, ev: (env) => f(lc(le(env)), rc(re(env))), pure, node: e };
@@ -1206,7 +1263,7 @@ class Compiler {
       let ty = common(type, vt);
       if (op === '%' && ty === 'double') throw this.error('type', line, '% needs whole numbers');
       if (ty === 'bool') ty = 'int';
-      const f = this.arith(op, ty, line);
+      const f = this.arith(op, ty, line, e.sem);
       const lc = converter(type, ty, line);
       const rc = converter(vt, ty, line);
       const back = converter(ty, type, line);
@@ -1246,7 +1303,7 @@ class Compiler {
       let ty = common(type, vt);
       if (op === '%' && ty === 'double') throw this.error('type', line, '% needs whole numbers');
       if (ty === 'bool') ty = 'int';
-      const f = this.arith(op, ty, line);
+      const f = this.arith(op, ty, line, e.sem);
       const lc = converter(type, ty, line);
       const rc = converter(vt, ty, line);
       const back = converter(ty, type, line);
@@ -1350,6 +1407,12 @@ class Compiler {
   }
 
   private call(e: Expr & { kind: 'call' }, scope: Scope): CExpr {
+    // input / output built-ins look at their arguments themselves (&x is not a value)
+    if (!this.fns.has(e.name)) {
+      if (this.program.lang === 'c' && e.name === 'printf') return this.printf(e, scope);
+      if ((this.program.lang === 'c' && e.name === 'scanf') || e.name === '__cin') return this.readInput(e, scope);
+      if (e.name === '__input') return this.inputValue(e, scope);
+    }
     const args = e.args.map((a) => this.expr(a, scope));
     const line = e.line;
     const argCount = (n: number) => {
@@ -1440,6 +1503,119 @@ class Compiler {
     }
     if (STD_UNSUPPORTED.has(e.name)) throw unsupported(`the function \`${e.name}\``, line);
     throw this.error('name', line, `the function \`${e.name}\` is used but never written`);
+  }
+
+  /** C's printf, formatted exactly like gcc (docs/LANGUAGES.md; tests/c-semantics.json). */
+  private printf(e: Expr & { kind: 'call' }, scope: Scope): CExpr {
+    const line = e.line;
+    const fmtNode = e.args[0];
+    if (!fmtNode || fmtNode.kind !== 'str') throw this.error('type', line, 'printf needs the format text first, in " " (like printf("%d\\n", x))');
+    const specs = parsePrintfFormat(fmtNode.value, (msg) => this.error('syntax', line, msg));
+    const wanted = specs.filter((s): s is PrintfSpec & { kind: 'conv' } => s.kind === 'conv');
+    const valueNodes = e.args.slice(1);
+    if (valueNodes.length !== wanted.length) {
+      throw this.error('type', line, `printf has ${wanted.length} % code${wanted.length === 1 ? '' : 's'} but ${valueNodes.length} value${valueNodes.length === 1 ? '' : 's'} after the text`);
+    }
+    const values = valueNodes.map((n, k) => {
+      const c = this.expr(n, scope);
+      const spec = wanted[k] as PrintfSpec & { kind: 'conv' };
+      const shown = this.text(n);
+      if (c.ty === 'void') throw this.badValue(c, line, 'print');
+      if (spec.conv === 's') {
+        if (c.ty !== 'str') throw this.error('type', line, `%s prints text in " ", but \`${shown}\` is ${c.ty === 'array' ? 'an array' : `a ${typeName(c.ty as TypeName)}`}`);
+        return { ev: c.ev, ty: 'str' as const };
+      }
+      if (!numeric(c.ty)) throw this.badValue(c, line, 'print');
+      const ty = c.ty;
+      const isFloatConv = 'feEgG'.includes(spec.conv);
+      if (isFloatConv && ty !== 'double') throw this.error('type', line, `%${spec.conv} prints a double, but \`${shown}\` is ${ty === 'll' ? 'a long long' : `a whole number (${typeName(ty)})`}: use %${ty === 'll' ? 'lld' : 'd'}`);
+      if (!isFloatConv && ty === 'double') throw this.error('type', line, `%${spec.conv} prints a whole number, but \`${shown}\` is a double: use %f (or %.2f)`);
+      if (!isFloatConv && ty === 'll' && spec.length === '' && spec.conv !== 'c') throw this.error('type', line, `%${spec.conv} prints an int, but \`${shown}\` is a long long: use %lld`);
+      return { ev: c.ev, ty };
+    });
+    return {
+      ty: 'int',
+      ev: (env) => {
+        const vals = values.map((v) => ({ ty: v.ty, value: v.ev(env) }));
+        const text = formatPrintf(specs, vals);
+        if (!RT.outputCut) appendOutput(text);
+        RT.libWork++;
+        return text.length;
+      },
+      pure: false,
+      node: e,
+    };
+  }
+
+  /** scanf("%d %d", &a, &b) in C, `cin >> a >> b` in C++: read from the Input box into each target. */
+  private readInput(e: Expr & { kind: 'call' }, scope: Scope): CExpr {
+    const line = e.line;
+    let targets: Expr[];
+    if (e.name === 'scanf') {
+      const fmtNode = e.args[0];
+      if (!fmtNode || fmtNode.kind !== 'str') throw this.error('type', line, 'scanf needs the format text first, in " " (like scanf("%d", &x))');
+      const convs = parsePrintfFormat(fmtNode.value, (msg) => this.error('syntax', line, msg)).filter((s) => s.kind === 'conv');
+      const rest = e.args.slice(1);
+      if (rest.length !== convs.length) throw this.error('type', line, `scanf has ${convs.length} % code${convs.length === 1 ? '' : 's'} but ${rest.length} place${rest.length === 1 ? '' : 's'} to put values`);
+      targets = rest.map((a) => {
+        if (a.kind !== 'unary' || a.op !== '&') throw this.error('type', line, `scanf needs & before the variable: &${this.text(a)} (where to put the value)`);
+        return a.arg;
+      });
+    } else targets = e.args;
+    const reads = targets.map((target) => {
+      const value: Expr = { line: target.line, col: target.col, start: target.start, end: target.end, kind: 'call', name: '__input', args: [target] };
+      const assign: Expr = { line: target.line, col: target.col, start: target.start, end: target.end, kind: 'assign', op: '=', target, value };
+      return this.expr(assign, scope).ev;
+    });
+    return {
+      ty: e.name === 'scanf' ? 'int' : 'void',
+      ev: (env) => {
+        for (const r of reads) r(env);
+        return reads.length;
+      },
+      pure: false,
+      node: e,
+    };
+  }
+
+  /** The next value from the Input box, for a target of this type. */
+  private inputValue(e: Expr & { kind: 'call' }, scope: Scope): CExpr {
+    const target = this.expr(e.args[0] as Expr, scope);
+    const ty = this.num(target);
+    const line = e.line;
+    const read = (pattern: RegExp, what: string): string => {
+      const rest = RT.stdin.slice(RT.inPos);
+      const skipped = rest.length - rest.trimStart().length;
+      const text = rest.trimStart();
+      if (text === '') throw new PlaygroundError('runtime', `The program wanted more input (line ${line}), but the Input box is empty.`, line);
+      const m = pattern.exec(text);
+      if (!m) throw new PlaygroundError('runtime', at(line, null, `the Input box has \`${text.split(/\s/)[0]}\` next, but ${what} is expected`), line);
+      RT.inPos += skipped + m[0].length;
+      return m[0];
+    };
+    return {
+      ty,
+      ev: () => {
+        switch (ty) {
+          case 'double':
+            return Number(read(/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/, 'a number'));
+          case 'll':
+            return BigInt.asIntN(64, BigInt(read(/^[+-]?\d+/, 'a whole number')));
+          case 'char':
+            return read(/^\S/, 'a character').charCodeAt(0);
+          case 'bool':
+            return read(/^[+-]?\d+/, 'a number (0 or 1)') !== '0';
+          default: {
+            const v = BigInt(read(/^[+-]?\d+/, 'a whole number'));
+            const w = Number(BigInt.asIntN(32, v));
+            if (BigInt(w) !== v) warn(at(line, null, `int overflow: ${v} doesn't fit in int. Use long long.`));
+            return w;
+          }
+        }
+      },
+      pure: false,
+      node: e,
+    };
   }
 
   private userCall(e: Expr & { kind: 'call' }, fn: CompiledFn, args: CExpr[], scope: Scope): CExpr {
@@ -1696,7 +1872,7 @@ function literalSize(e: Expr | null | undefined): number | null {
 export function run(source: string | Program, options: RunOptions = {}): RunResult {
   RT = {
     out: [], outLen: 0, outputCut: false, warnings: [], warned: new Set(), loopIters: [], totalIters: 0, calls: 0, depth: 0,
-    maxWork: options.maxWork ?? Infinity, globals: [], ret: undefined, trace: options.trace ? [] : null, traceCut: false, lastCallLine: 0, maxDepth: 0, mem: 0, peakMem: 0, libWork: 0, runawayAt: options.runawayAt ?? RUNAWAY_ITERATIONS, access: [],
+    maxWork: options.maxWork ?? Infinity, globals: [], ret: undefined, trace: options.trace ? [] : null, traceCut: false, lastCallLine: 0, maxDepth: 0, mem: 0, peakMem: 0, libWork: 0, runawayAt: options.runawayAt ?? RUNAWAY_ITERATIONS, access: [], stdin: options.stdin ?? '', inPos: 0,
   };
   let compiler: Compiler | null = null;
   let entryCall: string | null = null;
@@ -1704,7 +1880,7 @@ export function run(source: string | Program, options: RunOptions = {}): RunResu
   let returnValue: string | null = null;
   let error: PlaygroundError | null = null;
   try {
-    const program = typeof source === 'string' ? parseProgram(source) : source;
+    const program = typeof source === 'string' ? parseSource(source, options.lang ?? 'cpp') : source;
     compiler = new Compiler(program);
     const compiled = compiler.compileProgram();
     RT.globals = new Array(compiled.globalsCount());

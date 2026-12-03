@@ -5,7 +5,7 @@
 import { PlaygroundError } from '../../playground/errors';
 import type { Program } from '../../playground/ast';
 import { defaultEntry } from '../../playground/interpreter';
-import { parseProgram } from '../../playground/parser';
+import { parseSource, type LangId } from '../../lang';
 import type { AnalysisInfo, RunInfo } from '../../playground/protocol';
 import { chooseFocus } from '../../analysis/roles';
 import { buildCodeMap, buildCodeMaps, flattenParts, type CodeMap, type CodePart } from './codeMap';
@@ -23,9 +23,9 @@ export type Parsed =
   | { kind: 'error'; message: string };
 
 /** Parse first (on the page): a syntax error or a feature the playground can't run is shown at once. */
-export function parseForExplain(source: string, entry: string | null): Parsed {
+export function parseForExplain(source: string, entry: string | null, lang: LangId = 'cpp'): Parsed {
   try {
-    const program = parseProgram(source);
+    const program = parseSource(source, lang);
     // "Run with": the program (main) when there is one, so the student's own example data is used
     const main = program.functions.some((f) => f.name === 'main') ? 'main' : null;
     const name = entry && program.functions.some((f) => f.name === entry) ? entry : (main ?? chooseFocus(program).focus ?? defaultEntry(program));
