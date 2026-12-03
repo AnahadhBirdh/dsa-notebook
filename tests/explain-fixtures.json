@@ -1,0 +1,283 @@
+{
+  "note": "Explain-my-code fixtures. loopRuns = how many times each loop's body ran (key = line of the loop header), measured by compiling an instrumented copy with g++. ex-xor runs 2^N as XOR (2^3 = 1), as real C++ does. ex-xor and ex-infinite never stop (the g++ run was stopped by a timeout).",
+  "fixtures": [
+    {
+      "id": "ex-triangle",
+      "code": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        print(\"Hello1\");\n        for(int j=1; j<=i; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+      "entry": "fun",
+      "args": {
+        "N": 4
+      },
+      "patterns": [
+        "counted-1-to-N",
+        "nested-triangle"
+      ],
+      "visual": "iterations-table",
+      "time": "O(N\u00b2)",
+      "loopRuns": {
+        "2": 4,
+        "4": 10
+      },
+      "printedLines": 14
+    },
+    {
+      "id": "ex-square",
+      "code": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        for(int j=1; j<=N; j++){\n            print(j);\n        }\n    }\n}",
+      "entry": "fun",
+      "args": {
+        "N": 3
+      },
+      "patterns": [
+        "counted-1-to-N",
+        "nested-square"
+      ],
+      "visual": "iterations-table",
+      "time": "O(N\u00b2)",
+      "loopRuns": {
+        "2": 3,
+        "3": 9
+      },
+      "printedLines": 9
+    },
+    {
+      "id": "ex-halving",
+      "code": "int halvings(int N){\n    int c=0;\n    int i=N;\n    while(i>1){\n        i=i/2;\n        c++;\n    }\n    return c;\n}",
+      "entry": "halvings",
+      "args": {
+        "N": 16
+      },
+      "patterns": [
+        "halving"
+      ],
+      "visual": "value-bar",
+      "time": "O(log N)",
+      "loopRuns": {
+        "4": 4
+      },
+      "returns": "4"
+    },
+    {
+      "id": "ex-doubling",
+      "code": "void fun(int N){\n    for(int i=1; i<N; i=i*2){\n        print(i);\n    }\n}",
+      "entry": "fun",
+      "args": {
+        "N": 10
+      },
+      "patterns": [
+        "doubling"
+      ],
+      "visual": "value-bar",
+      "time": "O(log N)",
+      "loopRuns": {
+        "2": 4
+      },
+      "printedLines": 4
+    },
+    {
+      "id": "ex-sqrt",
+      "code": "int countFactors(int N){\n    int c=0;\n    for(int i=1; i*i<=N; i++){\n        if(N%i==0){\n            if(i==N/i){ c=c+1; }\n            else{ c=c+2; }\n        }\n    }\n    return c;\n}",
+      "entry": "countFactors",
+      "args": {
+        "N": 36
+      },
+      "patterns": [
+        "sqrt-bound",
+        "divisibility-check",
+        "factor-pairs"
+      ],
+      "visual": "value-track",
+      "time": "O(\u221aN)",
+      "loopRuns": {
+        "3": 6
+      },
+      "returns": "9"
+    },
+    {
+      "id": "ex-factors",
+      "code": "int countfactor(int N){\n    int c=0;\n    for(int i=1; i<=N; i++){\n        if(N%i==0){\n            c++;\n        }\n    }\n    return c;\n}",
+      "entry": "countfactor",
+      "args": {
+        "N": 10
+      },
+      "patterns": [
+        "counted-1-to-N",
+        "divisibility-check"
+      ],
+      "visual": "value-track",
+      "time": "O(N)",
+      "loopRuns": {
+        "3": 10
+      },
+      "returns": "4"
+    },
+    {
+      "id": "ex-never-reset",
+      "code": "void fun(int N){\n    int l=1;\n    for(int i=1; i<=N; i++){\n        print(\"Hello1\");\n        while(l<=10){\n            print(\"Yellow\");\n            l++;\n        }\n    }\n}",
+      "entry": "fun",
+      "args": {
+        "N": 3
+      },
+      "patterns": [
+        "counted-1-to-N",
+        "inner-not-reset"
+      ],
+      "visual": "iterations-table",
+      "time": "O(N)",
+      "loopRuns": {
+        "3": 3,
+        "5": 10
+      },
+      "printedLines": 13
+    },
+    {
+      "id": "ex-const",
+      "code": "int Sum4(int ar[], int N){\n    int s=0;\n    for(int i=0; i<4; i++){\n        s=s+ar[i];\n    }\n    return s;\n}",
+      "entry": "Sum4",
+      "args": {
+        "ar": [
+          5,
+          2,
+          7,
+          1,
+          9,
+          3
+        ],
+        "N": 6
+      },
+      "patterns": [
+        "constant-bound",
+        "array-index-scan"
+      ],
+      "visual": "array-cells",
+      "time": "O(1)",
+      "loopRuns": {
+        "3": 4
+      },
+      "returns": "15"
+    },
+    {
+      "id": "ex-search",
+      "code": "bool search(int arr[], int N, int k){\n    for(int i=0; i<N; i++){\n        if(arr[i]==k){\n            return true;\n        }\n    }\n    return false;\n}",
+      "entry": "search",
+      "args": {
+        "arr": [
+          7,
+          3,
+          9,
+          1,
+          5
+        ],
+        "N": 5,
+        "k": 4
+      },
+      "patterns": [
+        "counted-0-to-N",
+        "array-index-scan",
+        "early-return-search"
+      ],
+      "visual": "array-cells",
+      "time": "O(N)",
+      "loopRuns": {
+        "2": 5
+      },
+      "returns": "false"
+    },
+    {
+      "id": "ex-max",
+      "code": "int maxarr(int ar[], int N){\n    int max=ar[0];\n    for(int i=0; i<N; i++){\n        if(ar[i]>max){\n            max=ar[i];\n        }\n    }\n    return max;\n}",
+      "entry": "maxarr",
+      "args": {
+        "ar": [
+          3,
+          8,
+          2,
+          5,
+          9,
+          1
+        ],
+        "N": 6
+      },
+      "patterns": [
+        "counted-0-to-N",
+        "array-index-scan",
+        "running-max"
+      ],
+      "visual": "array-cells",
+      "time": "O(N)",
+      "loopRuns": {
+        "3": 6
+      },
+      "returns": "9"
+    },
+    {
+      "id": "ex-rec-sum",
+      "code": "int sum(int N){\n    if(N==1){ return 1; }\n    return sum(N-1) + N;\n}",
+      "entry": "sum",
+      "args": {
+        "N": 4
+      },
+      "patterns": [
+        "recursion-linear"
+      ],
+      "visual": "call-stack",
+      "time": "O(N)",
+      "loopRuns": {},
+      "returns": "10",
+      "maxStackDepth": 4
+    },
+    {
+      "id": "ex-infinite",
+      "code": "void fun(int N){\n    for(int i=0; i<N; i=i*2){\n        print(i);\n    }\n}",
+      "entry": "fun",
+      "args": {
+        "N": 10
+      },
+      "patterns": [
+        "infinite-multiply-zero"
+      ],
+      "visual": "value-track",
+      "time": "INFINITE",
+      "infinite": true
+    },
+    {
+      "id": "ex-xor",
+      "code": "void fun(int N){\n    for(int i=1; i<=2^N; i++){\n        print(i);\n    }\n}",
+      "entry": "fun",
+      "args": {
+        "N": 3
+      },
+      "patterns": [
+        "caret-is-xor"
+      ],
+      "visual": "value-track",
+      "time": "INFINITE",
+      "infinite": true,
+      "why": "C++ checks <= before ^, so i<=2^N is (i<=2)^N: never 0, the loop never stops."
+    },
+    {
+      "id": "ex-overflow",
+      "code": "void pSum(int ar[], int N){\n    int s=0;\n    for(int i=0; i<N; i++){\n        s=s+ar[i];\n    }\n    print(s);\n}",
+      "entry": "pSum",
+      "args": {
+        "ar": [
+          1000000000,
+          1000000000,
+          1000000000
+        ],
+        "N": 3
+      },
+      "patterns": [
+        "counted-0-to-N",
+        "array-index-scan",
+        "int-overflow"
+      ],
+      "visual": "array-cells",
+      "time": "O(N)",
+      "loopRuns": {
+        "3": 3
+      },
+      "printedLines": 1,
+      "printed": "-1294967296"
+    }
+  ]
+}
