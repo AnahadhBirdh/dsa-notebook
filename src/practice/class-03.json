@@ -1,0 +1,443 @@
+{
+  "schemaVersion": 1,
+  "lesson": "class-03",
+  "label": "Extra",
+  "note": "Practice written for this app, not from the class notes. Each question links to the steps it is based on.",
+  "questions": [
+    {
+      "id": "c03-q1",
+      "title": "Iterations from 5 to 20",
+      "level": "easy",
+      "kind": "numeric",
+      "prompt": "How many iterations: `for(int i=5; i<=20; i++)`?",
+      "topics": [
+        {
+          "lesson": "class-03",
+          "step": "range-1"
+        },
+        {
+          "lesson": "class-03",
+          "step": "it-2"
+        }
+      ],
+      "skills": [
+        "iterations"
+      ],
+      "hints": [
+        "Use b − a + 1."
+      ],
+      "solution": [
+        "i = [5 20] → 20 − 5 + 1 = **16**."
+      ],
+      "answer": 16
+    },
+    {
+      "id": "c03-q2",
+      "title": "log₂(128)",
+      "level": "easy",
+      "kind": "numeric",
+      "prompt": "What is log₂(128)?",
+      "topics": [
+        {
+          "lesson": "class-03",
+          "step": "log-1"
+        },
+        {
+          "lesson": "class-03",
+          "step": "log-2"
+        }
+      ],
+      "skills": [
+        "log"
+      ],
+      "hints": [
+        "2, 4, 8, 16, … how many doublings reach 128?"
+      ],
+      "solution": [
+        "2⁷ = 128, so log₂(128) = **7**."
+      ],
+      "answer": 7
+    },
+    {
+      "id": "c03-q3",
+      "title": "Halving until 0, N = 20",
+      "level": "medium",
+      "kind": "numeric",
+      "prompt": "`int i = N; while(i > 0){ i = i/2; }` with N = 20. How many iterations?",
+      "topics": [
+        {
+          "lesson": "class-03",
+          "step": "it-6"
+        },
+        {
+          "lesson": "class-03",
+          "step": "it-10"
+        }
+      ],
+      "skills": [
+        "iterations",
+        "log"
+      ],
+      "hints": [
+        "Write the values of i one by one. Integer division: 5/2 = 2."
+      ],
+      "solution": [
+        "i = 20 → 10 → 5 → 2 → 1 → 0. The body runs for i = 20, 10, 5, 2, 1: **5** times.",
+        "That is log₂20 + 1 ≈ 4 + 1."
+      ],
+      "answer": 5
+    },
+    {
+      "id": "c03-q4",
+      "title": "Sum of 1 to 50",
+      "level": "easy",
+      "kind": "numeric",
+      "prompt": "What is 1 + 2 + … + 50?",
+      "topics": [
+        {
+          "lesson": "class-03",
+          "step": "sum-1"
+        },
+        {
+          "lesson": "class-03",
+          "step": "sum-2"
+        }
+      ],
+      "skills": [
+        "sum-formula"
+      ],
+      "hints": [
+        "Use S = N(N+1)/2."
+      ],
+      "solution": [
+        "N(N + 1)/2 = 50 × 51 / 2 = **1275**."
+      ],
+      "answer": 1275
+    },
+    {
+      "id": "c03-q5",
+      "title": "Inner iterations of the triangle",
+      "level": "medium",
+      "kind": "formula",
+      "prompt": "`for(i=1; i<=N; i++) for(j=1; j<=i; j++)`: how many inner-loop iterations in total? Write a formula in N.",
+      "topics": [
+        {
+          "lesson": "class-03",
+          "step": "nest-4"
+        },
+        {
+          "lesson": "class-03",
+          "step": "sum-2"
+        }
+      ],
+      "skills": [
+        "nested-loops",
+        "sum-formula"
+      ],
+      "hints": [
+        "Write how many times j runs for i = 1, 2, 3, …",
+        "Add them up with the sum formula."
+      ],
+      "solution": [
+        "For i = 1, 2, …, N the inner loop runs 1, 2, …, N times. Total: 1 + 2 + … + N = **N(N + 1)/2**."
+      ],
+      "answer": "N*(N+1)/2",
+      "variables": [
+        "N"
+      ]
+    },
+    {
+      "id": "c03-q6",
+      "title": "Total of 10 rows of N",
+      "level": "medium",
+      "kind": "formula",
+      "prompt": "`for(i=1; i<=10; i++){ print(\"Hello\"); for(j=1; j<=N; j++) print(\"Hello2\"); }`: total iterations (outer + inner)?",
+      "topics": [
+        {
+          "lesson": "class-03",
+          "step": "nest-2"
+        }
+      ],
+      "skills": [
+        "nested-loops"
+      ],
+      "hints": [
+        "Total = outer iterations + inner iterations."
+      ],
+      "solution": [
+        "Outer: 10. Inner: N each time, 10 times = 10N. Total: **10 + 10N**."
+      ],
+      "answer": "10+10*N",
+      "variables": [
+        "N"
+      ]
+    },
+    {
+      "id": "c03-q7",
+      "title": "l is declared outside",
+      "level": "medium",
+      "kind": "mcq",
+      "prompt": "`int l = 1; for(i=1; i<=N; i++){ while(l <= 10){ l++; } }`: total iterations (outer + inner)?",
+      "topics": [
+        {
+          "lesson": "class-03",
+          "step": "nest-5"
+        }
+      ],
+      "skills": [
+        "nested-loops",
+        "trap"
+      ],
+      "hints": [
+        "What is l after the first round? Does it go back to 1?"
+      ],
+      "solution": [
+        "l is never reset: the while loop runs 10 times in the first round only. Total: **N + 10**, not 10N."
+      ],
+      "options": [
+        "N + 10",
+        "10N",
+        "N + 10N",
+        "10"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c03-q8",
+      "title": "What does this print?",
+      "level": "easy",
+      "kind": "output",
+      "prompt": "What does this code print for N = 16?",
+      "topics": [
+        {
+          "lesson": "class-03",
+          "step": "it-9"
+        }
+      ],
+      "skills": [
+        "iterations",
+        "doubling"
+      ],
+      "hints": [
+        "Write i after each doubling. Stop when i < N is false."
+      ],
+      "solution": [
+        "i = 1, 2, 4, 8 are printed. Then i = 16 and 16 < 16 is false, so the loop stops."
+      ],
+      "code": "void fun(int N){\n    for(int i=1; i<N; i=i*2){\n        print(i);\n    }\n}",
+      "args": {
+        "N": 16
+      },
+      "answer": "1\n2\n4\n8"
+    },
+    {
+      "id": "c03-q9",
+      "title": "Code: sum 1 to N in O(1)",
+      "level": "easy",
+      "kind": "code",
+      "prompt": "Write `sumToN(N)` that returns 1 + 2 + … + N. Try to do it without a loop.",
+      "topics": [
+        {
+          "lesson": "class-03",
+          "step": "sum-2"
+        }
+      ],
+      "skills": [
+        "sum-formula"
+      ],
+      "hints": [
+        "Remember S = N(N+1)/2 from the notes."
+      ],
+      "solution": [
+        "Use the formula from page 4: N(N + 1)/2. No loop needed: O(1).",
+        "A loop also gives the right answer (O(N)): the app accepts it but shows it is slower than the target."
+      ],
+      "code": {
+        "entry": "sumToN",
+        "params": [
+          {
+            "name": "N",
+            "type": "int"
+          }
+        ],
+        "returns": "int",
+        "starter": "int sumToN(int N){\n    // your code\n    return 0;\n}",
+        "reference": "int sumToN(int N){\n    return N*(N+1)/2;\n}",
+        "tests": [
+          {
+            "args": {
+              "N": 1
+            },
+            "expect": 1
+          },
+          {
+            "args": {
+              "N": 2
+            },
+            "expect": 3
+          },
+          {
+            "args": {
+              "N": 10
+            },
+            "expect": 55
+          },
+          {
+            "args": {
+              "N": 50
+            },
+            "expect": 1275
+          },
+          {
+            "args": {
+              "N": 100
+            },
+            "expect": 5050
+          },
+          {
+            "args": {
+              "N": 10000
+            },
+            "expect": 50005000
+          }
+        ],
+        "constraints": {
+          "N": [
+            1,
+            10000
+          ]
+        },
+        "target": {
+          "time": "O(1)",
+          "space": "O(1)"
+        },
+        "requires": "v1",
+        "randomTests": 30
+      }
+    },
+    {
+      "id": "c03-q10",
+      "title": "Code: how many halvings?",
+      "level": "medium",
+      "kind": "code",
+      "prompt": "Write `halvings(N)` that returns how many times you can do N = N/2 until N becomes 1 (N = 16 → 4).",
+      "topics": [
+        {
+          "lesson": "class-03",
+          "step": "it-6"
+        },
+        {
+          "lesson": "class-03",
+          "step": "it-7"
+        }
+      ],
+      "skills": [
+        "log",
+        "loops"
+      ],
+      "hints": [
+        "Use the while loop from page 7 and add a counter."
+      ],
+      "solution": [
+        "Copy the halving loop: while(i > 1){ i = i/2; c++; } and return c. It runs about log₂N times."
+      ],
+      "code": {
+        "entry": "halvings",
+        "params": [
+          {
+            "name": "N",
+            "type": "int"
+          }
+        ],
+        "returns": "int",
+        "starter": "int halvings(int N){\n    // your code\n    return 0;\n}",
+        "reference": "int halvings(int N){\n    int c=0;\n    int i=N;\n    while(i>1){\n        i=i/2;\n        c++;\n    }\n    return c;\n}",
+        "tests": [
+          {
+            "args": {
+              "N": 1
+            },
+            "expect": 0
+          },
+          {
+            "args": {
+              "N": 2
+            },
+            "expect": 1
+          },
+          {
+            "args": {
+              "N": 3
+            },
+            "expect": 1
+          },
+          {
+            "args": {
+              "N": 16
+            },
+            "expect": 4
+          },
+          {
+            "args": {
+              "N": 20
+            },
+            "expect": 4
+          },
+          {
+            "args": {
+              "N": 1000
+            },
+            "expect": 9
+          },
+          {
+            "args": {
+              "N": 1000000000
+            },
+            "expect": 29
+          }
+        ],
+        "constraints": {
+          "N": [
+            1,
+            1000000000
+          ]
+        },
+        "target": {
+          "time": "O(log N)",
+          "space": "O(1)"
+        },
+        "requires": "v1",
+        "randomTests": 30
+      }
+    },
+    {
+      "id": "c03-q11",
+      "title": "Doubling inner loop",
+      "level": "hard",
+      "kind": "think",
+      "prompt": "`for(i=1; i<=N; i++) for(j=1; j<=N; j=j*2)`: about how many inner iterations in total?",
+      "topics": [
+        {
+          "lesson": "class-03",
+          "step": "it-9"
+        },
+        {
+          "lesson": "class-03",
+          "step": "it-10"
+        },
+        {
+          "lesson": "class-03",
+          "step": "nest-3"
+        }
+      ],
+      "skills": [
+        "nested-loops",
+        "log"
+      ],
+      "hints": [],
+      "solution": [
+        "The inner loop doubles j, so it runs about log₂N + 1 times for each i. N rounds of that: about **N log₂N**."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "lesson": "class-05",
+  "label": "Extra",
+  "note": "Practice written for this app, not from the class notes. Each question links to the steps it is based on.",
+  "questions": [
+    {
+      "id": "c05-q1",
+      "title": "Big O of 7N³ + 2N² + 100",
+      "level": "easy",
+      "kind": "mcq",
+      "prompt": "What is the Big O of F(N) = 7N³ + 2N² + 100?",
+      "topics": [
+        {
+          "lesson": "class-05",
+          "step": "aa-how"
+        },
+        {
+          "lesson": "class-05",
+          "step": "bo-q3"
+        }
+      ],
+      "skills": [
+        "big-o"
+      ],
+      "hints": [],
+      "solution": [
+        "Keep the highest order term 7N³, drop the 7 → **O(N³)**."
+      ],
+      "options": [
+        "O(N³)",
+        "O(7N³)",
+        "O(N³ + N²)",
+        "O(N²)"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c05-q2",
+      "title": "Order of growth",
+      "level": "easy",
+      "kind": "mcq",
+      "prompt": "Which is the correct order, slowest-growing first?",
+      "topics": [
+        {
+          "lesson": "class-05",
+          "step": "order-ladder"
+        }
+      ],
+      "skills": [
+        "big-o",
+        "growth"
+      ],
+      "hints": [],
+      "solution": [
+        "√N < N log N < N² < 2^N, the same order as the list on page 3."
+      ],
+      "options": [
+        "√N < N log N < N² < 2^N",
+        "N log N < √N < N² < 2^N",
+        "√N < N² < N log N < 2^N",
+        "2^N < N² < N log N < √N"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c05-q3",
+      "title": "How big is 100N?",
+      "level": "medium",
+      "kind": "numeric",
+      "prompt": "f(N) = N² + 100N. At N = 100, what percent of the total is 100N?",
+      "topics": [
+        {
+          "lesson": "class-05",
+          "step": "why-ho"
+        }
+      ],
+      "skills": [
+        "big-o",
+        "lower-order"
+      ],
+      "hints": [],
+      "solution": [
+        "N² = 10⁴ and 100N = 10⁴, so 100N is 10⁴ / (2×10⁴) = **50%**. At N = 10⁴ it is only about 0.99%."
+      ],
+      "answer": 50,
+      "unit": "%"
+    },
+    {
+      "id": "c05-q4",
+      "title": "From which N does 50N win?",
+      "level": "medium",
+      "kind": "numeric",
+      "prompt": "Algo A does 50N iterations, Algo B does N². What is the smallest N for which A does fewer iterations?",
+      "topics": [
+        {
+          "lesson": "class-05",
+          "step": "const"
+        },
+        {
+          "lesson": "class-05",
+          "step": "issue1"
+        }
+      ],
+      "skills": [
+        "big-o",
+        "constants"
+      ],
+      "hints": [],
+      "solution": [
+        "50N < N² when N > 50. At N = 50 they are equal (2,500). From N = **51**, A is faster."
+      ],
+      "answer": 51
+    },
+    {
+      "id": "c05-q5",
+      "title": "Same Big O",
+      "level": "medium",
+      "kind": "mcq",
+      "prompt": "Algo A = 2N² + 5 and Algo B = N² + 100N are both O(N²). Which is faster for N = 1000?",
+      "topics": [
+        {
+          "lesson": "class-05",
+          "step": "issue2"
+        }
+      ],
+      "skills": [
+        "big-o",
+        "issues"
+      ],
+      "hints": [],
+      "solution": [
+        "A = 2,000,005, B = 1,100,000 → **B**. Same Big O, so compare the iterations (Issue 2). B is faster from N = 100 on."
+      ],
+      "options": [
+        "B (N² + 100N)",
+        "A (2N² + 5)",
+        "They are always equal",
+        "Big O can't say anything"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c05-q6",
+      "title": "Worst case of search",
+      "level": "easy",
+      "kind": "mcq",
+      "prompt": "Linear search for k in an array of N elements: what Big O do we write, and why?",
+      "topics": [
+        {
+          "lesson": "class-05",
+          "step": "search"
+        }
+      ],
+      "skills": [
+        "big-o",
+        "worst-case"
+      ],
+      "hints": [],
+      "solution": [
+        "Best case 1 iteration, worst case N. Big O always takes the **worst case** → O(N)."
+      ],
+      "options": [
+        "O(N): Big O takes the worst case",
+        "O(1): k might be first",
+        "O(N/2): on average",
+        "O(log N)"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c05-q7",
+      "title": "Code: first index of k",
+      "level": "easy",
+      "kind": "code",
+      "prompt": "Write `firstIndex(ar, N, k)`: return the index of the first element equal to k, or −1 if k is not in the array.",
+      "topics": [
+        {
+          "lesson": "class-05",
+          "step": "search"
+        }
+      ],
+      "skills": [
+        "arrays",
+        "worst-case"
+      ],
+      "hints": [
+        "Same loop as `search` from page 6, but return the index instead of true.",
+        "What should be returned when the loop ends without finding k?"
+      ],
+      "solution": [
+        "Loop i from 0 to N−1 and return i as soon as ar[i] == k. After the loop, return −1.",
+        "Best case 1 iteration (k first), worst case N (k missing) → O(N)."
+      ],
+      "code": {
+        "entry": "firstIndex",
+        "params": [
+          {
+            "name": "ar",
+            "type": "int[]"
+          },
+          {
+            "name": "N",
+            "type": "int"
+          },
+          {
+            "name": "k",
+            "type": "int"
+          }
+        ],
+        "returns": "int",
+        "starter": "int firstIndex(int ar[], int N, int k){\n    // your code\n    return -1;\n}",
+        "reference": "int firstIndex(int ar[], int N, int k){\n    for(int i=0; i<N; i++){\n        if(ar[i]==k){\n            return i;\n        }\n    }\n    return -1;\n}",
+        "tests": [
+          {
+            "args": {
+              "ar": [
+                7,
+                3,
+                9,
+                1,
+                5
+              ],
+              "N": 5,
+              "k": 7
+            },
+            "expect": 0
+          },
+          {
+            "args": {
+              "ar": [
+                7,
+                3,
+                9,
+                1,
+                5
+              ],
+              "N": 5,
+              "k": 5
+            },
+            "expect": 4
+          },
+          {
+            "args": {
+              "ar": [
+                7,
+                3,
+                9,
+                1,
+                5
+              ],
+              "N": 5,
+              "k": 4
+            },
+            "expect": -1
+          },
+          {
+            "args": {
+              "ar": [
+                2,
+                2,
+                2
+              ],
+              "N": 3,
+              "k": 2
+            },
+            "expect": 0
+          },
+          {
+            "args": {
+              "ar": [
+                4
+              ],
+              "N": 1,
+              "k": 4
+            },
+            "expect": 0
+          },
+          {
+            "args": {
+              "ar": [
+                4
+              ],
+              "N": 1,
+              "k": 1
+            },
+            "expect": -1
+          },
+          {
+            "args": {
+              "ar": [
+                1,
+                5,
+                5,
+                3
+              ],
+              "N": 4,
+              "k": 5
+            },
+            "expect": 1
+          }
+        ],
+        "constraints": {
+          "N": [
+            1,
+            100000
+          ]
+        },
+        "target": {
+          "time": "O(N)",
+          "space": "O(1)"
+        },
+        "requires": "v2-arrays",
+        "randomTests": 30,
+        "inputs": {
+          "ar": [
+            "random"
+          ],
+          "k": [
+            "missing",
+            "random"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c05-q8",
+      "title": "Why no base for log?",
+      "level": "hard",
+      "kind": "think",
+      "prompt": "Why does Big O usually write just \"log N\" without saying base 2 or base 10?",
+      "topics": [
+        {
+          "lesson": "class-05",
+          "step": "graph"
+        },
+        {
+          "lesson": "class-05",
+          "step": "aa-how"
+        }
+      ],
+      "skills": [
+        "big-o",
+        "log"
+      ],
+      "hints": [],
+      "solution": [
+        "log₂N = 3.32 × log₁₀N: the bases differ only by a constant multiplier, and rule 3 drops constants.",
+        "That is also why the graph on page 2 has the same shape with either base."
+      ]
+    }
+  ]
+}

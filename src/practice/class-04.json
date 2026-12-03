@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "lesson": "class-04",
+  "label": "Extra",
+  "note": "Practice written for this app, not from the class notes. Each question links to the steps it is based on.",
+  "questions": [
+    {
+      "id": "c04-q1",
+      "title": "Halving outer loop, N = 16",
+      "level": "medium",
+      "kind": "numeric",
+      "prompt": "`for(i=N; i>0; i=i/2) for(j=0; j<i; j++)`: total inner iterations for N = 16?",
+      "topics": [
+        {
+          "lesson": "class-04",
+          "step": "n8"
+        },
+        {
+          "lesson": "class-04",
+          "step": "n8-sum"
+        }
+      ],
+      "skills": [
+        "nested-loops",
+        "geometric-sum"
+      ],
+      "hints": [
+        "List the values of i, then add them."
+      ],
+      "solution": [
+        "16 + 8 + 4 + 2 + 1 = **31** = 2N − 1."
+      ],
+      "answer": 31
+    },
+    {
+      "id": "c04-q2",
+      "title": "j counts down to i",
+      "level": "medium",
+      "kind": "formula",
+      "prompt": "`for(i=1; i<=N; i++) for(j=N; j>i; j--)`: total inner iterations? Write a formula in N.",
+      "topics": [
+        {
+          "lesson": "class-04",
+          "step": "n6"
+        }
+      ],
+      "skills": [
+        "nested-loops",
+        "sum-formula"
+      ],
+      "hints": [
+        "How many times does j run when i = 1? When i = N?"
+      ],
+      "solution": [
+        "For i = 1 … N the inner loop runs N−1, N−2, …, 0 times. Total: **N(N − 1)/2**."
+      ],
+      "answer": "N*(N-1)/2",
+      "variables": [
+        "N"
+      ]
+    },
+    {
+      "id": "c04-q3",
+      "title": "10 rows of N, with N = 5",
+      "level": "easy",
+      "kind": "numeric",
+      "prompt": "`for(i=1; i<=10; i++){ print(\"Hello1\"); for(j=1; j<=N; j++) print(\"Hello2\"); }` with N = 5: total iterations?",
+      "topics": [
+        {
+          "lesson": "class-04",
+          "step": "n2"
+        }
+      ],
+      "skills": [
+        "nested-loops"
+      ],
+      "hints": [],
+      "solution": [
+        "Outer 10 + inner 10 × 5 = 50 → total **60**."
+      ],
+      "answer": 60
+    },
+    {
+      "id": "c04-q4",
+      "title": "Homework 1's Big O",
+      "level": "medium",
+      "kind": "mcq",
+      "prompt": "`for(i=N/2; i<=N; i++){ int j=N; while(j>1) j=j/2; }`: time complexity?",
+      "topics": [
+        {
+          "lesson": "class-04",
+          "step": "hw1"
+        }
+      ],
+      "skills": [
+        "nested-loops",
+        "log"
+      ],
+      "hints": [],
+      "solution": [
+        "About N/2 outer rounds, each with about log₂N halvings: (N/2)·log₂N → **O(N log N)**."
+      ],
+      "options": [
+        "O(N log N)",
+        "O(N)",
+        "O(log N)",
+        "O(N²)"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c04-q5",
+      "title": "How many Hi?",
+      "level": "easy",
+      "kind": "output",
+      "prompt": "What does this code print for N = 3?",
+      "topics": [
+        {
+          "lesson": "class-04",
+          "step": "n4"
+        },
+        {
+          "lesson": "class-04",
+          "step": "n5"
+        }
+      ],
+      "skills": [
+        "nested-loops"
+      ],
+      "hints": [
+        "Count how many times j runs for each i."
+      ],
+      "solution": [
+        "i = 1: one Hi. i = 2: two. i = 3: three. 1 + 2 + 3 = 6 lines of Hi."
+      ],
+      "code": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        for(int j=1; j<=i; j++){\n            print(\"Hi\");\n        }\n    }\n}",
+      "args": {
+        "N": 3
+      },
+      "answer": "Hi\nHi\nHi\nHi\nHi\nHi"
+    },
+    {
+      "id": "c04-q6",
+      "title": "Code: count pairs fast",
+      "level": "hard",
+      "kind": "code",
+      "prompt": "Write `countPairs(N)`: how many pairs (i, j) with 1 <= i < j <= N? N can be up to 40,000, so two nested loops (N² = 1.6×10⁹) would be too slow.",
+      "topics": [
+        {
+          "lesson": "class-04",
+          "step": "n6"
+        },
+        {
+          "lesson": "class-04",
+          "step": "n5"
+        },
+        {
+          "lesson": "class-03",
+          "step": "sum-2"
+        }
+      ],
+      "skills": [
+        "sum-formula",
+        "nested-loops",
+        "optimization"
+      ],
+      "hints": [
+        "Count pairs for small N by hand: N = 3 → (1,2), (1,3), (2,3).",
+        "It is the same sum as the j-counts-down loop."
+      ],
+      "solution": [
+        "For each j, i can be 1 … j−1: j−1 choices. Total 0 + 1 + … + (N−1) = **N(N − 1)/2**, computed in O(1).",
+        "Nested loops give the same answer but do about N²/2 = 8×10⁸ iterations at N = 40,000: TLE."
+      ],
+      "code": {
+        "entry": "countPairs",
+        "params": [
+          {
+            "name": "N",
+            "type": "int"
+          }
+        ],
+        "returns": "int",
+        "starter": "int countPairs(int N){\n    // your code\n    return 0;\n}",
+        "reference": "int countPairs(int N){\n    return N*(N-1)/2;\n}",
+        "tests": [
+          {
+            "args": {
+              "N": 1
+            },
+            "expect": 0
+          },
+          {
+            "args": {
+              "N": 2
+            },
+            "expect": 1
+          },
+          {
+            "args": {
+              "N": 3
+            },
+            "expect": 3
+          },
+          {
+            "args": {
+              "N": 10
+            },
+            "expect": 45
+          },
+          {
+            "args": {
+              "N": 1000
+            },
+            "expect": 499500
+          },
+          {
+            "args": {
+              "N": 40000
+            },
+            "expect": 799980000
+          }
+        ],
+        "constraints": {
+          "N": [
+            1,
+            40000
+          ]
+        },
+        "target": {
+          "time": "O(1)",
+          "space": "O(1)"
+        },
+        "requires": "v1",
+        "randomTests": 30
+      }
+    },
+    {
+      "id": "c04-q7",
+      "title": "Why 2N − 1?",
+      "level": "hard",
+      "kind": "think",
+      "prompt": "Explain why N + N/2 + N/4 + … + 1 is about 2N (for N a power of 2, exactly 2N − 1).",
+      "topics": [
+        {
+          "lesson": "class-04",
+          "step": "n8-sum"
+        }
+      ],
+      "skills": [
+        "geometric-sum"
+      ],
+      "hints": [],
+      "solution": [
+        "S = 1 + 2 + 4 + … + N. Then 2S = 2 + 4 + … + 2N. Subtract: 2S − S = 2N − 1, so S = 2N − 1.",
+        "Each term is half the one before, so all the smaller terms together never reach the biggest one again."
+      ]
+    }
+  ]
+}

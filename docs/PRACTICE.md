@@ -1,0 +1,175 @@
+# Practice section (spec)
+
+A separate place to **practise** what the lessons teach: questions of several kinds, each showing
+**which lesson steps it is based on** (so a student knows exactly what to study first), with a code
+editor and an automatic judge for coding questions, hints, solutions, progress and review.
+
+Everything in Practice is **written for this app, not from the class notes**. It is always labelled
+**"Practice: written for this app, not from the class notes"** in the Extra style. The mentor's notes
+stay in the lessons; Practice only links to them.
+
+## Where it appears
+
+- Header link **"🎯 Practice"** next to Playground and My Notes → `#/practice`.
+- End of every lesson: the old inline practice list is replaced by a card
+  **"Practice this class: 8 questions (2 code)"** with the first 3 question titles, and a button
+  "Start practising →" (`#/practice?class=class-04`). When `src/practice/{lessonId}.json` exists,
+  the lesson's own `practice` block is not shown (it is kept in the file only for compatibility).
+- In a lesson step: a small chip **"Practise this: 2 questions"** under the source chip, when any
+  practice question lists that step in its `topics`. It opens the practice list filtered to those
+  questions.
+
+## Pages
+
+### `#/practice` (home)
+- Top: overall progress ("23 of 59 solved"), a **streak** ("3 days in a row", days with at least
+  one correct answer), and three buttons:
+  - **Continue**: the next unsolved question in class order.
+  - **Quick 5**: 5 random unsolved questions from classes the student has opened (by lesson progress),
+    mixed kinds.
+  - **Review mistakes**: questions answered wrong that are due for review (see Progress).
+- **By class**: one card per class with a progress bar (solved / total) and the number of code
+  questions; tapping opens the list for that class.
+- **Weak topics**: the 3 skills (`skills` tags) with the most wrong answers, each with the lesson
+  steps to revise (the steps listed in those questions' `topics`) and "Practise this skill".
+- **List** (below, or when filtered): filters for class, level (easy / medium / hard), kind
+  (MCQ, number, formula, output, code, think), skill, status (new / solved / wrong / bookmarked),
+  and a search box (title + prompt). Each row: title, class, level chip, kind icon, status dot.
+  Filters live in the URL (`?class=…&kind=code&status=new`) so links can be shared.
+
+### `#/practice/:id` (one question)
+Layout like a lesson step: question on the left, answer area on the right (one column on phones).
+- Title, level chip, kind chip, and the Extra label.
+- **"Based on" box** (the most important part): one chip per entry in `topics`, e.g.
+  "Class 1 › Iterations: √N", linking to that step. Opening one shows the step in a **side drawer**
+  (the real lesson step: notes, diagram with its animation, code) with "Open full lesson" and
+  "Back to the question", so the student never loses the question. A chip has a ✓ when the student
+  has already seen that step (lesson progress), and a soft "not studied yet" note when not.
+- Prompt (Markdown: **bold**, `code`, line breaks), and for `output` questions the code to read.
+- **Hints**: "Show hint 1 of 3" reveals one at a time. The number of hints used is saved.
+- **Answer area** by kind (below).
+- **Solution**: hidden until the student answers correctly, has 2 wrong tries, or presses
+  "Show solution" (a confirm step: "Try a hint first?"). For code questions it shows the explanation
+  and the reference code (read-only, with "Open in Playground").
+- Buttons: Bookmark ⭐, My notes ✎ (notes saved under `practice/{id}`, same store as lesson notes),
+  "Ask Satya Sir for a hint" (see AI), Previous / Next question in the current list.
+
+## Question kinds and how they are checked
+
+| kind | The student… | Checked by |
+|---|---|---|
+| `mcq` | picks one option | `correct` index; wrong option turns red, right one green |
+| `numeric` | types a number | equals `answer` (ignore spaces and thousands separators; accept `unit` suffix) |
+| `formula` | types a formula in N (e.g. `N(N+1)/2`) | evaluate both at N = 1 … 30 with `mathExpr` (and other `variables`): equal at every N → correct, so `(N^2+N)/2` is accepted too. Implicit multiplication allowed (`2N`, `N(N+1)`). A parse error is shown as "I can't read this formula: …", not as wrong |
+| `output` | types what the code prints | compare line by line after trimming spaces at line ends; after any attempt, "Run it" plays the code with the playground trace (`args`) |
+| `code` | writes a function in the editor | the judge (below) |
+| `think` | writes an answer for themself (optional) | not graded: "Show model answer", then self-check buttons "I had it" / "I missed something" (counts as solved / wrong) |
+
+A question is **solved** the first time it is answered correctly (for `think`: "I had it").
+Wrong attempts are counted. For `mcq`, after a wrong pick the student may try again.
+
+## Code questions: editor and judge
+
+The editor is the playground's editor (same interpreter, same versions). It starts with `starter`;
+"Reset to starter" restores it; the draft is saved per question.
+
+- **Run** (with sample input): runs the first test, shows Output / Iterations / Trace like the
+  playground.
+- **Submit** runs the judge in the Web Worker:
+  1. **Compile**: syntax errors → verdict **Compile error** with line and column.
+  2. **Tests**: every entry in `tests` (expected values are in the file), then `randomTests`
+     (default 30) random inputs inside `constraints` (arrays from `inputs` generators, sizes up to
+     1,000 so they run fast), compared with the `reference` solution's answer.
+     First mismatch → **Wrong answer** with the input, expected and actual output.
+     An int overflow warning during a failing test is shown next to it ("Your sum overflowed int on
+     line 4: see Class 6, constraints").
+  3. **Runtime**: out-of-range index, unset element, division by zero, recursion limit → **Runtime
+     error** with the playground's message.
+  4. **Time**: the Complexity analyzer (docs/COMPLEXITY.md) gives the student's time complexity.
+     Using the Class 6 rule (10⁸ iterations per second, 1 second), estimate the iterations at the
+     **largest** constraint (e.g. N = 10⁹ for O(N) → 10⁹ ≈ 10 sec). Over 2×10⁸ → **Time Limit
+     Exceeded** ("Correct answers, but at N = 10⁹ your O(N) code needs about 10 sec. Target: O(√N).
+     See Class 1, Count Factors Optimization"). If the analyzer can't determine the complexity, it
+     measures the counted steps at growing N and extrapolates; if that is inconclusive too, the
+     verdict is Accepted with the note "Couldn't check speed".
+  5. All good → **Accepted ✓**, with the comparison card: "Your code: O(√N) · O(1). Target: O(√N) ·
+     O(1)". Accepted but slower than `target` (and not TLE) → **Accepted, can be faster** with the
+     target shown.
+- The judge never runs a test longer than 3 s (worker timeout → "Stopped: probably an infinite loop").
+- `requires`: the interpreter version needed (`v1`, `v2-arrays`, …). If the app's interpreter does
+  not support it yet, the question shows "Coding for this question comes soon" and still offers the
+  hints and solution.
+
+## File format: `src/practice/class-NN.json`
+
+One file per lesson (same id as the lesson). Validated by `npm run check:practice`.
+
+```json
+{
+  "schemaVersion": 1,
+  "lesson": "class-01",
+  "label": "Extra",
+  "note": "Practice written for this app, not from the class notes. …",
+  "questions": [ Question, … ]
+}
+```
+
+Question:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | string, unique across all practice files | e.g. `c01-q6` |
+| `title` | string | short name |
+| `level` | `"easy" \| "medium" \| "hard"` | |
+| `kind` | `"mcq" \| "numeric" \| "formula" \| "output" \| "code" \| "think"` | |
+| `prompt` | string (Markdown subset) | the question |
+| `topics` | `{ lesson: string, step: string }[]` (at least 1) | the steps this question is based on, in study order. May point to other lessons too |
+| `skills` | string[] | tags for filters and weak topics (`factors`, `log`, `nested-loops`, `big-o`, `space`, `tle`, `constraints`, …) |
+| `hints` | string[] | 0–3 hints, revealed one at a time |
+| `solution` | string[] | the explanation, paragraph by paragraph |
+| `options`, `correct` | string[], number | `mcq` only |
+| `answer` | number (numeric), string (formula: a math expression; output: the exact printed text with `\n`) | |
+| `unit?` | string | numeric only, e.g. "%" or "B" |
+| `variables?` | string[] | formula only (default `["N"]`) |
+| `code?` | string | output: the code to read |
+| `args?` | object | output: arguments for "Run it" |
+| `code` | object | code questions, below |
+| `reviewFlag?` | string | question for the mentor (Review mode) |
+
+`code` (for kind `code`): `{ entry, params: { name, type }[], returns, starter, reference, tests:
+{ args, expect }[], constraints: { [param]: [min, max] }, target: { time, space }, inputs?:
+{ [param]: string[] } (array/key generators, as in COMPLEXITY.md, plus "max": every value at its
+maximum), requires: "v1" | "v2-arrays" | …, randomTests?: number }`.
+
+Validation (`check:practice`):
+- ids unique; every `topics` entry names an existing lesson and step;
+- `mcq`: `correct` is a valid index; `formula`: `answer` parses; `output`: running `code` with `args`
+  in the interpreter prints exactly `answer`;
+- `code`: the `reference` passes all its `tests` in the interpreter; the `starter` compiles; the
+  analyzer gives the `reference` exactly the `target` time complexity (so TLE verdicts are right);
+- a lesson with practice questions must exist.
+
+## Progress, review and notes
+
+localStorage key `dsa-notebook:practice:v1` (try/catch, versioned like My Notes):
+`{ [questionId]: { status: "new" | "solved" | "wrong", attempts, hintsUsed, lastAt, draft?,
+review?: { due, interval } } , streak: { days: string[] } }`.
+- A wrong answer schedules a review: due tomorrow, then 3, 7, 14, 30 days after each later correct
+  answer (same intervals as My Notes). "Review mistakes" lists questions that are due.
+- Bookmarks and notes use the My Notes store (`practice/{id}` keys), so they show up in My Notes
+  and in its export/import. Export also includes practice progress.
+- Nothing is sent to a server.
+
+## Satya Sir hints (optional AI)
+
+"Ask Satya Sir for a hint" sends the question (prompt, topics' step titles) and, for code questions,
+the student's code and last verdict to `/api/ask` with mode `hint`. The server's system prompt adds:
+"Give one hint that moves the student one step forward. Never give the full solution or full code.
+Point to the lesson step that helps (by its title)." Limited to 3 AI hints per question per day
+(shown as "2 of 3 left"). If the AI is unavailable, the button shows the next written hint instead.
+
+## Accessibility and layout
+
+Keyboard: 1–4 choose MCQ options, Enter submits, ← → previous/next question. Results are announced
+with `aria-live`. The editor and the "Based on" drawer work at 375px (drawer becomes a full-screen
+sheet). Reduced motion: no confetti/celebration animation, just the ✓.

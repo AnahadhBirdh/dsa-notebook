@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "lesson": "class-02",
+  "label": "Extra",
+  "note": "Practice written for this app, not from the class notes. Each question links to the steps it is based on.",
+  "questions": [
+    {
+      "id": "c02-q1",
+      "title": "Example 1 with a shorter pipe",
+      "level": "easy",
+      "kind": "numeric",
+      "prompt": "In Example 1, change the pipe b2–b4 from 20 km to 3 km. When does b4 blast?",
+      "topics": [
+        {
+          "lesson": "class-02",
+          "step": "fire-2"
+        }
+      ],
+      "skills": [
+        "dijkstra"
+      ],
+      "hints": [
+        "When does b2 blast?"
+      ],
+      "solution": [
+        "b2 blasts at t = 5. The fire then needs 3 more minutes: t = 5 + 3 = **8**."
+      ],
+      "answer": 8
+    },
+    {
+      "id": "c02-q2",
+      "title": "Example 2 with a longer pipe",
+      "level": "medium",
+      "kind": "numeric",
+      "prompt": "In Example 2, change the pipe b4–b3 from 5 km to 15 km. When does b3 blast?",
+      "topics": [
+        {
+          "lesson": "class-02",
+          "step": "fire-3"
+        },
+        {
+          "lesson": "class-02",
+          "step": "fire-4"
+        }
+      ],
+      "skills": [
+        "dijkstra"
+      ],
+      "hints": [
+        "Two fires reach b3. Work out both arrival times.",
+        "Only the earliest one matters."
+      ],
+      "solution": [
+        "From b2: 10 + 30 = 40. From b4: 30 + 15 = 45.",
+        "The fire that arrives first wins (obs1): **t = 40**."
+      ],
+      "answer": 40
+    },
+    {
+      "id": "c02-q3",
+      "title": "Example 3 starting at b6",
+      "level": "hard",
+      "kind": "numeric",
+      "prompt": "In Example 3, start the fire at b6 instead of b1. When does b1 blast?",
+      "topics": [
+        {
+          "lesson": "class-02",
+          "step": "fire-5"
+        },
+        {
+          "lesson": "class-02",
+          "step": "fire-6"
+        }
+      ],
+      "skills": [
+        "dijkstra"
+      ],
+      "hints": [
+        "Use the steps: blast the bunk with the least time, then update its neighbours.",
+        "Repeat until b1 blasts."
+      ],
+      "solution": [
+        "b6 = 0, b5 = 5, b3 = 10, b2 = 20, b4 = 22, b1 = **25** (through b3: 10 + 15)."
+      ],
+      "answer": 25
+    },
+    {
+      "id": "c02-q4",
+      "title": "Which bunk blasts next?",
+      "level": "easy",
+      "kind": "mcq",
+      "prompt": "Waiting bunks have times b3 = 15, b5 = 37, b6 = 25. Which one blasts next?",
+      "topics": [
+        {
+          "lesson": "class-02",
+          "step": "fire-4"
+        },
+        {
+          "lesson": "class-02",
+          "step": "fire-6"
+        }
+      ],
+      "skills": [
+        "dijkstra"
+      ],
+      "hints": [],
+      "solution": [
+        "Obs2: every step, we blast the bunk with the **least** time: b3 (15)."
+      ],
+      "options": [
+        "b3",
+        "b5",
+        "b6",
+        "All at once"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c02-q5",
+      "title": "What is Dijkstra's algorithm for?",
+      "level": "easy",
+      "kind": "mcq",
+      "prompt": "What does Dijkstra's algorithm find?",
+      "topics": [
+        {
+          "lesson": "class-02",
+          "step": "fire-7"
+        }
+      ],
+      "skills": [
+        "dijkstra"
+      ],
+      "hints": [],
+      "solution": [
+        "The **shortest distance from a source** to every place (the blast times)."
+      ],
+      "options": [
+        "The shortest distance from a source to every place",
+        "The longest pipe",
+        "The number of bunks",
+        "A way to sort numbers"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c02-q6",
+      "title": "Why the least time first?",
+      "level": "hard",
+      "kind": "think",
+      "prompt": "Why must we always blast the bunk with the least time next, and not just any bunk that has a time?",
+      "topics": [
+        {
+          "lesson": "class-02",
+          "step": "fire-4"
+        },
+        {
+          "lesson": "class-02",
+          "step": "fire-6"
+        }
+      ],
+      "skills": [
+        "dijkstra"
+      ],
+      "hints": [],
+      "solution": [
+        "The bunk with the least time cannot get a faster fire later: every other fire starts at a bunk with an equal or bigger time, and pipes only add time.",
+        "Any other bunk might still be reached sooner by a fire that has not started yet."
+      ]
+    }
+  ]
+}

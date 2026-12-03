@@ -1,0 +1,433 @@
+{
+  "schemaVersion": 1,
+  "lesson": "class-06",
+  "label": "Extra",
+  "note": "Practice written for this app, not from the class notes. Each question links to the steps it is based on.",
+  "questions": [
+    {
+      "id": "c06-q1",
+      "title": "A loop to 100",
+      "level": "easy",
+      "kind": "mcq",
+      "prompt": "A function takes N but its only loop is `for(int i=0; i<100; i++)`. Time complexity?",
+      "topics": [
+        {
+          "lesson": "class-06",
+          "step": "sum4"
+        },
+        {
+          "lesson": "class-06",
+          "step": "loop-1e5"
+        }
+      ],
+      "skills": [
+        "big-o",
+        "constant"
+      ],
+      "hints": [],
+      "solution": [
+        "100 iterations for every N: constant → **O(1)**."
+      ],
+      "options": [
+        "O(1)",
+        "O(N)",
+        "O(100N)",
+        "O(log N)"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c06-q2",
+      "title": "Bytes of three declarations",
+      "level": "easy",
+      "kind": "numeric",
+      "prompt": "Auxiliary space in bytes of: `int a; long b; int c[20];`",
+      "topics": [
+        {
+          "lesson": "class-06",
+          "step": "sc-1"
+        },
+        {
+          "lesson": "class-06",
+          "step": "sc-2"
+        }
+      ],
+      "skills": [
+        "space"
+      ],
+      "hints": [],
+      "solution": [
+        "4 + 8 + 20 × 4 = **92 B** → constant → O(1)."
+      ],
+      "answer": 92,
+      "unit": "B"
+    },
+    {
+      "id": "c06-q3",
+      "title": "Is int enough?",
+      "level": "medium",
+      "kind": "mcq",
+      "prompt": "Constraints: 1 <= N <= 10⁶ and 1 <= ar[i] <= 10⁴. Which type should hold the sum of the array?",
+      "topics": [
+        {
+          "lesson": "class-06",
+          "step": "con-q"
+        },
+        {
+          "lesson": "class-06",
+          "step": "con-code"
+        }
+      ],
+      "skills": [
+        "constraints",
+        "data-types"
+      ],
+      "hints": [],
+      "solution": [
+        "Max sum = 10⁴ × 10⁶ = 10¹⁰, more than int's ≈ 2×10⁹. Use **long** (long long)."
+      ],
+      "options": [
+        "long (long long)",
+        "int",
+        "bool",
+        "either, it doesn't matter"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c06-q4",
+      "title": "O(N²) with N = 10⁵",
+      "level": "medium",
+      "kind": "mcq",
+      "prompt": "N <= 10⁵ and your idea is O(N²). What happens on a 1-second judge?",
+      "topics": [
+        {
+          "lesson": "class-06",
+          "step": "tle-assume"
+        },
+        {
+          "lesson": "class-06",
+          "step": "tle-rule"
+        }
+      ],
+      "skills": [
+        "tle"
+      ],
+      "hints": [],
+      "solution": [
+        "(10⁵)² = 10¹⁰ iterations ≫ 10⁸ → **TLE** (about 100 seconds). You need O(N log N) or better."
+      ],
+      "options": [
+        "TLE",
+        "It works",
+        "It might fail or pass",
+        "Runtime error"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c06-q5",
+      "title": "Auxiliary space with a prefix array",
+      "level": "hard",
+      "kind": "mcq",
+      "prompt": "`long f(int ar[], int N)` creates `int pf[N];` and `long s = 0;` and returns s. What is its auxiliary space?",
+      "topics": [
+        {
+          "lesson": "class-06",
+          "step": "sc-def"
+        },
+        {
+          "lesson": "class-06",
+          "step": "sc-maxarr"
+        }
+      ],
+      "skills": [
+        "space"
+      ],
+      "hints": [],
+      "solution": [
+        "ar and N are input; s is the output (it is returned). Only pf is extra: 4N B → **O(N)** auxiliary. Total = 4N + 4 + 4N + 8 = 8N + 12."
+      ],
+      "options": [
+        "O(N): pf is 4N B",
+        "O(1): only s",
+        "O(N²)",
+        "0: everything is input"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c06-q6",
+      "title": "Code: sum without overflow",
+      "level": "medium",
+      "kind": "code",
+      "prompt": "Write `sumArray(ar, N)` returning the sum of the array. Constraints: N <= 10⁵ and 1 <= ar[i] <= 10⁹, so choose the type of the sum carefully.",
+      "topics": [
+        {
+          "lesson": "class-06",
+          "step": "con-q"
+        },
+        {
+          "lesson": "class-06",
+          "step": "con-code"
+        },
+        {
+          "lesson": "class-06",
+          "step": "con-try"
+        }
+      ],
+      "skills": [
+        "constraints",
+        "data-types",
+        "arrays"
+      ],
+      "hints": [
+        "What is the largest possible sum? Does it fit in int (≈ 2×10⁹)?"
+      ],
+      "solution": [
+        "The sum can reach 10⁹ × 10⁵ = 10¹⁴: use `long` for the sum and the return type.",
+        "With `int`, the test with three values of 10⁹ prints −1294967296 instead of 3000000000."
+      ],
+      "code": {
+        "entry": "sumArray",
+        "params": [
+          {
+            "name": "ar",
+            "type": "int[]"
+          },
+          {
+            "name": "N",
+            "type": "int"
+          }
+        ],
+        "returns": "long",
+        "starter": "long sumArray(int ar[], int N){\n    int s=0;\n    // your code\n    return s;\n}",
+        "reference": "long sumArray(int ar[], int N){\n    long s=0;\n    for(int i=0; i<N; i++){\n        s=s+ar[i];\n    }\n    return s;\n}",
+        "tests": [
+          {
+            "args": {
+              "ar": [
+                1,
+                2,
+                3
+              ],
+              "N": 3
+            },
+            "expect": 6
+          },
+          {
+            "args": {
+              "ar": [
+                5
+              ],
+              "N": 1
+            },
+            "expect": 5
+          },
+          {
+            "args": {
+              "ar": [
+                1000000000,
+                1000000000,
+                1000000000
+              ],
+              "N": 3
+            },
+            "expect": 3000000000
+          },
+          {
+            "args": {
+              "ar": [
+                7,
+                3,
+                9,
+                1,
+                5
+              ],
+              "N": 5
+            },
+            "expect": 25
+          },
+          {
+            "args": {
+              "ar": [
+                1000000000,
+                1000000000,
+                1000000000,
+                1000000000,
+                1000000000,
+                1000000000,
+                1000000000,
+                1000000000,
+                1000000000,
+                1000000000
+              ],
+              "N": 10
+            },
+            "expect": 10000000000
+          }
+        ],
+        "constraints": {
+          "N": [
+            1,
+            100000
+          ]
+        },
+        "target": {
+          "time": "O(N)",
+          "space": "O(1)"
+        },
+        "requires": "v2-arrays",
+        "randomTests": 30,
+        "inputs": {
+          "ar": [
+            "random",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c06-q7",
+      "title": "Code: maximum with O(1) extra space",
+      "level": "easy",
+      "kind": "code",
+      "prompt": "Write `maxOf(ar, N)` returning the largest element. Use O(1) auxiliary space (no extra arrays).",
+      "topics": [
+        {
+          "lesson": "class-06",
+          "step": "sc-maxarr"
+        }
+      ],
+      "skills": [
+        "arrays",
+        "space"
+      ],
+      "hints": [
+        "This is maxarr from page 6."
+      ],
+      "solution": [
+        "Start max = ar[0], loop over the array and update max when ar[i] is bigger. Only i is extra space: 4 B → O(1)."
+      ],
+      "code": {
+        "entry": "maxOf",
+        "params": [
+          {
+            "name": "ar",
+            "type": "int[]"
+          },
+          {
+            "name": "N",
+            "type": "int"
+          }
+        ],
+        "returns": "int",
+        "starter": "int maxOf(int ar[], int N){\n    // your code\n    return 0;\n}",
+        "reference": "int maxOf(int ar[], int N){\n    int max=ar[0];\n    for(int i=0; i<N; i++){\n        if(ar[i]>max){\n            max=ar[i];\n        }\n    }\n    return max;\n}",
+        "tests": [
+          {
+            "args": {
+              "ar": [
+                3,
+                8,
+                2,
+                5,
+                9,
+                1
+              ],
+              "N": 6
+            },
+            "expect": 9
+          },
+          {
+            "args": {
+              "ar": [
+                5
+              ],
+              "N": 1
+            },
+            "expect": 5
+          },
+          {
+            "args": {
+              "ar": [
+                -4,
+                -2,
+                -9
+              ],
+              "N": 3
+            },
+            "expect": -2
+          },
+          {
+            "args": {
+              "ar": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "N": 4
+            },
+            "expect": 4
+          },
+          {
+            "args": {
+              "ar": [
+                9,
+                1,
+                1,
+                1
+              ],
+              "N": 4
+            },
+            "expect": 9
+          }
+        ],
+        "constraints": {
+          "N": [
+            1,
+            100000
+          ]
+        },
+        "target": {
+          "time": "O(N)",
+          "space": "O(1)"
+        },
+        "requires": "v2-arrays",
+        "randomTests": 30,
+        "inputs": {
+          "ar": [
+            "random",
+            "sorted",
+            "reverse"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c06-q8",
+      "title": "Why count iterations?",
+      "level": "hard",
+      "kind": "think",
+      "prompt": "Why does the time limit rule talk about iterations and not seconds on your own laptop?",
+      "topics": [
+        {
+          "lesson": "class-06",
+          "step": "tle-power"
+        },
+        {
+          "lesson": "class-06",
+          "step": "tle-assume"
+        }
+      ],
+      "skills": [
+        "tle"
+      ],
+      "hints": [],
+      "solution": [
+        "Your code is judged on the online server, not your laptop. Counting iterations (≈ 10⁸ per second there) predicts the server's time before you submit."
+      ]
+    }
+  ]
+}

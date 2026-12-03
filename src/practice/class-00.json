@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "lesson": "class-00",
+  "label": "Extra",
+  "note": "Practice written for this app, not from the class notes. Each question links to the steps it is based on.",
+  "questions": [
+    {
+      "id": "c00-q1",
+      "title": "Is 1 a prime number?",
+      "level": "easy",
+      "kind": "mcq",
+      "prompt": "Is 1 a prime number?",
+      "topics": [
+        {
+          "lesson": "class-00",
+          "step": "primes-1"
+        }
+      ],
+      "skills": [
+        "primes"
+      ],
+      "hints": [
+        "Count the factors of 1. How many does a prime need?"
+      ],
+      "solution": [
+        "No. A prime has **exactly 2** factors (1 and itself). 1 has only one factor: 1."
+      ],
+      "options": [
+        "Yes: it is only divisible by 1 and itself",
+        "No: it has only one factor",
+        "Sometimes"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "c00-q2",
+      "title": "gcd(12, 18)",
+      "level": "easy",
+      "kind": "numeric",
+      "prompt": "Find gcd(12, 18) by listing the factors of both numbers.",
+      "topics": [
+        {
+          "lesson": "class-00",
+          "step": "gcd-1"
+        },
+        {
+          "lesson": "class-00",
+          "step": "gcd-3"
+        }
+      ],
+      "skills": [
+        "gcd"
+      ],
+      "hints": [
+        "List all factors of 12, then all factors of 18.",
+        "Circle the numbers in both lists and pick the largest."
+      ],
+      "solution": [
+        "Factors of 12: 1, 2, 3, 4, 6, 12. Factors of 18: 1, 2, 3, 6, 9, 18.",
+        "Common: 1, 2, 3, 6. The highest is **6**."
+      ],
+      "answer": 6
+    },
+    {
+      "id": "c00-q3",
+      "title": "gcd(17, 51)",
+      "level": "easy",
+      "kind": "numeric",
+      "prompt": "Find gcd(17, 51).",
+      "topics": [
+        {
+          "lesson": "class-00",
+          "step": "gcd-2"
+        },
+        {
+          "lesson": "class-00",
+          "step": "gcd-4"
+        }
+      ],
+      "skills": [
+        "gcd"
+      ],
+      "hints": [
+        "What are the factors of 17?",
+        "Does 17 divide 51?"
+      ],
+      "solution": [
+        "17 is prime: its only factors are 1 and 17. 51 = 17 × 3, so 17 divides 51.",
+        "gcd = **17**: like gcd(10, 20) = 10, the answer can be one of the two numbers."
+      ],
+      "answer": 17
+    },
+    {
+      "id": "c00-q4",
+      "title": "gcd(999, 1000) without listing",
+      "level": "medium",
+      "kind": "numeric",
+      "prompt": "Without listing factors, what is gcd(999, 1000)?",
+      "topics": [
+        {
+          "lesson": "class-00",
+          "step": "obs-2"
+        }
+      ],
+      "skills": [
+        "gcd"
+      ],
+      "hints": [
+        "How far apart are 999 and 1000?"
+      ],
+      "solution": [
+        "999 and 1000 are consecutive numbers. Observation 2: gcd(a, a+1) = 1.",
+        "Answer: **1**."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "c00-q5",
+      "title": "X and Y with primes 2 and 3",
+      "level": "medium",
+      "kind": "mcq",
+      "prompt": "Suppose the only primes in the universe were 2 and 3. Build X and Y as in the proof. Which case of the proof applies?",
+      "topics": [
+        {
+          "lesson": "class-00",
+          "step": "proof-2"
+        },
+        {
+          "lesson": "class-00",
+          "step": "proof-4"
+        }
+      ],
+      "skills": [
+        "primes",
+        "proof"
+      ],
+      "hints": [
+        "X is the product of all primes in the list.",
+        "Is 7 prime?"
+      ],
+      "solution": [
+        "X = 2 × 3 = 6 and Y = X + 1 = 7.",
+        "7 is prime → **Case 1**: Y itself is a prime that is not in the list."
+      ],
+      "options": [
+        "X = 6, Y = 7: Case 1 (Y is prime)",
+        "X = 6, Y = 7: Case 2 (Y is not prime)",
+        "X = 5, Y = 6: Case 2",
+        "X = 6, Y = 5: Case 1"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c00-q6",
+      "title": "Y = 30031",
+      "level": "medium",
+      "kind": "mcq",
+      "prompt": "With the primes 2, 3, 5, 7, 11, 13: X = 30030 and Y = 30031. Which case of the proof is this?",
+      "topics": [
+        {
+          "lesson": "class-00",
+          "step": "proof-5"
+        }
+      ],
+      "skills": [
+        "primes",
+        "proof"
+      ],
+      "hints": [
+        "Try dividing 30031 by 59."
+      ],
+      "solution": [
+        "30031 = 59 × 509, so Y is **not** prime → **Case 2**.",
+        "None of 2, 3, 5, 7, 11, 13 divides 30031, but 59 does: a prime outside the list. Still a contradiction."
+      ],
+      "options": [
+        "Case 1: 30031 is prime",
+        "Case 2: 30031 is not prime",
+        "Neither case: the proof fails"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "c00-q7",
+      "title": "What does the proof really need?",
+      "level": "hard",
+      "kind": "think",
+      "prompt": "In the proof, why is it NOT enough to say \"Y = X + 1 is a new prime\"? What does the proof actually rely on?",
+      "topics": [
+        {
+          "lesson": "class-00",
+          "step": "proof-5"
+        },
+        {
+          "lesson": "class-00",
+          "step": "proof-6"
+        }
+      ],
+      "skills": [
+        "proof"
+      ],
+      "hints": [],
+      "solution": [
+        "Y does not have to be prime (30031 = 59 × 509).",
+        "The proof relies on Y having **some prime factor outside the list**: none of P1 … PN divides Y, because gcd(X, Y) = 1."
+      ]
+    },
+    {
+      "id": "c00-q8",
+      "title": "Code: gcd by checking every number",
+      "level": "medium",
+      "kind": "code",
+      "prompt": "Write `gcd(a, b)`: try every number from 1 to the smaller of a and b, and remember the largest one that divides both. (The listing method from the notes, as code.)",
+      "topics": [
+        {
+          "lesson": "class-00",
+          "step": "gcd-1"
+        },
+        {
+          "lesson": "class-00",
+          "step": "gcd-2"
+        },
+        {
+          "lesson": "class-01",
+          "step": "cf-1"
+        },
+        {
+          "lesson": "class-01",
+          "step": "cf-4"
+        }
+      ],
+      "skills": [
+        "gcd",
+        "loops",
+        "modulo"
+      ],
+      "hints": [
+        "Use `%` like in countfactor: `a % i == 0` means i divides a.",
+        "You need both conditions: `a % i == 0 && b % i == 0`."
+      ],
+      "solution": [
+        "Loop i from 1 to min(a, b). If a % i == 0 and b % i == 0, i is a common factor: keep it. The last one kept is the largest.",
+        "This is O(min(a, b)). A much faster method (Euclid) comes in the Maths module."
+      ],
+      "code": {
+        "entry": "gcd",
+        "params": [
+          {
+            "name": "a",
+            "type": "int"
+          },
+          {
+            "name": "b",
+            "type": "int"
+          }
+        ],
+        "returns": "int",
+        "starter": "int gcd(int a, int b){\n    // your code\n    return 1;\n}",
+        "reference": "int gcd(int a, int b){\n    int g=1;\n    for(int i=1; i<=a && i<=b; i++){\n        if(a%i==0 && b%i==0){\n            g=i;\n        }\n    }\n    return g;\n}",
+        "tests": [
+          {
+            "args": {
+              "a": 10,
+              "b": 20
+            },
+            "expect": 10
+          },
+          {
+            "args": {
+              "a": 18,
+              "b": 24
+            },
+            "expect": 6
+          },
+          {
+            "args": {
+              "a": 17,
+              "b": 21
+            },
+            "expect": 1
+          },
+          {
+            "args": {
+              "a": 15,
+              "b": 22
+            },
+            "expect": 1
+          },
+          {
+            "args": {
+              "a": 17,
+              "b": 18
+            },
+            "expect": 1
+          },
+          {
+            "args": {
+              "a": 20,
+              "b": 21
+            },
+            "expect": 1
+          },
+          {
+            "args": {
+              "a": 12,
+              "b": 18
+            },
+            "expect": 6
+          },
+          {
+            "args": {
+              "a": 7,
+              "b": 7
+            },
+            "expect": 7
+          },
+          {
+            "args": {
+              "a": 1,
+              "b": 100
+            },
+            "expect": 1
+          }
+        ],
+        "constraints": {
+          "a": [
+            1,
+            1000000
+          ],
+          "b": [
+            1,
+            1000000
+          ]
+        },
+        "target": {
+          "time": "O(min(a, b))",
+          "space": "O(1)"
+        },
+        "requires": "v1",
+        "randomTests": 30
+      }
+    }
+  ]
+}

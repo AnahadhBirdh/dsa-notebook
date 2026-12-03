@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 1,
+  "lesson": "class-01",
+  "label": "Extra",
+  "note": "Practice written for this app, not from the class notes. Each question links to the steps it is based on.",
+  "questions": [
+    {
+      "id": "c01-q1",
+      "title": "Factors of 20",
+      "level": "easy",
+      "kind": "numeric",
+      "prompt": "How many factors does 20 have?",
+      "topics": [
+        {
+          "lesson": "class-01",
+          "step": "cf-2"
+        },
+        {
+          "lesson": "class-01",
+          "step": "cf-3"
+        }
+      ],
+      "skills": [
+        "factors"
+      ],
+      "hints": [
+        "Check every i from 1 to 20: is 20 % i == 0?"
+      ],
+      "solution": [
+        "1, 2, 4, 5, 10, 20 → **6** factors."
+      ],
+      "answer": 6
+    },
+    {
+      "id": "c01-q2",
+      "title": "Iterations of countFactorsOpt for N = 1000",
+      "level": "easy",
+      "kind": "numeric",
+      "prompt": "How many loop iterations does countFactorsOpt (the `i*i <= N` loop) do for N = 1000?",
+      "topics": [
+        {
+          "lesson": "class-01",
+          "step": "opt-3"
+        },
+        {
+          "lesson": "class-01",
+          "step": "opt-8"
+        }
+      ],
+      "skills": [
+        "iterations",
+        "sqrt"
+      ],
+      "hints": [
+        "Find the largest i with i × i <= 1000."
+      ],
+      "solution": [
+        "i runs while i*i <= 1000. 31 × 31 = 961 <= 1000, but 32 × 32 = 1024 > 1000.",
+        "So i = 1 … 31: **31** iterations."
+      ],
+      "answer": 31
+    },
+    {
+      "id": "c01-q3",
+      "title": "Dry run countFactorsOpt(49)",
+      "level": "medium",
+      "kind": "numeric",
+      "prompt": "Dry run countFactorsOpt for N = 49. What does it return?",
+      "topics": [
+        {
+          "lesson": "class-01",
+          "step": "opt-6"
+        },
+        {
+          "lesson": "class-01",
+          "step": "opt-7"
+        }
+      ],
+      "skills": [
+        "factors",
+        "dry-run"
+      ],
+      "hints": [
+        "Watch out for i = 7: is 7 equal to 49/7?"
+      ],
+      "solution": [
+        "i = 1: 1 and 49 → c = 2. i = 2 … 6: not factors. i = 7: 49 % 7 = 0 and 7 == 49/7 → c = c + 1 = 3. i = 8: 64 > 49, stop.",
+        "Returns **3** (factors 1, 7, 49)."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "c01-q4",
+      "title": "N = 10¹²: how long?",
+      "level": "medium",
+      "kind": "mcq",
+      "prompt": "N = 10¹². At 10⁸ iterations per second, about how long do countfactor and countFactorsOpt take?",
+      "topics": [
+        {
+          "lesson": "class-01",
+          "step": "cf-5"
+        },
+        {
+          "lesson": "class-01",
+          "step": "cf-7"
+        },
+        {
+          "lesson": "class-01",
+          "step": "opt-9"
+        }
+      ],
+      "skills": [
+        "time-estimate",
+        "sqrt"
+      ],
+      "hints": [
+        "Iterations: N for the first code, √N for the second.",
+        "Time = iterations ÷ 10⁸."
+      ],
+      "solution": [
+        "countfactor: 10¹² iterations / 10⁸ = 10⁴ sec ≈ 2.8 hours.",
+        "countFactorsOpt: √10¹² = 10⁶ iterations / 10⁸ = 0.01 sec."
+      ],
+      "options": [
+        "10⁴ sec (≈ 2.8 h) and 0.01 sec",
+        "10 sec and 1 sec",
+        "317 years and 10 sec",
+        "10⁴ sec and 10² sec"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "c01-q5",
+      "title": "Why perfect squares have an odd count",
+      "level": "hard",
+      "kind": "think",
+      "prompt": "Why do perfect squares (16, 36, 49) always have an odd number of factors, while other numbers have an even number?",
+      "topics": [
+        {
+          "lesson": "class-01",
+          "step": "opt-1"
+        },
+        {
+          "lesson": "class-01",
+          "step": "opt-4"
+        },
+        {
+          "lesson": "class-01",
+          "step": "opt-7"
+        }
+      ],
+      "skills": [
+        "factors"
+      ],
+      "hints": [],
+      "solution": [
+        "Factors come in pairs (i, N/i). Only a perfect square has a pair where i == N/i, and that factor is counted once.",
+        "So every other number gets pairs only (even count); squares get pairs plus one (odd count)."
+      ]
+    },
+    {
+      "id": "c01-q6",
+      "title": "Code: count factors in √N",
+      "level": "medium",
+      "kind": "code",
+      "prompt": "Write `countFactors(N)` that returns the number of factors of N. N can be up to 10⁹, so it must run in about √N iterations.",
+      "topics": [
+        {
+          "lesson": "class-01",
+          "step": "opt-1"
+        },
+        {
+          "lesson": "class-01",
+          "step": "opt-3"
+        },
+        {
+          "lesson": "class-01",
+          "step": "opt-6"
+        },
+        {
+          "lesson": "class-01",
+          "step": "opt-7"
+        }
+      ],
+      "skills": [
+        "factors",
+        "sqrt",
+        "loops"
+      ],
+      "hints": [
+        "Factors come in pairs: if i is a factor, so is N/i.",
+        "Stop when i*i > N.",
+        "Careful with perfect squares: when i == N/i, count it once."
+      ],
+      "solution": [
+        "Loop i while i*i <= N. When N % i == 0, i and N/i are both factors: add 2, or add 1 when i == N/i.",
+        "√10⁹ ≈ 31,623 iterations: fast. Looping to N would be 10⁹ iterations ≈ 10 sec: too slow."
+      ],
+      "code": {
+        "entry": "countFactors",
+        "params": [
+          {
+            "name": "N",
+            "type": "int"
+          }
+        ],
+        "returns": "int",
+        "starter": "int countFactors(int N){\n    // your code\n    return 0;\n}",
+        "reference": "int countFactors(int N){\n    int c=0;\n    for(int i=1; i*i<=N; i++){\n        if(N%i==0){\n            if(i==N/i){ c=c+1; }\n            else{ c=c+2; }\n        }\n    }\n    return c;\n}",
+        "tests": [
+          {
+            "args": {
+              "N": 1
+            },
+            "expect": 1
+          },
+          {
+            "args": {
+              "N": 2
+            },
+            "expect": 2
+          },
+          {
+            "args": {
+              "N": 10
+            },
+            "expect": 4
+          },
+          {
+            "args": {
+              "N": 16
+            },
+            "expect": 5
+          },
+          {
+            "args": {
+              "N": 24
+            },
+            "expect": 8
+          },
+          {
+            "args": {
+              "N": 36
+            },
+            "expect": 9
+          },
+          {
+            "args": {
+              "N": 49
+            },
+            "expect": 3
+          },
+          {
+            "args": {
+              "N": 97
+            },
+            "expect": 2
+          },
+          {
+            "args": {
+              "N": 100
+            },
+            "expect": 9
+          },
+          {
+            "args": {
+              "N": 999983
+            },
+            "expect": 2
+          },
+          {
+            "args": {
+              "N": 1000000
+            },
+            "expect": 49
+          }
+        ],
+        "constraints": {
+          "N": [
+            1,
+            1000000000
+          ]
+        },
+        "target": {
+          "time": "O(√N)",
+          "space": "O(1)"
+        },
+        "requires": "v1",
+        "randomTests": 30
+      }
+    },
+    {
+      "id": "c01-q7",
+      "title": "Code: is N prime?",
+      "level": "medium",
+      "kind": "code",
+      "prompt": "Write `isPrime(N)` that returns true if N is prime. Use the definition from Class 0 (exactly 2 factors) and the √N idea from this class.",
+      "topics": [
+        {
+          "lesson": "class-00",
+          "step": "primes-1"
+        },
+        {
+          "lesson": "class-01",
+          "step": "opt-6"
+        }
+      ],
+      "skills": [
+        "primes",
+        "factors",
+        "sqrt"
+      ],
+      "hints": [
+        "Reuse the countFactorsOpt loop.",
+        "Prime means the count is exactly 2."
+      ],
+      "solution": [
+        "A number is prime when it has exactly 2 factors. Count factors in √N (as in countFactorsOpt) and return `c == 2`.",
+        "Watch N = 1: it has 1 factor, so it is not prime."
+      ],
+      "code": {
+        "entry": "isPrime",
+        "params": [
+          {
+            "name": "N",
+            "type": "int"
+          }
+        ],
+        "returns": "bool",
+        "starter": "bool isPrime(int N){\n    // your code\n    return false;\n}",
+        "reference": "bool isPrime(int N){\n    int c=0;\n    for(int i=1; i*i<=N; i++){\n        if(N%i==0){\n            if(i==N/i){ c=c+1; }\n            else{ c=c+2; }\n        }\n    }\n    return c==2;\n}",
+        "tests": [
+          {
+            "args": {
+              "N": 1
+            },
+            "expect": false
+          },
+          {
+            "args": {
+              "N": 2
+            },
+            "expect": true
+          },
+          {
+            "args": {
+              "N": 3
+            },
+            "expect": true
+          },
+          {
+            "args": {
+              "N": 9
+            },
+            "expect": false
+          },
+          {
+            "args": {
+              "N": 13
+            },
+            "expect": true
+          },
+          {
+            "args": {
+              "N": 25
+            },
+            "expect": false
+          },
+          {
+            "args": {
+              "N": 97
+            },
+            "expect": true
+          },
+          {
+            "args": {
+              "N": 100
+            },
+            "expect": false
+          },
+          {
+            "args": {
+              "N": 999983
+            },
+            "expect": true
+          },
+          {
+            "args": {
+              "N": 1000000
+            },
+            "expect": false
+          }
+        ],
+        "constraints": {
+          "N": [
+            1,
+            1000000000
+          ]
+        },
+        "target": {
+          "time": "O(√N)",
+          "space": "O(1)"
+        },
+        "requires": "v1",
+        "randomTests": 30
+      }
+    },
+    {
+      "id": "c01-q8",
+      "title": "Code: sum of all factors",
+      "level": "hard",
+      "kind": "code",
+      "prompt": "Write `sumFactors(N)` that returns the sum of all factors of N (e.g. N = 6 → 1 + 2 + 3 + 6 = 12), in about √N iterations.",
+      "topics": [
+        {
+          "lesson": "class-01",
+          "step": "opt-1"
+        },
+        {
+          "lesson": "class-01",
+          "step": "opt-6"
+        },
+        {
+          "lesson": "class-01",
+          "step": "opt-7"
+        }
+      ],
+      "skills": [
+        "factors",
+        "sqrt"
+      ],
+      "hints": [
+        "Change `c = c + 2` into adding the two factors themselves.",
+        "Perfect squares: add i only once when i == N/i."
+      ],
+      "solution": [
+        "Same loop as countFactorsOpt, but add the factors instead of counting them: add i and N/i, or only i when i == N/i.",
+        "For N up to 10⁶ the sum is at most a few million, so int is enough."
+      ],
+      "code": {
+        "entry": "sumFactors",
+        "params": [
+          {
+            "name": "N",
+            "type": "int"
+          }
+        ],
+        "returns": "int",
+        "starter": "int sumFactors(int N){\n    // your code\n    return 0;\n}",
+        "reference": "int sumFactors(int N){\n    int s=0;\n    for(int i=1; i*i<=N; i++){\n        if(N%i==0){\n            if(i==N/i){ s=s+i; }\n            else{ s=s+i+N/i; }\n        }\n    }\n    return s;\n}",
+        "tests": [
+          {
+            "args": {
+              "N": 1
+            },
+            "expect": 1
+          },
+          {
+            "args": {
+              "N": 6
+            },
+            "expect": 12
+          },
+          {
+            "args": {
+              "N": 16
+            },
+            "expect": 31
+          },
+          {
+            "args": {
+              "N": 28
+            },
+            "expect": 56
+          },
+          {
+            "args": {
+              "N": 36
+            },
+            "expect": 91
+          },
+          {
+            "args": {
+              "N": 97
+            },
+            "expect": 98
+          },
+          {
+            "args": {
+              "N": 100
+            },
+            "expect": 217
+          },
+          {
+            "args": {
+              "N": 1000000
+            },
+            "expect": 2480437
+          }
+        ],
+        "constraints": {
+          "N": [
+            1,
+            1000000
+          ]
+        },
+        "target": {
+          "time": "O(√N)",
+          "space": "O(1)"
+        },
+        "requires": "v1",
+        "randomTests": 30
+      }
+    }
+  ]
+}
