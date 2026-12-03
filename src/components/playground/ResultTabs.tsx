@@ -17,6 +17,7 @@ export function OutputTab({ result, failure }: { result: RunInfo | null; failure
       {result.error && (
         <p className="pg-error" role="alert">
           {result.error.message}
+          {result.error.compiler && <span className="pg-error__compiler"> ({result.error.compiler})</span>}
         </p>
       )}
       <p className="pg-output__label">Output</p>

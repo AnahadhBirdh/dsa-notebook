@@ -23,7 +23,9 @@ import { clearDraft, draftKey, loadDraft, saveDraft, TEMPLATE } from '../playgro
 import { PlaygroundError } from '../playground/errors';
 import { DEFAULT_ARRAY, defaultArg, defaultEntry, listFunctions, typeName, type FunctionInfo } from '../playground/interpreter';
 import { ArrayParamField } from '../components/playground/ArrayParamField';
-import { parseProgram } from '../playground/parser';
+import { parseSource, type LangId } from '../lang';
+import { useLangPref, readsInput } from '../lib/langPref';
+import { InputBox, LanguageHint, LanguagePicker } from '../components/lang/LanguagePicker';
 import { chooseFocus } from '../analysis/roles';
 import type { AnalysisInfo, RunInfo } from '../playground/protocol';
 import { explainPath } from '../lib/explain/share';
@@ -47,11 +49,13 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'trace', label: 'Trace' },
 ];
 
-function parse(code: string): { functions: FunctionInfo[]; entry: string | null; error: string | null } {
+function parse(code: string, lang: LangId): { functions: FunctionInfo[]; entry: string | null; error: string | null } {
   try {
-    const program = parseProgram(code);
-    // the analyzer's focus function (never main when an algorithm function exists)
-    return { functions: listFunctions(program), entry: chooseFocus(program).focus ?? defaultEntry(program), error: null };
+    const program = parseSource(code, lang);
+    // Run: the program (main) when it has one, so its own example data and output are used; the
+    // Complexity tab always analyses the focus function (never main when an algorithm exists)
+    const main = program.functions.some((f) => f.name === 'main') ? 'main' : null;
+    return { functions: listFunctions(program), entry: main ?? chooseFocus(program).focus ?? defaultEntry(program), error: null };
   } catch (e) {
     if (e instanceof PlaygroundError) return { functions: [], entry: null, error: e.message };
     throw e;
@@ -120,7 +124,15 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
     else saveDraft(draft, code);
   }, [code, original, draft]);
 
-  const parsed = useMemo(() => parse(code), [code]);
+  const [prefLang, setPrefLang] = useLangPref();
+  const [langChoice, setLangChoice] = useState<LangId | null>(origin?.lang ?? null);
+  const lang = langChoice ?? prefLang;
+  const pickLang = (l: LangId) => {
+    setLangChoice(l);
+    if (!origin) setPrefLang(l);
+  };
+  const [stdin, setStdin] = useState('');
+  const parsed = useMemo(() => parse(code, lang), [code, lang]);
   const entry = entryChoice !== null && parsed.functions.some((f) => f.name === entryChoice) ? entryChoice : parsed.entry;
   const fn = parsed.functions.find((f) => f.name === entry) ?? null;
   const argValues = useMemo(
@@ -140,12 +152,12 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
   const start = async (kind: 'run' | 'analyze' | 'trace') => {
     cancel.current?.();
     setRunning(kind);
-    const input = { source: code, entry, args: argValues };
+    const input = { source: code, entry, args: argValues, lang, stdin };
     if (kind === 'analyze') {
       setTab('complexity');
       setAnalysisFailure(null);
       const analysed = code;
-      const job = analyzeJob({ ...input, reference: origin?.reference ?? null, problem: origin?.problem ?? null });
+      const job = analyzeJob({ ...input, reference: origin?.reference ?? null, problem: origin?.problem ?? null, referenceLang: origin?.lang ?? 'cpp' });
       cancel.current = job.cancel;
       const outcome = await job.promise;
       setRunning(null);
@@ -227,6 +239,7 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
       <div className="pg-layout">
         <section className="pg-left" aria-label="Your code">
           <div className="pg-toolbar">
+            <LanguagePicker value={lang} onChange={pickLang} />
             {origin && (
               <button type="button" className="pg-btn pg-btn--quiet" onClick={() => editCode(origin.code)} disabled={code === origin.code}>
                 Reset to the notes' code
@@ -271,7 +284,9 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
               </button>
             </p>
           )}
+          <LanguageHint code={code} lang={lang} onSwitch={pickLang} />
           {parsed.error && <p className="pg-syntax">{parsed.error}</p>}
+          {readsInput(code) && <InputBox value={stdin} onChange={setStdin} />}
 
           <div className="pg-run">
             {parsed.functions.length > 0 && (
@@ -280,7 +295,7 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
                 <select value={entry ?? ''} onChange={(e) => setEntryChoice(e.target.value)}>
                   {parsed.functions.map((f) => (
                     <option key={f.name} value={f.name}>
-                      {f.name}({f.params.map((p) => `${typeName(p.type)} ${p.name}${p.dims ? '[]'.repeat(p.dims) : ''}`).join(', ')})
+                      {f.name === 'main' ? 'the program (main)' : `${f.name}(${f.params.map((p) => `${typeName(p.type)} ${p.name}${p.dims ? '[]'.repeat(p.dims) : ''}`).join(', ')})`}
                     </option>
                   ))}
                 </select>
@@ -316,7 +331,7 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
             </button>
             <Link
               className="pg-btn pg-btn--explain"
-              to={`${explainPath({ code, entry, args: argValues })}${origin ? `&from=${origin.practiceId ? `practice/${origin.practiceId}` : `${origin.lessonId}/${origin.stepNumber}`}` : ''}`}
+              to={`${explainPath({ code, entry, args: argValues, lang, stdin })}${origin ? `&from=${origin.practiceId ? `practice/${origin.practiceId}` : `${origin.lessonId}/${origin.stepNumber}`}` : ''}`}
             >
               ✨ Explain my code
             </Link>

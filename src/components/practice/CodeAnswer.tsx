@@ -7,6 +7,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { explainPath } from '../../lib/explain/share';
+import { readStorage, writeStorage } from '../../lib/storage';
+import { useLangPref } from '../../lib/langPref';
+import { codeSpecFor, languagesFor } from '../../lib/practice/langs';
+import type { LangId } from '../../lang';
+import { LanguageHint, LanguagePicker } from '../lang/LanguagePicker';
 import { SUPPORTED_VERSIONS } from '../../lib/practice/check';
 import { setLastVerdict } from '../../lib/practice/lastVerdict';
 import type { Judgement } from '../../lib/practice/judge';
@@ -15,17 +20,36 @@ import { CodeEditor } from '../../playground/CodeEditor';
 import type { TraceEvent } from '../../playground/interpreter';
 import type { RunInfo } from '../../playground/protocol';
 import { judgeJob, runJob } from '../../playground/runner';
-import type { Question } from '../../types/practice';
+import type { CodeSpec, Question } from '../../types/practice';
 import { IterationsTab, OutputTab } from '../playground/ResultTabs';
 import { TraceView } from '../playground/TraceView';
 import { StepLink } from './StepLink';
 
 type CodeQuestion = Question & { kind: 'code' };
 
+/** The language picker, then the editor and judge for that language (C++ or C; the same tests). */
 export function CodeAnswer({ q, onAnswer, solved }: { q: CodeQuestion; onAnswer: (correct: boolean) => void; solved: boolean }) {
-  const spec = q.code;
+  const [pref, setPref] = useLangPref();
+  const langs = languagesFor(q.id);
+  const lang = langs.includes(pref) ? pref : 'cpp';
+  const spec = codeSpecFor(q.id, q.code, lang) ?? q.code;
+  return (
+    <>
+      <div className="pr-code__lang">
+        <LanguagePicker value={lang} onChange={setPref} />
+        {!langs.includes(pref) && <span className="pr-muted"> This question is in C++ only for now.</span>}
+      </div>
+      <CodeAnswerIn key={lang} q={q} spec={spec} lang={lang} onAnswer={onAnswer} solved={solved} onSwitch={setPref} />
+    </>
+  );
+}
+
+/** C drafts are kept apart from the C++ draft (the practice progress keeps one draft per question). */
+const cDraftKey = (id: string) => `dsa-notebook:practice-draft:c:${id}`;
+
+function CodeAnswerIn({ q, spec, lang, onAnswer, solved, onSwitch }: { q: CodeQuestion; spec: CodeSpec; lang: LangId; onAnswer: (correct: boolean) => void; solved: boolean; onSwitch: (lang: LangId) => void }) {
   const practice = usePractice();
-  const saved = progressOf(practice, q.id).draft;
+  const saved = lang === 'cpp' ? progressOf(practice, q.id).draft : readStorage(cDraftKey(q.id));
   const [code, setCode] = useState(saved ?? spec.starter);
   const [busy, setBusy] = useState<'run' | 'submit' | 'trace' | null>(null);
   const [run, setRun] = useState<{ result: RunInfo | null; failure: string | null } | null>(null);
@@ -38,9 +62,12 @@ export function CodeAnswer({ q, onAnswer, solved }: { q: CodeQuestion; onAnswer:
 
   // save the draft (not the untouched starter)
   useEffect(() => {
-    const t = setTimeout(() => updatePractice((d) => saveDraft(d, q.id, code === spec.starter ? null : code)), 400);
+    const t = setTimeout(() => {
+      if (lang === 'cpp') updatePractice((d) => saveDraft(d, q.id, code === spec.starter ? null : code));
+      else writeStorage(cDraftKey(q.id), code);
+    }, 400);
     return () => clearTimeout(t);
-  }, [code, q.id, spec.starter]);
+  }, [code, q.id, spec.starter, lang]);
 
   if (!SUPPORTED_VERSIONS.has(spec.requires)) {
     return <p className="pr-soon">Coding for this question comes soon (the playground doesn&apos;t run {spec.requires} yet). The hints and the solution are below.</p>;
@@ -52,7 +79,7 @@ export function CodeAnswer({ q, onAnswer, solved }: { q: CodeQuestion; onAnswer:
     cancel.current?.();
     setBusy(withTrace ? 'trace' : 'run');
     setTrace(null);
-    const job = runJob({ source: code, entry: spec.entry, args }, withTrace);
+    const job = runJob({ source: code, entry: spec.entry, args, lang }, withTrace);
     cancel.current = job.cancel;
     const r = await job.promise;
     setBusy(null);
@@ -95,6 +122,7 @@ export function CodeAnswer({ q, onAnswer, solved }: { q: CodeQuestion; onAnswer:
           Reset to starter
         </button>
       </div>
+      <LanguageHint code={code} lang={lang} onSwitch={onSwitch} />
       <CodeEditor value={code} onChange={setCode} activeLine={trace ? line : null} readOnly={trace !== null} label={`Your code for ${q.title}`} />
       <div className="pr-answer__row">
         <button type="button" className="pr-btn" onClick={() => void doRun(false)} disabled={busy !== null}>
@@ -116,7 +144,7 @@ export function CodeAnswer({ q, onAnswer, solved }: { q: CodeQuestion; onAnswer:
         {failure && <p className="pr-verdict is-bad">{failure}</p>}
         {verdict && <VerdictCard j={verdict} q={q} />}
         {verdict && (
-          <Link className="pr-btn pr-explain" to={`${explainPath({ code, entry: spec.entry, args })}&from=practice/${q.id}`}>
+          <Link className="pr-btn pr-explain" to={`${explainPath({ code, entry: spec.entry, args, lang })}&from=practice/${q.id}`}>
             ✨ Explain my code
           </Link>
         )}

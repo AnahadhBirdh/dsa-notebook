@@ -2,7 +2,7 @@
 // the notes' code, or the diagram's runnable version (runAs) when the notes' code is not valid C++ as
 // written. Code that needs a later interpreter version (arrays…) can't run yet: "coming soon".
 
-import { parseProgram } from '../playground/parser';
+import { langOfTag, parseSource } from '../lang';
 import { PlaygroundError } from '../playground/errors';
 import type { Step } from '../types/lesson';
 
@@ -13,7 +13,7 @@ export function runnableCode(step: Step): Runnable {
   const runAs = step.diagram.type === 'code-run' ? step.diagram.runAs : undefined;
   if (runAs) return { kind: 'runAs', code: runAs };
   try {
-    parseProgram(step.code.content);
+    parseSource(step.code.content, langOfTag(step.code.language));
     return { kind: 'notes', code: step.code.content };
   } catch (e) {
     if (e instanceof PlaygroundError && e.kind === 'unsupported') {

@@ -936,3 +936,43 @@
 .pg-warnings p {
   margin: 0;
 }
+
+/* languages (docs/LANGUAGES.md) */
+.lang-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.lang-picker select {
+  min-height: 36px;
+  font: inherit;
+  font-weight: 600;
+}
+
+.lang-hint {
+  margin: var(--space-1) 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--guide-border);
+  border-radius: var(--radius-sm);
+  background: var(--guide-bg);
+  font-size: var(--text-sm);
+}
+
+.input-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.input-box textarea {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  padding: var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-raised);
+  color: var(--ink-text);
+}

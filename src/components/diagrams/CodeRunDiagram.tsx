@@ -12,6 +12,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useCodeHighlight } from '../../lib/codeHighlight';
 import { argStrings, buildCodeRun, changedLines, DIAGRAM_RUNAWAY, mapRunAsLines, needsRunAs, type CodeRunPlan, type RunLike } from '../../lib/codeRun';
 import { runJob } from '../../playground/runner';
+import { langOfTag } from '../../lang';
 import { scrollWithin } from '../../lib/scrollWithin';
 import type { CodeRunDiagram as CodeRunData } from '../../types/lesson';
 import { ExtraLabel } from '../lesson/ExtraBox';
@@ -63,6 +64,7 @@ export function CodeRunDiagram({ diagram }: { diagram: CodeRunData }) {
 function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: CodeRunData['args']; scenario: { say?: string } | null }) {
   const context = useDiagramContext();
   const code = context?.step.code?.content ?? '';
+  const lang = langOfTag(context?.step.code?.language);
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const trace = (diagram.view ?? 'iterations') === 'trace' || diagram.infinite === true;
 
@@ -71,7 +73,7 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
     let alive = true;
     const cancels: (() => void)[] = [];
     const go = async () => {
-      const input = (source: string) => ({ source, entry: null, args: argStrings(args), runawayAt: DIAGRAM_RUNAWAY });
+      const input = (source: string) => ({ source, entry: null, args: argStrings(args), runawayAt: DIAGRAM_RUNAWAY, lang });
       const first = runJob(input(code), trace);
       cancels.push(first.cancel);
       const notes = await first.promise;
@@ -95,7 +97,7 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
       alive = false;
       cancels.forEach((c) => c());
     };
-  }, [code, diagram, trace, args, scenario]);
+  }, [code, diagram, trace, args, scenario, lang]);
 
   const plan = load.status === 'done' ? load.plan : null;
   const frames = useFrames(plan ? plan.frames.length : 1, diagram.animation, { resetKey: plan ? 'ready' : 'loading' });

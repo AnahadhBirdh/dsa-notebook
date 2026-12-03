@@ -70,7 +70,7 @@ export function ExplainStage({ explanation, program, entry, code, runKey, jump }
     () => ({ line: frame?.line ?? null, setLine: () => {}, variables: frame?.rows ?? null, setVariables: () => {} }),
     [frame],
   );
-  const codeBlock = useMemo(() => ({ language: 'cpp', content: code, source: 'Your code' }), [code]);
+  const codeBlock = useMemo(() => ({ language: explanation.lang, content: code, source: 'Your code' }), [code, explanation.lang]);
   const goChapter = (k: number) => {
     const c = plan.chapters[k];
     if (c) frames.goTo(c.first);

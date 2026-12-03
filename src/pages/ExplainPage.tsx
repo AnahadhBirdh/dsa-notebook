@@ -22,6 +22,9 @@ import { defaultInputs, INPUT_TIP } from '../lib/explain/inputs';
 import { addToHistory, clearHistory, decodeShare, encodeShare, loadHistory, SHARE_MAX_CODE, type HistoryItem } from '../lib/explain/share';
 import type { Program } from '../playground/ast';
 import { CodeEditor } from '../playground/CodeEditor';
+import type { LangId } from '../lang';
+import { readsInput, useLangPref } from '../lib/langPref';
+import { InputBox, LanguageHint, LanguagePicker } from '../components/lang/LanguagePicker';
 import { listFunctions, typeName } from '../playground/interpreter';
 import { originFor } from '../playground/origin';
 import { explainJob } from '../playground/runner';
@@ -48,6 +51,14 @@ export default function ExplainPage() {
   const [code, setCode] = useState(initial?.code ?? START?.code ?? '');
   const [entryChoice, setEntryChoice] = useState<string | null>(initial?.entry ?? START?.entry ?? null);
   const [args, setArgs] = useState<Record<string, string>>(initial?.args ?? START?.args ?? {});
+  const [prefLang, setPrefLang] = useLangPref();
+  const [langChoice, setLangChoice] = useState<LangId | null>(initial?.lang ?? null);
+  const lang = langChoice ?? prefLang;
+  const pickLang = (l: LangId) => {
+    setLangChoice(l);
+    setPrefLang(l);
+  };
+  const [stdin, setStdin] = useState(initial?.stdin ?? '');
   const [result, setResult] = useState<Result | null>(null);
   const [running, setRunning] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -60,24 +71,24 @@ export default function ExplainPage() {
   useEffect(() => () => cancel.current?.(), []);
 
   // the functions in the code and the inputs of the one to explain (small defaults)
-  const parsed = useMemo(() => parseForExplain(code, entryChoice), [code, entryChoice]);
+  const parsed = useMemo(() => parseForExplain(code, entryChoice, lang), [code, entryChoice, lang]);
   const program = parsed.kind === 'ok' ? parsed.program : null;
   const entry = parsed.kind === 'ok' ? parsed.entry : null;
   const fn = program ? listFunctions(program).find((f) => f.name === entry) : undefined;
   const defaults = useMemo(() => (program && entry ? defaultInputs(program, entry) : {}), [program, entry]);
   const values = useMemo(() => Object.fromEntries((fn?.params ?? []).map((p) => [p.name, args[p.name] ?? defaults[p.name] ?? ''])), [fn, args, defaults]);
 
-  const explain = async (src: string, entryName: string | null, given: Record<string, string>) => {
+  const explain = async (src: string, entryName: string | null, given: Record<string, string>, language: LangId = lang, input: string = stdin) => {
     cancel.current?.();
     setFailure(null);
-    const p = parseForExplain(src, entryName);
+    const p = parseForExplain(src, entryName, language);
     if (p.kind === 'unsupported') return setResult({ kind: 'unsupported', message: p.message, rough: p.rough, code: src });
     if (p.kind === 'error') return setResult({ kind: 'error', message: p.message });
     const fnInfo = listFunctions(p.program).find((f) => f.name === p.entry);
     const d = defaultInputs(p.program, p.entry);
     const full = Object.fromEntries((fnInfo?.params ?? []).map((x) => [x.name, given[x.name] ?? d[x.name] ?? '']));
     setRunning(true);
-    const job = explainJob({ source: src, entry: p.entry, args: full });
+    const job = explainJob({ source: src, entry: p.entry, args: full, lang: language, stdin: input });
     cancel.current = job.cancel;
     const out = await job.promise;
     setRunning(false);
@@ -90,7 +101,7 @@ export default function ExplainPage() {
     runs.current++;
     setResult({ kind: 'ok', explanation: e, program: p.program, entry: p.entry, code: src, key: `run-${runs.current}` });
     const title = listFunctions(p.program).find((f) => f.name === p.entry);
-    setHistory(addToHistory({ code: src, entry: p.entry, args: full, at: Date.now(), title: title ? `${title.name}(${title.params.map((x) => x.name).join(', ')})` : (src.split('\n')[0] ?? '').slice(0, 40) }));
+    setHistory(addToHistory({ code: src, entry: p.entry, args: full, ...(language !== 'cpp' ? { lang: language } : {}), ...(input ? { stdin: input } : {}), at: Date.now(), title: title ? `${title.name}(${title.params.map((x) => x.name).join(', ')})` : (src.split('\n')[0] ?? '').slice(0, 40) }));
   };
 
   // a share link (or a button from the playground / practice) explains its code at once
@@ -101,7 +112,7 @@ export default function ExplainPage() {
     setCode(initial.code);
     setEntryChoice(initial.entry);
     setArgs(initial.args);
-    void explain(initial.code, initial.entry, initial.args);
+    void explain(initial.code, initial.entry, initial.args, initial.lang ?? lang, initial.stdin ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per link
   }, [shared]);
 
@@ -109,12 +120,14 @@ export default function ExplainPage() {
     document.title = `Explain my code · ${APP_NAME}`;
   }, []);
 
-  const load = (src: string, entryName: string | null, a: Record<string, string>, run: boolean) => {
+  const load = (src: string, entryName: string | null, a: Record<string, string>, run: boolean, language: LangId = lang, input = '') => {
     setCode(src);
     setEntryChoice(entryName);
     setArgs(a);
+    setStdin(input);
+    if (language !== lang) pickLang(language);
     setResult(null);
-    if (run) void explain(src, entryName, a);
+    if (run) void explain(src, entryName, a, language, input);
   };
 
   const share = async () => {
@@ -122,7 +135,7 @@ export default function ExplainPage() {
       setCopied('This code is too long to share as a link.');
       return;
     }
-    const hash = `/explain?c=${encodeShare({ code, entry, args: values })}`;
+    const hash = `/explain?c=${encodeShare({ code, entry, args: values, lang, stdin })}`;
     opened.current = new URLSearchParams(hash.split('?')[1]).get('c');
     navigate(hash, { replace: true });
     const url = `${window.location.origin}${window.location.pathname}#${hash}`;
@@ -162,13 +175,14 @@ export default function ExplainPage() {
 
       <section className="ex-input" aria-label="Your code">
         <div className="pg-toolbar ex-toolbar">
+          <LanguagePicker value={lang} onChange={pickLang} />
           <label className="pg-field">
             <span>Examples</span>
             <select
               value=""
               onChange={(e) => {
                 const ex = EXAMPLES.find((x) => x.id === e.target.value);
-                if (ex) load(ex.code, ex.entry, ex.args, true);
+                if (ex) load(ex.code, ex.entry, ex.args, true, 'cpp');
               }}
             >
               <option value="">Choose an example…</option>
@@ -185,7 +199,7 @@ export default function ExplainPage() {
               <ul>
                 {history.map((h) => (
                   <li key={`${h.at}-${h.title}`}>
-                    <button type="button" className="pg-linkbtn" onClick={() => load(h.code, h.entry, h.args, true)}>
+                    <button type="button" className="pg-linkbtn" onClick={() => load(h.code, h.entry, h.args, true, h.lang ?? 'cpp', h.stdin ?? '')}>
                       {h.title}
                     </button>
                   </li>
@@ -205,7 +219,9 @@ export default function ExplainPage() {
           )}
         </div>
         <CodeEditor value={code} onChange={(v) => setCode(v)} label="Code to explain" />
+        <LanguageHint code={code} lang={lang} onSwitch={pickLang} />
         {parsed.kind === 'error' && <p className="pg-syntax">{parsed.message}</p>}
+        {readsInput(code) && <InputBox value={stdin} onChange={setStdin} />}
         <div className="pg-run">
           {program && listFunctions(program).length > 1 && (
             <label className="pg-field">

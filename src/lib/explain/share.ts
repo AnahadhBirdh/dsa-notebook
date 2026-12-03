@@ -6,11 +6,16 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string';
 import { STORAGE_KEYS } from '../../config';
 import { readStorage, writeStorage } from '../storage';
+import { LANGS, type LangId } from '../../lang';
 
 export interface SharedProgram {
   code: string;
   entry: string | null;
   args: Record<string, string>;
+  /** The language (C++ when missing: links made before languages). */
+  lang?: LangId;
+  /** The Input (stdin) box. */
+  stdin?: string;
 }
 
 export const HISTORY_SIZE = 10;
@@ -18,7 +23,7 @@ export const HISTORY_SIZE = 10;
 export const SHARE_MAX_CODE = 6000;
 
 export function encodeShare(p: SharedProgram): string {
-  return compressToEncodedURIComponent(JSON.stringify({ c: p.code, e: p.entry, a: p.args }));
+  return compressToEncodedURIComponent(JSON.stringify({ c: p.code, e: p.entry, a: p.args, ...(p.lang && p.lang !== 'cpp' ? { l: p.lang } : {}), ...(p.stdin ? { i: p.stdin } : {}) }));
 }
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -31,7 +36,8 @@ export function decodeShare(text: string): SharedProgram | null {
     if (!isRecord(data) || typeof data.c !== 'string' || data.c.length > SHARE_MAX_CODE * 2) return null;
     const args: Record<string, string> = {};
     if (isRecord(data.a)) for (const [k, v] of Object.entries(data.a)) if (typeof v === 'string' && /^\w{1,30}$/.test(k)) args[k] = v.slice(0, 5000);
-    return { code: data.c, entry: typeof data.e === 'string' ? data.e : null, args };
+    const lang = LANGS.find((l) => l.id === data.l && l.available)?.id;
+    return { code: data.c, entry: typeof data.e === 'string' ? data.e : null, args, ...(lang && lang !== 'cpp' ? { lang } : {}), ...(typeof data.i === 'string' ? { stdin: data.i.slice(0, 10_000) } : {}) };
   } catch {
     return null;
   }

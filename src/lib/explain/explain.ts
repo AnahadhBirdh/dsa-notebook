@@ -39,6 +39,8 @@ export function parseForExplain(source: string, entry: string | null, lang: Lang
 }
 
 export interface Explanation {
+  /** The language the code is written in. */
+  lang: LangId;
   /** The function explained (the analyzer's focus), and the one that was run (main for a whole program). */
   focus: string;
   entry: string;
@@ -104,6 +106,7 @@ export function buildExplanation(program: Program, entry: string, run: RunInfo, 
   const sizeText = analysis?.sizeText.length ? ` (${analysis.sizeText.join('; ')})` : '';
   const banner = entry === 'main' && focus !== 'main' ? `\`main\` sets up example data and calls \`${focus}\`; here is how \`${focus}\` works.` : null;
   return {
+    lang: program.lang,
     focus,
     entry,
     banner,

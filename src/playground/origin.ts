@@ -9,6 +9,7 @@ import { findStep } from '../lib/practice/steps';
 import { runnableCode } from '../lib/runnableCode';
 import { flattenSteps } from '../lib/steps';
 import type { Problem } from '../types/lesson';
+import { langOfTag, type LangId } from '../lang';
 
 export interface PlaygroundOrigin {
   lessonId: string;
@@ -25,6 +26,8 @@ export interface PlaygroundOrigin {
   problem: Problem | null;
   /** Opened from a practice question's solution ("Open in Playground"). */
   practiceId?: string;
+  /** The language of the code (a lesson's source.language: Class 6.5 is C). */
+  lang: LangId;
 }
 
 /** A practice question's reference solution, opened in the playground (written for this app). */
@@ -46,6 +49,7 @@ export function practiceOrigin(id: string): PlaygroundOrigin | null {
     reference: spec.reference,
     problem: { constraints: spec.constraints, tests: spec.tests, ...(spec.inputs ? { inputs: spec.inputs } : {}) },
     practiceId: q.id,
+    lang: 'cpp',
   };
 }
 
@@ -71,5 +75,6 @@ export function originFor(lessonId: string | undefined, stepNumber: string | und
     targets: step.complexity ? { classNumber: lesson.classNumber, stepNumber: flat.number, ...step.complexity } : null,
     reference: step.problem?.reference ?? startCode,
     problem: step.problem ?? null,
+    lang: langOfTag(code.language),
   };
 }

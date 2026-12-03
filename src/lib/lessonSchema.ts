@@ -9,7 +9,7 @@ import type { Diagram, KnownDiagramType, Lesson, Loop, SyllabusDataset } from '.
 import { isConnected } from './graph';
 import { MAX_ITERATIONS, simulateLoops } from './loops';
 import { frameCount, ladderPowers } from './narration';
-import { parseProgram } from '../playground/parser';
+import { langOfTag, parseSource } from '../lang';
 import { defaultEntry } from '../playground/interpreter';
 import { parseMath } from './mathExpr';
 import { spaceSumErrors } from './space';
@@ -995,7 +995,7 @@ const StepSchema = z
       } else {
         const source = diagram.runAs ?? step.code.content;
         try {
-          const program = parseProgram(source);
+          const program = parseSource(source, langOfTag(step.code.language));
           const entry = defaultEntry(program);
           const params = program.functions.find((f) => f.name === entry)?.params.map((p) => p.name) ?? [];
           const sets: [(string | number)[], Record<string, unknown>][] = diagram.scenarios
