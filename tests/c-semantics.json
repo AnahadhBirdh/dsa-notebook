@@ -1,0 +1,58 @@
+{
+  "note": "Expected output is exactly what gcc -std=c11 prints. Signed overflow is undefined behaviour in C; gcc without optimisation wraps, and the playground wraps too and always shows an overflow warning.",
+  "cases": [
+    {
+      "id": "div-mod-negative",
+      "code": "#include <stdio.h>\nint main(){ printf(\"%d %d %d %d\\n\", -7/2, -7%2, 7/-2, 7%-2); return 0; }",
+      "stdin": "",
+      "expectOutput": "-3 -1 -3 1\n"
+    },
+    {
+      "id": "int-overflow-wraps",
+      "code": "#include <stdio.h>\nint main(){ int x=2147483647; x=x+1; printf(\"%d\\n\", x); return 0; }",
+      "stdin": "",
+      "expectOutput": "-2147483648\n"
+    },
+    {
+      "id": "printf-formats",
+      "code": "#include <stdio.h>\nint main(){ long long y=3000000000LL; printf(\"%lld %ld %.2f %c %s %%\\n\", y, 5L, 3.14159, 'A', \"hi\"); printf(\"[%5d][%-3d]\\n\", 42, 7); return 0; }",
+      "stdin": "",
+      "expectOutput": "3000000000 5 3.14 A hi %\n[   42][7  ]\n"
+    },
+    {
+      "id": "xor-precedence",
+      "code": "#include <stdio.h>\nint main(){ int c=0; for(int i=1; i<=10^5; i++){ c++; if(c>50) break; } printf(\"%d %d\\n\", 10^5, c); return 0; }",
+      "stdin": "",
+      "expectOutput": "15 51\n"
+    },
+    {
+      "id": "char-arith",
+      "code": "#include <stdio.h>\nint main(){ char ch='a'; printf(\"%d %c\\n\", ch, ch+1); return 0; }",
+      "stdin": "",
+      "expectOutput": "97 b\n"
+    },
+    {
+      "id": "scanf-sum",
+      "code": "#include <stdio.h>\nint main(){ int n; scanf(\"%d\", &n); int s=0; for(int i=0;i<n;i++){ int x; scanf(\"%d\", &x); s+=x; } printf(\"%d\\n\", s); return 0; }",
+      "stdin": "4\n1 2 3 4\n",
+      "expectOutput": "10\n"
+    },
+    {
+      "id": "class65-void-error",
+      "code": "#include <stdio.h>\n/*\n    Rules of functinos\n        1. We cannot create function inside another function and create it\n        on top of main? Why on top ?\n        2. You can call a function using its name from inside nother function\n        3. When function returns, fucntion call beocmes that return value.\n        4. When we call fuccntion : input values are coppied to input parameters\n        5. If we dont store return value or print it we will not get any error\n        6. When we return nothing, nothing type is void\n        7. We cannot store or print fucntion call with vlaue nothing {void}\n\n*/\n\n/*\n        out_type    fname(datatype inp1, datatype inp2, ...){\n            -------\n            -------\n            -------\n            return output;\n        }\n\n\n*/\n//.      n= 4\nint fact(int n){ // Creation of function --> Function definition.\n    int f=1;\n    for(int i=1;i<=n;i++){\n        f = f*i;\n    }\n    return f; // 24\n}\n// a = 10, b=20;\nint sum(int a,int b){\n    int c = a+b; // c = 30\n    return c; // return 30\n}\n// a = 50, b = 40;\nvoid max(int a, int b){\n    if(a>b){\n        printf(\"max = %d\\n\",a);\n    }\n    else{\n        printf(\"max %d\\n\",b);\n    }\n}\n\nint main() {\n\t// your code goes here\n\n\t/*\n\t    2. Create fact() above explain definition and calling from\n\t       another functino,  write this 2nd rule about calling and\n\t       write this 3rd rule about returning\n\t*/\n\t    int a = fact(4); // 24 --> inside a.\n\t    printf(\"%d\\n\",a);\n\n\t    int b = fact(5); // 120\n\t    printf(\"%d\\n\",b);\n\n\t    printf(\"%d\\n\",fact(6)); // fact(6) -- >becomes 720\n\n\n\n\t/*\n\t    3. Fucntion to calculate sum of 2 numbers and return it, here\n\t    explain about copying values to functino variables, also talk\n\t    about what if we dont do anything to return value\n\t*/\n\t    int x = sum(10,20);\n\t    printf(\"sum = %d\\n\",x);\n\t    sum(30,40);\n\n\n\n\n\t// Q3 : done\n\n\t// Q4 : done\n\n\n\t/*\n\t    4. Crete fucntion to print max of 2 numbers, talk about void\n\t    return type, also talk about storing void call in variable\n\t    and printing void call, Add this rule also\n\n\t*/\n\n\t    max(10,20);\n\t    // int y = max(50,40);\n\t    printf(\"%d\", max(50,40));\n\n\t// Q5\n\n\t// Q6\n\n\t// Q7\n\n\n\n\n\n\t//4. Goto back to ipad\n\n\n\n\n\n}\n",
+      "stdin": "",
+      "expectCompileError": {
+        "line": 92,
+        "gccMessage": "invalid use of void expression",
+        "playgroundMessage": "Line 92: max(50,40) returns nothing (void), so there is nothing to print. Rule 7 in the notes: you cannot store or print a call to a void function."
+      }
+    },
+    {
+      "id": "class65-run",
+      "code": "#include <stdio.h>\n/*\n    Rules of functinos\n        1. We cannot create function inside another function and create it\n        on top of main? Why on top ?\n        2. You can call a function using its name from inside nother function\n        3. When function returns, fucntion call beocmes that return value.\n        4. When we call fuccntion : input values are coppied to input parameters\n        5. If we dont store return value or print it we will not get any error\n        6. When we return nothing, nothing type is void\n        7. We cannot store or print fucntion call with vlaue nothing {void}\n\n*/\n\n/*\n        out_type    fname(datatype inp1, datatype inp2, ...){\n            -------\n            -------\n            -------\n            return output;\n        }\n\n\n*/\n//.      n= 4\nint fact(int n){ // Creation of function --> Function definition.\n    int f=1;\n    for(int i=1;i<=n;i++){\n        f = f*i;\n    }\n    return f; // 24\n}\n// a = 10, b=20;\nint sum(int a,int b){\n    int c = a+b; // c = 30\n    return c; // return 30\n}\n// a = 50, b = 40;\nvoid max(int a, int b){\n    if(a>b){\n        printf(\"max = %d\\n\",a);\n    }\n    else{\n        printf(\"max %d\\n\",b);\n    }\n}\n\nint main() {\n\t// your code goes here\n\n\t/*\n\t    2. Create fact() above explain definition and calling from\n\t       another functino,  write this 2nd rule about calling and\n\t       write this 3rd rule about returning\n\t*/\n\t    int a = fact(4); // 24 --> inside a.\n\t    printf(\"%d\\n\",a);\n\n\t    int b = fact(5); // 120\n\t    printf(\"%d\\n\",b);\n\n\t    printf(\"%d\\n\",fact(6)); // fact(6) -- >becomes 720\n\n\n\n\t/*\n\t    3. Fucntion to calculate sum of 2 numbers and return it, here\n\t    explain about copying values to functino variables, also talk\n\t    about what if we dont do anything to return value\n\t*/\n\t    int x = sum(10,20);\n\t    printf(\"sum = %d\\n\",x);\n\t    sum(30,40);\n\n\n\n\n\t// Q3 : done\n\n\t// Q4 : done\n\n\n\t/*\n\t    4. Crete fucntion to print max of 2 numbers, talk about void\n\t    return type, also talk about storing void call in variable\n\t    and printing void call, Add this rule also\n\n\t*/\n\n\t    max(10,20);\n\t    // int y = max(50,40);\n\t    max(50,40);\n\n\t// Q5\n\n\t// Q6\n\n\t// Q7\n\n\n\n\n\n\t//4. Goto back to ipad\n\n\n\n\n\n}\n",
+      "stdin": "",
+      "note": "The Class 6.5 file with the deliberate rule-7 error line replaced by max(50,40);",
+      "expectOutput": "24\n120\n720\nsum = 30\nmax 20\nmax = 50\n"
+    }
+  ]
+}
