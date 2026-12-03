@@ -1,34 +1,36 @@
-// The "stage" of a step with code: the diagram card and, right under it, the code + Variables
-// (CodeDock), sized to the space left in the window so the highlighted line, the Variables, the
-// narration and the controls are all on screen together. The diagram card shrinks first (its
-// picture scrolls inside it; its narration + controls stay at its bottom).
-//   desktop ≥ 1100 px   sticky on the left
-//   768–1099 px         sticky only when its natural height fits in 85% of the window
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+// The "stage" of a step with code: the diagram and the code + Variables (CodeDock) together.
+// Desktop (≥ 1100 px) draws them as one card, side by side. Its height is never forced: the card
+// is sticky only when its whole natural height fits in the window below the header. That is
+// decided by a ResizeObserver on the card (so a new frame that makes it taller is noticed), window
+// resize and the fonts finishing loading; never on scroll.
+import { useEffect, useRef, type ReactNode } from 'react';
 
-const TABLET = '(min-width: 768px) and (max-width: 1099px)';
-/** Never smaller than this (very short windows: the page scrolls instead). */
-const MIN_HEIGHT = 360;
+const DESKTOP = '(min-width: 1100px)';
+const GAP = 12;
 
 export function LessonStage({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
+  useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const fit = () => {
+    let alive = true;
+    const check = () => {
+      if (!alive) return;
       const header = document.querySelector('.app-header')?.getBoundingClientRect().height ?? 0;
-      // where the stage starts when the page is at the top (or where it sticks, if lower)
-      const top = Math.max(el.getBoundingClientRect().top + window.scrollY, header + 16);
-      const avail = Math.max(MIN_HEIGHT, Math.floor(window.innerHeight - Math.min(top, window.innerHeight) - 12));
-      el.style.setProperty('--stage-avail', `${avail}px`);
-      // tablet: sticky only when the whole stage (uncut) fits in 85% of the window
-      const natural = [...el.children].reduce((sum, c) => sum + (c as HTMLElement).scrollHeight, 0) + 12;
-      el.classList.toggle('is-sticky', window.matchMedia(TABLET).matches && natural <= window.innerHeight * 0.85);
+      const fits = window.matchMedia(DESKTOP).matches && el.offsetHeight <= window.innerHeight - header - 2 * GAP;
+      el.classList.toggle('is-sticky', fits);
     };
-    fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-  });
+    check();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
+    observer?.observe(el);
+    window.addEventListener('resize', check);
+    void document.fonts?.ready.then(check);
+    return () => {
+      alive = false;
+      observer?.disconnect();
+      window.removeEventListener('resize', check);
+    };
+  }, []);
   return (
     <div ref={ref} className="lesson-stage">
       {children}

@@ -1,11 +1,19 @@
 /// <reference lib="dom" />
-// The code must be visible next to the animation while it plays (every lesson, every step with
-// code, four screen sizes). For each step: open it, press "Next frame" 3 times, then check, WITHOUT
-// scrolling the page, that these are inside the window:
-//   the highlighted code line · the Variables panel (chips on phones) · the narration · the controls
-// A part a step doesn't have on that frame (no Variables in an "iterations" table, …) is reported,
-// not failed. Failures save {lesson}-{step}-{width}.png in tests/e2e/screenshots and the run goes on;
-// all failures are listed at the end. Steps WITHOUT code must keep the old layout (no code area).
+// Steps with code: the picture, narration, controls, code and Variables never cover each other and
+// are never squeezed (every lesson, every step that has code, four screen sizes).
+// For each step, WITHOUT scrolling the page (buttons are pressed with DOM events, so the page never
+// moves; scrollY must stay where the test put it):
+//   open the step → check · press Play, wait 2 frames → check · Pause, press Next frame 3 times → check
+// once at scrollY = 0 (first load) and once at scrollY = 300 (after scrolling).
+// "Check":
+//   · the boxes of picture, narration, controls, code panel and Variables panel don't overlap
+//   · the picture's visible height ≥ min(its natural height, 240 px)
+//   · the highlighted code line is fully visible inside the code panel
+//   · the code panel is not cut off when the code has 20 lines or fewer (phones show a 5-line
+//     window by design, with "Show full code": not checked there)
+// Failures save tests/e2e/screenshots/{lesson}-{step}-{width}[-s300].png; the run goes on, and
+// tests/e2e/summary.ts prints the summary after all workers finish.
+// Steps WITHOUT code must keep the old layout (no code area, the step list beside the diagram).
 
 import { appendFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +21,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 interface LessonFile {
   id: string;
-  sections: { steps: { id: string; code?: unknown; interaction?: { type: string } }[] }[];
+  sections: { steps: { id: string; code?: { content: string } }[] }[];
 }
 
 const lessonDir = join(process.cwd(), 'src', 'lessons');
@@ -32,85 +40,146 @@ const SHOTS = join(process.cwd(), 'tests', 'e2e', 'screenshots');
 /** Results for the summary printed after all workers finish (tests/e2e/summary.ts). */
 const RESULTS = join(process.cwd(), 'tests', 'e2e', '.layout');
 
-type Part = 'line' | 'variables' | 'narration' | 'controls';
-
-/** Where each part is, and whether it is fully inside the window and not covered (e.g. by the header). */
-async function measure(page: Page) {
-  return page.evaluate(() => {
-    const vh = window.innerHeight;
-    const vw = window.innerWidth;
-    const inside = (el: Element | null) => {
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) return null;
-      const box = r.top >= -1 && r.bottom <= vh + 1 && r.left >= -1 && r.right <= vw + 1;
-      // not hidden behind something (the sticky header) nor scrolled out of its own panel
-      const hit = document.elementFromPoint(Math.min(vw - 1, Math.max(0, r.left + Math.min(r.width / 2, 40))), Math.min(vh - 1, Math.max(0, r.top + r.height / 2)));
-      const seen = hit !== null && (el === hit || el.contains(hit) || hit.contains(el));
-      return { ok: box && seen, top: Math.round(r.top), bottom: Math.round(r.bottom), seen };
-    };
-    const line = document.querySelector('.code-dock .code-line.is-active') ?? document.querySelector('.code-line.is-active');
-    return {
-      line: inside(line),
-      variables: inside(document.querySelector('.code-dock .vars') ?? document.querySelector('.diagram-panel .vars')),
-      narration: inside(document.querySelector('.diagram-panel .anim__dock .narration')),
-      controls: inside(document.querySelector('.diagram-panel .anim__dock .anim-controls')),
-      scrollY: window.scrollY,
-      hasStage: document.querySelector('.lesson-stage') !== null,
-    };
-  });
+/** Geometry problems on the page as it is now (an empty list = all good). */
+async function check(page: Page, phone: boolean): Promise<string[]> {
+  return page.evaluate((isPhone) => {
+    const problems: string[] = [];
+    const q = (s: string) => document.querySelector<HTMLElement>(s);
+    const parts: [string, HTMLElement | null][] = [
+      ['picture', q('.lesson-stage .anim__stage')],
+      ['narration', q('.lesson-stage .anim__dock .narration')],
+      ['controls', q('.lesson-stage .anim__dock .anim-controls')],
+      ['code panel', q('.lesson-stage .code-dock .code-block')],
+      ['Variables', q('.lesson-stage .code-dock .vars')],
+    ];
+    if (!q('.lesson-stage')) problems.push('no code stage');
+    const boxes = parts.filter(([, el]) => el && el.getBoundingClientRect().height > 0).map(([name, el]) => [name, (el as HTMLElement).getBoundingClientRect()] as const);
+    for (let a = 0; a < boxes.length; a++) {
+      for (let b = a + 1; b < boxes.length; b++) {
+        const [na, ra] = boxes[a] as (typeof boxes)[number];
+        const [nb, rb] = boxes[b] as (typeof boxes)[number];
+        const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+        const h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+        if (w > 1 && h > 1) problems.push(`${na} overlaps ${nb} (${Math.round(w)}×${Math.round(h)} px)`);
+      }
+    }
+    // desktop: ONE card, the code side beside the picture side
+    if (window.innerWidth >= 1100) {
+      const pictureSide = q('.lesson-stage > .diagram-panel')?.getBoundingClientRect();
+      const codeSide = q('.lesson-stage > .code-dock')?.getBoundingClientRect();
+      if (pictureSide && codeSide && !(codeSide.left >= pictureSide.right - 1 && codeSide.width >= 280)) {
+        problems.push(`code side is not beside the picture (picture ${Math.round(pictureSide.left)}–${Math.round(pictureSide.right)}, code ${Math.round(codeSide.left)}–${Math.round(codeSide.right)})`);
+      }
+    }
+    // the picture: visible height (clipped by any box around it that hides overflow)
+    const pic = parts[0]?.[1];
+    if (pic) {
+      let r = pic.getBoundingClientRect();
+      let top = r.top;
+      let bottom = r.top + pic.clientHeight;
+      for (let p = pic.parentElement; p && p !== document.body; p = p.parentElement) {
+        const st = getComputedStyle(p);
+        if (st.overflowY !== 'visible') {
+          r = p.getBoundingClientRect();
+          top = Math.max(top, r.top);
+          bottom = Math.min(bottom, r.bottom);
+        }
+      }
+      const visible = Math.max(0, bottom - top);
+      const need = Math.min(pic.scrollHeight, 240);
+      if (visible + 1 < need) problems.push(`picture squeezed: ${Math.round(visible)} px visible, needs ${Math.round(need)}`);
+    }
+    // the highlighted line inside the code panel
+    const pre = q('.lesson-stage .code-dock pre');
+    const line = q('.lesson-stage .code-dock .code-line.is-active');
+    if (pre && line) {
+      const a = pre.getBoundingClientRect();
+      const l = line.getBoundingClientRect();
+      if (l.top < a.top - 1 || l.bottom > a.bottom + 1) problems.push(`highlighted line outside the code panel (line ${Math.round(l.top)}–${Math.round(l.bottom)}, panel ${Math.round(a.top)}–${Math.round(a.bottom)})`);
+    }
+    // ≤ 20 lines: the whole code is shown
+    if (pre && !isPhone) {
+      const lines = pre.querySelectorAll('.code-line').length;
+      if (lines <= 20 && pre.scrollHeight > pre.clientHeight + 1) problems.push(`code panel cut off (${lines} lines)`);
+    }
+    return problems;
+  }, phone);
 }
+
+/** Clicks with a DOM event: unlike a real click, it never scrolls the page to the button. */
+async function press(page: Page, name: string): Promise<boolean> {
+  return page.evaluate((label) => {
+    const b = [...document.querySelectorAll<HTMLButtonElement>('button')].find((x) => x.getAttribute('aria-label') === label || x.textContent?.trim() === label);
+    if (!b || b.disabled) return false;
+    b.click();
+    return true;
+  }, name);
+}
+
+const frameNumber = (page: Page) => page.evaluate(() => Number((document.querySelector('.lesson-stage .anim-counter')?.textContent ?? '0').split('/')[0]));
 
 test.describe.configure({ mode: 'parallel' });
 
 for (const lesson of lessons) {
   const steps = lesson.sections.flatMap((s) => s.steps);
+  if (!steps.some((s) => s.code)) continue;
   for (const vp of VIEWPORTS) {
-    test(`${lesson.id} code steps at ${vp.width}×${vp.height}`, async ({ page }) => {
-      mkdirSync(SHOTS, { recursive: true });
-      await page.setViewportSize(vp);
-      const local: string[] = [];
-      const missing: string[] = [];
-      let count = 0;
-      for (let k = 0; k < steps.length; k++) {
-        const step = steps[k];
-        if (!step?.code) continue;
-        const n = k + 1;
-        await page.goto(`/#/lesson/${lesson.id}/${n}`);
-        await page.locator('#step-title').waitFor();
-        // a "guess first" step: unlock the animation
-        const show = page.getByRole('button', { name: 'Show answer' });
-        if (await show.count()) await show.first().click();
-        const next = page.getByRole('button', { name: 'Next frame' }).first();
-        // code-run diagrams run the code in a worker first
-        await page.waitForTimeout(400);
-        for (let press = 0; press < 3; press++) {
-          if ((await next.count()) === 0 || !(await next.isEnabled())) break;
-          await next.click({ timeout: 5000 });
-          await page.waitForTimeout(250);
+    for (const scrollY of [0, 300]) {
+      test(`${lesson.id} code steps at ${vp.width}×${vp.height}, scrollY ${scrollY}`, async ({ page }) => {
+        mkdirSync(SHOTS, { recursive: true });
+        await page.setViewportSize(vp);
+        const phone = vp.width < 768;
+        const failures: string[] = [];
+        let count = 0;
+        for (let k = 0; k < steps.length; k++) {
+          const step = steps[k];
+          if (!step?.code) continue;
+          const n = k + 1;
+          const label = `${lesson.id} step ${n} (${step.id}) at ${vp.width}${scrollY ? `, scrollY ${scrollY}` : ''}`;
+          await page.goto(`/#/lesson/${lesson.id}/${n}`);
+          await page.reload(); // a fresh first load of this step
+          await page.locator('#step-title').waitFor();
+          await page.evaluate(() => document.fonts.ready);
+          if (scrollY) await page.evaluate((y) => window.scrollTo(0, y), scrollY);
+          const y0 = await page.evaluate(() => window.scrollY);
+          await page.waitForTimeout(500); // code-run diagrams run the code in a worker first
+          const problems: string[] = [];
+          const run = async (when: string) => {
+            for (const p of await check(page, phone)) problems.push(`${when}: ${p}`);
+            // the page must not move (unless it got shorter and the browser had to clamp the position)
+            const { y, max } = await page.evaluate(() => ({ y: window.scrollY, max: document.documentElement.scrollHeight - window.innerHeight }));
+            if (Math.abs(y - y0) > 1 && !(y < y0 && Math.abs(y - max) <= 1)) problems.push(`${when}: the page scrolled (${y0} → ${y})`);
+          };
+          await run('on load');
+          await press(page, 'Show answer'); // a "guess first" step: unlock the animation
+          if (await press(page, 'Play')) {
+            const start = await frameNumber(page);
+            await expect.poll(() => frameNumber(page), { timeout: 9000 }).toBeGreaterThanOrEqual(Math.min(start + 2, Number.MAX_SAFE_INTEGER));
+            await run('while playing');
+            await press(page, 'Pause');
+          }
+          for (let i = 0; i < 3; i++) {
+            await press(page, 'Next frame');
+            await page.waitForTimeout(250);
+          }
+          await page.waitForTimeout(500);
+          await run('after Next ×3');
+          if (problems.length) {
+            failures.push(`${label}: ${problems.join('; ')}`);
+            await page.screenshot({ path: join(SHOTS, `${lesson.id}-${n}-${vp.width}${scrollY ? '-s300' : ''}.png`) });
+          }
+          count++;
         }
-        await page.waitForTimeout(400);
-        const m = await measure(page);
-        const label = `${lesson.id} step ${n} (${step.id}) at ${vp.width}`;
-        const bad: string[] = [];
-        if (!m.hasStage) bad.push('no code stage');
-        for (const part of ['line', 'variables', 'narration', 'controls'] as Part[]) {
-          const r = m[part];
-          if (r === null) missing.push(`${label}: no ${part} on this frame`);
-          else if (!r.ok) bad.push(`${part} not in view (top ${r.top}, bottom ${r.bottom}${r.seen ? '' : ', covered'})`);
-        }
-        if (bad.length) {
-          local.push(`${label}: ${bad.join('; ')}`);
-          await page.screenshot({ path: join(SHOTS, `${lesson.id}-${n}-${vp.width}.png`) });
-        }
-        count++;
-      }
-      mkdirSync(RESULTS, { recursive: true });
-      appendFileSync(join(RESULTS, `${lesson.id}-${vp.width}.jsonl`), `${JSON.stringify({ lesson: lesson.id, width: vp.width, steps: count, failures: local, missing })}\n`);
-      expect(local, local.join('\n')).toEqual([]);
-    });
+        mkdirSync(RESULTS, { recursive: true });
+        appendFileSync(join(RESULTS, `${lesson.id}-${vp.width}-${scrollY}.jsonl`), `${JSON.stringify({ lesson: lesson.id, width: vp.width, scrollY, steps: count, failures })}\n`);
+        expect(failures, failures.join('\n')).toEqual([]);
+      });
+    }
   }
+}
 
+for (const lesson of lessons) {
+  const steps = lesson.sections.flatMap((s) => s.steps);
   test(`${lesson.id} steps without code keep the old layout`, async ({ page }) => {
     for (const vp of [VIEWPORTS[1], VIEWPORTS[3]]) {
       if (!vp) continue;
@@ -131,7 +200,7 @@ for (const lesson of lessons) {
   });
 }
 
-test('playground Step through: the traced line stays in view', async ({ page }) => {
+test('playground Step through: the traced line stays in view inside the editor', async ({ page }) => {
   for (const vp of VIEWPORTS) {
     await page.setViewportSize(vp);
     await page.goto('/#/playground/class-03/15');
@@ -140,7 +209,7 @@ test('playground Step through: the traced line stays in view', async ({ page }) 
     await page.getByRole('button', { name: 'Step through' }).click();
     const next = page.getByRole('button', { name: 'Next frame' }).first();
     await next.waitFor({ timeout: 10_000 });
-    for (let press = 0; press < 12 && (await next.isEnabled()); press++) await next.click({ timeout: 5000 });
+    for (let i = 0; i < 12 && (await next.isEnabled()); i++) await next.click({ timeout: 5000 });
     await page.waitForTimeout(400);
     const r = await page.evaluate(() => {
       const el = document.querySelector('.cm-trace-line');
