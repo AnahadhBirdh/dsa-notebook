@@ -55,8 +55,8 @@ export function IterationsTab({ result }: { result: RunInfo | null }) {
             {loop.parentLine !== null && loop.runs.length > 0 && (
               <p className="pg-iter__runs">
                 For each {loop.outerVar ?? 'outer'} value (line {loop.parentLine}):{' '}
-                {loop.runs.map((r) => `${loop.outerVar ?? 'outer'} = ${r.outer}: ${r.count}`).join(' · ')}
-                {loop.runCount > loop.runs.length && ` · … (${loop.runCount - loop.runs.length} more)`}
+                {loop.runs.slice(0, 10).map((r) => `${loop.outerVar ?? 'outer'} = ${r.outer}: ${r.count}`).join(' · ')}
+                {loop.runCount > Math.min(10, loop.runs.length) && ` · … (${loop.runCount - Math.min(10, loop.runs.length)} more)`}
               </p>
             )}
           </li>

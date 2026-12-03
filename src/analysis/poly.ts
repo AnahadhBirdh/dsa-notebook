@@ -85,9 +85,29 @@ export function magnitude(p: Poly): Cx | null {
   return simplify(kept.map((t) => mono({ pow: t.pow })));
 }
 
-/** A piece of code as a polynomial, if it is one (numbers, known variables, + - *, / by a term). */
+/** pow(x, k) is the maths function (not one the student wrote with that name). */
+let mathPow = true;
+export function setMathPow(on: boolean): void {
+  mathPow = on;
+}
+
+/**
+ * A piece of code as a polynomial, if it is one (numbers, known variables, + - *, / by a term,
+ * pow(x, k) with a constant whole number k).
+ */
 export function polyOf(e: Expr, lookup: (name: string) => Poly | null): Poly | null {
   switch (e.kind) {
+    case 'call': {
+      if (!mathPow || e.name !== 'pow' || e.args.length !== 2) return null;
+      const base = polyOf(e.args[0] as Expr, lookup);
+      const k = polyOf(e.args[1] as Expr, lookup);
+      if (!base || !k || !isConstant(k)) return null;
+      const n = constValue(k);
+      if (!Number.isInteger(n) || n < 0 || n > 6) return null;
+      let out: Poly = constant(1);
+      for (let t = 0; t < n; t++) out = times(out, base);
+      return out;
+    }
     case 'num':
       return constant(e.value);
     case 'var':

@@ -41,7 +41,12 @@ export interface LoopRun {
   /** The outer loop variable's value during this run of the inner loop. */
   outer: string;
   count: number;
+  /** The first values this loop's own variable took in this run (at most 6). */
+  values: string[];
 }
+
+/** Runs of a nested loop that are kept (the playground's Iterations tab shows the first 10). */
+const KEPT_RUNS = 16;
 
 export interface LoopStat {
   line: number;
@@ -52,6 +57,8 @@ export interface LoopStat {
   /** Nested loops: the line of the loop around it, its variable, and the count per outer value (first 10). */
   parentLine: number | null;
   outerVar: string | null;
+  /** This loop's own variable (i, j…). */
+  ownVar: string | null;
   runs: LoopRun[];
   runCount: number;
 }
@@ -62,7 +69,7 @@ export interface TraceVar {
 }
 
 export type TraceDetail =
-  | { kind: 'declare'; name: string; value: string }
+  | { kind: 'declare'; name: string; value: string; initialized: boolean }
   | { kind: 'assign'; name: string; old: string; value: string }
   | { kind: 'condition'; context: 'loop' | 'if'; values: string | null; result: boolean }
   | { kind: 'print'; text: string }
@@ -115,6 +122,8 @@ export interface RunOptions {
   trace?: boolean;
   /** Stop with a "limit" error after this much work (used by the complexity estimator). */
   maxWork?: number;
+  /** Loop iterations before an "infinite loop" stop (default 10,000,000; lesson diagrams use less). */
+  runawayAt?: number;
 }
 
 export function listFunctions(program: Program): FunctionInfo[] {
@@ -163,6 +172,7 @@ interface Runtime {
   peakMem: number;
   /** Work added by library calls (cost model: sqrt, abs, min, max, pow cost 1). */
   libWork: number;
+  runawayAt: number;
 }
 
 let RT: Runtime;
@@ -503,7 +513,7 @@ class Compiler {
       return (env: Env) => {
         const value = ev && convert ? convert(ev(env)) : zero;
         write(env, value);
-        if (RT.trace) this.record(line, code, snap, env, { kind: 'declare', name: d.name, value: formatValue(value, type) });
+        if (RT.trace) this.record(line, code, snap, env, { kind: 'declare', name: d.name, value: formatValue(value, type), initialized: ev !== undefined });
       };
     });
     return (env) => {
@@ -581,13 +591,14 @@ class Compiler {
     const init = s.kind === 'for' && s.init ? this.stmt(s.init, scope) : null;
     const info: LoopInfo = {
       id: this.loops.length, line: s.line, header: s.header.replace(/\s+/g, ' ').replace(/\( /g, '(').trim(), total: 0,
-      parentLine: this.loopStack.at(-1)?.info.line ?? null, outerVar: null, runs: [], runCount: 0,
+      parentLine: this.loopStack.at(-1)?.info.line ?? null, outerVar: null, ownVar: null, runs: [], runCount: 0,
     };
     this.loops.push(info);
     // The loop's own variable: declared or assigned in the for, else the first variable in the test.
     const variable = this.loopVariable(s, scope);
     const parent = this.loopStack.at(-1) ?? null;
     info.outerVar = parent?.variable?.name ?? null;
+    info.ownVar = variable?.name ?? null;
     const readParent = parent?.variable ? this.reader(parent.variable) : null;
     const parentType = parent?.variable?.type ?? 'int';
 
@@ -607,20 +618,22 @@ class Compiler {
     };
     const tick = () => {
       RT.loopIters[id] = (RT.loopIters[id] ?? 0) + 1;
-      if (++RT.totalIters > RUNAWAY_ITERATIONS) {
+      if (++RT.totalIters > RT.runawayAt) {
         const line = busiestLine();
         throw new PlaygroundError(
           'runaway',
-          `Stopped after ${RUNAWAY_TEXT} loop iterations: this looks like an infinite loop. Check how the loop variable changes (Line ${line}).`,
+          `Stopped after ${RT.runawayAt === RUNAWAY_ITERATIONS ? RUNAWAY_TEXT : withCommas(RT.runawayAt)} loop iterations: this looks like an infinite loop. Check how the loop variable changes (Line ${line}).`,
           line,
         );
       }
       if (RT.totalIters + RT.calls + RT.libWork > RT.maxWork) throw new PlaygroundError('limit', 'Stopped: too much work for this measurement.', s.line);
     };
-    const recordRun = (env: Env, startCount: number) => {
+    const readOwn = variable ? this.reader(variable) : null;
+    const ownType = variable?.type ?? 'int';
+    const recordRun = (env: Env, startCount: number, values: string[]) => {
       if (!readParent) return;
       info.runCount++;
-      if (info.runs.length < 10) info.runs.push({ outer: formatValue(readParent(env), parentType), count: (RT.loopIters[id] ?? 0) - startCount });
+      if (info.runs.length < KEPT_RUNS) info.runs.push({ outer: formatValue(readParent(env), parentType), count: (RT.loopIters[id] ?? 0) - startCount, values });
     };
     const isDo = s.kind === 'dowhile';
     const bytes = this.fn === null ? 0 : scopeBytes(scope); // the for's own variables (int i)
@@ -628,6 +641,7 @@ class Compiler {
     return withMemory(bytes, (env) => {
       if (init) init(env);
       const startCount = RT.loopIters[id] ?? 0;
+      const values: string[] = [];
       let first = true;
       for (;;) {
         if (cond && !(isDo && first)) {
@@ -636,16 +650,17 @@ class Compiler {
           if (!c) break;
         }
         first = false;
+        if (readParent && readOwn && values.length < 6) values.push(formatValue(readOwn(env), ownType));
         tick();
         const sig = body(env);
         if (sig === BREAK) break;
         if (sig === RETURN) {
-          recordRun(env, startCount);
+          recordRun(env, startCount, values);
           return RETURN;
         }
         if (update) update(env);
       }
-      recordRun(env, startCount);
+      recordRun(env, startCount, values);
       return NORMAL;
     });
   }
@@ -1214,7 +1229,7 @@ function argValue(raw: number | string | bigint, type: TypeName, name: string): 
 export function run(source: string | Program, options: RunOptions = {}): RunResult {
   RT = {
     out: [], outLen: 0, outputCut: false, warnings: [], warned: new Set(), loopIters: [], totalIters: 0, calls: 0, depth: 0,
-    maxWork: options.maxWork ?? Infinity, globals: [], ret: undefined, trace: options.trace ? [] : null, traceCut: false, lastCallLine: 0, maxDepth: 0, mem: 0, peakMem: 0, libWork: 0,
+    maxWork: options.maxWork ?? Infinity, globals: [], ret: undefined, trace: options.trace ? [] : null, traceCut: false, lastCallLine: 0, maxDepth: 0, mem: 0, peakMem: 0, libWork: 0, runawayAt: options.runawayAt ?? RUNAWAY_ITERATIONS,
   };
   let compiler: Compiler | null = null;
   let entryCall: string | null = null;

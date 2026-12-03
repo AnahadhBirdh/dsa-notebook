@@ -47,10 +47,12 @@ export interface UserData {
   version: 1;
   notes: Note[];
   marks: Record<string, Mark>;
+  /** "Guess first" answers per step key: the option index, or -1 for "Show answer". */
+  predictions: Record<string, number>;
   settings: { lastBackupAt?: string };
 }
 
-export const EMPTY: UserData = { version: 1, notes: [], marks: {}, settings: {} };
+export const EMPTY: UserData = { version: 1, notes: [], marks: {}, predictions: {}, settings: {} };
 
 export const REVIEW_REASONS: Record<ReviewReason, { label: string; chip: string }> = {
   revise: { label: 'Revise later', chip: 'Revise' },
@@ -178,8 +180,10 @@ export function parseUserData(raw: unknown): UserData | null {
     const m = cleanMark(v);
     if (m) marks[k] = m;
   }
+  const predictions: Record<string, number> = {};
+  if (isObj(raw.predictions)) for (const [k, v] of Object.entries(raw.predictions)) if (typeof v === 'number' && Number.isInteger(v)) predictions[k] = v;
   const settings = isObj(raw.settings) && str(raw.settings.lastBackupAt) ? { lastBackupAt: raw.settings.lastBackupAt } : {};
-  return { version: 1, notes, marks, settings };
+  return { version: 1, notes, marks, predictions, settings };
 }
 
 /**
@@ -211,7 +215,9 @@ export function mergeUserData(here: UserData, backup: UserData): { data: UserDat
     const review = !mine.review ? m.review : !m.review ? mine.review : m.review.due > mine.review.due ? m.review : mine.review;
     marks[k] = { bookmarked: mine.bookmarked || m.bookmarked, ...(review ? { review } : {}) };
   }
-  return { data: { ...here, notes: [...byId.values()], marks }, added, updated };
+  // guesses: the ones here stay; the backup adds the others
+  const predictions = { ...backup.predictions, ...here.predictions };
+  return { data: { ...here, notes: [...byId.values()], marks, predictions }, added, updated };
 }
 
 /** A step key's mark, after a change; empty marks are dropped. */

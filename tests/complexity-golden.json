@@ -1,5 +1,5 @@
 {
-  "note": "Golden complexity suite. time = worst-case Big-O, auxSpace = auxiliary space (mentor definition). requires = interpreter version. allowUnknown = \"Can't determine\" is also accepted.",
+  "note": "Golden complexity suite. time = worst-case Big-O, auxSpace = auxiliary space (mentor definition). requires = interpreter version. allowUnknown = \"Can't determine\" is also accepted. time \"INFINITE\" = the analyzer must report an infinite loop instead of a complexity.",
   "cases": [
     {
       "id": "const-1",
@@ -203,15 +203,6 @@
       "why": "N/1 + N/2 + N/3 + … + N/N ≈ N·ln N (harmonic sum)."
     },
     {
-      "id": "tc3-q1-half-n-log-n",
-      "requires": "v1",
-      "code": "void fun(int N){\n    for(int i=N/2; i<=N; i++){\n        for(int j=1; j<=N; j=j*2){\n            print(j);\n        }\n    }\n}",
-      "time": "O(N log N)",
-      "auxSpace": "O(1)",
-      "why": "N/2 outer rounds × log₂N inner rounds = (N/2)·log N.",
-      "source": "Course plan, TC and SC Complexity 3: \"N/2 LogN 1st question in Notes\" (exact code to be checked against Class 5/6 notes)"
-    },
-    {
       "id": "sequential",
       "requires": "v1",
       "code": "void fun(int N){\n    for(int i=0; i<N; i++){\n        print(i);\n    }\n    for(int i=0; i<N; i++){\n        for(int j=0; j<N; j++){\n            print(j);\n        }\n    }\n}",
@@ -294,8 +285,7 @@
       "code": "int f(int N){\n    if(N==0){ return 1; }\n    return f(N-1) + f(N-1) + f(N-1) + f(N-1);\n}",
       "time": "O(4^N)",
       "auxSpace": "O(N)",
-      "why": "",
-      "source": "Course plan, TC and SC Complexity 3: \"4^N Q5 in Notes\" (exact code to be checked against the notes)"
+      "why": ""
     },
     {
       "id": "rec-dc-const",
@@ -487,6 +477,127 @@
       "auxSpace": "O(1)",
       "source": "Class 3 notes, page 6: N + M iterations",
       "why": "Two separate inputs: the loops add up. Both N and M stay in the answer."
+    },
+    {
+      "id": "c4-hw1-half-n-log-n",
+      "requires": "v1",
+      "code": "void fun(int N){\n    for(int i=N/2; i<=N; i++){\n        int j=N;\n        while(j>1){\n            j=j/2;\n        }\n    }\n}",
+      "time": "O(N log N)",
+      "auxSpace": "O(1)",
+      "source": "Class 4 notes, page 9 (homework 1; \"N/2 LogN\" in the course plan)",
+      "why": "About N/2 outer rounds × log₂N halving rounds."
+    },
+    {
+      "id": "c4-hw2-four-pow-n",
+      "requires": "v1",
+      "code": "void fun(int N){\n    for(int i=1; i<=pow(2,N); i++){\n        print(\"Hello1\");\n        for(int j=0; j<i; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+      "time": "O(4^N)",
+      "auxSpace": "O(1)",
+      "source": "Class 4 notes, page 9 (homework 2, runnable copy with pow; \"4^N\" in the course plan)",
+      "why": "1 + 2 + … + 2^N = 2^N(2^N+1)/2 ≈ 4^N/2."
+    },
+    {
+      "id": "c4-hw3-two-pow-n",
+      "requires": "v1",
+      "code": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        print(\"Hello1\");\n        for(int j=0; j<pow(2,i); j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+      "time": "O(2^N)",
+      "auxSpace": "O(1)",
+      "source": "Class 4 notes, page 10 (homework 3, runnable copy)",
+      "why": "2 + 4 + … + 2^N = 2^(N+1) − 2."
+    },
+    {
+      "id": "c4-hw4-pow-k2",
+      "requires": "v1",
+      "code": "void fun(int N){\n    int k = 2;\n    for(int i=1; i<=N; i++){\n        int p = pow(i,k);\n        for(int j=1; j<=p; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+      "time": "O(N³)",
+      "auxSpace": "O(1)",
+      "source": "Class 4 notes, page 10 (homework 4 with k = 2)",
+      "why": "1² + 2² + … + N² ≈ N³/3."
+    },
+    {
+      "id": "c4-hw5-shared-j",
+      "requires": "v2-arrays",
+      "code": "void fun(int arr[], int N){\n    int j=0;\n    for(int i=0; i<N; i++){\n        while((j<N) && (arr[i] <= arr[j])){\n            j++;\n        }\n    }\n}",
+      "time": "O(N)",
+      "auxSpace": "O(1)",
+      "inputs": {
+        "arr": [
+          "random",
+          "sorted",
+          "reverse",
+          "equal"
+        ]
+      },
+      "source": "Class 4 notes, page 11 (homework 5)",
+      "why": "j is never reset: at most N while-rounds in total."
+    },
+    {
+      "id": "c4-n6-down-to-i",
+      "requires": "v1",
+      "code": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        print(\"Hello1\");\n        for(int j=N; j>i; j--){\n            print(\"Hello2\");\n        }\n    }\n}",
+      "time": "O(N²)",
+      "auxSpace": "O(1)",
+      "source": "Class 4 notes, page 6: N + N(N−1)/2"
+    },
+    {
+      "id": "c4-n8-halving-outer",
+      "requires": "v1",
+      "code": "void fun(int N){\n    for(int i=N; i>0; i=i/2){\n        print(\"Hello1\");\n        for(int j=0; j<i; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+      "time": "O(N)",
+      "auxSpace": "O(1)",
+      "source": "Class 4 notes, page 8: log₂N + 2N − 1",
+      "why": "N + N/2 + N/4 + … + 1 = 2N − 1."
+    },
+    {
+      "id": "c35-q2",
+      "requires": "v1",
+      "code": "void fun(int N){\n    int i=N;\n    while(i>0){\n        print(i);\n        i=i/2;\n    }\n}",
+      "time": "O(log N)",
+      "auxSpace": "O(1)",
+      "source": "Class 3.5 homework, Q2"
+    },
+    {
+      "id": "c35-q3",
+      "requires": "v1",
+      "code": "void fun(int N){\n    int i=N;\n    while(i>0){\n        print(i);\n        i=i/5;\n    }\n}",
+      "time": "O(log N)",
+      "auxSpace": "O(1)",
+      "source": "Class 3.5 homework, Q3"
+    },
+    {
+      "id": "c35-q4-cond-on-s",
+      "requires": "v1",
+      "code": "void fun(int N){\n    int s=0;\n    for(int i=1; s<=N; i++){\n        s=s+i;\n    }\n    print(s);\n}",
+      "time": "O(√N)",
+      "auxSpace": "O(1)",
+      "source": "Class 3.5 homework, Q4",
+      "why": "s = k(k+1)/2 passes N after about √(2N) rounds."
+    },
+    {
+      "id": "c35-q5-infinite",
+      "requires": "v1",
+      "code": "void fun(int N){\n    int s=0;\n    for(int i=1; i<=N; i=i*i){\n        s=s+i;\n    }\n    print(s);\n}",
+      "time": "INFINITE",
+      "auxSpace": "O(1)",
+      "source": "Class 3.5 homework, Q5",
+      "why": "1 × 1 = 1: i never changes. The analyzer must report an infinite loop, not a complexity."
+    },
+    {
+      "id": "c35-q6",
+      "requires": "v1",
+      "code": "void fun(int N){\n    int s=0;\n    for(int i=N; i>=N/2; i--){\n        s=s+i;\n    }\n    print(s);\n}",
+      "time": "O(N)",
+      "auxSpace": "O(1)",
+      "source": "Class 3.5 homework, Q6"
+    },
+    {
+      "id": "c35-q7-odd-sum",
+      "requires": "v1",
+      "code": "void fun(int N){\n    int s=0;\n    for(int i=1; s<=N; i++){\n        if(i%2==1){\n            s=s+i;\n        }\n    }\n}",
+      "time": "O(√N)",
+      "auxSpace": "O(1)",
+      "source": "Class 3.5 homework, Q7",
+      "why": "Sum of the first k odd numbers is k²: about 2√N rounds."
     }
   ]
 }

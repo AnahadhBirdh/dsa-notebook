@@ -20,6 +20,7 @@ import { isReviewSearch } from '../lib/reviewMode';
 import { toggleBookmark } from '../user/actions';
 import { useUser } from '../user/context';
 import { notesForStep, stepKey } from '../user/model';
+import { usePredict } from '../user/predict';
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
 import { ProgressBar } from '../components/lesson/ProgressBar';
 import { StepPanel } from '../components/lesson/StepPanel';
@@ -65,6 +66,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const user = useUser();
   const key = flat ? stepKey(lesson.id, flat.step.id) : null;
   const [notesOpen, setNotesOpen] = useState(false);
+  const predictState = usePredict(key ?? '', flat?.step.interaction);
   const markers = useCallback(
     (stepId: string) => {
       const k = stepKey(lesson.id, stepId);
@@ -221,6 +223,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
           homePath={homePath}
           playgroundPath={`/playground/${lesson.id}/${current}${search}`}
           tools={!mentorReview && key ? <StepTools stepKey={key} onOpenNotes={() => setNotesOpen(true)} /> : null}
+          answerShown={predictState.answered}
         />
 
         <div className="lesson-layout__timeline">

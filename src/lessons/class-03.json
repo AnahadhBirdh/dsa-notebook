@@ -1243,7 +1243,6 @@
           "source": {
             "page": 9
           },
-          "reviewFlag": "Pages 9-13 leave the i-table and \"Outer loop / Inner loop / Total\" blank (to be filled in class). The app fills them as Extra, counting Total = outer iterations + inner iterations (= number of prints). Mentor to confirm this is how they want Total counted.",
           "notes": [
             "# Nested loops:",
             "for(int i=1; i<=4; i++){ print(\"Hello\");",
@@ -1254,6 +1253,7 @@
             "# Total:"
           ],
           "extra": [
+            "These answers are confirmed in the Class 4 notes (page 5), where the mentor fills in this exercise. Total = outer loop + inner loop iterations.",
             "Outer loop: 4 iterations. Inner loop: 1 + 2 + 3 + 4 = 10 iterations in total, because for each i, j runs i times. Total: 4 + 10 = 14 (4 \"Hello\" and 10 \"Hello2\")."
           ],
           "code": {
@@ -1297,7 +1297,8 @@
             "summary": {
               "outer": "4",
               "inner": "1 + 2 + 3 + 4 = 10",
-              "total": "4 + 10 = 14"
+              "total": "4 + 10 = 14",
+              "source": "extra"
             },
             "animation": {
               "autoplay": true,
@@ -1309,7 +1310,7 @@
             "time": {
               "value": "O(1)",
               "source": "extra",
-              "basis": "outer loop is fixed at 4: 14 iterations whatever N is"
+              "basis": "outer loop is fixed at 4: 14 iterations whatever N is (confirmed in Class 4 notes, page 5)"
             },
             "space": {
               "value": "O(1)",
@@ -1335,6 +1336,7 @@
             "# Total:"
           ],
           "extra": [
+            "These answers are confirmed in the Class 4 notes (page 4), where the mentor fills in this exercise. Total = outer loop + inner loop iterations.",
             "Outer loop: 10. Inner loop: N each time, 10 times → 10N. Total: 10 + 10N. (With N = 3: 10 + 30 = 40.)"
           ],
           "code": {
@@ -1378,7 +1380,8 @@
             "summary": {
               "outer": "10",
               "inner": "10 × N = 10N",
-              "total": "10 + 10N"
+              "total": "10 + 10N",
+              "source": "extra"
             },
             "animation": {
               "autoplay": true,
@@ -1390,7 +1393,7 @@
             "time": {
               "value": "O(N)",
               "source": "extra",
-              "basis": "10 + 10N"
+              "basis": "10 + 10N (confirmed in Class 4 notes, page 4)"
             },
             "space": {
               "value": "O(1)",
@@ -1416,6 +1419,7 @@
             "# Total:"
           ],
           "extra": [
+            "These answers are confirmed in the Class 4 notes (page 4), where the mentor fills in this exercise. Total = outer loop + inner loop iterations.",
             "Outer loop: N. Inner loop: N each time, N times → N². Total: N + N². (With N = 3: 3 + 9 = 12.)"
           ],
           "code": {
@@ -1459,7 +1463,8 @@
             "summary": {
               "outer": "N",
               "inner": "N × N = N²",
-              "total": "N + N²"
+              "total": "N + N²",
+              "source": "extra"
             },
             "animation": {
               "autoplay": true,
@@ -1471,7 +1476,7 @@
             "time": {
               "value": "O(N²)",
               "source": "extra",
-              "basis": "N + N²"
+              "basis": "N + N² (confirmed in Class 4 notes, page 4)"
             },
             "space": {
               "value": "O(1)",
@@ -1497,6 +1502,7 @@
             "# Total:"
           ],
           "extra": [
+            "These answers are confirmed in the Class 4 notes (page 5), where the mentor fills in this exercise. Total = outer loop + inner loop iterations.",
             "Outer loop: N. Inner loop: 1 + 2 + … + N = N(N + 1)/2 (the sum formula from page 4). Total: N + N(N + 1)/2. (With N = 4: 4 + 10 = 14.)"
           ],
           "code": {
@@ -1540,7 +1546,8 @@
             "summary": {
               "outer": "N",
               "inner": "1 + 2 + … + N = N(N + 1)/2",
-              "total": "N + N(N + 1)/2"
+              "total": "N + N(N + 1)/2",
+              "source": "extra"
             },
             "animation": {
               "autoplay": true,
@@ -1552,7 +1559,7 @@
             "time": {
               "value": "O(N²)",
               "source": "extra",
-              "basis": "N + N(N+1)/2"
+              "basis": "N + N(N+1)/2 (confirmed in Class 4 notes, page 5)"
             },
             "space": {
               "value": "O(1)",
@@ -1578,6 +1585,7 @@
             "# Total:"
           ],
           "extra": [
+            "These answers are confirmed in the Class 4 notes (page 7), where the mentor fills in this exercise. Total = outer loop + inner loop iterations.",
             "l starts at 1 once, before the outer loop. In the first round the while loop runs until l = 11. After that l stays 11, so l <= 10 is false in every later round.",
             "Outer loop: N. Inner loop: 10 in total (all in the first round). Total: N + 10. It is not 10N!"
           ],
@@ -1624,7 +1632,8 @@
             "summary": {
               "outer": "N",
               "inner": "10 (only in the first round)",
-              "total": "N + 10"
+              "total": "N + 10",
+              "source": "extra"
             },
             "animation": {
               "autoplay": true,
@@ -1636,7 +1645,7 @@
             "time": {
               "value": "O(N)",
               "source": "extra",
-              "basis": "N + 10: l is never reset"
+              "basis": "N + 10: l is never reset (confirmed in Class 4 notes, page 7)"
             },
             "space": {
               "value": "O(1)",

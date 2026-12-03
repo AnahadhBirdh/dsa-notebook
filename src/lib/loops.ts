@@ -4,7 +4,7 @@
 //   for (int i = start; i cond bound; update) { body }
 //
 // - start / bound: a number, "N", "M", or an enclosing loop's variable ("i").
-// - update: ++, *2, /2 (integer division, as in C++).
+// - update: ++, --, *2, /2 (integer division, as in C++).
 // - body: an inner loop run inside every iteration; with `declaredOutside` its variable is created
 //   once, before the outer loop, and NOT reset each time (like `int l = 1;` above the for).
 //
@@ -114,6 +114,8 @@ export function applyUpdate(v: number, update: LoopUpdate): number {
   switch (update) {
     case '++':
       return v + 1;
+    case '--':
+      return v - 1;
     case '*2':
       return v * 2;
     case '/2':
@@ -122,7 +124,7 @@ export function applyUpdate(v: number, update: LoopUpdate): number {
 }
 
 export function updateText(loop: Pick<Loop, 'var' | 'update'>): string {
-  return loop.update === '++' ? `${loop.var}++` : loop.update === '*2' ? `${loop.var} = ${loop.var} * 2` : `${loop.var} = ${loop.var} / 2`;
+  return loop.update === '++' ? `${loop.var}++` : loop.update === '--' ? `${loop.var}--` : loop.update === '*2' ? `${loop.var} = ${loop.var} * 2` : `${loop.var} = ${loop.var} / 2`;
 }
 
 /** The codeSync lines of one loop variable (if any). */

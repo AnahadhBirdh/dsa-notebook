@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { analyzeSource, type Part } from '../src/analysis/analyze';
 import { cxEqual, formatCx, parseCx } from '../src/analysis/cx';
+import { runnableCode } from '../src/lib/runnableCode';
 import type { Lesson } from '../src/types/lesson';
 
 /** Interpreter versions this build supports (docs/COMPLEXITY.md, "Growing with the course"). */
@@ -38,7 +39,21 @@ const lessonCases: GoldenCase[] = readdirSync(lessonDir)
       .flatMap((s) => s.steps)
       .flatMap((step, k) =>
         step.code && step.complexity
-          ? [{ id: `${lesson.id} step ${k + 1}`, code: step.problem?.reference ?? step.code.content, time: step.complexity.time.value, auxSpace: step.complexity.space.value }]
+          ? [
+              (() => {
+                // the runnable version when the notes' code is not valid C++ as written; code that
+                // needs a later interpreter version (arrays) is skipped until that version exists
+                const r = runnableCode(step);
+                const code = r.kind === 'coming-soon' ? step.code.content : (step.problem?.reference ?? r.code);
+                return {
+                  id: `${lesson.id} step ${k + 1}`,
+                  code,
+                  time: step.complexity.time.value,
+                  auxSpace: step.complexity.space.value,
+                  ...(r.kind === 'coming-soon' ? { requires: `later (${r.reason})` } : {}),
+                };
+              })(),
+            ]
           : [],
       );
   });
@@ -48,6 +63,8 @@ type Outcome = 'exact' | 'unknown' | 'wrong' | 'skipped';
 const results: { id: string; outcome: Outcome; note: string }[] = [];
 
 function judge(part: Part, expected: string): 'exact' | 'unknown' | 'wrong' {
+  // "INFINITE": passes only when the analyzer reports an infinite loop (never a complexity).
+  if (expected === 'INFINITE') return part.status === 'infinite' ? 'exact' : part.cx === null ? 'unknown' : 'wrong';
   const want = parseCx(expected);
   if (!want) throw new Error(`the expected answer "${expected}" can't be read`);
   if (part.cx === null) return 'unknown';

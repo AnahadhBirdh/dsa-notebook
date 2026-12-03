@@ -57,6 +57,8 @@ export interface Step {
   notes: string[];
   /** Added content, NOT from the notes. Always render inside the labeled Extra box. */
   extra?: string[];
+  /** Added explanation that gives the answer away (Extra): hidden until the `predict` is answered. */
+  answer?: string[];
   /** The whole step is added content (e.g. a "Try it" step). Labeled as Extra. */
   extraOnly?: boolean;
   /** Question for the mentor. Visible only in Review mode. */
@@ -71,7 +73,7 @@ export interface Step {
 }
 
 export interface ComplexityTarget {
-  /** Big-O text, e.g. "O(√N)". */
+  /** Big-O text, e.g. "O(√N)", or "INFINITE" for code that never ends. */
   value: string;
   /** "notes": the notes state it (with `page` and their words in `basis`); "extra": written by us. */
   source: 'notes' | 'extra';
@@ -108,7 +110,17 @@ export interface PollRevealInteraction {
   correct: string;
 }
 
-export type Interaction = PollInteraction | PollRevealInteraction;
+/** "Guess first" for exercises and homework: pick an option, then the answer is revealed. */
+export interface PredictInteraction {
+  type: 'predict';
+  question: string;
+  options: string[];
+  /** Index of the right option. */
+  correct: number;
+  why?: string;
+}
+
+export type Interaction = PollInteraction | PollRevealInteraction | PredictInteraction;
 
 // ---------- Diagrams ----------
 
@@ -465,7 +477,7 @@ export interface PairSumDiagram extends AnimatedBase {
 }
 
 export type LoopCond = '<' | '<=' | '>' | '>=';
-export type LoopUpdate = '++' | '*2' | '/2';
+export type LoopUpdate = '++' | '--' | '*2' | '/2';
 
 export interface Loop {
   var: string;
@@ -501,7 +513,7 @@ export interface LoopRunDiagram extends AnimatedBase {
   /** Per loop variable: its check / update / body lines; `end`: the line after the loops. */
   codeSync?: Record<string, LoopSyncLines | number>;
   /** Extra: the answers written into "# Outer loop / # Inner loop / # Total" on the last frame. */
-  summary?: { outer?: string; inner?: string; total?: string };
+  summary?: LoopSummary;
 }
 
 /** Every diagram type described in docs/LESSON_FORMAT.md. */
@@ -526,7 +538,33 @@ export type KnownDiagram =
   | EnvCompareDiagram
   | PowerLadderDiagram
   | PairSumDiagram
-  | LoopRunDiagram;
+  | LoopRunDiagram
+  | CodeRunDiagram;
+
+/** The notes' "# Outer loop / # Inner loop / # Total" slots, filled on the last frame. */
+export interface LoopSummary {
+  outer?: string;
+  inner?: string;
+  total?: string;
+  /** "notes": the mentor's own answers (with `page`), in the notes' style; "extra" (default): ours. */
+  source?: 'notes' | 'extra';
+  page?: number;
+}
+
+/** Runs the step's code with the playground interpreter and animates the real execution. */
+export interface CodeRunDiagram extends DiagramBase {
+  type: 'code-run';
+  args: Record<string, number | string>;
+  /** A runnable version when the notes' code is not valid C++ as written. */
+  runAs?: string;
+  runAsNote?: string;
+  view?: 'iterations' | 'trace';
+  /** `source` is required here (checked by the schema). */
+  summary?: LoopSummary;
+  /** Expected to loop forever with these args. */
+  infinite?: boolean;
+  animation?: AnimationSettings;
+}
 
 export type KnownDiagramType = KnownDiagram['type'];
 

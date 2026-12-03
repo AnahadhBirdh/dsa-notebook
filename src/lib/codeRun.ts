@@ -1,0 +1,198 @@
+// `code-run` (docs/LESSON_FORMAT.md): frames built from a REAL run of the step's code by the
+// playground interpreter, so every number on screen is what the code does.
+//
+//   view "trace"       one frame per trace event (line, Variables, generated narration), like the
+//                      playground's Step through; long runs keep the first 24 and last 12 events
+//   view "iterations"  one frame per outer-loop iteration: the notes' "i | inner values | count"
+//                      table fills row by row, with Outer / Inner / Total counters
+//   infinite           a few rounds, then the ∞ frame; the interpreter's runaway stop must agree
+//   notes code fails   (not valid C++ as written) → an error frame that explains it, then the run of
+//                      `runAs` (the "Runnable version", Extra)
+// Pure: the diagram gets the runs from the Web Worker; the tests run the interpreter directly.
+
+import type { LoopStat, TraceEvent } from '../playground/interpreter';
+import { narrateEvent, traceRows } from '../playground/narrate';
+import type { CodeRunDiagram } from '../types/lesson';
+import type { VariableRow } from './variables';
+
+export interface RunLike {
+  error: { kind: string; message: string; line: number } | null;
+  trace: TraceEvent[] | null;
+  loops: LoopStat[];
+  output: string;
+}
+
+export interface TableRow {
+  outer: string;
+  values: string[];
+  count: number;
+}
+
+export interface CodeRunTable {
+  outerVar: string;
+  innerVar: string;
+  rows: TableRow[];
+  outer: number;
+  inner: number;
+  total: number;
+}
+
+export interface CodeRunFrame {
+  kind: 'error' | 'event' | 'gap' | 'infinite' | 'row' | 'loops' | 'empty';
+  say: string;
+  /** Line (1-based) in the code that ran. */
+  line: number | null;
+  rows: VariableRow[] | null;
+  output: string;
+  table: CodeRunTable | null;
+}
+
+export interface CodeRunPlan {
+  /** Which code the frames come from. */
+  source: 'notes' | 'runAs';
+  /** Why the notes' code can't run as written (shown inline, like the playground). */
+  notesError: string | null;
+  frames: CodeRunFrame[];
+  /** The diagram says `infinite` and the interpreter stopped a runaway loop (or neither). */
+  infiniteAgrees: boolean;
+}
+
+/** Lesson diagrams stop a runaway loop sooner than the playground (the outcome is the same). */
+export const DIAGRAM_RUNAWAY = 200_000;
+export const KEEP_FIRST = 24;
+export const KEEP_LAST = 12;
+const INFINITE_SHOWN = 15;
+
+const isCodeError = (run: RunLike) => run.error !== null && run.error.kind !== 'runaway';
+
+function traceFrames(run: RunLike, infinite: boolean): CodeRunFrame[] {
+  const events = run.trace ?? [];
+  const frame = (e: TraceEvent, k: number): CodeRunFrame => ({
+    kind: 'event',
+    say: narrateEvent(e),
+    line: e.line,
+    rows: traceRows(e, k > 0 ? (events[k - 1] ?? null) : null),
+    output: e.output,
+    table: null,
+  });
+  const runaway = run.error?.kind === 'runaway';
+  if (runaway || infinite) {
+    const shown = events.slice(0, INFINITE_SHOWN).map(frame);
+    const last = shown.at(-1);
+    return [
+      ...shown,
+      {
+        kind: 'infinite',
+        say: runaway
+          ? `The same values come back every round, so the condition never becomes false. The interpreter stopped it after ${(/Stopped after ([\d,]+)/.exec(run.error?.message ?? '')?.[1]) ?? 'many'} rounds (line ${run.error?.line}): **infinite loop**.`
+          : 'This loop was expected never to end, but it finished: please report this.',
+        line: run.error?.line ?? last?.line ?? null,
+        rows: last?.rows ?? null,
+        output: last?.output ?? '',
+        table: null,
+      },
+    ];
+  }
+  if (events.length === 0) return [{ kind: 'empty', say: 'This code runs without doing any steps we can show.', line: null, rows: null, output: run.output, table: null }];
+  const all = events.map(frame);
+  if (all.length <= KEEP_FIRST + KEEP_LAST + 4) return all;
+  const skipped = all.length - KEEP_FIRST - KEEP_LAST;
+  const before = all[KEEP_FIRST - 1] as CodeRunFrame;
+  return [
+    ...all.slice(0, KEEP_FIRST),
+    { ...before, kind: 'gap', say: `… the same pattern goes on for ${skipped} more steps …`, line: null },
+    ...all.slice(-KEEP_LAST),
+  ];
+}
+
+function iterationFrames(run: RunLike): CodeRunFrame[] {
+  const outer = run.loops.find((l) => l.parentLine === null && run.loops.some((c) => c.parentLine === l.line));
+  const inner = outer ? run.loops.find((c) => c.parentLine === outer.line) : undefined;
+  if (!outer || !inner) {
+    // no nested loop: one frame with each loop's count
+    return [
+      {
+        kind: 'loops',
+        say: run.loops.map((l) => `The loop on line ${l.line} runs **${l.total}** times.`).join(' ') || 'This code has no loops.',
+        line: null,
+        rows: null,
+        output: run.output,
+        table: null,
+      },
+    ];
+  }
+  const outerVar = inner.outerVar ?? 'i';
+  const innerVar = inner.ownVar ?? 'j';
+  const frames: CodeRunFrame[] = [];
+  let innerSum = 0;
+  inner.runs.forEach((r, k) => {
+    innerSum += r.count;
+    const values = r.values.join(', ');
+    const more = r.count > r.values.length ? ', …' : '';
+    const say =
+      r.count === 0
+        ? `${outerVar} = **${r.outer}**: the inner loop does not run (**0** times).`
+        : `${outerVar} = **${r.outer}**: the inner loop runs **${r.count}** times (${innerVar} = ${values}${more}).`;
+    frames.push({
+      kind: 'row',
+      say,
+      line: inner.line,
+      rows: null,
+      output: '',
+      table: { outerVar, innerVar, rows: inner.runs.slice(0, k + 1), outer: k + 1, inner: innerSum, total: k + 1 + innerSum },
+    });
+  });
+  if (inner.runCount > inner.runs.length && frames.length > 0) {
+    const last = frames.at(-1) as CodeRunFrame;
+    frames.push({ ...last, say: `… and ${inner.runCount - inner.runs.length} more rounds of ${outerVar} …` });
+  }
+  const totals = { outer: outer.total, inner: inner.total, total: outer.total + inner.total };
+  const lastFrame = frames.at(-1);
+  if (lastFrame?.table) {
+    lastFrame.table = { ...lastFrame.table, outer: totals.outer, inner: totals.inner, total: totals.total };
+    lastFrame.say = `${lastFrame.say}\nOuter loop: **${totals.outer}**. Inner loop: **${totals.inner}** in total. Together: **${totals.total}** iterations.`;
+  }
+  return frames.length ? frames : [{ kind: 'empty', say: 'The outer loop does not run at all.', line: null, rows: null, output: '', table: null }];
+}
+
+export function buildCodeRun(d: CodeRunDiagram, notesRun: RunLike, runAsRun: RunLike | null): CodeRunPlan {
+  const notesBroken = isCodeError(notesRun);
+  const useRunAs = notesBroken && runAsRun !== null;
+  const run = useRunAs ? (runAsRun as RunLike) : notesRun;
+  const frames: CodeRunFrame[] = [];
+  if (notesBroken) {
+    frames.push({
+      kind: 'error',
+      say: useRunAs
+        ? `The notes' code can't run exactly as written (${notesRun.error?.message}). The idea is the same: below we run the **runnable version** (Extra), which only changes that part.`
+        : `The code stops with an error: ${notesRun.error?.message}`,
+      line: null,
+      rows: null,
+      output: '',
+      table: null,
+    });
+  }
+  if (!notesBroken || useRunAs) {
+    if (isCodeError(run)) {
+      frames.push({ kind: 'error', say: `The runnable version stops with an error: ${run.error?.message}`, line: null, rows: null, output: '', table: null });
+    } else {
+      frames.push(...((d.view ?? 'iterations') === 'trace' || d.infinite ? traceFrames(run, d.infinite === true) : iterationFrames(run)));
+    }
+  }
+  const runaway = run.error?.kind === 'runaway';
+  return { source: useRunAs ? 'runAs' : 'notes', notesError: notesBroken ? (notesRun.error?.message ?? null) : null, frames, infiniteAgrees: runaway === (d.infinite === true) };
+}
+
+/** The lines of `runAs` that differ from the notes' code (to highlight in the Runnable version). */
+export function changedLines(notes: string, runAs: string): Set<number> {
+  const norm = (l: string) => l.replace(/\s+/g, '');
+  const original = new Set(notes.split('\n').map(norm));
+  const out = new Set<number>();
+  runAs.split('\n').forEach((l, k) => {
+    if (norm(l) !== '' && !original.has(norm(l))) out.add(k + 1);
+  });
+  return out;
+}
+
+/** The diagram's sample inputs as the interpreter expects them. */
+export const argStrings = (d: CodeRunDiagram) => Object.fromEntries(Object.entries(d.args).map(([k, v]) => [k, String(v)]));

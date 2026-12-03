@@ -165,7 +165,9 @@ function TargetLabel({ t, classNumber }: { t: ComplexityTarget; classNumber: num
 function TargetCard({ a, targets, wrongAnswer }: { a: AnalysisInfo; targets: TargetInfo; wrongAnswer: boolean }) {
   const tTime = parseCx(targets.time.value);
   const tSpace = parseCx(targets.space.value);
-  const time = targetCompare(a.time.cx, tTime);
+  // a target of INFINITE: the notes' code is meant never to end
+  const neverEnds = targets.time.value === 'INFINITE';
+  const time = neverEnds ? (a.time.status === 'infinite' ? 'match' : a.time.cx ? 'better' : 'unknown') : targetCompare(a.time.cx, tTime);
   const space = targetCompare(a.space.cx, tSpace);
   const yours18 = a.predictions.find((p) => p.label === '10^18');
   const target18 = tTime ? predictTimes(tTime).find((p) => p.label === '10^18') : undefined;
@@ -173,11 +175,11 @@ function TargetCard({ a, targets, wrongAnswer }: { a: AnalysisInfo; targets: Tar
     <div className="pg-target">
       <p className="pg-output__label">What it should be</p>
       <p>
-        <strong>Your code:</strong> Time <strong>{a.time.cx ? formatCx(a.time.cx) : '?'}</strong> · Space{' '}
+        <strong>Your code:</strong> Time <strong>{a.time.status === 'infinite' ? 'never ends' : a.time.cx ? formatCx(a.time.cx) : '?'}</strong> · Space{' '}
         <strong>{a.space.cx ? formatCx(a.space.cx) : '?'}</strong>
       </p>
       <p>
-        <strong>Target for this problem:</strong> Time <strong>{targets.time.value}</strong>{' '}
+        <strong>Target for this problem:</strong> Time <strong>{neverEnds ? 'never ends (infinite loop)' : targets.time.value}</strong>{' '}
         <TargetLabel t={targets.time} classNumber={targets.classNumber} /> · Space <strong>{targets.space.value}</strong>{' '}
         <TargetLabel t={targets.space} classNumber={targets.classNumber} />
       </p>
@@ -186,8 +188,9 @@ function TargetCard({ a, targets, wrongAnswer }: { a: AnalysisInfo; targets: Tar
       ) : (
         <>
           <p className={`pg-target__verdict${time === 'worse' ? ' is-bad' : time === 'unknown' ? '' : ' is-good'}`}>
-            {time === 'match' && 'Matches the target ✓'}
-            {time === 'better' && 'Faster than the target 🎉 (the answers were checked against the notes\' code above)'}
+            {time === 'match' && (neverEnds ? 'Same as the notes: it never ends ✓' : 'Matches the target ✓')}
+            {time === 'better' && neverEnds && 'Your version finishes, unlike the notes\' code (which never ends).'}
+            {time === 'better' && !neverEnds && 'Faster than the target 🎉 (the answers were checked against the notes\' code above)'}
             {time === 'worse' && 'Slower than the target ⚠️'}
             {time === 'unknown' && "Can't compare the time: the analysis isn't certain."}
             {space === 'worse' && ' · Uses more space than the target ⚠️'}

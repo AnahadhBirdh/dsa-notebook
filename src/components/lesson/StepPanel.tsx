@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useCodeHighlight } from '../../lib/codeHighlight';
+import { runnableCode } from '../../lib/runnableCode';
 import { useReviewMode } from '../../lib/reviewMode';
 import type { Step } from '../../types/lesson';
 import { GuideIcon } from '../guide/GuideIcon';
@@ -23,13 +24,15 @@ interface StepPanelProps {
   playgroundPath?: string;
   /** The student's buttons (bookmark, review, my notes): shown under the title. */
   tools?: ReactNode;
+  /** "Guess first" steps: the `answer` is shown only after the guess (or "Show answer"). */
+  answerShown?: boolean;
 }
 
 /**
  * The text side of a step: tag · title · notes · Extra · source · Back / Next.
  * Review mode: the source badge moves to the top and grows, the review flag (if any) is shown.
  */
-export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath, tools }: StepPanelProps) {
+export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath, tools, answerShown = true }: StepPanelProps) {
   const review = useReviewMode();
   const { line: codeLine, variables } = useCodeHighlight();
   const extraOnly = step.extraOnly === true;
@@ -81,13 +84,26 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
           {variables && <VariablesPanel rows={variables} />}
         </div>
       )}
-      {step.code && playgroundPath && (
-        <Link to={playgroundPath} className="try-it">
-          <span aria-hidden="true">✏️</span> Try it: edit &amp; run
-        </Link>
-      )}
+      {step.code && playgroundPath && (() => {
+        const r = runnableCode(step);
+        return r.kind === 'coming-soon' ? (
+          <p className="try-it is-soon">
+            <span aria-hidden="true">✏️</span> Try it: coming soon (the playground doesn't run {r.reason} yet)
+          </p>
+        ) : (
+          <Link to={playgroundPath} className="try-it">
+            <span aria-hidden="true">✏️</span> Try it: edit &amp; run
+          </Link>
+        );
+      })()}
 
       {step.extra && <ExtraBox lines={step.extra} review={review} />}
+      {step.answer &&
+        (answerShown ? (
+          <ExtraBox title="Answer" lines={step.answer} review={review} />
+        ) : (
+          <p className="answer-hidden">🔒 The answer is hidden until you make your guess (or press "Show answer").</p>
+        ))}
 
       {!review && <SourceBadge classNumber={classNumber} source={step.source} />}
       <NavButtons prevPath={prevPath} nextPath={nextPath} homePath={homePath} />

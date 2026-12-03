@@ -39,6 +39,6 @@ scope.onmessage = (event) => {
     scope.postMessage({ kind: 'analyze', result });
     return;
   }
-  const result = run(job.source, { entry: job.entry ?? undefined, args: job.args, trace: job.kind === 'trace' });
+  const result = run(job.source, { entry: job.entry ?? undefined, args: job.args, trace: job.kind === 'trace', runawayAt: job.runawayAt });
   scope.postMessage({ kind: 'run', result: { ...result, error: result.error ? errorInfo(result.error) : null } });
 };

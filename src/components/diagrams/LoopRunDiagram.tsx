@@ -17,7 +17,8 @@ import { loopCodeLine, type LoopFrame } from '../../lib/loops';
 import { loopRun } from '../../lib/narration';
 import { useReviewMode } from '../../lib/reviewMode';
 import { loopVariables } from '../../lib/variables';
-import type { Loop, LoopRunDiagram as LoopRunData } from '../../types/lesson';
+import type { Loop, LoopRunDiagram as LoopRunData, LoopSummary } from '../../types/lesson';
+import { usePredictGate } from '../../user/predict';
 import { GuideIcon } from '../guide/GuideIcon';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames, type Frames } from './animation/useFrames';
@@ -187,28 +188,39 @@ function NestedTable({ diagram, f, frames }: { diagram: LoopRunData; f: LoopFram
   );
 }
 
-/** The notes' "# Outer loop: / # Inner loop: / # Total:" slots: blank, then filled on the last frame. */
-function SummarySlots({ summary, filled }: { summary: NonNullable<LoopRunData['summary']>; filled: boolean }) {
+/**
+ * The notes' "# Outer loop: / # Inner loop: / # Total:" slots, blank until the last frame.
+ *   source "notes": the mentor's own answers (Class 4 fills them in), in the notes' style, "(notes, page X)"
+ *   source "extra" (default): our answers, in the guide style, only after a "guess first" is answered
+ */
+export function SummarySlots({ summary, filled }: { summary: LoopSummary; filled: boolean }) {
   const review = useReviewMode();
+  const { answered } = usePredictGate();
+  const fromNotes = summary.source === 'notes';
+  const show = filled && (fromNotes || answered);
   const slots = [
     ['# Outer loop', summary.outer],
     ['# Inner loop', summary.inner],
     ['# Total', summary.total],
   ].filter((s): s is [string, string] => s[1] !== undefined);
   return (
-    <div className={`lrun__summary${filled ? ` guide${review ? ' is-review' : ''}` : ''}`}>
-      {filled && (
-        <p className="guide__label">
-          <GuideIcon />
-          Answer
-        </p>
-      )}
+    <div className={`lrun__summary${show ? (fromNotes ? ' is-notes' : ` guide${review ? ' is-review' : ''}`) : ''}`}>
+      {show &&
+        (fromNotes ? (
+          <p className="lrun__summary-src">From the notes (notes, page {summary.page})</p>
+        ) : (
+          <p className="guide__label">
+            <GuideIcon />
+            Answer
+          </p>
+        ))}
       {slots.map(([label, value]) => (
         <p key={label} className="lrun__slot">
           <span className="lrun__slot-label">{label}:</span>{' '}
-          <span className={filled ? 'lrun__slot-value flash' : 'lrun__slot-blank'}>{filled ? value : '____'}</span>
+          <span className={show ? 'lrun__slot-value flash' : 'lrun__slot-blank'}>{show ? value : '____'}</span>
         </p>
       ))}
+      {filled && !show && <p className="lrun__slot-hint">Make your guess above to see the answers.</p>}
     </div>
   );
 }

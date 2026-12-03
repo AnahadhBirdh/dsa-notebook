@@ -21,6 +21,7 @@ import { FactorScanDiagram } from './FactorScanDiagram';
 import { GraphFireDiagram } from './GraphFireDiagram';
 import { GroupingDiagram } from './GroupingDiagram';
 import { LoopRunDiagram } from './LoopRunDiagram';
+import { CodeRunDiagram } from './CodeRunDiagram';
 import { ModuleMapDiagram } from './ModuleMapDiagram';
 import { NumberLineDiagram } from './NumberLineDiagram';
 import { PairSumDiagram } from './PairSumDiagram';
@@ -117,6 +118,8 @@ function DiagramForType({ lesson, step }: DiagramRendererProps) {
       return <PairSumDiagram diagram={diagram} />;
     case 'loop-run':
       return <LoopRunDiagram diagram={diagram} />;
+    case 'code-run':
+      return <CodeRunDiagram diagram={diagram} />;
     // A type the app does not know: visible placeholder naming it.
     case 'unsupported':
       return <DiagramPlaceholder diagram={diagram} />;

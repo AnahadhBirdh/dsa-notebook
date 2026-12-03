@@ -19,7 +19,7 @@ import type { Expr, FunctionDecl, Program, Stmt } from '../playground/ast';
 import { TYPE_BYTES } from '../playground/interpreter';
 import { add, cxEqual, cxLeq, expOf, formatCx, logOf, mentions, mono, mul, ONE, power, raise, raiseLog, simplify, substitute, vars, type Cx } from './cx';
 import { sizeLetter } from './measure';
-import { constValue, divide, formatPoly, isConstant, magnitude, minus, normalize, polyOf, scale, usesVar, variable, type Poly } from './poly';
+import { constValue, divide, formatPoly, isConstant, magnitude, minus, normalize, polyOf, scale, setMathPow, usesVar, variable, type Poly } from './poly';
 
 export interface StaticResult {
   /** null: not analysable statically. */
@@ -324,6 +324,7 @@ export function analyzeStatic(program: Program, entry: string): StaticResult {
   const fn = program.functions.find((f) => f.name === entry);
   if (!fn) return { time: null, upper: false, space: null, spaceFormula: null, reasons, why: `there is no function \`${entry}\`` };
   const space = spaceOf(program, fn);
+  setMathPow(!program.functions.some((f) => f.name === 'pow'));
   try {
     const { time, upper } = functionTime(program, fn, [], reasons);
     const letters = new Set(fn.params.map((p) => sizeLetter(p.name)));

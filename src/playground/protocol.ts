@@ -40,6 +40,8 @@ export interface JobInput {
   source: string;
   entry: string | null;
   args: Record<string, string>;
+  /** Loop iterations before an "infinite loop" stop (lesson diagrams use fewer than the playground). */
+  runawayAt?: number;
 }
 
 export interface AnalyzeInput extends JobInput {

@@ -21,7 +21,7 @@ import { cxEqual, cxLeq, formatCx, type Cx } from './cx';
 import { measure, type Fit, type Measurement } from './measure';
 import { analyzeStatic, type StaticResult } from './static';
 
-export type Status = 'confirmed' | 'analysed' | 'upper-bound' | 'measured' | 'unknown' | 'mismatch';
+export type Status = 'confirmed' | 'analysed' | 'upper-bound' | 'measured' | 'unknown' | 'mismatch' | 'infinite';
 
 export interface Part {
   /** The answer, or null for "Can't determine exactly". */
@@ -100,8 +100,14 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
     console.warn(`[complexity analyzer] disagreement in ${name}: ${text}`);
   };
   const error = m.kind === 'error' ? m.error : null;
-  // The code doesn't finish (an infinite loop, a runaway recursion): no complexity to give.
-  if (error && (error.kind === 'runaway' || error.kind === 'recursion' || error.kind === 'runtime' || error.kind === 'name' || error.kind === 'type' || error.kind === 'unsupported')) {
+  // An infinite loop: no time complexity ("never ends"), but its extra space is still known.
+  if (error && error.kind === 'runaway') {
+    const time: Part = { cx: null, text: 'Never ends (infinite loop)', status: 'infinite', detail: error.message };
+    const space = verdict(st.space, false, null, 'space', onBug);
+    return { entry: name, time, space, reasons: st.reasons, why: st.why, spaceFormula: st.spaceFormula, staticResult: st, measurement: m, error };
+  }
+  // The code doesn't finish otherwise (a runaway recursion, an error): no complexity to give.
+  if (error && (error.kind === 'recursion' || error.kind === 'runtime' || error.kind === 'name' || error.kind === 'type' || error.kind === 'unsupported')) {
     const why = unknown(error.message);
     return { entry: name, time: why, space: why, reasons: st.reasons, why: st.why, spaceFormula: st.spaceFormula, staticResult: st, measurement: m, error };
   }

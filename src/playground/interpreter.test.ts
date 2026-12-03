@@ -5,6 +5,7 @@ import { formatDouble } from './format';
 import { run, TRACE_CAP } from './interpreter';
 import { narrateEvent } from './narrate';
 import { parseProgram } from './parser';
+import { runnableCode } from '../lib/runnableCode';
 
 const lessons = Object.values(import.meta.glob<Lesson>('../lessons/*.json', { eager: true, import: 'default' })).sort(
   (a, b) => a.classNumber - b.classNumber,
@@ -31,8 +32,15 @@ const runStep = (classNumber: number, number: number) => {
 
 describe('every code block in the lessons', () => {
   it('finds them', () => expect(codeSteps.length).toBeGreaterThanOrEqual(16));
-  it.each(codeSteps.map(({ lesson, step, number }) => [`Class ${lesson.classNumber} step ${number}`, step] as const))('%s parses', (_n, step) => {
-    expect(() => parseProgram(step.code.content)).not.toThrow();
+  it.each(codeSteps.map(({ lesson, step, number }) => [`Class ${lesson.classNumber} step ${number}`, step] as const))('%s runs in the playground (or is "coming soon")', (_n, step) => {
+    const r = runnableCode(step);
+    if (r.kind === 'coming-soon') {
+      expect(r.reason).toMatch(/arrays|vectors|strings|pointers/); // only features of a later version
+      return;
+    }
+    expect(() => parseProgram(r.code)).not.toThrow();
+    const result = run(r.code, { args: sampleArgs(step), maxWork: 2_000_000, runawayAt: 200_000 });
+    expect(result.error === null || result.error.kind === 'runaway' || result.error.kind === 'limit', result.error?.message).toBe(true);
   });
 
   it('countfactor(10) = 4, its loop runs 10 times', () => {
@@ -79,12 +87,13 @@ describe('every code block in the lessons', () => {
     const r = runStep(3, 28); // j <= i, N = 4
     const inner = r.loops.find((l) => l.parentLine !== null);
     expect(inner?.outerVar).toBe('i');
-    expect(inner?.runs).toEqual([
+    expect(inner?.runs.map(({ outer, count }) => ({ outer, count }))).toEqual([
       { outer: '1', count: 1 },
       { outer: '2', count: 2 },
       { outer: '3', count: 3 },
       { outer: '4', count: 4 },
     ]);
+    expect(inner?.runs[3]?.values).toEqual(['1', '2', '3', '4']); // j's values in the round i = 4
     const never = runStep(3, 29).loops.find((l) => l.parentLine !== null);
     expect(never?.runs.map((x) => x.count)).toEqual([10, 0, 0]);
   });

@@ -9,6 +9,8 @@ import type { Diagram, KnownDiagramType, Lesson, Loop, SyllabusDataset } from '.
 import { isConnected } from './graph';
 import { MAX_ITERATIONS, simulateLoops } from './loops';
 import { frameCount, ladderPowers } from './narration';
+import { parseProgram } from '../playground/parser';
+import { defaultEntry } from '../playground/interpreter';
 
 // ---------- helpers ----------
 
@@ -59,9 +61,21 @@ const PollRevealInteractionSchema = z.strictObject({
   correct: nonEmptyString,
 });
 
+// "Guess first" (docs/LESSON_FORMAT.md, Interaction): `correct` must be a valid option index.
+const PredictInteractionSchema = z
+  .strictObject({
+    type: z.literal('predict'),
+    question: nonEmptyString,
+    options: z.array(nonEmptyString).min(2),
+    correct: z.number().int().nonnegative(),
+    why: nonEmptyString.optional(),
+  })
+  .refine((p) => p.correct < p.options.length, { message: 'predict.correct is not a valid option index', path: ['correct'] });
+
 const InteractionSchema = z.discriminatedUnion('type', [
   PollInteractionSchema,
   PollRevealInteractionSchema,
+  PredictInteractionSchema,
 ]);
 
 // ---------- diagrams ----------
@@ -593,12 +607,36 @@ const LoopSchema: z.ZodType<Loop> = z.lazy(() =>
     start: loopValue,
     cond: z.enum(['<', '<=', '>', '>=']),
     bound: loopValue,
-    update: z.enum(['++', '*2', '/2']),
+    update: z.enum(['++', '--', '*2', '/2']),
     body: LoopSchema.optional(),
     declaredOutside: z.boolean().optional(),
     label: nonEmptyString.optional(),
   }),
 );
+
+// The notes' "# Outer loop / # Inner loop / # Total" slots; answers from the notes need their page.
+const loopSummary = z
+  .strictObject({
+    outer: nonEmptyString.optional(),
+    inner: nonEmptyString.optional(),
+    total: nonEmptyString.optional(),
+    source: z.enum(['notes', 'extra']).optional(),
+    page: z.number().int().positive().optional(),
+  })
+  .refine((x) => x.source !== 'notes' || x.page !== undefined, { message: 'a summary from the notes needs its `page`', path: ['page'] });
+
+// Runs the step's code with the playground interpreter (docs/LESSON_FORMAT.md, "code-run").
+const CodeRunDiagramSchema = z.strictObject({
+  type: z.literal('code-run'),
+  filledByExtra,
+  animation,
+  args: z.record(z.string(), z.union([z.number(), z.string()])),
+  runAs: nonEmptyString.optional(),
+  runAsNote: nonEmptyString.optional(),
+  view: z.enum(['iterations', 'trace']).optional(),
+  summary: loopSummary.refine((x) => x.source !== undefined, { message: 'a code-run summary says where it comes from (`source`)', path: ['source'] }).optional(),
+  infinite: z.boolean().optional(),
+});
 
 const LoopRunDiagramSchema = z
   .strictObject({
@@ -614,9 +652,7 @@ const LoopRunDiagramSchema = z
     codeSync: z
       .record(z.string(), z.union([lineNumber, z.strictObject({ check: lineNumber, update: lineNumber.optional(), body: lineNumber.optional() })]))
       .optional(),
-    summary: z
-      .strictObject({ outer: nonEmptyString.optional(), inner: nonEmptyString.optional(), total: nonEmptyString.optional() })
-      .optional(),
+    summary: loopSummary.optional(),
   })
   .superRefine((d, ctx) => {
     // Names: N, M, or the variable of an enclosing loop. `declaredOutside` only on inner loops.
@@ -681,6 +717,7 @@ const KnownDiagramSchema = z.discriminatedUnion('type', [
   PowerLadderDiagramSchema,
   PairSumDiagramSchema,
   LoopRunDiagramSchema,
+  CodeRunDiagramSchema,
 ]);
 
 export const KNOWN_DIAGRAM_TYPES: readonly KnownDiagramType[] = [
@@ -705,6 +742,7 @@ export const KNOWN_DIAGRAM_TYPES: readonly KnownDiagramType[] = [
   'power-ladder',
   'pair-sum',
   'loop-run',
+  'code-run',
 ];
 
 function isKnownDiagramType(type: string): type is KnownDiagramType {
@@ -736,7 +774,8 @@ const DiagramSchema = z
 
 // "What it should be" (docs/COMPLEXITY.md): the target complexity of a code step.
 const ComplexityTargetSchema = z.strictObject({
-  value: nonEmptyString.regex(/^O\(.+\)$/, 'a target value is Big-O text like "O(√N)"'),
+  // Big-O text, or INFINITE for code that is meant never to end (docs/COMPLEXITY.md golden convention)
+  value: nonEmptyString.regex(/^(O\(.+\)|INFINITE)$/, 'a target value is Big-O text like "O(√N)" (or INFINITE)'),
   source: z.enum(['notes', 'extra']),
   page: z.number().int().positive().optional(),
   basis: nonEmptyString.optional(),
@@ -766,6 +805,7 @@ const StepSchema = z
   // Empty if and only if extraOnly (checked below).
   notes: z.array(z.string()),
   extra: z.array(z.string()).min(1).optional(),
+  answer: z.array(z.string()).min(1).optional(),
   extraOnly: z.boolean().optional(),
   reviewFlag: nonEmptyString.optional(),
   interaction: InteractionSchema.optional(),
@@ -816,6 +856,32 @@ const StepSchema = z
     }
 
     // loop-run codeSync: needs the step's code, and every line number must exist in it.
+    // answer: only behind a "Guess first" question.
+    if (step.answer && step.interaction?.type !== 'predict') {
+      ctx.addIssue({ code: 'custom', path: ['answer'], message: 'a step with `answer` must have a `predict` interaction' });
+    }
+
+    // code-run: needs the step's code; the args are parameters of the code's entry function.
+    if (diagram.type === 'code-run') {
+      if (!step.code) {
+        ctx.addIssue({ code: 'custom', path: ['diagram'], message: '`code-run` needs the step to have `code`' });
+      } else {
+        const source = diagram.runAs ?? step.code.content;
+        try {
+          const program = parseProgram(source);
+          const entry = defaultEntry(program);
+          const params = program.functions.find((f) => f.name === entry)?.params.map((p) => p.name) ?? [];
+          for (const name of Object.keys(diagram.args)) {
+            if (!params.includes(name)) {
+              ctx.addIssue({ code: 'custom', path: ['diagram', 'args', name], message: `"${name}" is not a parameter of \`${entry ?? '?'}\`` });
+            }
+          }
+        } catch (e) {
+          ctx.addIssue({ code: 'custom', path: ['diagram', diagram.runAs ? 'runAs' : 'type'], message: `the code doesn't parse: ${(e as Error).message}${diagram.runAs ? '' : ' (add a runnable `runAs`)'}` });
+        }
+      }
+    }
+
     if (diagram.type === 'loop-run' && diagram.codeSync) {
       if (!step.code) {
         ctx.addIssue({ code: 'custom', path: ['diagram', 'codeSync'], message: '`codeSync` needs the step to have `code`' });
@@ -879,7 +945,8 @@ export const LessonSchema = z
   .strictObject({
     schemaVersion: z.literal(1),
     id: nonEmptyString,
-    classNumber: z.number().int().nonnegative(),
+    // a whole number, or a half for a homework class between two classes (3.5)
+    classNumber: z.number().nonnegative().refine((n) => Number.isInteger(n * 2), 'classNumber is a whole number or a half (like 3.5)'),
     title: nonEmptyString,
     source: z.strictObject({
       file: nonEmptyString,

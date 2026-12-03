@@ -1,0 +1,192 @@
+// `code-run` (docs/LESSON_FORMAT.md): runs the step's code with the playground interpreter (in a
+// Web Worker, so an infinite loop can't freeze the page) and animates the REAL execution.
+//   view "trace"       line by line, with the Variables panel and generated narration
+//   view "iterations"  the notes' "i | inner values | count" table, row by row, with counters
+// If the notes' code is not valid C++ as written (e.g. 2^N meaning a power), the error is shown
+// like the playground shows it, explained, and the step's `runAs` runs instead; that version is in
+// a collapsible "Runnable version (Extra)" panel with the changed lines marked. The notes' code
+// panel always shows the notes' code, unchanged.
+
+import { motion } from 'motion/react';
+import { useEffect, useMemo, useState } from 'react';
+import { useCodeHighlight } from '../../lib/codeHighlight';
+import { argStrings, buildCodeRun, changedLines, DIAGRAM_RUNAWAY, type CodeRunPlan, type RunLike } from '../../lib/codeRun';
+import { runJob } from '../../playground/runner';
+import type { CodeRunDiagram as CodeRunData } from '../../types/lesson';
+import { ExtraLabel } from '../lesson/ExtraBox';
+import { VariablesPanel } from '../lesson/VariablesPanel';
+import { tokenizeCode } from '../lesson/codeTokens';
+import { SummarySlots } from './LoopRunDiagram';
+import { AnimatedDiagram } from './animation/AnimatedDiagram';
+import { transitionFor, useFrames } from './animation/useFrames';
+import { useDiagramContext } from './diagramContext';
+
+type Load = { status: 'loading' } | { status: 'done'; plan: CodeRunPlan } | { status: 'failed'; message: string };
+
+export function CodeRunDiagram({ diagram }: { diagram: CodeRunData }) {
+  const context = useDiagramContext();
+  const code = context?.step.code?.content ?? '';
+  const [load, setLoad] = useState<Load>({ status: 'loading' });
+  const trace = (diagram.view ?? 'iterations') === 'trace' || diagram.infinite === true;
+
+  // Run the notes' code; if it can't run as written, run the runnable version.
+  useEffect(() => {
+    let alive = true;
+    const cancels: (() => void)[] = [];
+    const go = async () => {
+      const input = (source: string) => ({ source, entry: null, args: argStrings(diagram), runawayAt: DIAGRAM_RUNAWAY });
+      const first = runJob(input(code), trace);
+      cancels.push(first.cancel);
+      const notes = await first.promise;
+      if (!alive) return;
+      if (!notes.ok) {
+        setLoad({ status: 'failed', message: notes.message });
+        return;
+      }
+      let runAs: RunLike | null = null;
+      if (notes.value.error && notes.value.error.kind !== 'runaway' && diagram.runAs) {
+        const second = runJob(input(diagram.runAs), trace);
+        cancels.push(second.cancel);
+        const r = await second.promise;
+        if (!alive) return;
+        if (r.ok) runAs = r.value;
+      }
+      setLoad({ status: 'done', plan: buildCodeRun(diagram, notes.value, runAs) });
+    };
+    void go();
+    return () => {
+      alive = false;
+      cancels.forEach((c) => c());
+    };
+  }, [code, diagram, trace]);
+
+  const plan = load.status === 'done' ? load.plan : null;
+  const frames = useFrames(plan ? plan.frames.length : 1, diagram.animation, { resetKey: plan ? 'ready' : 'loading' });
+  const frame = plan?.frames[frames.frame] ?? null;
+  const isLast = plan !== null && frames.frame === plan.frames.length - 1;
+
+  // The highlighted line and the Variables: on the notes' code panel when the notes' code ran.
+  const onNotes = plan?.source === 'notes';
+  const { setLine, setVariables } = useCodeHighlight();
+  useEffect(() => {
+    setLine(onNotes && frame ? frame.line : null);
+    setVariables(onNotes && frame?.rows ? frame.rows : null);
+  }, [onNotes, frame, setLine, setVariables]);
+  useEffect(
+    () => () => {
+      setLine(null);
+      setVariables(null);
+    },
+    [setLine, setVariables],
+  );
+
+  const narration = load.status === 'loading' ? 'Running the code…' : load.status === 'failed' ? `The code could not be run here: ${load.message}` : (frame?.say ?? '');
+
+  return (
+    <AnimatedDiagram frames={frames} narration={narration}>
+      <div className="crun">
+        {frame?.kind === 'error' && (
+          <p className="pg-error" role="alert">
+            {plan?.notesError ?? frame.say}
+          </p>
+        )}
+        {frame?.table && (
+          <div className="lrun__table-wrap">
+            <table className="lrun__table">
+              <thead>
+                <tr>
+                  <th scope="col">{frame.table.outerVar}</th>
+                  <th scope="col">{frame.table.innerVar}</th>
+                  <th scope="col">count</th>
+                </tr>
+              </thead>
+              <tbody>
+                {frame.table.rows.map((r, k) => (
+                  <motion.tr
+                    key={k}
+                    className={k === (frame.table?.rows.length ?? 0) - 1 ? 'is-current flash' : undefined}
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={transitionFor(frames, { duration: 0.25 })}
+                  >
+                    <td>{r.outer}</td>
+                    <td>{r.count === 0 ? '—' : `${r.values.join(' ')}${r.count > r.values.length ? ' …' : ''}`}</td>
+                    <td>
+                      <strong>{r.count}</strong>
+                    </td>
+                  </motion.tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {frame?.table && (
+          <p className="lrun__counts">
+            <span>
+              Outer loop: <strong>{frame.table.outer}</strong>
+            </span>
+            <span>
+              Inner loop: <strong>{frame.table.inner}</strong>
+            </span>
+            <span>
+              Total: <strong>{frame.table.total}</strong>
+            </span>
+          </p>
+        )}
+        {!onNotes && frame?.rows && <VariablesPanel rows={frame.rows} />}
+        {frame && (frame.kind === 'event' || frame.kind === 'gap' || frame.kind === 'infinite') && (
+          <div>
+            <p className="pg-output__label">Output so far</p>
+            <pre className="pg-output__text is-small" tabIndex={0}>
+              {frame.output === '' ? <span className="pg-muted">(nothing yet)</span> : frame.output}
+            </pre>
+          </div>
+        )}
+        {frame?.kind === 'infinite' && (
+          <motion.p className="lrun__stamp" initial={{ scale: 1.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={transitionFor(frames, { duration: 0.3 })}>
+            ∞ infinite loop
+          </motion.p>
+        )}
+        {diagram.summary && <SummarySlots summary={diagram.summary} filled={isLast} />}
+        {diagram.runAs && <RunnableVersion notes={code} runAs={diagram.runAs} note={diagram.runAsNote} open={plan?.source === 'runAs'} line={plan?.source === 'runAs' ? (frame?.line ?? null) : null} />}
+      </div>
+    </AnimatedDiagram>
+  );
+}
+
+/** The runnable version (Extra): the changed lines marked, the reason given; the line running now lit. */
+function RunnableVersion({ notes, runAs, note, open, line }: { notes: string; runAs: string; note?: string; open: boolean; line: number | null }) {
+  const lines = useMemo(() => tokenizeCode(runAs), [runAs]);
+  const changed = useMemo(() => changedLines(notes, runAs), [notes, runAs]);
+  return (
+    <details className="runas" open={open}>
+      <summary>Runnable version (Extra)</summary>
+      <ExtraLabel />
+      {note && <p className="runas__note">{note}</p>}
+      <pre className="runas__code" tabIndex={0} aria-label="Runnable version of the code">
+        <code>
+          {lines.map((tokens, k) => (
+            <span key={k} className={`code-line${changed.has(k + 1) ? ' is-changed' : ''}${line === k + 1 ? ' is-active' : ''}`}>
+              <span className="code-line__num" aria-hidden="true">
+                {k + 1}
+              </span>
+              <span className="code-line__text">
+                {tokens.map((t, j) =>
+                  t.kind === 'plain' ? (
+                    t.text
+                  ) : (
+                    <span key={j} className={`tok tok--${t.kind}`}>
+                      {t.text}
+                    </span>
+                  ),
+                )}
+                {changed.has(k + 1) && <span className="sr-only"> (changed)</span>}
+              </span>
+              {'\n'}
+            </span>
+          ))}
+        </code>
+      </pre>
+    </details>
+  );
+}

@@ -81,7 +81,7 @@ describe('Sync rule: every codeSync diagram in the lessons', () => {
           case 'update':
           case 'infinite': {
             expect(line, where).toBe(own.update ?? own.check);
-            const forms = { '++': [`${loop.var}++`], '*2': [`${loop.var}=${loop.var}*2`, `${loop.var}*=2`], '/2': [`${loop.var}=${loop.var}/2`, `${loop.var}/=2`] }[loop.update];
+            const forms = { '++': [`${loop.var}++`], '--': [`${loop.var}--`], '*2': [`${loop.var}=${loop.var}*2`, `${loop.var}*=2`], '/2': [`${loop.var}=${loop.var}/2`, `${loop.var}/=2`] }[loop.update];
             expect(forms.some((form) => at.includes(form)), `${where}: the update line "${at}" holds ${forms[0]}`).toBe(true);
             break;
           }

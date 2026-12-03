@@ -11,28 +11,30 @@ export function AnimationControls({ frames }: { frames: Frames }) {
   return (
     <div className="anim-controls" role="group" aria-label="Animation controls">
       <div className="anim-controls__buttons">
-        <button type="button" className="anim-btn" onClick={frames.restart} aria-label="Restart" title="Restart">
+        <button type="button" className="anim-btn" onClick={frames.restart} disabled={frames.locked} aria-label="Restart" title="Restart">
           <Icon d="M5 5h2.5v14H5zM19 5l-10 7 10 7z" />
         </button>
-        <button type="button" className="anim-btn" onClick={frames.prev} disabled={frames.isFirst} aria-label="Previous frame" title="Previous frame">
+        <button type="button" className="anim-btn" onClick={frames.prev} disabled={frames.isFirst || frames.locked} aria-label="Previous frame" title="Previous frame">
           <Icon d="M15 5l-8 7 8 7z" />
         </button>
         <button
           type="button"
           className="anim-btn anim-btn--play"
           onClick={frames.togglePlay}
+          disabled={frames.locked}
           aria-label={frames.playing ? 'Pause' : 'Play'}
           title={frames.playing ? 'Pause' : 'Play'}
         >
           {frames.playing ? <Icon d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <Icon d="M8 5l11 7-11 7z" />}
         </button>
-        <button type="button" className="anim-btn" onClick={frames.next} disabled={frames.isLast} aria-label="Next frame" title="Next frame">
+        <button type="button" className="anim-btn" onClick={frames.next} disabled={frames.isLast || frames.locked} aria-label="Next frame" title="Next frame">
           <Icon d="M6 5l9 7-9 7zM17 5h2v14h-2z" />
         </button>
         <span className="anim-counter" aria-label={`Frame ${frames.frame + 1} of ${frames.count}`}>
           {frames.frame + 1} / {frames.count}
         </span>
       </div>
+      {frames.locked && <p className="anim-locked">🔒 Make your guess (or press "Show answer") to unlock ▶</p>}
 
       <div className="anim-controls__right">
       <button

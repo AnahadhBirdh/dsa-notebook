@@ -18,6 +18,7 @@ import { TraceView } from '../components/playground/TraceView';
 import { APP_NAME, ASK_LIMITS, ASSISTANT_NAME } from '../config';
 import { PLAYGROUND_LESSON } from '../lib/assistantContext';
 import { loadLessons } from '../lib/loadLessons';
+import { runnableCode } from '../lib/runnableCode';
 import { flattenSteps, stepPath } from '../lib/steps';
 import { CodeEditor, type EditorSelection } from '../playground/CodeEditor';
 import { clearDraft, draftKey, loadDraft, saveDraft, TEMPLATE } from '../playground/drafts';
@@ -38,6 +39,8 @@ export interface PlaygroundOrigin {
   code: string;
   /** "What it should be" for this step's code (docs/COMPLEXITY.md). */
   targets: TargetInfo | null;
+  /** The copy starts from the runnable version (Extra) because the notes' code can't run as written. */
+  runnableVersion: boolean;
   /** The code to compare answers with, and how to test (problem.reference or the notes' code). */
   reference: string;
   problem: Problem | null;
@@ -52,14 +55,18 @@ export default function PlaygroundPage() {
     if (!lesson || !flat?.step.code) return null;
     const step = flat.step;
     const code = step.code as NonNullable<typeof step.code>;
+    // the runnable version when the notes' code is not valid C++ as written
+    const runnable = runnableCode(step);
+    const startCode = runnable.kind === 'runAs' ? runnable.code : code.content;
     return {
       lessonId: lesson.id,
       classNumber: lesson.classNumber,
       stepNumber: flat.number,
       stepTitle: step.title,
-      code: code.content,
+      code: startCode,
+      runnableVersion: runnable.kind === 'runAs',
       targets: step.complexity ? { classNumber: lesson.classNumber, stepNumber: flat.number, ...step.complexity } : null,
-      reference: step.problem?.reference ?? code.content,
+      reference: step.problem?.reference ?? startCode,
       problem: step.problem ?? null,
     };
   }, [lessonId, stepNumber]);
@@ -231,7 +238,11 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
             <h1 className="pg-title">
               Try it: {origin.stepTitle} <span className="pg-title__where">Class {origin.classNumber} · step {origin.stepNumber}</span>
             </h1>
-            <p className="pg-sub">An editable copy of the notes' code. Change anything: the notes stay as they are.</p>
+            <p className="pg-sub">
+              {origin.runnableVersion
+                ? "An editable copy of the step's runnable version (Extra): the notes' code can't run exactly as written, so this copy fixes only that. Change anything: the notes stay as they are."
+                : "An editable copy of the notes' code. Change anything: the notes stay as they are."}
+            </p>
           </>
         ) : (
           <>

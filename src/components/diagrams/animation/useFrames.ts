@@ -28,6 +28,7 @@
 import type { Transition } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import type { AnimationSettings } from '../../../types/lesson';
+import { usePredictGate } from '../../../user/predict';
 import { useDiagramContext } from '../diagramContext';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
@@ -57,6 +58,8 @@ export interface Frames {
   /** Step by step: no autoplay, one frame per ▶| press. */
   stepByStep: boolean;
   setStepByStep: (on: boolean) => void;
+  /** "Guess first": Play is locked until the step's question is answered. */
+  locked: boolean;
   /** The animation started playing by itself when the step opened. */
   autoplays: boolean;
   /** The reader asked for reduced motion: diagrams should make transitions instant. */
@@ -82,13 +85,15 @@ export function useFrames(frameCount: number, animation?: AnimationSettings, opt
   const last = count - 1;
   const reducedMotion = usePrefersReducedMotion();
   const context = useDiagramContext();
+  const { locked } = usePredictGate();
   const [stepByStep, setStepByStepState] = useState(() => initialStepByStep ?? context?.step.code !== undefined);
-  const autoplays = (animation?.autoplay ?? true) && !stepByStep && !reducedMotion && count > 1;
+  const autoplays = (animation?.autoplay ?? true) && !stepByStep && !reducedMotion && count > 1 && !locked;
   const intervalMs = Math.max(animation?.intervalMs ?? DEFAULT_INTERVAL_MS, MIN_INTERVAL_MS);
 
   // Decided when the diagram appears (i.e. when the step opens), and again on a new resetKey.
+  // (while a "guess first" question is open, never jump to the last frame: it would give the answer away)
   const start = (): PlayState =>
-    reducedMotion ? { frame: last, playing: false, key: resetKey } : { frame: 0, playing: autoplays, key: resetKey };
+    reducedMotion && !locked ? { frame: last, playing: false, key: resetKey } : { frame: 0, playing: autoplays, key: resetKey };
   const [state, setState] = useState<PlayState>(start);
   if (state.key !== resetKey) setState(start()); // a new step for a kept component: start over
   const [speed, setSpeed] = useState<Speed>(1);
@@ -138,6 +143,7 @@ export function useFrames(frameCount: number, animation?: AnimationSettings, opt
     speed,
     stepByStep,
     setStepByStep,
+    locked,
     autoplays,
     reducedMotion,
     play,

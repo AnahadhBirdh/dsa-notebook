@@ -1,0 +1,1109 @@
+{
+  "schemaVersion": 1,
+  "id": "class-04",
+  "classNumber": 4,
+  "title": "Time Complexity 2: Iterations of Nested Loops",
+  "source": {
+    "file": "Class 4 TC 2 1.pdf",
+    "pages": 11,
+    "language": "cpp"
+  },
+  "conventions": {
+    "notes": "Mentor's text, lightly cleaned; meaning and order unchanged. Page 2 is blank.",
+    "extra": "Added explanation, NOT in the notes. Homework answers (pages 9-11 are blank in the notes) are Extra and hidden until the student guesses.",
+    "code": "Code exactly as in the notes; where it is not valid C++ as written, the animation runs a labelled runnable copy."
+  },
+  "sections": [
+    {
+      "id": "agenda",
+      "title": "Today's Content",
+      "steps": [
+        {
+          "id": "agenda-1",
+          "title": "Today's content",
+          "intro": "One topic today: counting the iterations of loops inside loops.",
+          "tag": "INTRO",
+          "source": {
+            "page": 1
+          },
+          "notes": [
+            "Today's Content",
+            "# Calculate iterations for Nested loop."
+          ],
+          "diagram": {
+            "type": "agenda",
+            "items": [
+              "Calculate iterations for Nested loop"
+            ],
+            "active": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "nested",
+      "title": "Nested loops",
+      "steps": [
+        {
+          "id": "n1",
+          "title": "Nested: i up to 4, j up to 3",
+          "intro": "The first nested loop: for every i, the whole inner loop runs again.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "# Nested loops:",
+            "i = 1: j = [1..3]: 3 times",
+            "i = 2: j = [1..3]: 3 times",
+            "i = 3: j = [1..3]: 3 times",
+            "i = 4: j = [1..3]: 3 times",
+            "i = 5 (loop stops)",
+            "# Outer loop: 4",
+            "# Inner loop: 12",
+            "# Total: 16 iterations"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=4; i++){\n        print(\"Hello1\");\n        for(int j=1; j<=3; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 4, page 3"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 4,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": 4,
+                "update": "++",
+                "label": "print(\"Hello1\")",
+                "body": {
+                  "var": "j",
+                  "start": 1,
+                  "cond": "<=",
+                  "bound": 3,
+                  "update": "++",
+                  "label": "print(\"Hello2\")"
+                }
+              }
+            ],
+            "summary": {
+              "outer": "4",
+              "inner": "12",
+              "total": "16 iterations",
+              "source": "notes",
+              "page": 3
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            },
+            "codeSync": {
+              "i": {
+                "check": 2,
+                "update": 2,
+                "body": 3
+              },
+              "j": {
+                "check": 4,
+                "update": 4,
+                "body": 5
+              }
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "extra",
+              "basis": "a fixed 16 iterations, whatever N is"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "extra": [
+            "The arrows in the notes show the order the computer follows: check i, print Hello1, run the whole inner loop (j = 1, 2, 3), then i++ and back to the check.",
+            "Total counts both loops: 4 outer + 12 inner = 16. This answers how \"Total\" is counted in these exercises."
+          ]
+        },
+        {
+          "id": "n2",
+          "title": "Nested: i up to 10, j up to N",
+          "intro": "The outer loop is fixed at 10; the inner loop depends on N.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "i = 1: j = [1..N]: N times",
+            "i = 2: j = [1..N]: N times",
+            "⋮",
+            "i = 10: j = [1..N]: N times",
+            "i = N (loop stops)",
+            "# Outer loop: 10",
+            "# Inner loop: 10N",
+            "# Total: 10 + 10N"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=10; i++){\n        print(\"Hello1\");\n        for(int j=1; j<=N; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 4, page 4"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 3,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": 10,
+                "update": "++",
+                "label": "print(\"Hello1\")",
+                "body": {
+                  "var": "j",
+                  "start": 1,
+                  "cond": "<=",
+                  "bound": "N",
+                  "update": "++",
+                  "label": "print(\"Hello2\")"
+                }
+              }
+            ],
+            "summary": {
+              "outer": "10",
+              "inner": "10N",
+              "total": "10 + 10N",
+              "source": "notes",
+              "page": 4
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            },
+            "codeSync": {
+              "i": {
+                "check": 2,
+                "update": 2,
+                "body": 3
+              },
+              "j": {
+                "check": 4,
+                "update": 4,
+                "body": 5
+              }
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra",
+              "basis": "10 + 10N (notes)"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "reviewFlag": "The notes' table marks the stopping value as 'i = N' (page 4, top); for this loop it is i = 11. The app shows i = 11 in the animation and keeps the notes' text; mentor to confirm."
+        },
+        {
+          "id": "n3",
+          "title": "Nested: i up to N, j up to N",
+          "intro": "Both loops depend on N: N rows of N.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "i = 1: j = [1..N]  # N times",
+            "i = 2: j = [1..N]  # N times",
+            "⋮",
+            "i = N: j = [1..N]  # N times",
+            "i = N+1 (loop stops)",
+            "# Outer loop: N",
+            "# Inner loop: N²",
+            "# Total: N + N²"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        print(\"Hello1\");\n        for(int j=1; j<=N; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 4, page 4"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 3,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": "N",
+                "update": "++",
+                "label": "print(\"Hello1\")",
+                "body": {
+                  "var": "j",
+                  "start": 1,
+                  "cond": "<=",
+                  "bound": "N",
+                  "update": "++",
+                  "label": "print(\"Hello2\")"
+                }
+              }
+            ],
+            "summary": {
+              "outer": "N",
+              "inner": "N²",
+              "total": "N + N²",
+              "source": "notes",
+              "page": 4
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            },
+            "codeSync": {
+              "i": {
+                "check": 2,
+                "update": 2,
+                "body": 3
+              },
+              "j": {
+                "check": 4,
+                "update": 4,
+                "body": 5
+              }
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N²)",
+              "source": "extra",
+              "basis": "N + N² (notes)"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          }
+        },
+        {
+          "id": "n4",
+          "title": "Nested: i up to 4, j up to i",
+          "intro": "Now the inner loop depends on i, so each row is longer than the last.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "i = 1: j = [1..1]  # 1 time",
+            "i = 2: j = [1..2]  # 2 time",
+            "i = 3: j = [1..3]  # 3 times",
+            "i = 4: j = [1..4]  # 4 time",
+            "i = 5 (loop stops)",
+            "# Outer loop: 4",
+            "# Inner loop: 10",
+            "# Total: 14"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=4; i++){\n        print(\"Hello1\");\n        for(int j=1; j<=i; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 4, page 5"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 4,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": 4,
+                "update": "++",
+                "label": "print(\"Hello1\")",
+                "body": {
+                  "var": "j",
+                  "start": 1,
+                  "cond": "<=",
+                  "bound": "i",
+                  "update": "++",
+                  "label": "print(\"Hello2\")"
+                }
+              }
+            ],
+            "summary": {
+              "outer": "4",
+              "inner": "10",
+              "total": "14",
+              "source": "notes",
+              "page": 5
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            },
+            "codeSync": {
+              "i": {
+                "check": 2,
+                "update": 2,
+                "body": 3
+              },
+              "j": {
+                "check": 4,
+                "update": 4,
+                "body": 5
+              }
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "extra",
+              "basis": "a fixed 14 iterations"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "extra": [
+            "Inner loop total: 1 + 2 + 3 + 4 = 10."
+          ]
+        },
+        {
+          "id": "n5",
+          "title": "Nested: i up to N, j up to i",
+          "intro": "The triangle again, now with N rows: we need the sum 1 + 2 + … + N.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "i = 1: j = [1..1]  # 1 time",
+            "i = 2: j = [1..2]  # 2 time",
+            "i = 3: j = [1..3]  # 3 time",
+            "i = N: j = [1..N]  # N time",
+            "i = N+1 (loop stops)",
+            "# Outer loop: N",
+            "# Inner loop: (N)(N+1)/2",
+            "# Total: N + (N)(N+1)/2",
+            "# [a..b] = b − a + 1;  # if b >= a"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        print(\"Hello1\");\n        for(int j=1; j<=i; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 4, page 5"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 4,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": "N",
+                "update": "++",
+                "label": "print(\"Hello1\")",
+                "body": {
+                  "var": "j",
+                  "start": 1,
+                  "cond": "<=",
+                  "bound": "i",
+                  "update": "++",
+                  "label": "print(\"Hello2\")"
+                }
+              }
+            ],
+            "summary": {
+              "outer": "N",
+              "inner": "(N)(N+1)/2",
+              "total": "N + (N)(N+1)/2",
+              "source": "notes",
+              "page": 5
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            },
+            "codeSync": {
+              "i": {
+                "check": 2,
+                "update": 2,
+                "body": 3
+              },
+              "j": {
+                "check": 4,
+                "update": 4,
+                "body": 5
+              }
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N²)",
+              "source": "extra",
+              "basis": "N + N(N+1)/2 (notes)"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "extra": [
+            "1 + 2 + … + N = N(N + 1)/2 is the sum formula from Class 3.",
+            "The highlighted note: b − a + 1 only works when b >= a. If b < a, the range is empty: 0 numbers."
+          ]
+        },
+        {
+          "id": "n6",
+          "title": "Nested: j counts down from N to i",
+          "intro": "The inner loop starts at N and stops at i, so it gets shorter each row.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 6
+          },
+          "notes": [
+            "i = 1: j = [N … 1) = (1 .. N] = N − 1",
+            "i = 2: j = [N … 2) = (2 .. N] = N − 2",
+            "i = 3: j = [N … 3) = (3 .. N] = N − 3",
+            "i = N: j = [N .. N) = (N .. N] = 0",
+            "S_N = (N)(N+1)/2",
+            "S_(N−1) = (N−1)(N)/2",
+            "# Outer loop: N",
+            "# Inner loop: (N)(N−1)/2",
+            "# Total: N + (N)(N−1)/2"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        print(\"Hello1\");\n        for(int j=N; j>i; j--){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 4, page 6"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 5,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": "N",
+                "update": "++",
+                "label": "print(\"Hello1\")",
+                "body": {
+                  "var": "j",
+                  "start": "N",
+                  "cond": ">",
+                  "bound": "i",
+                  "update": "--",
+                  "label": "print(\"Hello2\")"
+                }
+              }
+            ],
+            "summary": {
+              "outer": "N",
+              "inner": "(N)(N−1)/2",
+              "total": "N + (N)(N−1)/2",
+              "source": "notes",
+              "page": 6
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            },
+            "codeSync": {
+              "i": {
+                "check": 2,
+                "update": 2,
+                "body": 3
+              },
+              "j": {
+                "check": 4,
+                "update": 4,
+                "body": 5
+              }
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N²)",
+              "source": "extra",
+              "basis": "N + N(N−1)/2 (notes)"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "extra": [
+            "j goes N, N − 1, … down to i + 1 (j > i), so i = 1 gives N − 1 rounds and i = N gives 0.",
+            "Inner total: (N − 1) + (N − 2) + … + 1 + 0, which is the sum up to N − 1: S_(N−1) = (N − 1)N/2."
+          ],
+          "reviewFlag": "Page 6 has a small 'j > N' written above the inner loop's condition; its meaning is unclear, so the app leaves it out. Mentor to confirm."
+        },
+        {
+          "id": "n7",
+          "title": "Nested: l is never reset",
+          "intro": "The trick from Class 3, now solved: l lives outside both loops.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 7
+          },
+          "notes": [
+            "# Nested loops:",
+            "i = 2, l = 11",
+            "l = 1 2 3 4 5 6 7 8 9 10 11",
+            "i = 1: l: [1..10]: 10 iter",
+            "i = 2: l: 0 iter",
+            "i = 3: l: 0 iter",
+            "i = N: l: 0 iter",
+            "i = N+1 (loop stops)",
+            "# Outer loop: N",
+            "# Inner loop: 10",
+            "# Total: N + 10"
+          ],
+          "extra": [
+            "After the first round, l is 11 and nobody resets it. So \"l <= 10\" is false for every later i: the while loop runs 0 times.",
+            "This is the same code as the last Class 3 exercise (with print(l) added): the notes confirm the answer N + 10, not 10N."
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    int l=1;\n    for(int i=1; i<=N; i++){\n        print(l);\n        while(l<=10){\n            print(\"Yellow\");\n            l++;\n        }\n        print(l);\n    }\n}",
+            "source": "Class 4, page 7"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 3,
+            "loops": [
+              {
+                "var": "i",
+                "start": 1,
+                "cond": "<=",
+                "bound": "N",
+                "update": "++",
+                "label": "print(l)",
+                "body": {
+                  "var": "l",
+                  "start": 1,
+                  "cond": "<=",
+                  "bound": 10,
+                  "update": "++",
+                  "kind": "while",
+                  "declaredOutside": true,
+                  "label": "print(\"Yellow\")"
+                }
+              }
+            ],
+            "codeSync": {
+              "i": {
+                "check": 3,
+                "update": 3,
+                "body": 4
+              },
+              "l": {
+                "check": 5,
+                "update": 7,
+                "body": 6
+              }
+            },
+            "summary": {
+              "outer": "N",
+              "inner": "10",
+              "total": "N + 10",
+              "source": "notes",
+              "page": 7
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000,
+              "intro": "Watch the value of l between the rows."
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra",
+              "basis": "N + 10 (notes)"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          }
+        },
+        {
+          "id": "n8",
+          "title": "Nested: i halves, j up to i",
+          "intro": "The outer loop halves, the inner loop runs i times: a shrinking sum.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 8
+          },
+          "notes": [
+            "i = N: j = [0 .. N) = N iter",
+            "i = N/2: j = [0 .. N/2) = N/2 iter",
+            "i = N/4: j = [0 .. N/4) = N/4 iter",
+            "⋮",
+            "i = 1: j = [0 .. 1) = 1",
+            "# Outer loop: log₂N iterations",
+            "# Inner loop: 2N − 1",
+            "# Total: log₂N + 2N − 1"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=N; i>0; i=i/2){\n        print(\"Hello1\");\n        for(int j=0; j<i; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 4, page 8"
+          },
+          "diagram": {
+            "type": "loop-run",
+            "n": 16,
+            "loops": [
+              {
+                "var": "i",
+                "start": "N",
+                "cond": ">",
+                "bound": 0,
+                "update": "/2",
+                "label": "print(\"Hello1\")",
+                "body": {
+                  "var": "j",
+                  "start": 0,
+                  "cond": "<",
+                  "bound": "i",
+                  "update": "++",
+                  "label": "print(\"Hello2\")"
+                }
+              }
+            ],
+            "summary": {
+              "outer": "log₂N iterations",
+              "inner": "2N − 1",
+              "total": "log₂N + 2N − 1",
+              "source": "notes",
+              "page": 8
+            },
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            },
+            "codeSync": {
+              "i": {
+                "check": 2,
+                "update": 2,
+                "body": 3
+              },
+              "j": {
+                "check": 4,
+                "update": 4,
+                "body": 5
+              }
+            }
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra",
+              "basis": "log₂N + 2N − 1 (notes): the 2N term wins"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "extra": [
+            "The inner loop dominates: N + N/2 + N/4 + … + 1 is less than 2N, so the whole code is O(N), even though it looks like \"log N times N\".",
+            "Exactly: for N = 16 (a power of 2) the outer loop runs 16, 8, 4, 2, 1 = 5 times (log₂N + 1) and the inner loop 31 = 2N − 1 times. For other N (e.g. 10) the inner total is a little less than 2N − 1 (18 instead of 19). The Big-O is the same."
+          ]
+        },
+        {
+          "id": "n8-sum",
+          "title": "Why N + N/2 + N/4 + … + 1 = 2N − 1",
+          "intro": "A neat trick for halving sums: double it and subtract.",
+          "tag": "DERIVATION",
+          "source": {
+            "page": 8
+          },
+          "notes": [
+            "S = N + N/2 + N/4 + … + 2 + 1",
+            "2S = 2N + N + N/2 + … + 2",
+            "S = [2N + N + N/2 + … + 2] − [N + N/2 + N/4 + … + 2 + 1]",
+            "S = 2N − 1"
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "S = N + N/2 + N/4 + … + 2 + 1",
+                "say": "S is the inner loop total: N, then half, then a quarter… down to 1."
+              },
+              {
+                "text": "2S = 2N + N + N/2 + … + 2",
+                "say": "Double every term: N becomes 2N, N/2 becomes N, … 1 becomes 2."
+              },
+              {
+                "text": "2S − S = [2N + N + … + 2] − [N + N/2 + … + 2 + 1]",
+                "say": "Subtract S from 2S. Almost every term appears in both brackets, so they cancel (the crossed-out parts in the notes)."
+              },
+              {
+                "text": "S = 2N − 1",
+                "highlight": "green",
+                "say": "Only 2N (from the first bracket) and −1 (from the second) are left: **S = 2N − 1**."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "homework",
+      "title": "Homework",
+      "steps": [
+        {
+          "id": "hw1",
+          "title": "Homework 1: i from N/2 to N, j halves",
+          "intro": "Half of the numbers outside, a halving loop inside.",
+          "tag": "HOMEWORK",
+          "source": {
+            "page": 9
+          },
+          "notes": [
+            "# Nested loops: Homework",
+            "(The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes.)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=N/2; i<=N; i++){\n        int j=N;\n        while(j>1){\n            j=j/2;\n        }\n    }\n}",
+            "source": "Class 4, page 9"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What is the total number of iterations, roughly?",
+            "options": [
+              "N",
+              "About (N/2)·log₂N",
+              "N²",
+              "log₂N"
+            ],
+            "correct": 1,
+            "why": "About N/2 outer rounds, each with a full halving loop (log₂N rounds)."
+          },
+          "answer": [
+            "Outer loop: i from N/2 to N → N − N/2 + 1 ≈ N/2 iterations.",
+            "Inner loop: j starts at N every time and halves until it reaches 1 → log₂N iterations (like the Class 3 halving loop).",
+            "Total ≈ N/2 + (N/2)·log₂N → O(N log N). N = 16 → 9 outer, 9 × 4 = 36 inner.",
+            "This is the \"N/2 LogN\" tricky question listed in the course plan for TC 3."
+          ],
+          "complexity": {
+            "time": {
+              "value": "O(N log N)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "diagram": {
+            "type": "code-run",
+            "args": {
+              "N": 16
+            },
+            "view": "iterations",
+            "summary": {
+              "outer": "N − N/2 + 1 ≈ N/2",
+              "inner": "(N/2 + 1)·log₂N",
+              "total": "≈ N/2 + (N/2)·log₂N",
+              "source": "extra"
+            },
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1800
+            }
+          }
+        },
+        {
+          "id": "hw2",
+          "title": "Homework 2: i up to 2^N, j up to i",
+          "intro": "The outer loop is huge: it runs 2^N times.",
+          "tag": "HOMEWORK",
+          "source": {
+            "page": 9
+          },
+          "notes": [
+            "# Nested loops: Homework",
+            "(The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes.)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=2^N; i++){\n        print(\"Hello1\");\n        for(int j=0; j<i; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 4, page 9"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What is the total number of iterations, roughly?",
+            "options": [
+              "2^N",
+              "N·2^N",
+              "About 4^N/2 (2^N(2^N + 1)/2)",
+              "N²"
+            ],
+            "correct": 2,
+            "why": "It is the triangle sum, with 2^N in place of N."
+          },
+          "answer": [
+            "Outer loop: i from 1 to 2^N → 2^N iterations.",
+            "Inner loop: j runs i times → 1 + 2 + … + 2^N = 2^N(2^N + 1)/2 (the Class 3 sum formula with 2^N instead of N).",
+            "Total: 2^N + 2^N(2^N + 1)/2. Since (2^N)² = 4^N, this is O(4^N). N = 3 → 8 outer, 36 inner.",
+            "This is the \"4^N\" tricky question listed in the course plan for TC 3."
+          ],
+          "complexity": {
+            "time": {
+              "value": "O(4^N)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "extra": [
+            "In the notes, 2^N means \"2 to the power N\". In real C++ code you would write pow(2, N) or (1 << N): the ^ symbol is a different operation (XOR, coming in the Bit Manipulation classes)."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "args": {
+              "N": 3
+            },
+            "view": "iterations",
+            "summary": {
+              "outer": "2^N",
+              "inner": "2^N(2^N + 1)/2",
+              "total": "2^N + 2^N(2^N + 1)/2 → O(4^N)",
+              "source": "extra"
+            },
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1800
+            },
+            "runAs": "void fun(int N){\n    for(int i=1; i<=pow(2,N); i++){\n        print(\"Hello1\");\n        for(int j=0; j<i; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "runAsNote": "In C++, ^ means XOR (a bit operation), not \"to the power of\". The runnable copy uses pow(2,N)."
+          }
+        },
+        {
+          "id": "hw3",
+          "title": "Homework 3: i up to N, j up to 2^i",
+          "intro": "Now the inner loop doubles every row.",
+          "tag": "HOMEWORK",
+          "source": {
+            "page": 10
+          },
+          "notes": [
+            "# Nested loops: Homework",
+            "(The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes.)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        print(\"Hello1\");\n        for(int j=0; j<2^i; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 4, page 10"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What is the total number of iterations, roughly?",
+            "options": [
+              "N²",
+              "About 2·2^N (2^(N+1) − 2)",
+              "N·2^N",
+              "4^N"
+            ],
+            "correct": 1,
+            "why": "A doubling sum: each row is twice the one before."
+          },
+          "answer": [
+            "Outer loop: N iterations.",
+            "Inner loop: for each i it runs 2^i times → 2 + 4 + 8 + … + 2^N = 2^(N+1) − 2 (the same double-and-subtract trick as page 8).",
+            "Total: N + 2^(N+1) − 2 → O(2^N). N = 4 → 2 + 4 + 8 + 16 = 30 inner."
+          ],
+          "complexity": {
+            "time": {
+              "value": "O(2^N)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "diagram": {
+            "type": "code-run",
+            "args": {
+              "N": 4
+            },
+            "view": "iterations",
+            "summary": {
+              "outer": "N",
+              "inner": "2^(N+1) − 2",
+              "total": "N + 2^(N+1) − 2 → O(2^N)",
+              "source": "extra"
+            },
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1800
+            },
+            "runAs": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        print(\"Hello1\");\n        for(int j=0; j<pow(2,i); j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "runAsNote": "2^i in the notes means \"2 to the power i\"; in C++ that is pow(2,i), since ^ is XOR."
+          }
+        },
+        {
+          "id": "hw4",
+          "title": "Homework 4: j up to i^k",
+          "intro": "The inner loop runs i to the power k times, for a fixed k.",
+          "tag": "HOMEWORK",
+          "source": {
+            "page": 10
+          },
+          "notes": [
+            "# Nested loops: Homework",
+            "(The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes.)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int N){\n    for(int i=1; i<=N; i++){\n        int p = pow(i,k);\n        for(int j=1; j<=p; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "source": "Class 4, page 10"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What is the total number of iterations, roughly?",
+            "options": [
+              "N·k",
+              "About N^(k+1)/(k+1)",
+              "k^N",
+              "N²"
+            ],
+            "correct": 1,
+            "why": "Sum of i^k for i = 1 … N grows like N^(k+1)/(k+1)."
+          },
+          "answer": [
+            "Outer loop: N iterations. Inner loop: i^k iterations for each i.",
+            "Total inner: 1^k + 2^k + … + N^k ≈ N^(k+1)/(k+1). For k = 1 that is the familiar N(N+1)/2; for k = 2 it is N(N+1)(2N+1)/6 ≈ N³/3.",
+            "So the code is O(N^(k+1)) for a fixed k. With k = 2 (the runnable copy): O(N³)."
+          ],
+          "complexity": {
+            "time": {
+              "value": "O(N³)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "reviewFlag": "k is used in pow(i,k) but never declared (page 10). The app treats k as a fixed constant and runs the example with k = 2. Mentor to confirm the intended meaning of k.",
+          "diagram": {
+            "type": "code-run",
+            "args": {
+              "N": 5
+            },
+            "view": "iterations",
+            "summary": {
+              "outer": "N",
+              "inner": "1^k + 2^k + … + N^k ≈ N^(k+1)/(k+1)",
+              "total": "N + N^(k+1)/(k+1) → O(N^(k+1))",
+              "source": "extra"
+            },
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1800
+            },
+            "runAs": "void fun(int N){\n    int k = 2;\n    for(int i=1; i<=N; i++){\n        int p = pow(i,k);\n        for(int j=1; j<=p; j++){\n            print(\"Hello2\");\n        }\n    }\n}",
+            "runAsNote": "k is not declared in the notes; the runnable copy fixes k = 2 to show the pattern."
+          }
+        },
+        {
+          "id": "hw5",
+          "title": "Homework 5: j is shared and only moves forward",
+          "intro": "An array, and a j that is never reset. Remember page 7?",
+          "tag": "HOMEWORK",
+          "source": {
+            "page": 11
+          },
+          "notes": [
+            "# Nested loops: Homework",
+            "(The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes.)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "void fun(int arr[], int N){\n    int j=0;\n    for(int i=0; i<N; i++){\n        while((j<N) && (arr[i] <= arr[j])){\n            j++;\n        }\n    }\n}",
+            "source": "Class 4, page 11"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What is the total number of iterations, roughly?",
+            "options": [
+              "N²",
+              "About N (at most 2N)",
+              "N log N",
+              "log N"
+            ],
+            "correct": 1,
+            "why": "j only increases, so the while loop can run at most N times in total."
+          },
+          "answer": [
+            "j is created once, before both loops, and only ever goes up (j++).",
+            "However the while loop behaves for each i, j can go up at most N times in the whole run, because it stops at j = N.",
+            "Outer N + inner at most N → at most 2N iterations → O(N). Same idea as l on page 7: a variable that is never reset makes it a sum, not a product."
+          ],
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "extra": [
+            "This one uses an array, which the playground supports from its arrays version (coming with the Arrays classes). Until then, the explanation is shown step by step instead of a live run."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "int j = 0;  (outside both loops)",
+                "say": "j is created once, before the loops. It is **never reset** to 0."
+              },
+              {
+                "text": "j++ is the only change to j",
+                "say": "Inside, j only goes up, one step at a time."
+              },
+              {
+                "text": "while stops when j reaches N",
+                "say": "The while loop needs j < N, so j can never go past N."
+              },
+              {
+                "text": "All while-rounds together ≤ N",
+                "say": "So across **all** values of i, the while loop runs at most N times in total."
+              },
+              {
+                "text": "Total ≤ N + N = 2N → O(N)",
+                "highlight": "green",
+                "say": "Outer loop N, inner at most N: **at most 2N → O(N)**."
+              }
+            ],
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 2000
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

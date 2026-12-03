@@ -10,7 +10,7 @@ export function narrateEvent(e: TraceEvent): string {
   const L = `Line ${e.line}`;
   switch (d.kind) {
     case 'declare':
-      return `${L}: create \`${d.name}\` = **${d.value}**.`;
+      return d.initialized ? `${L}: create \`${d.name}\` = **${d.value}**.` : `${L}: create \`${d.name}\` (not given a value yet).`;
     case 'assign':
       return `${L}: \`${e.code}\` → ${d.name} goes from ${d.old} to **${d.value}**.`;
     case 'condition': {

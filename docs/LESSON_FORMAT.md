@@ -38,6 +38,7 @@ This document is the source of truth. `src/types/lesson.ts` and `src/lib/lessonS
 | `source` | `{ page: number, note?: string }` | Page in the original PDF. `note` explains anything special |
 | `notes` | string[] (at least 1, unless `extraOnly`) | **Mentor's content.** One string per line. Render verbatim |
 | `extra?` | string[] | **Added content, not in the notes.** Always render inside the labeled Extra box |
+| `answer?` | string[] | Added explanation that **gives away the answer** of a question or homework step (Extra). Hidden behind the step's `predict` interaction until the student answers, or until they press "Show answer". Same style as `extra` |
 | `extraOnly?` | boolean | The whole step is added content (e.g. an interactive "Try it" step). `notes` is `[]`. The app labels the whole step "Extra — not from class notes" |
 | `reviewFlag?` | string | Question for the mentor. Visible only in Review mode |
 | `interaction?` | Interaction | See below |
@@ -51,6 +52,12 @@ This document is the source of truth. `src/types/lesson.ts` and `src/lib/lessonS
 - `{ "type": "poll", "options": string[], "revealAnswerAtStep": string }`
   The reader picks one option (stored in local state + localStorage). The answer is not shown here.
 - `{ "type": "poll-reveal", "pollStep": string, "correct": string }`
+- `{ "type": "predict", "question": string, "options": string[], "correct": number, "why"?: string }`
+  "Guess first" for exercises and homework: the student picks an option, then the app reveals
+  whether it was right (with `why` if given), unhides `answer`, and unlocks the diagram's Play.
+  "Show answer" is always available (no guessing forced). The choice is remembered per step.
+  Narration: before: "Make a guess first: {question}"; right: "**Correct!** {why}"; wrong:
+  "Not quite: the answer is **{options[correct]}**. {why}"; skipped: "The answer is **{options[correct]}**. {why}".
   Shows the correct answer of the poll in step `pollStep`, and what the reader chose earlier.
 
 ## Diagram types
@@ -74,7 +81,7 @@ Animated types build a list of **frames** (from their props) and play them in or
 - Leaving the step stops the animation. Coming back restarts it.
 - Animated types: `factor-columns`, `card-sort`, `grouping`, `stack`, `derivation`, `factor-scan`,
   `factor-pairs`, `trace-table`, `time-compare`, `graph-fire`, `env-compare`, `power-ladder`,
-  `pair-sum`, `loop-run`. (`algo-race` has its own controls.)
+  `pair-sum`, `loop-run`, `code-run`. (`algo-race` has its own controls.)
 
 ### Narration (every animated diagram explains itself)
 
@@ -443,7 +450,7 @@ with a sample value for N (and M), so every number is real.
 - `n`: sample value used for N; `m?`: sample value for M
 - `loops`: `Loop[]`: top-level loops, run one after another
 - `Loop`: `{ var: string, kind?: "for" | "while", start: number | string, cond: "<" | "<=" | ">" | ">=",
-  bound: number | string, update: "++" | "*2" | "/2", body?: Loop, declaredOutside?: boolean,
+  bound: number | string, update: "++" | "--" | "*2" | "/2", body?: Loop, declaredOutside?: boolean,
   label?: string }`
   - `start` and `bound` may be numbers or `"N"`, `"M"`, or the name of an outer loop's variable (`"i"`)
   - `body`: an inner loop that runs inside every iteration of this loop
@@ -455,8 +462,10 @@ with a sample value for N (and M), so every number is real.
   iterations, with one "… {k} more iterations …" frame between (default 12)
 - `codeSync?`: `{ [var]: { check: number, update?: number, body?: number }, end?: number }`: lines in
   `step.code` to highlight for each loop's check, update and body
-- `summary?`: `{ outer?: string, inner?: string, total?: string }`: answers (Extra) written into the
-  notes' "# Outer loop: / # Inner loop: / # Total:" slots on the last frame, in the guide style
+- `summary?`: `{ outer?: string, inner?: string, total?: string, source?: "notes" | "extra", page?: number }`:
+  answers written into the notes' "# Outer loop: / # Inner loop: / # Total:" slots on the last frame.
+  `source: "notes"` (with `page`) = the mentor's own answers, shown in the notes' style; default
+  `"extra"` = our answers, in the guide style (and hidden until `predict` is answered, if the step has one)
 - Picture: a value track for each loop variable (the values it takes, as chips, with the current one
   ringed), an iteration counter per loop, and for `*2` / `/2` a bar whose length is value ÷ N so you
   see it doubling or halving. Nested loops fill a table like the notes' "i | …" table: one row per
@@ -480,7 +489,7 @@ with a sample value for N (and M), so every number is real.
   are shown one by one.
 - `compress`: after the first 3 iterations, one "gap" frame stands for the skipped ones; the last 2
   iterations and the stop are shown in full.
-- Narration templates (`{upd}` = "i++" / "i = i * 2" / "i = i / 2"):
+- Narration templates (`{upd}` = "i++" / "i--" / "i = i * 2" / "i = i / 2"):
   - init: "{var} starts at **{start}**." (`start` from N: "{var} = N = **{n}**.")
   - check-true: "Check: is {var} {cond} {bound}? {val} {cond} {b} → **yes**, so we run the body."
   - body: "Body runs: {label}." (+ " That is iteration **{k}**.") (no label: "The body runs: iteration **{k}**.")
@@ -502,6 +511,31 @@ A unit test builds every frame of every diagram that has `codeSync` (in all less
    check, the values being tested, and the tested expression matches the narration's numbers);
 3. the numbers in the narration equal the numbers in the Variables panel.
 A frame that combines two events (e.g. check and update) fails the test.
+
+### `code-run` (animated, computed by the playground interpreter)
+Runs the step's code with the **playground interpreter** (docs/PLAYGROUND.md) and animates the real
+execution. Use it whenever `loop-run` can't express the code (conditions on other variables,
+`pow`, arrays…). Needs the interpreter (Part 7).
+- `args`: `{ [param]: value }` sample inputs (e.g. `{ "N": 10 }`)
+- `runAs?`: string: a **runnable version** of the code, used instead of `step.code` when the notes'
+  code is not valid C++ as written (e.g. `2^N` meaning a power, an undeclared `k`). Shown in a
+  collapsible "Runnable version (Extra)" panel with the changed parts highlighted and `runAsNote`
+  explaining each change. The notes' code itself is always shown unchanged.
+- `runAsNote?`: string
+- `view`: `"iterations"` (default) or `"trace"`
+  - `iterations`: frames = one per outer-loop iteration: the notes-style table "i | inner values |
+    count" fills row by row, with counters for Outer loop / Inner loop / Total
+  - `trace`: frames = the interpreter's trace events (as in the playground's Step through), with line
+    highlight, Variables panel and generated narration; long runs compress like `loop-run`
+- `summary?`: `{ outer?: string, inner?: string, total?: string, source: "notes" | "extra", page?: number }`:
+  shown on the last frame in the notes' "# Outer loop / # Inner loop / # Total" slots; with
+  `source: "extra"` it is hidden until the step's `predict` is answered
+- `infinite?`: boolean: the code is expected to loop forever with these args; the diagram stops after
+  a few identical rounds with the ∞ stamp (the interpreter's runaway detection must agree)
+- If the interpreter reports an error for the code (e.g. a variable out of scope), show the error
+  inline exactly as the playground does, explain it in the narration, and run `runAs` if given.
+- Narration: from the playground's trace templates (`trace`) or, for `iterations`:
+  "{ovar} = **{o}**: the inner loop runs **{m}** times ({first values}…)." and the summary line.
 
 ### `algo-race` (interactive, own controls; for `extraOnly` steps)
 Two codes counting the factors of N side by side.
@@ -538,6 +572,8 @@ Answers are hidden behind a "Show answer" button.
   (unless `startGrouped`) and legend rows all have `say`; `stack` frames have `caption`;
   `trace-table` has `fixSay` / `footerSay` when it has `fix` / `footer`.
 - `narration` (if set) has exactly one string per frame.
+- `predict.correct` is a valid option index; a step with `answer` must have a `predict` interaction.
+- `code-run` needs `step.code`; `args` names are parameters of the code's entry function.
 - `number-line` `script` keys refer to existing items / pairs / band / arrow / verdict / bracket.
 - `env-compare`: every row has one cell per column, and a `say`.
 - `power-ladder`: `base` ≥ 2, `target` > 1, and at most 40 frames.
