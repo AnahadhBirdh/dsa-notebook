@@ -18,6 +18,20 @@ import type { Lesson } from '../src/types/lesson';
 
 /** Interpreter versions this build supports (docs/COMPLEXITY.md, "Growing with the course"). */
 const SUPPORTED = new Set(['v1', 'v2-arrays']);
+/** The only reason a case may be skipped: it needs an interpreter version not built yet. */
+const NOT_BUILT = new Set(['v3-strings', 'v4-stl', 'v5-pointers']);
+
+/**
+ * Lesson steps whose notes' code is not valid C++ as written. They still run, and must be judged
+ * for what the code really does (the analyzer must say so, never give a complexity):
+ *   class-06 step 3   `i<=10^5` is `(i<=10)^5` in C++, never 0: the loop never stops (the step's own
+ *                     Extra says so)
+ *   class-06 step 15  two arrays named `ar` in one scope: a compile error
+ */
+const NOTES_AS_WRITTEN: Record<string, { infinite: true } | { error: string }> = {
+  'class-06 step 3': { infinite: true },
+  'class-06 step 15': { error: 'Line 5: `ar` is already declared on line 2' },
+};
 
 interface GoldenCase {
   id: string;
@@ -111,18 +125,22 @@ describe('golden complexity suite', () => {
 
   it.each(cases.map((c) => [c.id, c] as const))('%s', { timeout: 60_000 }, (_id, c) => {
     if (!SUPPORTED.has(c.requires ?? 'v1')) {
+      // skipped ONLY for a version we haven't built; a lesson step's "later (arrays…)" must not hide here
+      expect(NOT_BUILT.has(c.requires ?? ''), `${c.id}: skipped for "${c.requires}", which is not an unbuilt version`).toBe(true);
       results.push({ id: c.id, outcome: 'skipped', note: `needs ${c.requires}` });
       return;
     }
     const analysis = analyzeSource(c.code, c.entry, {}, c.inputs ?? {});
-    // A lesson step whose notes' code isn't valid C++ as written and has no runnable version
-    // (Class 6: `i<=10^5` is `(i<=10)^5` in C++, never false; two arrays named `ar`): nothing to
-    // judge. The same programs, written as valid C++, are cases in complexity-golden.json.
-    const notValid = c.fromLesson && analysis.error && (analysis.error.kind === 'name' || (analysis.error.kind === 'runaway' && c.time !== 'INFINITE'));
-    if (notValid) {
-      results.push({ id: c.id, outcome: 'skipped', note: `the notes' code doesn't run as written in C++: ${analysis.error?.message}` });
+    // A lesson step whose notes' code isn't valid C++ as written: judged on what the code really does
+    const asWritten = NOTES_AS_WRITTEN[c.id];
+    if (asWritten) {
+      const ok = 'infinite' in asWritten ? analysis.time.status === 'infinite' && analysis.time.cx === null : analysis.error?.message === asWritten.error && analysis.time.cx === null;
+      const note = 'infinite' in asWritten ? `the notes' code never stops in C++: analyzer says "${analysis.time.text}"` : `the notes' code doesn't compile in C++: analyzer says "${analysis.error?.message ?? analysis.time.text}"`;
+      results.push({ id: c.id, outcome: ok ? 'exact' : 'wrong', note });
+      expect(ok, `${c.id}: ${note}`).toBe(true);
       return;
     }
+    expect(c.fromLesson && analysis.error && analysis.error.kind !== 'runaway', `${c.id}: the code doesn't run (${analysis.error?.message}); add it to NOTES_AS_WRITTEN only if the notes' code is really invalid`).toBeFalsy();
     const time = judge(analysis.time, c.time);
     const space = judge(analysis.space, c.auxSpace);
     const bytes = [bytesMismatch('auxiliary bytes', c.auxBytes, analysis.staticResult?.spaceBreakdown?.aux), bytesMismatch('total bytes', c.totalBytes, analysis.staticResult?.spaceBreakdown?.total)].filter(Boolean);

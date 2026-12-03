@@ -32,7 +32,20 @@ export interface Part {
   status: Status;
   /** The confidence wording shown next to it. */
   detail: string;
+  /**
+   * How tight the answer is (null: no answer).
+   *   exact        the code's growth, whatever the input (no early exit decides it)
+   *   worst-case   an early exit can make it faster, but a worst-case input really reaches this growth
+   *                (a missing key, an all-distinct array, sorted input): confirmed by running it
+   *   upper-bound  the code can't need more, but no input was seen reaching it: early exits can
+   *                make it faster on most inputs (countPrimes with isPrime's early return)
+   */
+  bound: Bound | null;
 }
+
+export type Bound = 'exact' | 'worst-case' | 'upper-bound';
+
+export const UPPER_BOUND_NOTE = 'upper bound: early exits can make it faster on most inputs';
 
 export interface Analysis {
   /** The function the verdict is about (docs/COMPLEXITY.md "Which code is analysed"); null: only main, fixed data. */
@@ -61,7 +74,7 @@ export interface Analysis {
 
 export const UNKNOWN_TEXT = "Can't determine exactly";
 
-const unknown = (detail: string, status: Status = 'unknown'): Part => ({ cx: null, text: UNKNOWN_TEXT, status, detail });
+const unknown = (detail: string, status: Status = 'unknown'): Part => ({ cx: null, text: UNKNOWN_TEXT, status, detail, bound: null });
 
 export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | null, what: 'time' | 'space', onBug: (text: string) => void, dataInputs = false, grows = true): Part {
   // nothing can grow: there is nothing to measure, so a measured "≈ O(1)" would be a guess
@@ -69,34 +82,32 @@ export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | nul
   const g = measured?.cx ?? null;
   if (staticCx && !upper) {
     const f = formatCx(staticCx);
-    if (!g) return { cx: staticCx, text: f, status: 'analysed', detail: "analysed (couldn't confirm by running)" };
-    if (cxEqual(g, staticCx)) return { cx: staticCx, text: `${f} ✓`, status: 'confirmed', detail: 'analysed and confirmed by running' };
+    if (!g) return { cx: staticCx, text: f, status: 'analysed', detail: "analysed (couldn't confirm by running)", bound: 'exact' };
+    if (cxEqual(g, staticCx)) return { cx: staticCx, text: `${f} ✓`, status: 'confirmed', detail: 'analysed and confirmed by running', bound: 'exact' };
     onBug(`${what}: static ${f} but measured ${formatCx(g)}`);
     return unknown(`the analysis says ${f} but running it looks like ${formatCx(g)}: please report this`, 'mismatch');
   }
   if (staticCx && upper) {
     const f = formatCx(staticCx);
+    // a worst-case input really reaches the code's growth (the largest work over the generated inputs)
+    if (g && cxEqual(g, staticCx)) {
+      return { cx: staticCx, text: `${f} worst case ✓`, status: 'confirmed', detail: 'the worst case from the code, confirmed by running the worst inputs', bound: 'worst-case' };
+    }
     if (g && cxLeq(g, staticCx) && dataInputs) {
-      // the work depends on the DATA: the generated inputs may miss the worst case, so the bound wins
-      const same = cxEqual(g, staticCx);
-      return {
-        cx: staticCx,
-        text: `${f} worst case${same ? ' ✓' : ''}`,
-        status: same ? 'confirmed' : 'upper-bound',
-        detail: same ? 'the worst case from the code, confirmed by running the worst inputs' : `worst case from the code; on these inputs it behaved like ${formatCx(g)}`,
-      };
+      // the work depends on the DATA, and no generated input reached the code's growth: only an upper bound
+      return { cx: staticCx, text: `${f}, upper bound`, status: 'upper-bound', detail: `${UPPER_BOUND_NOTE} (on these inputs it behaved like ${formatCx(g)})`, bound: 'upper-bound' };
     }
     if (g && cxLeq(g, staticCx)) {
-      return { cx: g, text: `≈ ${formatCx(g)}`, status: 'measured', detail: `measured at every size; the code alone only shows at most ${f}, because a loop can stop early` };
+      return { cx: g, text: `≈ ${formatCx(g)}`, status: 'measured', detail: `measured at every size; the code alone only shows at most ${f}, because a loop can stop early`, bound: 'exact' };
     }
     if (g) {
       onBug(`${what}: upper bound ${f} but measured ${formatCx(g)}`);
       return unknown(`the code says at most ${f} but running it looks like ${formatCx(g)}: please report this`, 'mismatch');
     }
     // the worst case from the code (the exit never happens) is what Big O reports
-    return { cx: staticCx, text: `${f} worst case`, status: 'upper-bound', detail: "worst case from the code (an early exit can make it faster); running it couldn't confirm the exact curve" };
+    return { cx: staticCx, text: `${f}, upper bound`, status: 'upper-bound', detail: `${UPPER_BOUND_NOTE} (running it couldn't confirm the exact curve)`, bound: 'upper-bound' };
   }
-  if (g) return { cx: g, text: `≈ ${formatCx(g)}`, status: 'measured', detail: 'measured, not proven' };
+  if (g) return { cx: g, text: `≈ ${formatCx(g)}`, status: 'measured', detail: 'measured, not proven', bound: 'exact' };
   return unknown('the code is outside the patterns the analysis knows, and the measurement was inconclusive');
 }
 
@@ -139,13 +150,13 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
     const r = run(program, { entry: name, maxWork: 50_000_000 });
     const st = analyzeStatic(program, name);
     if (r.error && r.error.kind === 'runaway') {
-      return { entry: name, ...none, mainNote: choice.mainNote, time: { cx: null, text: 'Never ends (infinite loop)', status: 'infinite', detail: r.error.message }, space: unknown(r.error.message), reasons: st.reasons, why: null, spaceFormula: st.spaceFormula, staticResult: st, measurement: null, error: r.error };
+      return { entry: name, ...none, mainNote: choice.mainNote, time: { cx: null, text: 'Never ends (infinite loop)', status: 'infinite', detail: r.error.message, bound: null }, space: unknown(r.error.message), reasons: st.reasons, why: null, spaceFormula: st.spaceFormula, staticResult: st, measurement: null, error: r.error };
     }
     if (r.error) {
       const why = unknown(r.error.message);
       return { entry: name, ...none, mainNote: choice.mainNote, time: why, space: why, reasons: st.reasons, why: null, spaceFormula: st.spaceFormula, staticResult: st, measurement: null, error: r.error };
     }
-    const fixed: Part = { cx: ONE, text: 'O(1)', status: 'analysed', detail: FIXED_REASON };
+    const fixed: Part = { cx: ONE, text: 'O(1)', status: 'analysed', detail: FIXED_REASON, bound: 'exact' };
     return { entry: name, ...none, mainNote: choice.mainNote, time: fixed, space: { ...fixed }, reasons: [FIXED_REASON, ...st.reasons], why: null, spaceFormula: st.spaceFormula, staticResult: st, measurement: null, error: null };
   }
   const name = choice.focus as string;
@@ -168,7 +179,7 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
   const base = { entry: name, ...focusInfo, reasons: st.reasons, why: st.why, spaceFormula: st.spaceFormula, staticResult: st, measurement: m };
   // An infinite loop: no time complexity ("never ends"), but its extra space is still known.
   if (error && error.kind === 'runaway') {
-    const time: Part = { cx: null, text: 'Never ends (infinite loop)', status: 'infinite', detail: error.message };
+    const time: Part = { cx: null, text: 'Never ends (infinite loop)', status: 'infinite', detail: error.message, bound: null };
     const space = verdict(st.space, false, null, 'space', onBug);
     return { ...base, time, space, error };
   }

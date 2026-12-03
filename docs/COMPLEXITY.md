@@ -126,6 +126,23 @@ For the focus function (Class 6 rules, applied correctly):
   the row "not analysable + measured" is **not allowed**: the result is "Can't determine: the input
   doesn't grow" with the reason, never "≈ O(1) measured".
 
+## How tight the time answer is (the verdict's `bound`)
+
+Every time verdict carries `bound`: **exact** | **worst case** | **upper bound**.
+- **exact**: no early exit decides the count (bubble sort: N(N−1)/2 comparisons for every input).
+- **worst case**: an early exit can make it faster, but a worst-case input really reaches the growth
+  (a missing key, an all-distinct array, already-sorted input), confirmed by running those inputs:
+  "O(N) worst case ✓".
+- **upper bound**: the code can't need more, but no input was seen reaching it: "O(N√N), upper bound:
+  early exits can make it faster on most inputs" (countPrimes with isPrime's early return).
+Golden v2 checks it (helper-call → upper bound, linear-search-main → worst case, bubble-sort → exact).
+
+## Skipped golden cases
+
+A golden case may be skipped only when it needs an interpreter version not built yet (v3-strings,
+v4-stl, v5-pointers). A lesson step whose notes' code is not valid C++ as written still runs and
+is judged on what the code really does (an infinite loop, a compile error), never skipped.
+
 ## Release rule (all three must pass with 0 wrong)
 
 1. `tests/complexity-golden.json` (70 cases, short functions);

@@ -32,6 +32,17 @@ const golden = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'complexity-
 
 /** Array parameters that are the function's OUTPUT (it writes them for the caller). */
 const OUTPUT_ARRAYS: Record<string, string[]> = { 'prefix-sum': ['pf'], 'merge-two-sorted': ['out'], matmul: ['c'] };
+/** How tight the time answer is (exact | worst case | upper bound), where it matters. */
+const TIME_BOUND: Record<string, 'exact' | 'worst-case' | 'upper-bound'> = {
+  'helper-call': 'upper-bound', // isPrime's early return: most numbers stop early, no input reaches N√N
+  'linear-search-main': 'worst-case', // a missing key really takes N rounds
+  'bubble-sort': 'exact', // no early exit: N(N−1)/2 comparisons for every input
+  'bs-iter-main': 'worst-case',
+  'has-duplicate': 'worst-case',
+  'is-sorted': 'worst-case',
+  'palindrome-array': 'worst-case',
+  'kadane': 'exact',
+};
 /** Exact auxiliary bytes where the spec states them. */
 const AUX_BYTES: Record<string, string> = { 'bs-iter-main': '12 B' };
 
@@ -55,6 +66,12 @@ describe('golden complexity suite v2 (realistic programs)', () => {
     if ((a.sizes[0] ?? null) !== (c.size ?? null)) problems.push(`size ${a.sizes.join(', ') || '—'} (want ${c.size ?? '—'})`);
     if (!same(a.time, c.time)) problems.push(`time ${a.time.cx ? formatCx(a.time.cx) : a.time.text} (want ${c.time})`);
     else if (a.time.status === 'measured') problems.push(`time only measured (${a.time.text}): the code's shape must be analysed`);
+    const wantBound = TIME_BOUND[c.id];
+    if (wantBound && a.time.bound !== wantBound) problems.push(`time bound ${a.time.bound ?? '—'} (want ${wantBound})`);
+    if (a.time.cx && a.time.bound === null) problems.push('time has no bound label');
+    if (a.time.bound === 'upper-bound' && !/, upper bound$/.test(a.time.text)) problems.push(`an upper bound must say so: "${a.time.text}"`);
+    if (a.time.bound === 'worst-case' && !/worst case/.test(a.time.text)) problems.push(`a worst case must say so: "${a.time.text}"`);
+    if (a.time.bound === 'exact' && /worst case|upper bound/.test(a.time.text)) problems.push(`an exact answer must not say worst case / upper bound: "${a.time.text}"`);
     if (!same(a.space, c.aux)) problems.push(`aux ${a.space.cx ? formatCx(a.space.cx) : a.space.text} (want ${c.aux})`);
     // labels
     const items = a.staticResult?.spaceBreakdown?.items ?? null;
