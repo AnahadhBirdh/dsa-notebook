@@ -75,7 +75,7 @@ for (const vp of [
       await page.goto(`/#/explain?c=${c}`);
       await page.locator('.lesson-stage .anim__stage').waitFor({ timeout: 30_000 });
       await expect(page.locator('.ex-pic__chip')).toHaveText('Picture: call stack');
-      expect(await page.locator('.pg-editor .cm-content').evaluate((el) => (el as HTMLElement).innerText.replace(/​/g, ''))).toBe(f.code);
+      expect(await page.locator('.pg-editor .cm-content').evaluate((el) => (el as HTMLElement).innerText.replace(/\u200b/g, ''))).toBe(f.code);
       // Share puts the code back in the address bar; opening that link round-trips the code
       await page.getByRole('button', { name: 'Share' }).click();
       const shared = page.url();
@@ -83,7 +83,7 @@ for (const vp of [
       const other = await context.newPage();
       await other.goto(shared);
       await other.locator('.lesson-stage .anim__stage').waitFor({ timeout: 30_000 });
-      expect(await other.locator('.pg-editor .cm-content').evaluate((el) => (el as HTMLElement).innerText.replace(/​/g, ''))).toBe(f.code);
+      expect(await other.locator('.pg-editor .cm-content').evaluate((el) => (el as HTMLElement).innerText.replace(/\u200b/g, ''))).toBe(f.code);
       await expect(other.locator('.ex-summary')).toContainText('O(N)');
       // the recursion: 4 frames at the deepest point
       const next = other.getByRole('button', { name: 'Next frame' });
