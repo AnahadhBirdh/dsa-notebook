@@ -1,0 +1,25 @@
+{
+  "note": "C versions of the two newest golden v2 cases; gcc output equals the C++ original.",
+  "cases": [
+    {
+      "id": "merge-sort-guarded-fixed-temp",
+      "code": "#include <stdio.h>\n\nvoid merge(int arr[], int low, int mid, int high) {\n    int temp[100];\n    int i = low, j = mid + 1, k = 0;\n\n    while (i <= mid && j <= high) {\n        if (arr[i] < arr[j])\n            temp[k++] = arr[i++];\n        else\n            temp[k++] = arr[j++];\n    }\n\n    while (i <= mid)\n        temp[k++] = arr[i++];\n\n    while (j <= high)\n        temp[k++] = arr[j++];\n\n    for (int x = 0; x < k; x++)\n        arr[low + x] = temp[x];\n}\n\nvoid mergeSort(int arr[], int low, int high) {\n    if (low < high) {\n        int mid = low + (high - low) / 2;\n\n        mergeSort(arr, low, mid);\n        mergeSort(arr, mid + 1, high);\n\n        merge(arr, low, mid, high);\n    }\n}\n\nint main() {\n    int arr[] = {38, 27, 43, 3, 9, 82, 10};\n    int n = 7;\n\n    mergeSort(arr, 0, n - 1);\n\n    for (int i = 0; i < n; i++)\n        printf(\"%d \", arr[i]);\n\n    return 0;\n}",
+      "focus": "mergeSort",
+      "size": "high",
+      "time": "O(N log N)",
+      "aux": "O(log N)",
+      "sampleOutput": "3 9 10 27 38 43 82",
+      "sameAs": "complexity-golden-v2.json#merge-sort-guarded-fixed-temp"
+    },
+    {
+      "id": "rec-guarded-print",
+      "code": "#include <stdio.h>\n\nvoid printN(int n) {\n    if (n > 0) {\n        printN(n - 1);\n        printf(\"%d \", n);\n    }\n}\n\nint main() {\n    printN(5);\n    return 0;\n}\n",
+      "focus": "printN",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(N)",
+      "sampleOutput": "1 2 3 4 5",
+      "sameAs": "complexity-golden-v2.json#rec-guarded-print"
+    }
+  ]
+}

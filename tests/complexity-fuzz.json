@@ -1,0 +1,9529 @@
+{
+ "note": "Random loop programs. Each was compiled with g++ with a counter in every loop body and run at N = 16 \u2026 4096; kept only when one complexity class fits clearly (CV < 0.04, next class \u2265 4\u00d7 worse). The analyzer must give exactly 'time', or say it can't determine / give an upper bound that is NOT smaller than 'time'. A different exact answer is a failure.",
+ "cases": [
+  {
+   "id": "fuzz-1",
+   "code": "long f1(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0 += 2) {\n        for (long j0 = 1; j0 * j0 <= n; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f1",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     40,
+     96,
+     288,
+     768,
+     2176,
+     5888,
+     16896,
+     47104,
+     133120
+    ]
+   }
+  },
+  {
+   "id": "fuzz-2",
+   "code": "long f2(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 1; i0 < n / 2; i0++) {\n        for (; j0 < n; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 1; i1 * i1 <= n / 2; i1++) {\n        for (long j1 = 1; j1 < n; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f2",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     55,
+     175,
+     415,
+     1215,
+     3199,
+     8959,
+     24063,
+     68607,
+     190463
+    ]
+   }
+  },
+  {
+   "id": "fuzz-4",
+   "code": "long f4(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        for (long j0 = 0; j0 < i0; j0 += 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f4",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     19,
+     36,
+     69,
+     134,
+     263,
+     520,
+     1033,
+     2058,
+     4107
+    ]
+   }
+  },
+  {
+   "id": "fuzz-6",
+   "code": "long f6(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 10; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f6",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "id": "fuzz-7",
+   "code": "long f7(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 10; i0++) {\n        for (long j0 = n / 2; j0 > 0; j0--) {\n            for (long k0 = 1; k0 < n; k0++) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = 1; i1 < n / 2; i1 *= 2) {\n        for (long j1 = 0; j1 < n / 2; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f7",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     1317,
+     5198,
+     20655,
+     82320,
+     328593,
+     1312786,
+     5247507,
+     20981780,
+     83908629
+    ]
+   }
+  },
+  {
+   "id": "fuzz-8",
+   "code": "long f8(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f8",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ]
+   }
+  },
+  {
+   "id": "fuzz-9",
+   "code": "long f9(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 0; j0 < n; j0 += 3) {\n            for (long k0 = 0; k0 < j0 * j0; k0 += 3) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f9",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512
+    ],
+    "work": [
+     17200,
+     116700,
+     995600,
+     7679900,
+     62509200,
+     495660700
+    ]
+   }
+  },
+  {
+   "id": "fuzz-10",
+   "code": "long f10(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0++) {\n        c++;\n    }\n    for (long i1 = 1; i1 < n; i1 *= 2) {\n        for (long j1 = 0; j1 < i1 * i1; j1 += 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f10",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     62,
+     207,
+     752,
+     2865,
+     11186,
+     44211,
+     175796,
+     701109,
+     2800310
+    ]
+   }
+  },
+  {
+   "id": "fuzz-11",
+   "code": "long f11(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n / 2; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f11",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ]
+   }
+  },
+  {
+   "id": "fuzz-12",
+   "code": "long f12(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n - 1; i0++) {\n        for (long j0 = 1; j0 < n; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f12",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     48,
+     160,
+     448,
+     1408,
+     3840,
+     11264,
+     31744,
+     92160,
+     258048
+    ]
+   }
+  },
+  {
+   "id": "fuzz-14",
+   "code": "long f14(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = 1; j0 < n / 2; j0++) {\n            for (long k0 = 0; k0 < j0; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f14",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     540,
+     4216,
+     33264,
+     264160,
+     2105280,
+     16809856,
+     134348544,
+     1074265600
+    ]
+   }
+  },
+  {
+   "id": "fuzz-16",
+   "code": "long f16(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 0; i0--) {\n        for (long j0 = 1; j0 < n; j0 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f16",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     75,
+     186,
+     441,
+     1016,
+     2295,
+     5110,
+     11253,
+     24564,
+     53235
+    ]
+   }
+  },
+  {
+   "id": "fuzz-18",
+   "code": "long f18(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f18",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ]
+   }
+  },
+  {
+   "id": "fuzz-19",
+   "code": "long f19(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f19",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   }
+  },
+  {
+   "id": "fuzz-20",
+   "code": "long f20(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 0; i0--) {\n        for (long j0 = 1; j0 * j0 <= i0; j0++) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f20",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     21,
+     54,
+     142,
+     380,
+     1041,
+     2872,
+     8003,
+     22384,
+     62858
+    ]
+   }
+  },
+  {
+   "id": "fuzz-21",
+   "code": "long f21(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f21",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     34,
+     67,
+     132,
+     261,
+     518,
+     1031,
+     2056,
+     4105,
+     8202
+    ]
+   }
+  },
+  {
+   "id": "fuzz-22",
+   "code": "long f22(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n / 2; i0 += 2) {\n        for (long j0 = 0; j0 < n / 2; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f22",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     36,
+     136,
+     528,
+     2080,
+     8256,
+     32896,
+     131328,
+     524800,
+     2098176
+    ]
+   }
+  },
+  {
+   "id": "fuzz-25",
+   "code": "long f25(long n) {\n    long c = 0;\n    long k0 = 0;\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = 1; j0 * j0 <= n; j0++) {\n            for (; k0 < n - 1; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f25",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     90,
+     217,
+     630,
+     1651,
+     4590,
+     12264,
+     34782,
+     96209,
+     270270
+    ]
+   }
+  },
+  {
+   "id": "fuzz-26",
+   "code": "long f26(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f26",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     14,
+     30,
+     62,
+     126,
+     254,
+     510,
+     1022,
+     2046,
+     4094
+    ]
+   }
+  },
+  {
+   "id": "fuzz-27",
+   "code": "long f27(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f27",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   }
+  },
+  {
+   "id": "fuzz-28",
+   "code": "long f28(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            if (j0 == i0) { break; }\n            for (long k0 = 1; k0 < n / 2; k0++) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = 0; i1 < n / 2; i1++) {\n        for (long j1 = n - 1; j1 > 1; j1 /= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f28",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     71,
+     169,
+     395,
+     909,
+     2063,
+     4625,
+     10259,
+     22549,
+     49175
+    ]
+   }
+  },
+  {
+   "id": "fuzz-29",
+   "code": "long f29(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = i0 * i0; j0 > 1; j0 /= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f29",
+   "size": "n",
+   "time": "O((log N)\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     16,
+     25,
+     36,
+     49,
+     64,
+     81,
+     100,
+     121,
+     144
+    ]
+   }
+  },
+  {
+   "id": "fuzz-30",
+   "code": "long f30(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0 += 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f30",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ]
+   }
+  },
+  {
+   "id": "fuzz-31",
+   "code": "long f31(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 10; i0++) {\n        for (long j0 = 0; j0 < n; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = n; i1 > 1; i1 /= 2) {\n        for (long j1 = 1; j1 * j1 <= n - 1; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f31",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     186,
+     360,
+     698,
+     1374,
+     2698,
+     5337,
+     10570,
+     20996,
+     41738
+    ]
+   }
+  },
+  {
+   "id": "fuzz-32",
+   "code": "long f32(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 10; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f32",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28,
+     28
+    ]
+   }
+  },
+  {
+   "id": "fuzz-33",
+   "code": "long f33(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = 0; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 1; i1 < n; i1++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f33",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024
+    ],
+    "work": [
+     1270,
+     10478,
+     85470,
+     691134,
+     5560190,
+     44609278,
+     357391870
+    ]
+   }
+  },
+  {
+   "id": "fuzz-35",
+   "code": "long f35(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        for (long j0 = i0; j0 > 1; j0 /= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f35",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     238,
+     238,
+     238,
+     238,
+     238,
+     238,
+     238,
+     238,
+     238
+    ]
+   }
+  },
+  {
+   "id": "fuzz-36",
+   "code": "long f36(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f36",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   }
+  },
+  {
+   "id": "fuzz-37",
+   "code": "long f37(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 2) {\n        for (long j0 = 1; j0 < i0; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 1; i1 * i1 <= n; i1++) {\n        for (long j1 = 1; j1 < n - 1; j1 *= 2) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f37",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     71,
+     262,
+     1035,
+     4103,
+     16376,
+     65471,
+     261946,
+     1048048,
+     4193033
+    ]
+   }
+  },
+  {
+   "id": "fuzz-38",
+   "code": "long f38(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        for (long j0 = 0; j0 < n - 1; j0++) {\n            for (long k0 = 1; k0 < n; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f38",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024
+    ],
+    "work": [
+     3856,
+     31776,
+     258112,
+     2080896,
+     16711936,
+     133956096,
+     1072694272
+    ]
+   }
+  },
+  {
+   "id": "fuzz-39",
+   "code": "long f39(long n) {\n    long c = 0;\n    long k0 = 0;\n    for (long i0 = 1; i0 * i0 <= n - 1; i0++) {\n        for (long j0 = i0; j0 > 0; j0--) {\n            for (; k0 < n; k0 += 2) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = 1; i1 < n / 2; i1++) {\n        for (long j1 = n / 2; j1 > 1; j1 /= 2) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f39",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     44,
+     108,
+     247,
+     572,
+     1264,
+     2805,
+     6121,
+     13321,
+     28646
+    ]
+   }
+  },
+  {
+   "id": "fuzz-40",
+   "code": "long f40(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 1; j0 < n; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f40",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     64,
+     160,
+     384,
+     896,
+     2048,
+     4608,
+     10240,
+     22528,
+     49152
+    ]
+   }
+  },
+  {
+   "id": "fuzz-41",
+   "code": "long f41(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f41",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     68,
+     261,
+     1030,
+     4103,
+     16392,
+     65545,
+     262154,
+     1048587,
+     4194316
+    ]
+   }
+  },
+  {
+   "id": "fuzz-43",
+   "code": "long f43(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        for (long j0 = 1; j0 < i0; j0 *= 2) {\n            if (j0 == i0) { break; }\n            for (long k0 = 0; k0 < n && j0 > 0; k0 += j0) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = n; i1 > 1; i1 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f43",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     82,
+     216,
+     543,
+     1319,
+     3120,
+     7226,
+     16453,
+     36945,
+     82014
+    ]
+   }
+  },
+  {
+   "id": "fuzz-44",
+   "code": "long f44(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n / 2; i0 *= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f44",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   }
+  },
+  {
+   "id": "fuzz-45",
+   "code": "long f45(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        for (long j0 = 0; j0 < i0; j0 += 2) {\n            for (long k0 = j0 * j0; k0 > 0; k0--) {\n                if (k0 == j0) { break; }\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f45",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     231851,
+     231851,
+     231851,
+     231851,
+     231851,
+     231851,
+     231851,
+     231851,
+     231851
+    ]
+   }
+  },
+  {
+   "id": "fuzz-46",
+   "code": "long f46(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    for (long i1 = n - 1; i1 > 1; i1 /= 2) {\n        for (long j1 = 1; j1 < n - 1; j1 *= 2) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f46",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     159,
+     236,
+     393,
+     692,
+     1283,
+     2446,
+     4757,
+     9364,
+     18566
+    ]
+   }
+  },
+  {
+   "id": "fuzz-47",
+   "code": "long f47(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 1; i0 * i0 <= n; i0++) {\n        for (; j0 < n / 2; j0++) {\n            for (long k0 = j0; k0 > 1; k0 /= 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f47",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     22,
+     55,
+     138,
+     333,
+     786,
+     1816,
+     4130,
+     9263,
+     20546
+    ]
+   }
+  },
+  {
+   "id": "fuzz-48",
+   "code": "long f48(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f48",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-49",
+   "code": "long f49(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n / 2; i0++) {\n        for (long j0 = n / 2; j0 > 0; j0--) {\n            for (long k0 = 0; k0 < n && j0 > 0; k0 += j0) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f49",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     385,
+     1965,
+     9517,
+     44289,
+     201549,
+     899640,
+     3967915,
+     17340873,
+     75241579
+    ]
+   }
+  },
+  {
+   "id": "fuzz-50",
+   "code": "long f50(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f50",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-51",
+   "code": "long f51(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = i0; j0 > 0; j0--) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f51",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     135,
+     527,
+     2079,
+     8255,
+     32895,
+     131327,
+     524799,
+     2098175,
+     8390655
+    ]
+   }
+  },
+  {
+   "id": "fuzz-52",
+   "code": "long f52(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0++) {\n        for (long j0 = 1; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < n; i1 += 3) {\n        for (long j1 = 0; j1 < n - 1; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f52",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024
+    ],
+    "work": [
+     1111,
+     9807,
+     82783,
+     680255,
+     5516671,
+     44434687,
+     356693503
+    ]
+   }
+  },
+  {
+   "id": "fuzz-53",
+   "code": "long f53(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f53",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ]
+   }
+  },
+  {
+   "id": "fuzz-54",
+   "code": "long f54(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n / 2; i0 *= 2) {\n        for (long j0 = 0; j0 < n; j0 += 3) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f54",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     21,
+     48,
+     115,
+     264,
+     609,
+     1376,
+     3087,
+     6840,
+     15037
+    ]
+   }
+  },
+  {
+   "id": "fuzz-55",
+   "code": "long f55(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0++) {\n        for (long j0 = 1; j0 * j0 <= i0; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < n / 2; i1++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f55",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     53,
+     146,
+     395,
+     1081,
+     2967,
+     8213,
+     22831,
+     63790,
+     178783
+    ]
+   }
+  },
+  {
+   "id": "fuzz-56",
+   "code": "long f56(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 0; i0--) {\n        for (long j0 = 1; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f56",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024
+    ],
+    "work": [
+     1240,
+     10416,
+     85344,
+     690880,
+     5559680,
+     44608256,
+     357389824
+    ]
+   }
+  },
+  {
+   "id": "fuzz-58",
+   "code": "long f58(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 2) {\n        for (long j0 = n / 2; j0 > 0; j0--) {\n            for (long k0 = 1; k0 < n; k0 *= 2) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = 1; i1 < n; i1 *= 2) {\n        for (long j1 = i1; j1 > 0; j1--) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f58",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     347,
+     1588,
+     7269,
+     32966,
+     147847,
+     656136,
+     2885129,
+     12585994,
+     54532107
+    ]
+   }
+  },
+  {
+   "id": "fuzz-59",
+   "code": "long f59(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n - 1; i0++) {\n        for (long j0 = 1; j0 < n; j0 *= 2) {\n            for (long k0 = 1; k0 * k0 <= n; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f59",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     63,
+     155,
+     385,
+     935,
+     2055,
+     4576,
+     10261,
+     22815,
+     49203
+    ]
+   }
+  },
+  {
+   "id": "fuzz-60",
+   "code": "long f60(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f60",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-61",
+   "code": "long f61(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0++) {\n        for (long j0 = n; j0 > 1; j0 /= 2) {\n            c++;\n        }\n    }\n    for (long i1 = n; i1 > 1; i1 /= 2) {\n        for (long j1 = i1; j1 > 1; j1 /= 2) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f61",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     83,
+     196,
+     453,
+     1030,
+     2311,
+     5128,
+     11273,
+     24586,
+     53259
+    ]
+   }
+  },
+  {
+   "id": "fuzz-63",
+   "code": "long f63(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0++) {\n        for (long j0 = 0; j0 < n; j0 += 3) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f63",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     105,
+     372,
+     1449,
+     5588,
+     22185,
+     87892,
+     350889,
+     1400148,
+     5597865
+    ]
+   }
+  },
+  {
+   "id": "fuzz-64",
+   "code": "long f64(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f64",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ]
+   }
+  },
+  {
+   "id": "fuzz-65",
+   "code": "long f65(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f65",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-66",
+   "code": "long f66(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 0; i0--) {\n        c++;\n    }\n    for (long i1 = 1; i1 * i1 <= n; i1++) {\n        for (long j1 = 0; j1 < n; j1 += 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f66",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     44,
+     101,
+     296,
+     779,
+     2192,
+     5910,
+     16928,
+     47149,
+     133184
+    ]
+   }
+  },
+  {
+   "id": "fuzz-67",
+   "code": "long f67(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n / 2; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f67",
+   "size": "n",
+   "time": "O(\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     2,
+     4,
+     5,
+     8,
+     11,
+     16,
+     22,
+     32,
+     45
+    ]
+   }
+  },
+  {
+   "id": "fuzz-68",
+   "code": "long f68(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = n - 1; j0 > 0; j0--) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f68",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     1600,
+     3200,
+     6400,
+     12800,
+     25600,
+     51200,
+     102400,
+     204800,
+     409600
+    ]
+   }
+  },
+  {
+   "id": "fuzz-69",
+   "code": "long f69(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 0; i0 < n - 1; i0++) {\n        for (; j0 < n / 2; j0++) {\n            if (j0 == i0) { break; }\n            for (long k0 = 0; k0 < j0 * j0; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f69",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     171,
+     1303,
+     10543,
+     85599,
+     691391,
+     5560703,
+     44610303,
+     357393919
+    ]
+   }
+  },
+  {
+   "id": "fuzz-71",
+   "code": "long f71(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 10; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    for (long i1 = 1; i1 * i1 <= n - 1; i1++) {\n        for (long j1 = 1; j1 * j1 <= n; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f71",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     43,
+     58,
+     91,
+     160,
+     283,
+     534,
+     1051,
+     2098,
+     4123
+    ]
+   }
+  },
+  {
+   "id": "fuzz-72",
+   "code": "long f72(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        for (long j0 = 1; j0 < n; j0 *= 2) {\n            for (long k0 = 0; k0 < j0; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f72",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     80,
+     185,
+     420,
+     945,
+     2112,
+     4689,
+     10340,
+     22649,
+     49296
+    ]
+   }
+  },
+  {
+   "id": "fuzz-75",
+   "code": "long f75(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f75",
+   "size": "n",
+   "time": "O(\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     8,
+     11,
+     16,
+     22,
+     32,
+     45,
+     64
+    ]
+   }
+  },
+  {
+   "id": "fuzz-76",
+   "code": "long f76(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 3) {\n        for (long j0 = 1; j0 < n; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f76",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     96,
+     352,
+     1408,
+     5504,
+     22016,
+     87552,
+     350208,
+     1398784,
+     5595136
+    ]
+   }
+  },
+  {
+   "id": "fuzz-78",
+   "code": "long f78(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            for (long k0 = 1; k0 < n; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f78",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     484,
+     1989,
+     8070,
+     32519,
+     130568,
+     523273,
+     2095114,
+     8384523,
+     33546252
+    ]
+   }
+  },
+  {
+   "id": "fuzz-79",
+   "code": "long f79(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f79",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50,
+     50
+    ]
+   }
+  },
+  {
+   "id": "fuzz-81",
+   "code": "long f81(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = 1; j0 < i0; j0 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f81",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     60,
+     155,
+     378,
+     889,
+     2040,
+     4599,
+     10230,
+     22517,
+     49140
+    ]
+   }
+  },
+  {
+   "id": "fuzz-82",
+   "code": "long f82(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f82",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   }
+  },
+  {
+   "id": "fuzz-83",
+   "code": "long f83(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 0; i0 < n; i0 += 3) {\n        for (; j0 < n; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < n - 1; i1++) {\n        for (long j1 = i1; j1 > 1; j1 /= 2) {\n            for (long k1 = 0; k1 < n; k1++) {\n                if (k1 == j1) { break; }\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f83",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     267,
+     1087,
+     4313,
+     17005,
+     67159,
+     266155,
+     1058133,
+     4216489,
+     16827731
+    ]
+   }
+  },
+  {
+   "id": "fuzz-84",
+   "code": "long f84(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        for (long j0 = 1; j0 < n / 2; j0 *= 2) {\n            for (long k0 = 0; k0 < n && j0 > 0; k0 += j0) {\n                if (k0 == j0) { break; }\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f84",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     500,
+     650,
+     800,
+     950,
+     1100,
+     1250,
+     1400,
+     1550,
+     1700
+    ]
+   }
+  },
+  {
+   "id": "fuzz-85",
+   "code": "long f85(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n / 2; i0 += 3) {\n        for (long j0 = 0; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f85",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     48,
+     501,
+     3476,
+     29821,
+     230308,
+     1875101,
+     14869476,
+     119479581,
+     953738468
+    ]
+   }
+  },
+  {
+   "id": "fuzz-86",
+   "code": "long f86(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 0; i0--) {\n        c++;\n    }\n    for (long i1 = 0; i1 < n; i1 += 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f86",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     23,
+     47,
+     95,
+     191,
+     383,
+     767,
+     1535,
+     3071,
+     6143
+    ]
+   }
+  },
+  {
+   "id": "fuzz-88",
+   "code": "long f88(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n - 1; i0++) {\n        for (long j0 = 0; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f88",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     17,
+     60,
+     147,
+     517,
+     1255,
+     3817,
+     10447,
+     31440,
+     85407
+    ]
+   }
+  },
+  {
+   "id": "fuzz-90",
+   "code": "long f90(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        for (long j0 = 1; j0 < n - 1; j0 *= 2) {\n            for (long k0 = 1; k0 < j0; k0++) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = n; i1 > 1; i1 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f90",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     260,
+     1029,
+     4102,
+     16391,
+     65544,
+     262153,
+     1048586,
+     4194315,
+     16777228
+    ]
+   }
+  },
+  {
+   "id": "fuzz-92",
+   "code": "long f92(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f92",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     14,
+     30,
+     62,
+     126,
+     254,
+     510,
+     1022,
+     2046,
+     4094
+    ]
+   }
+  },
+  {
+   "id": "fuzz-94",
+   "code": "long f94(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        for (long j0 = 1; j0 * j0 <= i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f94",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     19,
+     36,
+     69,
+     134,
+     263,
+     520,
+     1033,
+     2058,
+     4107
+    ]
+   }
+  },
+  {
+   "id": "fuzz-95",
+   "code": "long f95(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f95",
+   "size": "n",
+   "time": "O(\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     8,
+     11,
+     16,
+     22,
+     32,
+     45,
+     64
+    ]
+   }
+  },
+  {
+   "id": "fuzz-96",
+   "code": "long f96(long n) {\n    long c = 0;\n    long j1 = 0;\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        for (long j0 = 1; j0 < i0; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < n - 1; i1 += 2) {\n        for (; j1 < n; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f96",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     39,
+     79,
+     159,
+     319,
+     639,
+     1279,
+     2559,
+     5119,
+     10239
+    ]
+   }
+  },
+  {
+   "id": "fuzz-97",
+   "code": "long f97(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f97",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     14,
+     30,
+     62,
+     126,
+     254,
+     510,
+     1022,
+     2046,
+     4094
+    ]
+   }
+  },
+  {
+   "id": "fuzz-98",
+   "code": "long f98(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 1; i0 /= 2) {\n        for (long j0 = 1; j0 * j0 <= i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f98",
+   "size": "n",
+   "time": "O(\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     9,
+     15,
+     23,
+     35,
+     51,
+     74,
+     106,
+     152,
+     216
+    ]
+   }
+  },
+  {
+   "id": "fuzz-101",
+   "code": "long f101(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 10; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            for (long k0 = 0; k0 < n; k0 += 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f101",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     442,
+     1591,
+     6082,
+     23735,
+     93793,
+     372917,
+     1487197,
+     5940910,
+     23749969
+    ]
+   }
+  },
+  {
+   "id": "fuzz-102",
+   "code": "long f102(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0 += 3) {\n        for (long j0 = 1; j0 < i0; j0 *= 2) {\n            for (long k0 = 1; k0 < n / 2; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f102",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     109,
+     683,
+     3285,
+     16363,
+     75733,
+     349355,
+     1569109,
+     6989483,
+     30739797
+    ]
+   }
+  },
+  {
+   "id": "fuzz-103",
+   "code": "long f103(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 3) {\n        for (long j0 = 0; j0 < n; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f103",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     102,
+     363,
+     1430,
+     5547,
+     22102,
+     87723,
+     350550,
+     1399467,
+     5596502
+    ]
+   }
+  },
+  {
+   "id": "fuzz-104",
+   "code": "long f104(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = i0 * i0; j0 > 1; j0 /= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f104",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     90,
+     243,
+     613,
+     1482,
+     3476,
+     7977,
+     18004,
+     40107,
+     88410
+    ]
+   }
+  },
+  {
+   "id": "fuzz-106",
+   "code": "long f106(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f106",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-107",
+   "code": "long f107(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 3) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f107",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     6,
+     11,
+     22,
+     43,
+     86,
+     171,
+     342,
+     683,
+     1366
+    ]
+   }
+  },
+  {
+   "id": "fuzz-108",
+   "code": "long f108(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n / 2; i0++) {\n        for (long j0 = 1; j0 < n; j0++) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f108",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     35,
+     135,
+     527,
+     2079,
+     8255,
+     32895,
+     131327,
+     524799,
+     2098175
+    ]
+   }
+  },
+  {
+   "id": "fuzz-110",
+   "code": "long f110(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f110",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     144,
+     212,
+     358,
+     644,
+     1220,
+     2366,
+     4658,
+     9244,
+     18423
+    ]
+   }
+  },
+  {
+   "id": "fuzz-112",
+   "code": "long f112(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 0; i0 < n / 2; i0++) {\n        for (; j0 < n - 1; j0 += 2) {\n            for (long k0 = j0; k0 > 0; k0--) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f112",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     72,
+     272,
+     1056,
+     4160,
+     16512,
+     65792,
+     262656,
+     1049600,
+     4196352
+    ]
+   }
+  },
+  {
+   "id": "fuzz-114",
+   "code": "long f114(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 0; i0 < n - 1; i0 += 3) {\n        for (; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < n; i1 += 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f114",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     157,
+     927,
+     3653,
+     15983,
+     63717,
+     260527,
+     1041253,
+     4187823,
+     16747877
+    ]
+   }
+  },
+  {
+   "id": "fuzz-115",
+   "code": "long f115(long n) {\n    long c = 0;\n    long k0 = 0;\n    for (long i0 = 1; i0 < n / 2; i0++) {\n        for (long j0 = 1; j0 * j0 <= n; j0++) {\n            for (; k0 < n / 2; k0++) {\n                if (k0 == j0) { break; }\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f115",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     47,
+     111,
+     319,
+     831,
+     2303,
+     6143,
+     17407,
+     48127,
+     135167
+    ]
+   }
+  },
+  {
+   "id": "fuzz-116",
+   "code": "long f116(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        c++;\n    }\n    for (long i1 = 0; i1 < 100; i1++) {\n        for (long j1 = 1; j1 < n / 2; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f116",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     816,
+     1632,
+     3264,
+     6528,
+     13056,
+     26112,
+     52224,
+     104448,
+     208896
+    ]
+   }
+  },
+  {
+   "id": "fuzz-118",
+   "code": "long f118(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        for (long j0 = 1; j0 < n; j0++) {\n            for (long k0 = j0; k0 > 0; k0--) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = 1; i1 < n / 2; i1++) {\n        for (long j1 = 0; j1 < i1; j1++) {\n            for (long k1 = 0; k1 < j1 * j1; k1++) {\n                if (k1 == j1) { break; }\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f118",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024
+    ],
+    "work": [
+     2282,
+     17682,
+     139042,
+     1102402,
+     8778882,
+     70068482,
+     559895042
+    ]
+   }
+  },
+  {
+   "id": "fuzz-119",
+   "code": "long f119(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        c++;\n    }\n    for (long i1 = 0; i1 < n; i1++) {\n        for (long j1 = n; j1 > 1; j1 /= 2) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f119",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     81,
+     191,
+     444,
+     1016,
+     2291,
+     5101,
+     11238,
+     24542,
+     53205
+    ]
+   }
+  },
+  {
+   "id": "fuzz-120",
+   "code": "long f120(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 0; j0 < i0; j0++) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f120",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     19,
+     36,
+     69,
+     134,
+     263,
+     520,
+     1033,
+     2058,
+     4107
+    ]
+   }
+  },
+  {
+   "id": "fuzz-121",
+   "code": "long f121(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 1; j0 < i0; j0++) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f121",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4951,
+     4951,
+     4951,
+     4951,
+     4951,
+     4951,
+     4951,
+     4951,
+     4951
+    ]
+   }
+  },
+  {
+   "id": "fuzz-122",
+   "code": "long f122(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 1; i0 < n; i0++) {\n        for (; j0 < i0 * i0; j0 += 3) {\n            for (long k0 = 1; k0 < n / 2; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f122",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     615,
+     5167,
+     42399,
+     344255,
+     2774655,
+     22283007,
+     178608639,
+     1430260735
+    ]
+   }
+  },
+  {
+   "id": "fuzz-123",
+   "code": "long f123(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = 0; j0 < n; j0 += 3) {\n            if (j0 == i0) { break; }\n            for (long k0 = n - 1; k0 > 1; k0 /= 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f123",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     320,
+     1471,
+     7014,
+     32075,
+     146540,
+     656295,
+     2916914,
+     12819907,
+     55943160
+    ]
+   }
+  },
+  {
+   "id": "fuzz-125",
+   "code": "long f125(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 1; j0 < i0; j0 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f125",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     666,
+     666,
+     666,
+     666,
+     666,
+     666,
+     666,
+     666,
+     666
+    ]
+   }
+  },
+  {
+   "id": "fuzz-127",
+   "code": "long f127(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        for (long j0 = n / 2; j0 > 0; j0--) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f127",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     36,
+     85,
+     198,
+     455,
+     1032,
+     2313,
+     5130,
+     11275,
+     24588
+    ]
+   }
+  },
+  {
+   "id": "fuzz-128",
+   "code": "long f128(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n - 1; i0++) {\n        for (long j0 = 1; j0 < n; j0 *= 2) {\n            c++;\n        }\n    }\n    for (long i1 = 1; i1 < n / 2; i1++) {\n        for (long j1 = 1; j1 < i1 * i1; j1++) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f128",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     49,
+     164,
+     575,
+     2166,
+     8389,
+     33114,
+     131667,
+     525338,
+     2098993
+    ]
+   }
+  },
+  {
+   "id": "fuzz-130",
+   "code": "long f130(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f130",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ]
+   }
+  },
+  {
+   "id": "fuzz-131",
+   "code": "long f131(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0++) {\n        for (long j0 = n / 2; j0 > 0; j0--) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f131",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     107,
+     407,
+     1583,
+     6239,
+     24767,
+     98687,
+     393983,
+     1574399,
+     6294527
+    ]
+   }
+  },
+  {
+   "id": "fuzz-132",
+   "code": "long f132(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f132",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     42,
+     90,
+     186,
+     378,
+     762,
+     1530,
+     3066,
+     6138,
+     12282
+    ]
+   }
+  },
+  {
+   "id": "fuzz-133",
+   "code": "long f133(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        for (long j0 = 0; j0 < i0 * i0; j0 += 2) {\n            c++;\n        }\n    }\n    for (long i1 = n - 1; i1 > 0; i1--) {\n        for (long j1 = 0; j1 < n / 2; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f133",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     182,
+     703,
+     2768,
+     10993,
+     43826,
+     175027,
+     699572,
+     2797237,
+     11186870
+    ]
+   }
+  },
+  {
+   "id": "fuzz-134",
+   "code": "long f134(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f134",
+   "size": "n",
+   "time": "O(\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     8,
+     11,
+     16,
+     22,
+     32,
+     45,
+     64
+    ]
+   }
+  },
+  {
+   "id": "fuzz-135",
+   "code": "long f135(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n / 2; i0 *= 2) {\n        for (long j0 = 0; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f135",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     24,
+     89,
+     346,
+     1371,
+     5468,
+     21853,
+     87390,
+     349535,
+     1398112
+    ]
+   }
+  },
+  {
+   "id": "fuzz-136",
+   "code": "long f136(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 0; i0--) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f136",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     15,
+     31,
+     63,
+     127,
+     255,
+     511,
+     1023,
+     2047,
+     4095
+    ]
+   }
+  },
+  {
+   "id": "fuzz-137",
+   "code": "long f137(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f137",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     15,
+     31,
+     63,
+     127,
+     255,
+     511,
+     1023,
+     2047,
+     4095
+    ]
+   }
+  },
+  {
+   "id": "fuzz-139",
+   "code": "long f139(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n / 2; i0 += 2) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f139",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     19,
+     52,
+     128,
+     304,
+     700,
+     1584,
+     3525,
+     7762,
+     16948
+    ]
+   }
+  },
+  {
+   "id": "fuzz-140",
+   "code": "long f140(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        for (long j0 = 1; j0 * j0 <= i0 * i0; j0++) {\n            for (long k0 = 0; k0 < j0; k0++) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = 1; i1 < n; i1++) {\n        for (long j1 = 1; j1 * j1 <= i1; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f140",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     865,
+     6120,
+     46131,
+     358789,
+     2831911,
+     22508844,
+     179503951,
+     1433816412
+    ]
+   }
+  },
+  {
+   "id": "fuzz-141",
+   "code": "long f141(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f141",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-142",
+   "code": "long f142(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f142",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ]
+   }
+  },
+  {
+   "id": "fuzz-143",
+   "code": "long f143(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = 1; j0 * j0 <= n; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = n - 1; i1 > 1; i1 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f143",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     78,
+     190,
+     572,
+     1530,
+     4342,
+     11761,
+     33768,
+     94172,
+     266186
+    ]
+   }
+  },
+  {
+   "id": "fuzz-144",
+   "code": "long f144(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n / 2; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            if (j0 == i0) { break; }\n            for (long k0 = n / 2; k0 > 0; k0--) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f144",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     78,
+     286,
+     1086,
+     4222,
+     16638,
+     66046,
+     263166,
+     1050622,
+     4198398
+    ]
+   }
+  },
+  {
+   "id": "fuzz-147",
+   "code": "long f147(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 1; i0 < n / 2; i0 *= 2) {\n        for (; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f147",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     19,
+     68,
+     261,
+     1030,
+     4103,
+     16392,
+     65545,
+     262154,
+     1048587
+    ]
+   }
+  },
+  {
+   "id": "fuzz-148",
+   "code": "long f148(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 0; j0 < n / 2; j0++) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    for (long i1 = 1; i1 * i1 <= n; i1++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f148",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     26,
+     45,
+     82,
+     151,
+     286,
+     550,
+     1074,
+     2113,
+     4182
+    ]
+   }
+  },
+  {
+   "id": "fuzz-150",
+   "code": "long f150(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 1; i0 /= 2) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f150",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     14,
+     25,
+     47,
+     87,
+     167,
+     324,
+     637,
+     1259,
+     2505
+    ]
+   }
+  },
+  {
+   "id": "fuzz-151",
+   "code": "long f151(long n) {\n    long c = 0;\n    long j1 = 0;\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = 1; j0 < i0; j0++) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    for (long i1 = n; i1 > 0; i1--) {\n        for (; j1 < i1 * i1; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f151",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     392,
+     1552,
+     6176,
+     24640,
+     98432,
+     393472,
+     1573376,
+     6292480,
+     25167872
+    ]
+   }
+  },
+  {
+   "id": "fuzz-152",
+   "code": "long f152(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n / 2; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f152",
+   "size": "n",
+   "time": "O(\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     2,
+     4,
+     5,
+     8,
+     11,
+     16,
+     22,
+     32,
+     45
+    ]
+   }
+  },
+  {
+   "id": "fuzz-153",
+   "code": "long f153(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n / 2; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f153",
+   "size": "n",
+   "time": "O(\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     2,
+     4,
+     5,
+     8,
+     11,
+     16,
+     22,
+     32,
+     45
+    ]
+   }
+  },
+  {
+   "id": "fuzz-154",
+   "code": "long f154(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n - 1; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f154",
+   "size": "n",
+   "time": "O(\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     3,
+     5,
+     7,
+     11,
+     15,
+     22,
+     31,
+     45,
+     63
+    ]
+   }
+  },
+  {
+   "id": "fuzz-155",
+   "code": "long f155(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f155",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-156",
+   "code": "long f156(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 1; i0 /= 2) {\n        for (long j0 = 1; j0 < i0; j0 *= 2) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f156",
+   "size": "n",
+   "time": "O((log N)\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     9,
+     14,
+     20,
+     27,
+     35,
+     44,
+     54,
+     65,
+     77
+    ]
+   }
+  },
+  {
+   "id": "fuzz-157",
+   "code": "long f157(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        for (long j0 = 0; j0 < n / 2; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < n; i1 += 3) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f157",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     42,
+     96,
+     220,
+     498,
+     1118,
+     2484,
+     5472,
+     11958,
+     25954
+    ]
+   }
+  },
+  {
+   "id": "fuzz-159",
+   "code": "long f159(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        for (long j0 = 0; j0 < n; j0 += 3) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f159",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     112,
+     384,
+     1472,
+     5632,
+     22272,
+     88064,
+     351232,
+     1400832,
+     5599232
+    ]
+   }
+  },
+  {
+   "id": "fuzz-160",
+   "code": "long f160(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        for (long j0 = 0; j0 < n; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f160",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     68,
+     165,
+     390,
+     903,
+     2056,
+     4617,
+     10250,
+     22539,
+     49164
+    ]
+   }
+  },
+  {
+   "id": "fuzz-163",
+   "code": "long f163(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        for (long j0 = 1; j0 * j0 <= i0 * i0; j0++) {\n            for (long k0 = j0; k0 > 1; k0 /= 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f163",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     355,
+     1835,
+     9163,
+     44331,
+     208939,
+     964267,
+     4375723,
+     19587755,
+     86713003
+    ]
+   }
+  },
+  {
+   "id": "fuzz-164",
+   "code": "long f164(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < n - 1; i1 += 3) {\n        for (long j1 = 1; j1 < i1; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f164",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     65,
+     233,
+     763,
+     2971,
+     11229,
+     44637,
+     175967,
+     702815,
+     2800993
+    ]
+   }
+  },
+  {
+   "id": "fuzz-166",
+   "code": "long f166(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 10; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f166",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "id": "fuzz-167",
+   "code": "long f167(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 2) {\n        for (long j0 = 1; j0 * j0 <= n; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f167",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     40,
+     96,
+     288,
+     768,
+     2176,
+     5888,
+     16896,
+     47104,
+     133120
+    ]
+   }
+  },
+  {
+   "id": "fuzz-168",
+   "code": "long f168(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        for (long j0 = 1; j0 < n / 2; j0 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f168",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     200,
+     250,
+     300,
+     350,
+     400,
+     450,
+     500,
+     550,
+     600
+    ]
+   }
+  },
+  {
+   "id": "fuzz-169",
+   "code": "long f169(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0 += 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f169",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ]
+   }
+  },
+  {
+   "id": "fuzz-170",
+   "code": "long f170(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 3) {\n        for (long j0 = 1; j0 * j0 <= i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f170",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     18,
+     45,
+     126,
+     342,
+     956,
+     2658,
+     7458,
+     20933,
+     58948
+    ]
+   }
+  },
+  {
+   "id": "fuzz-171",
+   "code": "long f171(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0 += 3) {\n        for (long j0 = i0; j0 > 0; j0--) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    for (long i1 = n - 1; i1 > 1; i1 /= 2) {\n        for (long j1 = 0; j1 < n - 1; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f171",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     57,
+     149,
+     361,
+     853,
+     1961,
+     4437,
+     9897,
+     21845,
+     47785
+    ]
+   }
+  },
+  {
+   "id": "fuzz-172",
+   "code": "long f172(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 1; j0 < i0 * i0; j0++) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f172",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     5049,
+     5049,
+     5049,
+     5049,
+     5049,
+     5049,
+     5049,
+     5049,
+     5049
+    ]
+   }
+  },
+  {
+   "id": "fuzz-173",
+   "code": "long f173(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        for (long j0 = 0; j0 < n / 2; j0++) {\n            for (long k0 = 0; k0 < n && j0 > 0; k0 += j0) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f173",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     848,
+     4128,
+     19520,
+     89728,
+     405760,
+     1805312,
+     7949312,
+     34711552,
+     150548480
+    ]
+   }
+  },
+  {
+   "id": "fuzz-176",
+   "code": "long f176(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n; i0++) {\n        c++;\n    }\n    for (long i1 = n; i1 > 0; i1--) {\n        for (long j1 = 1; j1 < n; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f176",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     260,
+     1029,
+     4104,
+     16395,
+     65552,
+     262166,
+     1048608,
+     4194349,
+     16777280
+    ]
+   }
+  },
+  {
+   "id": "fuzz-177",
+   "code": "long f177(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 1; i0 /= 2) {\n        for (long j0 = 0; j0 < n / 2; j0 += 2) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < n; i1++) {\n        for (long j1 = 0; j1 < n; j1 += 2) {\n            for (long k1 = 0; k1 < n - 1; k1++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f177",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024
+    ],
+    "work": [
+     2076,
+     16438,
+     131176,
+     1048778,
+     8389004,
+     67109646,
+     536872464
+    ]
+   }
+  },
+  {
+   "id": "fuzz-178",
+   "code": "long f178(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n / 2; i0 += 3) {\n        for (long j0 = 1; j0 < i0; j0 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f178",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     8,
+     23,
+     53,
+     130,
+     298,
+     685,
+     1535,
+     3416,
+     7508
+    ]
+   }
+  },
+  {
+   "id": "fuzz-179",
+   "code": "long f179(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n / 2; i0++) {\n        for (long j0 = n; j0 > 1; j0 /= 2) {\n            for (long k0 = n; k0 > 0; k0--) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = n - 1; i1 > 1; i1 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f179",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     486,
+     2494,
+     12126,
+     56958,
+     261246,
+     1177598,
+     5238270,
+     23058430,
+     100640766
+    ]
+   }
+  },
+  {
+   "id": "fuzz-180",
+   "code": "long f180(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 0; i0--) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f180",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ]
+   }
+  },
+  {
+   "id": "fuzz-181",
+   "code": "long f181(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n; i0++) {\n        for (long j0 = i0; j0 > 0; j0--) {\n            for (long k0 = 0; k0 < n; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f181",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     174,
+     500,
+     2348,
+     8525,
+     34968,
+     129811,
+     541232,
+     2120760,
+     8521824
+    ]
+   }
+  },
+  {
+   "id": "fuzz-182",
+   "code": "long f182(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        for (long j0 = 1; j0 < i0 * i0; j0 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f182",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     102,
+     270,
+     671,
+     1603,
+     3724,
+     8480,
+     19018,
+     42144,
+     92494
+    ]
+   }
+  },
+  {
+   "id": "fuzz-183",
+   "code": "long f183(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 0; j0 < n; j0 += 2) {\n            for (long k0 = 0; k0 < n - 1; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f183",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     516,
+     2565,
+     12294,
+     57351,
+     262152,
+     1179657,
+     5242890,
+     23068683,
+     100663308
+    ]
+   }
+  },
+  {
+   "id": "fuzz-184",
+   "code": "long f184(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f184",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-185",
+   "code": "long f185(long n) {\n    long c = 0;\n    long j1 = 0;\n    for (long i0 = 1; i0 < n - 1; i0++) {\n        for (long j0 = n - 1; j0 > 1; j0 /= 2) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < 50; i1++) {\n        for (; j1 < i1; j1 += 3) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f185",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     123,
+     217,
+     439,
+     949,
+     2099,
+     4657,
+     10287,
+     22573,
+     49195
+    ]
+   }
+  },
+  {
+   "id": "fuzz-187",
+   "code": "long f187(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        c++;\n    }\n    for (long i1 = 0; i1 < n; i1++) {\n        for (long j1 = i1; j1 > 0; j1--) {\n            if (j1 == i1) { break; }\n            for (long k1 = n - 1; k1 > 0; k1--) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f187",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     35,
+     68,
+     133,
+     262,
+     519,
+     1032,
+     2057,
+     4106,
+     8203
+    ]
+   }
+  },
+  {
+   "id": "fuzz-188",
+   "code": "long f188(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n; i0++) {\n        for (long j0 = 1; j0 < i0; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < n; i1 += 2) {\n        for (long j1 = 1; j1 < i1 * i1; j1 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f188",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     59,
+     147,
+     368,
+     863,
+     1993,
+     4487,
+     10030,
+     22099,
+     48318
+    ]
+   }
+  },
+  {
+   "id": "fuzz-189",
+   "code": "long f189(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 0; i0--) {\n        for (long j0 = 0; j0 < i0; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < n - 1; i1 += 3) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f189",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     140,
+     538,
+     2100,
+     8298,
+     32980,
+     131498,
+     525140,
+     2098858,
+     8392020
+    ]
+   }
+  },
+  {
+   "id": "fuzz-190",
+   "code": "long f190(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 0; i0--) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f190",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     45,
+     93,
+     189,
+     381,
+     765,
+     1533,
+     3069,
+     6141,
+     12285
+    ]
+   }
+  },
+  {
+   "id": "fuzz-191",
+   "code": "long f191(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    for (long i1 = 1; i1 < n / 2; i1 *= 2) {\n        for (long j1 = i1 * i1; j1 > 0; j1--) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f191",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     27,
+     93,
+     351,
+     1377,
+     5475,
+     21861,
+     87399,
+     349545,
+     1398123
+    ]
+   }
+  },
+  {
+   "id": "fuzz-192",
+   "code": "long f192(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 10; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f192",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "id": "fuzz-193",
+   "code": "long f193(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = 0; j0 < i0; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 1; i1 < n / 2; i1 *= 2) {\n        for (long j1 = 1; j1 < i1; j1 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f193",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     141,
+     537,
+     2094,
+     8276,
+     32923,
+     131363,
+     524844,
+     2098230,
+     8390721
+    ]
+   }
+  },
+  {
+   "id": "fuzz-194",
+   "code": "long f194(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        for (long j0 = 1; j0 < n - 1; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = n; i1 > 1; i1 /= 2) {\n        for (long j1 = 1; j1 < i1 * i1; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f194",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     580,
+     2356,
+     9492,
+     38100,
+     152660,
+     611156,
+     2445652,
+     9784660,
+     39142740
+    ]
+   }
+  },
+  {
+   "id": "fuzz-196",
+   "code": "long f196(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0++) {\n        for (long j0 = 0; j0 < n / 2; j0++) {\n            for (long k0 = 0; k0 < n - 1; k0 += 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f196",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024
+    ],
+    "work": [
+     1022,
+     8190,
+     65534,
+     524286,
+     4194302,
+     33554430,
+     268435454
+    ]
+   }
+  },
+  {
+   "id": "fuzz-197",
+   "code": "long f197(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        for (long j0 = 0; j0 < i0; j0 += 3) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f197",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     67,
+     219,
+     779,
+     2923,
+     11307,
+     44459,
+     176299,
+     702123,
+     2802347
+    ]
+   }
+  },
+  {
+   "id": "fuzz-198",
+   "code": "long f198(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n / 2; i0++) {\n        for (long j0 = i0 * i0; j0 > 0; j0--) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f198",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     147,
+     1255,
+     10447,
+     85407,
+     691007,
+     5559935,
+     44608767,
+     357390847
+    ]
+   }
+  },
+  {
+   "id": "fuzz-201",
+   "code": "long f201(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f201",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-202",
+   "code": "long f202(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 2) {\n        for (long j0 = 1; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f202",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     561,
+     4961,
+     41665,
+     341377,
+     2763521,
+     22238721,
+     178433025,
+     1429559297
+    ]
+   }
+  },
+  {
+   "id": "fuzz-203",
+   "code": "long f203(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f203",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     15,
+     31,
+     63,
+     127,
+     255,
+     511,
+     1023,
+     2047,
+     4095
+    ]
+   }
+  },
+  {
+   "id": "fuzz-204",
+   "code": "long f204(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 2) {\n        for (long j0 = 1; j0 < n; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f204",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     128,
+     512,
+     2048,
+     8192,
+     32768,
+     131072,
+     524288,
+     2097152,
+     8388608
+    ]
+   }
+  },
+  {
+   "id": "fuzz-205",
+   "code": "long f205(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = i0; j0 > 0; j0--) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f205",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     30,
+     62,
+     126,
+     254,
+     510,
+     1022,
+     2046,
+     4094,
+     8190
+    ]
+   }
+  },
+  {
+   "id": "fuzz-207",
+   "code": "long f207(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0 += 2) {\n        for (long j0 = 0; j0 < n - 1; j0++) {\n            if (j0 == i0) { break; }\n            for (long k0 = 1; k0 < j0; k0++) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = 1; i1 < n; i1++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f207",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     290,
+     2438,
+     20494,
+     168990,
+     1374270,
+     11087998,
+     89088254,
+     714260990
+    ]
+   }
+  },
+  {
+   "id": "fuzz-209",
+   "code": "long f209(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 3) {\n        for (long j0 = 1; j0 < n / 2; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < n / 2; i1 += 3) {\n        for (long j1 = n; j1 > 1; j1 /= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f209",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     63,
+     212,
+     781,
+     2928,
+     11395,
+     44636,
+     176985,
+     703496,
+     2806447
+    ]
+   }
+  },
+  {
+   "id": "fuzz-210",
+   "code": "long f210(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        for (long j0 = 0; j0 < n; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f210",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     850,
+     1650,
+     3250,
+     6450,
+     12850,
+     25650,
+     51250,
+     102450,
+     204850
+    ]
+   }
+  },
+  {
+   "id": "fuzz-211",
+   "code": "long f211(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n / 2; i0 += 3) {\n        for (long j0 = 0; j0 < n; j0 += 2) {\n            for (long k0 = n; k0 > 1; k0 /= 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f211",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     123,
+     582,
+     2475,
+     11286,
+     49579,
+     220246,
+     963243,
+     4202838,
+     18184875
+    ]
+   }
+  },
+  {
+   "id": "fuzz-212",
+   "code": "long f212(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 0; i0--) {\n        for (long j0 = 0; j0 < n - 1; j0 += 2) {\n            if (j0 == i0) { break; }\n            for (long k0 = 1; k0 < j0; k0 *= 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f212",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     331,
+     1732,
+     8589,
+     40910,
+     189359,
+     858672,
+     3835057,
+     16929970,
+     74050227
+    ]
+   }
+  },
+  {
+   "id": "fuzz-213",
+   "code": "long f213(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = n; j0 > 1; j0 /= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f213",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     75,
+     186,
+     441,
+     1016,
+     2295,
+     5110,
+     11253,
+     24564,
+     53235
+    ]
+   }
+  },
+  {
+   "id": "fuzz-214",
+   "code": "long f214(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        c++;\n    }\n    for (long i1 = n; i1 > 1; i1 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f214",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61,
+     62
+    ]
+   }
+  },
+  {
+   "id": "fuzz-215",
+   "code": "long f215(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f215",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-217",
+   "code": "long f217(long n) {\n    long c = 0;\n    long k0 = 0;\n    for (long i0 = 1; i0 * i0 <= n - 1; i0++) {\n        for (long j0 = 0; j0 < n; j0++) {\n            for (; k0 < j0 * j0; k0 += 2) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = 1; i1 < n; i1 *= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f217",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     168,
+     651,
+     2446,
+     9491,
+     36376,
+     141856,
+     555050,
+     2187321,
+     8642636
+    ]
+   }
+  },
+  {
+   "id": "fuzz-219",
+   "code": "long f219(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = n / 2; i0 > 0; i0--) {\n        for (; j0 < i0 * i0; j0++) {\n            for (long k0 = n; k0 > 0; k0--) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f219",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     1096,
+     8464,
+     66592,
+     528448,
+     4210816,
+     33620224,
+     268698112,
+     2148533248
+    ]
+   }
+  },
+  {
+   "id": "fuzz-220",
+   "code": "long f220(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f220",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     144,
+     212,
+     358,
+     644,
+     1220,
+     2366,
+     4658,
+     9244,
+     18423
+    ]
+   }
+  },
+  {
+   "id": "fuzz-223",
+   "code": "long f223(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0++) {\n        for (long j0 = i0; j0 > 1; j0 /= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f223",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     46,
+     125,
+     316,
+     763,
+     1786,
+     4089,
+     9208,
+     20471,
+     45046
+    ]
+   }
+  },
+  {
+   "id": "fuzz-224",
+   "code": "long f224(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f224",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-228",
+   "code": "long f228(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    for (long i1 = n - 1; i1 > 0; i1--) {\n        for (long j1 = 1; j1 < n - 1; j1++) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f228",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     138,
+     531,
+     2084,
+     8261,
+     32902,
+     131335,
+     524808,
+     2098185,
+     8390666
+    ]
+   }
+  },
+  {
+   "id": "fuzz-229",
+   "code": "long f229(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0++) {\n        for (long j0 = 0; j0 < i0; j0 += 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f229",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     70,
+     270,
+     1054,
+     4158,
+     16510,
+     65790,
+     262654,
+     1049598,
+     4196350
+    ]
+   }
+  },
+  {
+   "id": "fuzz-230",
+   "code": "long f230(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 1; i0 < n / 2; i0++) {\n        for (; j0 < n; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 1; i1 * i1 <= n - 1; i1++) {\n        for (long j1 = 0; j1 < n; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f230",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     74,
+     212,
+     550,
+     1610,
+     4238,
+     12053,
+     33310,
+     95276,
+     264254
+    ]
+   }
+  },
+  {
+   "id": "fuzz-231",
+   "code": "long f231(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 0; i0--) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f231",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ]
+   }
+  },
+  {
+   "id": "fuzz-232",
+   "code": "long f232(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f232",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-236",
+   "code": "long f236(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 10; i0++) {\n        for (long j0 = i0 * i0; j0 > 0; j0--) {\n            for (long k0 = 0; k0 < j0; k0 += 3) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f236",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     2995,
+     2995,
+     2995,
+     2995,
+     2995,
+     2995,
+     2995,
+     2995,
+     2995
+    ]
+   }
+  },
+  {
+   "id": "fuzz-237",
+   "code": "long f237(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 1; j0 < n; j0 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f237",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     500,
+     600,
+     700,
+     800,
+     900,
+     1000,
+     1100,
+     1200,
+     1300
+    ]
+   }
+  },
+  {
+   "id": "fuzz-238",
+   "code": "long f238(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0++) {\n        c++;\n    }\n    for (long i1 = 0; i1 < n - 1; i1++) {\n        for (long j1 = 1; j1 < n; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f238",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     254,
+     1022,
+     4094,
+     16382,
+     65534,
+     262142,
+     1048574,
+     4194302,
+     16777214
+    ]
+   }
+  },
+  {
+   "id": "fuzz-239",
+   "code": "long f239(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 0; j0 < n; j0++) {\n            for (long k0 = 1; k0 < n; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f239",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     25700,
+     102500,
+     409700,
+     1638500,
+     6553700,
+     26214500,
+     104857700,
+     419430500
+    ]
+   }
+  },
+  {
+   "id": "fuzz-240",
+   "code": "long f240(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        for (long j0 = 0; j0 < n - 1; j0 += 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f240",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     36,
+     85,
+     198,
+     455,
+     1032,
+     2313,
+     5130,
+     11275,
+     24588
+    ]
+   }
+  },
+  {
+   "id": "fuzz-241",
+   "code": "long f241(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = n - 1; j0 > 0; j0--) {\n            c++;\n        }\n    }\n    for (long i1 = 1; i1 < n - 1; i1++) {\n        for (long j1 = 0; j1 < n && i1 > 0; j1 += i1) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f241",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     136,
+     332,
+     780,
+     1784,
+     4012,
+     8897,
+     19534,
+     42544,
+     92046
+    ]
+   }
+  },
+  {
+   "id": "fuzz-242",
+   "code": "long f242(long n) {\n    long c = 0;\n    long k0 = 0;\n    for (long i0 = n - 1; i0 > 1; i0 /= 2) {\n        for (long j0 = 1; j0 * j0 <= i0; j0++) {\n            for (; k0 < j0; k0 += 3) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f242",
+   "size": "n",
+   "time": "O(\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     10,
+     17,
+     26,
+     39,
+     56,
+     82,
+     117,
+     167,
+     237
+    ]
+   }
+  },
+  {
+   "id": "fuzz-244",
+   "code": "long f244(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f244",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   }
+  },
+  {
+   "id": "fuzz-245",
+   "code": "long f245(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 3) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            if (j0 == i0) { break; }\n            for (long k0 = 0; k0 < n && j0 > 0; k0 += j0) {\n                if (k0 == j0) { break; }\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f245",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     16,
+     31,
+     64,
+     127,
+     256,
+     511,
+     1024,
+     2047,
+     4096
+    ]
+   }
+  },
+  {
+   "id": "fuzz-246",
+   "code": "long f246(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 3) {\n        for (long j0 = n; j0 > 1; j0 /= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f246",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     30,
+     66,
+     154,
+     344,
+     774,
+     1710,
+     3762,
+     8196,
+     17758
+    ]
+   }
+  },
+  {
+   "id": "fuzz-247",
+   "code": "long f247(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n / 2; i0 *= 2) {\n        c++;\n    }\n    for (long i1 = n - 1; i1 > 0; i1--) {\n        for (long j1 = 0; j1 < n && i1 > 0; j1 += i1) {\n            if (j1 == i1) { break; }\n            for (long k1 = 1; k1 < n - 1; k1++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f247",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     258,
+     1027,
+     4100,
+     16389,
+     65542,
+     262151,
+     1048584,
+     4194313,
+     16777226
+    ]
+   }
+  },
+  {
+   "id": "fuzz-248",
+   "code": "long f248(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 3) {\n        for (long j0 = 0; j0 < i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f248",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     51,
+     176,
+     715,
+     2752,
+     11051,
+     43776,
+     175275,
+     699392,
+     2798251
+    ]
+   }
+  },
+  {
+   "id": "fuzz-249",
+   "code": "long f249(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0++) {\n        for (long j0 = n / 2; j0 > 0; j0--) {\n            if (j0 == i0) { break; }\n            for (long k0 = 0; k0 < j0; k0 += 3) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f249",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     278,
+     1667,
+     11186,
+     81083,
+     615458,
+     4791707,
+     37807586,
+     300359963
+    ]
+   }
+  },
+  {
+   "id": "fuzz-250",
+   "code": "long f250(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n / 2; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f250",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     26,
+     71,
+     152,
+     358,
+     788,
+     1753,
+     3810,
+     8357,
+     18070
+    ]
+   }
+  },
+  {
+   "id": "fuzz-251",
+   "code": "long f251(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 1; j0 < i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f251",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     15,
+     31,
+     63,
+     127,
+     255,
+     511,
+     1023,
+     2047,
+     4095
+    ]
+   }
+  },
+  {
+   "id": "fuzz-252",
+   "code": "long f252(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 3) {\n        for (long j0 = 0; j0 < n; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f252",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     102,
+     363,
+     1430,
+     5547,
+     22102,
+     87723,
+     350550,
+     1399467,
+     5596502
+    ]
+   }
+  },
+  {
+   "id": "fuzz-254",
+   "code": "long f254(long n) {\n    long c = 0;\n    long j1 = 0;\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < 10; i1++) {\n        for (; j1 < i1 * i1; j1 += 3) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f254",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     71,
+     104,
+     169,
+     298,
+     555,
+     1068,
+     2093,
+     4142,
+     8239
+    ]
+   }
+  },
+  {
+   "id": "fuzz-256",
+   "code": "long f256(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = i0; j0 > 0; j0--) {\n            if (j0 == i0) { break; }\n            for (long k0 = 1; k0 < n / 2; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f256",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     199,
+     199,
+     199,
+     199,
+     199,
+     199,
+     199,
+     199,
+     199
+    ]
+   }
+  },
+  {
+   "id": "fuzz-257",
+   "code": "long f257(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 2) {\n        for (long j0 = 0; j0 < i0; j0 += 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f257",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     36,
+     136,
+     528,
+     2080,
+     8256,
+     32896,
+     131328,
+     524800,
+     2098176
+    ]
+   }
+  },
+  {
+   "id": "fuzz-258",
+   "code": "long f258(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 0; j0 < i0; j0++) {\n            for (long k0 = j0 * j0; k0 > 1; k0 /= 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f258",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     46944,
+     46944,
+     46944,
+     46944,
+     46944,
+     46944,
+     46944,
+     46944,
+     46944
+    ]
+   }
+  },
+  {
+   "id": "fuzz-259",
+   "code": "long f259(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 0; i0--) {\n        for (long j0 = i0; j0 > 0; j0--) {\n            for (long k0 = 0; k0 < n / 2; k0 += 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f259",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     188,
+     1240,
+     9008,
+     68704,
+     536768,
+     4243840,
+     33751808,
+     269223424,
+     2150632448
+    ]
+   }
+  },
+  {
+   "id": "fuzz-260",
+   "code": "long f260(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f260",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   }
+  },
+  {
+   "id": "fuzz-261",
+   "code": "long f261(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n / 2; i0++) {\n        c++;\n    }\n    for (long i1 = 0; i1 < n; i1 += 2) {\n        for (long j1 = 0; j1 < n; j1 += 2) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f261",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     52,
+     168,
+     592,
+     2208,
+     8512,
+     33408,
+     132352,
+     526848,
+     2102272
+    ]
+   }
+  },
+  {
+   "id": "fuzz-262",
+   "code": "long f262(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        for (long j0 = n; j0 > 0; j0--) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f262",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     68,
+     165,
+     390,
+     903,
+     2056,
+     4617,
+     10250,
+     22539,
+     49164
+    ]
+   }
+  },
+  {
+   "id": "fuzz-264",
+   "code": "long f264(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n / 2; i0 *= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f264",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   }
+  },
+  {
+   "id": "fuzz-265",
+   "code": "long f265(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 3) {\n        for (long j0 = 0; j0 < n / 2; j0++) {\n            for (long k0 = 0; k0 < j0; k0 += 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f265",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     150,
+     891,
+     6358,
+     46827,
+     363350,
+     2845611,
+     22588758,
+     179744427,
+     1435153750
+    ]
+   }
+  },
+  {
+   "id": "fuzz-266",
+   "code": "long f266(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        for (long j0 = 1; j0 < i0; j0++) {\n            for (long k0 = n - 1; k0 > 1; k0 /= 2) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = n / 2; i1 > 1; i1 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f266",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4757,
+     5934,
+     7111,
+     8288,
+     9465,
+     10642,
+     11819,
+     12996,
+     14173
+    ]
+   }
+  },
+  {
+   "id": "fuzz-267",
+   "code": "long f267(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        c++;\n    }\n    for (long i1 = 0; i1 < n; i1 += 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f267",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     12,
+     21,
+     38,
+     71,
+     136,
+     265,
+     522,
+     1035,
+     2060
+    ]
+   }
+  },
+  {
+   "id": "fuzz-268",
+   "code": "long f268(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 0; i0--) {\n        for (long j0 = 1; j0 < i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f268",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     120,
+     496,
+     2016,
+     8128,
+     32640,
+     130816,
+     523776,
+     2096128,
+     8386560
+    ]
+   }
+  },
+  {
+   "id": "fuzz-270",
+   "code": "long f270(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n / 2; i0 *= 2) {\n        for (long j0 = 1; j0 * j0 <= n; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < n - 1; i1++) {\n        for (long j1 = 1; j1 < i1 * i1; j1++) {\n            for (long k1 = 0; k1 < n && j1 > 0; k1 += j1) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f270",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024
+    ],
+    "work": [
+     2592,
+     22070,
+     178965,
+     1427617,
+     11353045,
+     90343481,
+     720043685
+    ]
+   }
+  },
+  {
+   "id": "fuzz-271",
+   "code": "long f271(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    for (long i1 = 0; i1 < n - 1; i1++) {\n        for (long j1 = 1; j1 < n - 1; j1 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f271",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     78,
+     190,
+     446,
+     1022,
+     2302,
+     5118,
+     11262,
+     24574,
+     53246
+    ]
+   }
+  },
+  {
+   "id": "fuzz-272",
+   "code": "long f272(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            for (long k0 = 1; k0 < n; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f272",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     484,
+     1989,
+     8070,
+     32519,
+     130568,
+     523273,
+     2095114,
+     8384523,
+     33546252
+    ]
+   }
+  },
+  {
+   "id": "fuzz-274",
+   "code": "long f274(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f274",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100
+    ]
+   }
+  },
+  {
+   "id": "fuzz-277",
+   "code": "long f277(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        for (; j0 < i0 * i0; j0 += 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f277",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     132,
+     517,
+     2054,
+     8199,
+     32776,
+     131081,
+     524298,
+     2097163,
+     8388620
+    ]
+   }
+  },
+  {
+   "id": "fuzz-279",
+   "code": "long f279(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        for (long j0 = 0; j0 < n / 2; j0 += 2) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f279",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     74,
+     260,
+     968,
+     3728,
+     14624,
+     57920,
+     230528,
+     919808,
+     3674624
+    ]
+   }
+  },
+  {
+   "id": "fuzz-280",
+   "code": "long f280(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        c++;\n    }\n    for (long i1 = n / 2; i1 > 0; i1--) {\n        for (long j1 = n; j1 > 0; j1--) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f280",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     152,
+     560,
+     2144,
+     8384,
+     33152,
+     131840,
+     525824,
+     2100224,
+     8394752
+    ]
+   }
+  },
+  {
+   "id": "fuzz-281",
+   "code": "long f281(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        c++;\n    }\n    for (long i1 = 1; i1 * i1 <= n; i1++) {\n        for (long j1 = i1; j1 > 0; j1--) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f281",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     30,
+     52,
+     108,
+     205,
+     408,
+     787,
+     1584,
+     3128,
+     6240
+    ]
+   }
+  },
+  {
+   "id": "fuzz-282",
+   "code": "long f282(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 0; i0--) {\n        for (long j0 = 1; j0 < n - 1; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f282",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     120,
+     496,
+     2016,
+     8128,
+     32640,
+     130816,
+     523776,
+     2096128,
+     8386560
+    ]
+   }
+  },
+  {
+   "id": "fuzz-283",
+   "code": "long f283(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = n - 1; i0 > 1; i0 /= 2) {\n        for (; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f283",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     228,
+     965,
+     3974,
+     16135,
+     65032,
+     261129,
+     1046538,
+     4190219,
+     16769036
+    ]
+   }
+  },
+  {
+   "id": "fuzz-285",
+   "code": "long f285(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 1; i0 /= 2) {\n        for (long j0 = 1; j0 < i0; j0++) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    for (long i1 = n; i1 > 1; i1 /= 2) {\n        for (long j1 = 0; j1 < n && i1 > 0; j1 += i1) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f285",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     25,
+     44,
+     79,
+     146,
+     277,
+     536,
+     1051,
+     2078,
+     4129
+    ]
+   }
+  },
+  {
+   "id": "fuzz-286",
+   "code": "long f286(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0++) {\n        for (long j0 = 0; j0 < n; j0 += 2) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f286",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     107,
+     407,
+     1583,
+     6239,
+     24767,
+     98687,
+     393983,
+     1574399,
+     6294527
+    ]
+   }
+  },
+  {
+   "id": "fuzz-287",
+   "code": "long f287(long n) {\n    long c = 0;\n    long k1 = 0;\n    for (long i0 = 0; i0 < n; i0++) {\n        c++;\n    }\n    for (long i1 = 0; i1 < 50; i1++) {\n        for (long j1 = n; j1 > 0; j1--) {\n            for (; k1 < j1; k1++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f287",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     882,
+     1714,
+     3378,
+     6706,
+     13362,
+     26674,
+     53298,
+     106546,
+     213042
+    ]
+   }
+  },
+  {
+   "id": "fuzz-288",
+   "code": "long f288(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            for (long k0 = n; k0 > 1; k0 /= 2) {\n                if (k0 == j0) { break; }\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f288",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     809,
+     1346,
+     2654,
+     5679,
+     12321,
+     26914,
+     58696,
+     127593,
+     276128
+    ]
+   }
+  },
+  {
+   "id": "fuzz-289",
+   "code": "long f289(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f289",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ]
+   }
+  },
+  {
+   "id": "fuzz-290",
+   "code": "long f290(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 0; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f290",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     89,
+     346,
+     1371,
+     5468,
+     21853,
+     87390,
+     349535,
+     1398112,
+     5592417
+    ]
+   }
+  },
+  {
+   "id": "fuzz-292",
+   "code": "long f292(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        for (long j0 = 0; j0 < n / 2; j0 += 3) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f292",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     16,
+     35,
+     72,
+     161,
+     352,
+     783,
+     1720,
+     3773,
+     8208
+    ]
+   }
+  },
+  {
+   "id": "fuzz-293",
+   "code": "long f293(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f293",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ]
+   }
+  },
+  {
+   "id": "fuzz-294",
+   "code": "long f294(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        for (long j0 = 1; j0 < i0; j0 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f294",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     281,
+     281,
+     281,
+     281,
+     281,
+     281,
+     281,
+     281,
+     281
+    ]
+   }
+  },
+  {
+   "id": "fuzz-295",
+   "code": "long f295(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        for (long j0 = 1; j0 < i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f295",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     15,
+     31,
+     63,
+     127,
+     255,
+     511,
+     1023,
+     2047,
+     4095
+    ]
+   }
+  },
+  {
+   "id": "fuzz-296",
+   "code": "long f296(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        for (long j0 = 0; j0 < n; j0 += 3) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f296",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     28,
+     60,
+     138,
+     308,
+     696,
+     1548,
+     3430,
+     7524,
+     16404
+    ]
+   }
+  },
+  {
+   "id": "fuzz-297",
+   "code": "long f297(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f297",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     15,
+     31,
+     63,
+     127,
+     255,
+     511,
+     1023,
+     2047,
+     4095
+    ]
+   }
+  },
+  {
+   "id": "fuzz-298",
+   "code": "long f298(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        c++;\n    }\n    for (long i1 = n; i1 > 0; i1--) {\n        for (long j1 = 1; j1 < i1 * i1; j1 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f298",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     160,
+     330,
+     733,
+     1667,
+     3790,
+     8548,
+     19088,
+     42216,
+     92568
+    ]
+   }
+  },
+  {
+   "id": "fuzz-299",
+   "code": "long f299(long n) {\n    long c = 0;\n    long k0 = 0;\n    for (long i0 = n / 2; i0 > 0; i0--) {\n        for (long j0 = i0; j0 > 0; j0--) {\n            for (; k0 < j0; k0 += 3) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f299",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     47,
+     158,
+     571,
+     2166,
+     8427,
+     33238,
+     132011,
+     526166,
+     2100907
+    ]
+   }
+  },
+  {
+   "id": "fuzz-300",
+   "code": "long f300(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n / 2; i0++) {\n        for (long j0 = 0; j0 < i0; j0 += 3) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f300",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     20,
+     61,
+     208,
+     757,
+     2880,
+     11221,
+     44288,
+     175957,
+     701440
+    ]
+   }
+  },
+  {
+   "id": "fuzz-301",
+   "code": "long f301(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        for (long j0 = n; j0 > 1; j0 /= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f301",
+   "size": "n",
+   "time": "O((log N)\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     20,
+     30,
+     42,
+     56,
+     72,
+     90,
+     110,
+     132,
+     156
+    ]
+   }
+  },
+  {
+   "id": "fuzz-302",
+   "code": "long f302(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0 += 3) {\n        for (long j0 = 1; j0 * j0 <= n; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = n; i1 > 1; i1 /= 2) {\n        for (long j1 = i1; j1 > 1; j1 /= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f302",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     39,
+     86,
+     216,
+     551,
+     1489,
+     3987,
+     11318,
+     31495,
+     88815
+    ]
+   }
+  },
+  {
+   "id": "fuzz-303",
+   "code": "long f303(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            for (long k0 = j0; k0 > 0; k0--) {\n                if (k0 == j0) { break; }\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f303",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     60,
+     124,
+     252,
+     508,
+     1020,
+     2044,
+     4092,
+     8188,
+     16380
+    ]
+   }
+  },
+  {
+   "id": "fuzz-305",
+   "code": "long f305(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        for (long j0 = 0; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f305",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     344,
+     1369,
+     5466,
+     21851,
+     87388,
+     349533,
+     1398110,
+     5592415,
+     22369632
+    ]
+   }
+  },
+  {
+   "id": "fuzz-306",
+   "code": "long f306(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        for (long j0 = 0; j0 < n / 2; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f306",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     144,
+     544,
+     2112,
+     8320,
+     33024,
+     131584,
+     525312,
+     2099200,
+     8392704
+    ]
+   }
+  },
+  {
+   "id": "fuzz-309",
+   "code": "long f309(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f309",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ]
+   }
+  },
+  {
+   "id": "fuzz-315",
+   "code": "long f315(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n / 2; i0++) {\n        for (long j0 = 1; j0 < n; j0++) {\n            for (long k0 = 0; k0 < j0; k0 += 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f315",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     640,
+     4608,
+     34816,
+     270336,
+     2129920,
+     16908288,
+     134742016,
+     1075838976
+    ]
+   }
+  },
+  {
+   "id": "fuzz-316",
+   "code": "long f316(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f316",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     244,
+     312,
+     472,
+     808,
+     1472,
+     2799,
+     5448,
+     10749,
+     21361
+    ]
+   }
+  },
+  {
+   "id": "fuzz-317",
+   "code": "long f317(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 1; i0 /= 2) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f317",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     17,
+     34,
+     67,
+     132,
+     261,
+     518,
+     1031,
+     2056,
+     4105
+    ]
+   }
+  },
+  {
+   "id": "fuzz-318",
+   "code": "long f318(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 1; i0 * i0 <= n / 2; i0++) {\n        for (; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f318",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     6,
+     20,
+     30,
+     72,
+     132,
+     272,
+     506,
+     1056,
+     2070
+    ]
+   }
+  },
+  {
+   "id": "fuzz-319",
+   "code": "long f319(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 0; j0 < n / 2; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 1; i1 * i1 <= n; i1++) {\n        for (long j1 = 0; j1 < i1; j1 += 3) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f319",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     45,
+     97,
+     221,
+     492,
+     1099,
+     2427,
+     5349,
+     11680,
+     25367
+    ]
+   }
+  },
+  {
+   "id": "fuzz-320",
+   "code": "long f320(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 0; i0--) {\n        for (long j0 = 0; j0 < i0; j0++) {\n            for (long k0 = 1; k0 < n / 2; k0++) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = 1; i1 < n / 2; i1 *= 2) {\n        for (long j1 = 1; j1 * j1 <= i1; j1++) {\n            if (j1 == i1) { break; }\n            for (long k1 = n - 1; k1 > 1; k1 /= 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f320",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     312,
+     2222,
+     16988,
+     133289,
+     1057080,
+     8421938,
+     67240948,
+     537397016
+    ]
+   }
+  },
+  {
+   "id": "fuzz-322",
+   "code": "long f322(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0 += 2) {\n        for (long j0 = 1; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f322",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     561,
+     4961,
+     41665,
+     341377,
+     2763521,
+     22238721,
+     178433025,
+     1429559297
+    ]
+   }
+  },
+  {
+   "id": "fuzz-323",
+   "code": "long f323(long n) {\n    long c = 0;\n    long j1 = 0;\n    for (long i0 = 1; i0 < n / 2; i0++) {\n        c++;\n    }\n    for (long i1 = 1; i1 < n; i1 *= 2) {\n        for (; j1 < n; j1++) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f323",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     23,
+     41,
+     75,
+     141,
+     271,
+     529,
+     1043,
+     2069,
+     4119
+    ]
+   }
+  },
+  {
+   "id": "fuzz-324",
+   "code": "long f324(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f324",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     244,
+     312,
+     472,
+     808,
+     1472,
+     2799,
+     5448,
+     10749,
+     21361
+    ]
+   }
+  },
+  {
+   "id": "fuzz-328",
+   "code": "long f328(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 0; j0 < n - 1; j0 += 2) {\n            for (long k0 = 0; k0 < j0; k0 += 2) {\n                if (k0 == j0) { break; }\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f328",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     3700,
+     13700,
+     52900,
+     208100,
+     825700,
+     3289700,
+     13132900,
+     52480100,
+     209817700
+    ]
+   }
+  },
+  {
+   "id": "fuzz-329",
+   "code": "long f329(long n) {\n    long c = 0;\n    long k0 = 0;\n    for (long i0 = n - 1; i0 > 0; i0--) {\n        for (long j0 = i0 * i0; j0 > 0; j0--) {\n            if (j0 == i0) { break; }\n            for (; k0 < n / 2; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f329",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024
+    ],
+    "work": [
+     1158,
+     9998,
+     83486,
+     683070,
+     5527678,
+     44478718,
+     356868606
+    ]
+   }
+  },
+  {
+   "id": "fuzz-330",
+   "code": "long f330(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            for (long k0 = 0; k0 < j0; k0++) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = 1; i1 < n - 1; i1++) {\n        for (long j1 = 1; j1 * j1 <= n / 2; j1++) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f330",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     522,
+     2330,
+     10409,
+     46585,
+     207508,
+     914579,
+     4004440,
+     17435658,
+     75513479
+    ]
+   }
+  },
+  {
+   "id": "fuzz-331",
+   "code": "long f331(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 1; j0 < n - 1; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 1; i1 * i1 <= n; i1++) {\n        for (long j1 = 1; j1 < n / 2; j1 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f331",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     1516,
+     3125,
+     6348,
+     12777,
+     25628,
+     51298,
+     102620,
+     205195,
+     410268
+    ]
+   }
+  },
+  {
+   "id": "fuzz-333",
+   "code": "long f333(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 1; i0 /= 2) {\n        for (long j0 = 0; j0 < i0; j0 += 3) {\n            for (long k0 = 0; k0 < n / 2; k0++) {\n                c++;\n            }\n        }\n    }\n    for (long i1 = n; i1 > 1; i1 /= 2) {\n        for (long j1 = i1 * i1; j1 > 1; j1 /= 2) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f333",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     102,
+     369,
+     1391,
+     5508,
+     21860,
+     87451,
+     349437,
+     1398198,
+     5591834
+    ]
+   }
+  },
+  {
+   "id": "fuzz-337",
+   "code": "long f337(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0++) {\n        for (long j0 = 0; j0 < i0; j0 += 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f337",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     71,
+     271,
+     1055,
+     4159,
+     16511,
+     65791,
+     262655,
+     1049599,
+     4196351
+    ]
+   }
+  },
+  {
+   "id": "fuzz-338",
+   "code": "long f338(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 0; i0 < n; i0++) {\n        for (; j0 < i0; j0 += 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f338",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     24,
+     48,
+     96,
+     192,
+     384,
+     768,
+     1536,
+     3072,
+     6144
+    ]
+   }
+  },
+  {
+   "id": "fuzz-339",
+   "code": "long f339(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        for (long j0 = 0; j0 < i0; j0 += 3) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f339",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     67,
+     219,
+     779,
+     2923,
+     11307,
+     44459,
+     176299,
+     702123,
+     2802347
+    ]
+   }
+  },
+  {
+   "id": "fuzz-341",
+   "code": "long f341(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        for (long j0 = n; j0 > 1; j0 /= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f341",
+   "size": "n",
+   "time": "O((log N)\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     20,
+     30,
+     42,
+     56,
+     72,
+     90,
+     110,
+     132,
+     156
+    ]
+   }
+  },
+  {
+   "id": "fuzz-342",
+   "code": "long f342(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = i0 * i0; j0 > 0; j0--) {\n            c++;\n        }\n    }\n    for (long i1 = n - 1; i1 > 1; i1 /= 2) {\n        for (long j1 = 0; j1 < n; j1++) {\n            for (long k1 = 0; k1 < j1; k1 += 3) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f342",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024
+    ],
+    "work": [
+     1441,
+     11283,
+     89197,
+     708293,
+     5638489,
+     44963079,
+     358974469
+    ]
+   }
+  },
+  {
+   "id": "fuzz-343",
+   "code": "long f343(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n / 2; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            for (long k0 = 1; k0 < j0; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f343",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     180,
+     1021,
+     4581,
+     22037,
+     98565,
+     442151,
+     1932624,
+     8505575,
+     36870758
+    ]
+   }
+  },
+  {
+   "id": "fuzz-344",
+   "code": "long f344(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 1; i0 /= 2) {\n        for (long j0 = 1; j0 < n - 1; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f344",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     45,
+     124,
+     315,
+     762,
+     1785,
+     4088,
+     9207,
+     20470,
+     45045
+    ]
+   }
+  },
+  {
+   "id": "fuzz-345",
+   "code": "long f345(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 0; i0--) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f345",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     15,
+     31,
+     63,
+     127,
+     255,
+     511,
+     1023,
+     2047,
+     4095
+    ]
+   }
+  },
+  {
+   "id": "fuzz-346",
+   "code": "long f346(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f346",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     244,
+     312,
+     472,
+     808,
+     1472,
+     2799,
+     5448,
+     10749,
+     21361
+    ]
+   }
+  },
+  {
+   "id": "fuzz-347",
+   "code": "long f347(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f347",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ]
+   }
+  },
+  {
+   "id": "fuzz-351",
+   "code": "long f351(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 0; i0--) {\n        for (long j0 = 0; j0 < n && i0 > 0; j0 += i0) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f351",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     54,
+     130,
+     306,
+     702,
+     1586,
+     3527,
+     7764,
+     16950,
+     36756
+    ]
+   }
+  },
+  {
+   "id": "fuzz-354",
+   "code": "long f354(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f354",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ]
+   }
+  },
+  {
+   "id": "fuzz-355",
+   "code": "long f355(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        c++;\n    }\n    for (long i1 = 0; i1 < n; i1 += 3) {\n        for (long j1 = n / 2; j1 > 0; j1--) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f355",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     58,
+     192,
+     732,
+     2802,
+     11102,
+     43956,
+     175456,
+     700086,
+     2798946
+    ]
+   }
+  },
+  {
+   "id": "fuzz-356",
+   "code": "long f356(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n / 2; i0++) {\n        for (long j0 = n / 2; j0 > 0; j0--) {\n            for (long k0 = 1; k0 < n / 2; k0 *= 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f356",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     231,
+     1215,
+     5983,
+     28287,
+     130175,
+     587775,
+     2616831,
+     11524095,
+     50309119
+    ]
+   }
+  },
+  {
+   "id": "fuzz-357",
+   "code": "long f357(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n - 1; i0++) {\n        for (long j0 = 1; j0 < n; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = n; i1 > 0; i1--) {\n        for (long j1 = i1; j1 > 0; j1--) {\n            if (j1 == i1) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f357",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     80,
+     224,
+     576,
+     1664,
+     4352,
+     12288,
+     33792,
+     96256,
+     266240
+    ]
+   }
+  },
+  {
+   "id": "fuzz-358",
+   "code": "long f358(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 0; j0 < n; j0 += 3) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f358",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     28,
+     60,
+     138,
+     308,
+     696,
+     1548,
+     3430,
+     7524,
+     16404
+    ]
+   }
+  },
+  {
+   "id": "fuzz-359",
+   "code": "long f359(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 1; i0 * i0 <= n; i0++) {\n        for (; j0 < i0 * i0; j0++) {\n            for (long k0 = 1; k0 < j0 * j0; k0 *= 2) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f359",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     106,
+     198,
+     679,
+     1509,
+     3740,
+     7970,
+     19050,
+     41660,
+     92558
+    ]
+   }
+  },
+  {
+   "id": "fuzz-360",
+   "code": "long f360(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n; i0++) {\n        for (long j0 = 1; j0 < n / 2; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f360",
+   "size": "n",
+   "time": "O(N\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     32,
+     80,
+     256,
+     704,
+     2048,
+     5632,
+     16384,
+     46080,
+     131072
+    ]
+   }
+  },
+  {
+   "id": "fuzz-361",
+   "code": "long f361(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = i0; j0 > 1; j0 /= 2) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f361",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     29,
+     61,
+     125,
+     253,
+     509,
+     1021,
+     2045,
+     4093,
+     8189
+    ]
+   }
+  },
+  {
+   "id": "fuzz-362",
+   "code": "long f362(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n; i0++) {\n        for (long j0 = 1; j0 * j0 <= n; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f362",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     20,
+     30,
+     72,
+     132,
+     272,
+     506,
+     1056,
+     2070,
+     4160
+    ]
+   }
+  },
+  {
+   "id": "fuzz-363",
+   "code": "long f363(long n) {\n    long c = 0;\n\n    for (long i0 = n - 1; i0 > 1; i0 /= 2) {\n        for (long j0 = 1; j0 < n / 2; j0 *= 2) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f363",
+   "size": "n",
+   "time": "O((log N)\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     12,
+     20,
+     30,
+     42,
+     56,
+     72,
+     90,
+     110,
+     132
+    ]
+   }
+  },
+  {
+   "id": "fuzz-364",
+   "code": "long f364(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 3) {\n        for (long j0 = 1; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = n / 2; i1 > 0; i1--) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f364",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     504,
+     3482,
+     29832,
+     230330,
+     1875144,
+     14869562,
+     119479752,
+     953738810
+    ]
+   }
+  },
+  {
+   "id": "fuzz-365",
+   "code": "long f365(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0++) {\n        for (long j0 = 0; j0 < i0; j0++) {\n            for (long k0 = n / 2; k0 > 0; k0--) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f365",
+   "size": "n",
+   "time": "O(N\u00b3)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ],
+    "work": [
+     1095,
+     8463,
+     66591,
+     528447,
+     4210815,
+     33620223,
+     268698111,
+     2148533247
+    ]
+   }
+  },
+  {
+   "id": "fuzz-367",
+   "code": "long f367(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 50; i0++) {\n        for (long j0 = 0; j0 < i0 * i0; j0 += 2) {\n            if (j0 == i0) { break; }\n            for (long k0 = 1; k0 < j0; k0++) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f367",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     7806803,
+     7806803,
+     7806803,
+     7806803,
+     7806803,
+     7806803,
+     7806803,
+     7806803,
+     7806803
+    ]
+   }
+  },
+  {
+   "id": "fuzz-368",
+   "code": "long f368(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n - 1; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f368",
+   "size": "n",
+   "time": "O(\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     3,
+     5,
+     7,
+     11,
+     15,
+     22,
+     31,
+     45,
+     63
+    ]
+   }
+  },
+  {
+   "id": "fuzz-369",
+   "code": "long f369(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        for (long j0 = 1; j0 * j0 <= i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f369",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     152,
+     560,
+     2144,
+     8384,
+     33152,
+     131840,
+     525824,
+     2100224,
+     8394752
+    ]
+   }
+  },
+  {
+   "id": "fuzz-370",
+   "code": "long f370(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        for (long j0 = 0; j0 < i0 * i0; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f370",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     89,
+     346,
+     1371,
+     5468,
+     21853,
+     87390,
+     349535,
+     1398112,
+     5592417
+    ]
+   }
+  },
+  {
+   "id": "fuzz-372",
+   "code": "long f372(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        for (long j0 = 1; j0 * j0 <= i0 * i0; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 0; i1 < n - 1; i1++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f372",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     34,
+     67,
+     132,
+     261,
+     518,
+     1031,
+     2056,
+     4105,
+     8202
+    ]
+   }
+  },
+  {
+   "id": "fuzz-373",
+   "code": "long f373(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f373",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ]
+   }
+  },
+  {
+   "id": "fuzz-375",
+   "code": "long f375(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        for (long j0 = i0; j0 > 1; j0 /= 2) {\n            for (long k0 = n; k0 > 0; k0--) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f375",
+   "size": "n",
+   "time": "O(N\u00b2 log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     662,
+     3431,
+     17224,
+     83849,
+     397578,
+     1844747,
+     8410124,
+     37795853,
+     167874574
+    ]
+   }
+  },
+  {
+   "id": "fuzz-376",
+   "code": "long f376(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        for (long j0 = 1; j0 < n; j0++) {\n            c++;\n        }\n    }\n    for (long i1 = 1; i1 * i1 <= n - 1; i1++) {\n        for (long j1 = 1; j1 * j1 <= n / 2; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f376",
+   "size": "n",
+   "time": "O(N log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     73,
+     185,
+     426,
+     995,
+     2228,
+     4982,
+     10953,
+     24013,
+     52050
+    ]
+   }
+  },
+  {
+   "id": "fuzz-377",
+   "code": "long f377(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f377",
+   "size": "n",
+   "time": "O(\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     8,
+     11,
+     16,
+     22,
+     32,
+     45,
+     64
+    ]
+   }
+  },
+  {
+   "id": "fuzz-378",
+   "code": "long f378(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f378",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-379",
+   "code": "long f379(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        for (long j0 = 0; j0 < i0; j0 += 3) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f379",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     1783,
+     1783,
+     1783,
+     1783,
+     1783,
+     1783,
+     1783,
+     1783,
+     1783
+    ]
+   }
+  },
+  {
+   "id": "fuzz-381",
+   "code": "long f381(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 100; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f381",
+   "size": "n",
+   "time": "O(1)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100
+    ]
+   }
+  },
+  {
+   "id": "fuzz-382",
+   "code": "long f382(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n; i0 *= 2) {\n        c++;\n    }\n    for (long i1 = 1; i1 < n / 2; i1 *= 2) {\n        for (long j1 = 1; j1 < i1 * i1; j1++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f382",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     25,
+     90,
+     347,
+     1372,
+     5469,
+     21854,
+     87391,
+     349536,
+     1398113
+    ]
+   }
+  },
+  {
+   "id": "fuzz-383",
+   "code": "long f383(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 1; i0 /= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f383",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "fuzz-384",
+   "code": "long f384(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < 10; i0++) {\n        for (long j0 = 1; j0 * j0 <= n - 1; j0++) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f384",
+   "size": "n",
+   "time": "O(\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     40,
+     60,
+     80,
+     120,
+     160,
+     230,
+     320,
+     460,
+     640
+    ]
+   }
+  },
+  {
+   "id": "fuzz-385",
+   "code": "long f385(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n; i0 += 3) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f385",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     6,
+     11,
+     22,
+     43,
+     86,
+     171,
+     342,
+     683,
+     1366
+    ]
+   }
+  },
+  {
+   "id": "fuzz-386",
+   "code": "long f386(long n) {\n    long c = 0;\n    long j0 = 0;\n    for (long i0 = 0; i0 < n - 1; i0 += 3) {\n        for (; j0 < i0; j0++) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f386",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     17,
+     41,
+     81,
+     169,
+     337,
+     681,
+     1361,
+     2729,
+     5457
+    ]
+   }
+  },
+  {
+   "id": "fuzz-387",
+   "code": "long f387(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 * i0 <= n - 1; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f387",
+   "size": "n",
+   "time": "O(\u221aN)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     3,
+     5,
+     7,
+     11,
+     15,
+     22,
+     31,
+     45,
+     63
+    ]
+   }
+  },
+  {
+   "id": "fuzz-388",
+   "code": "long f388(long n) {\n    long c = 0;\n\n    for (long i0 = n; i0 > 0; i0--) {\n        for (long j0 = 0; j0 < n; j0++) {\n            if (j0 == i0) { break; }\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f388",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     167,
+     591,
+     2207,
+     8511,
+     33407,
+     132351,
+     526847,
+     2102271,
+     8398847
+    ]
+   }
+  },
+  {
+   "id": "fuzz-392",
+   "code": "long f392(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 0; i0--) {\n        for (long j0 = 0; j0 < i0; j0 += 3) {\n            c++;\n        }\n    }\n    return c;\n}",
+   "focus": "f392",
+   "size": "n",
+   "time": "O(N\u00b2)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     23,
+     67,
+     219,
+     779,
+     2923,
+     11307,
+     44459,
+     176299,
+     702123
+    ]
+   }
+  },
+  {
+   "id": "fuzz-394",
+   "code": "long f394(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0++) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f394",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     15,
+     31,
+     63,
+     127,
+     255,
+     511,
+     1023,
+     2047,
+     4095
+    ]
+   }
+  },
+  {
+   "id": "fuzz-396",
+   "code": "long f396(long n) {\n    long c = 0;\n\n    for (long i0 = n / 2; i0 > 0; i0--) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f396",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     8,
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048
+    ]
+   }
+  },
+  {
+   "id": "fuzz-397",
+   "code": "long f397(long n) {\n    long c = 0;\n\n    for (long i0 = 0; i0 < n - 1; i0++) {\n        c++;\n    }\n    for (long i1 = n - 1; i1 > 0; i1--) {\n        for (long j1 = i1; j1 > 1; j1 /= 2) {\n            if (j1 == i1) { break; }\n            for (long k1 = n; k1 > 0; k1--) {\n                c++;\n            }\n        }\n    }\n    return c;\n}",
+   "focus": "f397",
+   "size": "n",
+   "time": "O(N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     44,
+     92,
+     188,
+     380,
+     764,
+     1532,
+     3068,
+     6140,
+     12284
+    ]
+   }
+  },
+  {
+   "id": "fuzz-399",
+   "code": "long f399(long n) {\n    long c = 0;\n\n    for (long i0 = 1; i0 < n - 1; i0 *= 2) {\n        c++;\n    }\n    return c;\n}",
+   "focus": "f399",
+   "size": "n",
+   "time": "O(log N)",
+   "aux": "O(1)",
+   "measured": {
+    "N": [
+     16,
+     32,
+     64,
+     128,
+     256,
+     512,
+     1024,
+     2048,
+     4096
+    ],
+    "work": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ]
+   }
+  }
+ ]
+}
