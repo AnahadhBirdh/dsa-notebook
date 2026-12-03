@@ -400,10 +400,10 @@ class Parser {
   }
 
   private and(): Expr {
-    let left = this.equality();
+    let left = this.bitOr();
     while (this.is('&&')) {
       this.next();
-      const right = this.equality();
+      const right = this.bitOr();
       left = { line: left.line, col: left.col, start: left.start, end: right.end, kind: 'logical', op: '&&', left, right };
     }
     return left;
@@ -418,6 +418,19 @@ class Parser {
       const right = nextLevel();
       left = { line: left.line, col: left.col, start: left.start, end: right.end, kind: 'binary', op: t.text, left, right };
     }
+  }
+
+  // C++ bit operators, between && and ==: | below ^ below & (so `10^5` is XOR = 15, as in C++)
+  private bitOr(): Expr {
+    return this.binaryLevel(['|'], () => this.bitXor());
+  }
+
+  private bitXor(): Expr {
+    return this.binaryLevel(['^'], () => this.bitAnd());
+  }
+
+  private bitAnd(): Expr {
+    return this.binaryLevel(['&'], () => this.equality());
   }
 
   private equality(): Expr {
@@ -489,7 +502,6 @@ class Parser {
         continue;
       }
       if (t.text === '.' || t.text === '->') throw unsupported('structs and strings (the `.` operator)', t.line, t.col);
-      if (t.text === '&' || t.text === '|' || t.text === '^') throw unsupported('bit operations', t.line, t.col);
       return e;
     }
   }

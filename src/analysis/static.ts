@@ -27,8 +27,10 @@ export interface StaticResult {
   /** true: `break` / early `return` inside a loop → the time is an upper bound. */
   upper: boolean;
   space: Cx | null;
-  /** "x 4 B + y 4 B + z 8 B = 16 B → O(1)" */
+  /** "x 4 B + y 4 B + z 8 B = 16 B → O(1)" (auxiliary space) */
   spaceFormula: string | null;
+  /** Input / output / auxiliary, and the total (non-recursive code); null when not known. */
+  spaceBreakdown: SpaceBreakdown | null;
   reasons: string[];
   /** Why static analysis gave up (shown to the student). */
   why: string | null;
@@ -338,16 +340,16 @@ const BYTES = TYPE_BYTES;
 export function analyzeStatic(program: Program, entry: string): StaticResult {
   const reasons: string[] = [];
   const fn = program.functions.find((f) => f.name === entry);
-  if (!fn) return { time: null, upper: false, space: null, spaceFormula: null, reasons, why: `there is no function \`${entry}\`` };
+  if (!fn) return { time: null, upper: false, space: null, spaceFormula: null, spaceBreakdown: null, reasons, why: `there is no function \`${entry}\`` };
   const space = spaceOf(program, fn);
   setMathPow(!program.functions.some((f) => f.name === 'pow'));
   try {
     const { time, upper } = functionTime(program, fn, [], reasons);
     const letters = new Set(fn.params.map((p) => sizeLetter(p.name)));
     for (const m of time) for (const v of vars(m)) if (!letters.has(v)) giveUp(fn.line, `the answer still depends on \`${v}\``);
-    return { time, upper, space: space.cx, spaceFormula: space.formula, reasons, why: space.why };
+    return { time, upper, space: space.cx, spaceFormula: space.formula, spaceBreakdown: space.breakdown, reasons, why: space.why };
   } catch (e) {
-    if (e instanceof GiveUp) return { time: null, upper: false, space: space.cx, spaceFormula: space.formula, reasons, why: e.message };
+    if (e instanceof GiveUp) return { time: null, upper: false, space: space.cx, spaceFormula: space.formula, spaceBreakdown: space.breakdown, reasons, why: e.message };
     throw e;
   }
 }
@@ -817,18 +819,38 @@ function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[],
  * polynomial in the size letters (arrays: count × size, `int arr[N]` → 4N B). */
 type SizeOf = (e: Expr, line: number) => Poly;
 
-function declBytes(type: Stmt & { kind: 'decl' }, d: Declarator, names: string[], sizeOf: SizeOf): Poly {
+/** One variable in the space breakdown (Class 6): input (parameters), output (returned) or auxiliary. */
+export interface SpaceItem {
+  name: string;
+  /** "4 B", "4N B" */
+  bytes: string;
+  kind: 'input' | 'output' | 'aux';
+}
+
+/** Space like the notes: auxiliary (the main answer) and total = input + output + auxiliary. */
+export interface SpaceBreakdown {
+  items: SpaceItem[];
+  aux: Poly;
+  auxText: string;
+  total: Poly | null;
+  totalText: string | null;
+  totalCx: Cx | null;
+}
+
+function declBytes(type: Stmt & { kind: 'decl' }, d: Declarator, items: SpaceItem[], sizeOf: SizeOf, outputs: Set<string>): Poly {
   const each = BYTES[type.type];
   if (!d.dims) {
-    names.push(`${d.name} ${each} B`);
-    return constant(each);
+    // the returned variable is OUTPUT space, not auxiliary (Class 6, page 6)
+    const kind = outputs.has(d.name) ? 'output' : 'aux';
+    items.push({ name: d.name, bytes: `${each} B`, kind });
+    return kind === 'output' ? [] : constant(each);
   }
   let count: Poly = constant(1);
   d.dims.forEach((x) => {
     count = times(count, x ? sizeOf(x, d.line) : constant(d.list?.length ?? 0));
   });
   const bytes = scale(count, each);
-  names.push(`${d.name} ${bytesText(bytes)}`);
+  items.push({ name: d.name, bytes: bytesText(bytes), kind: 'aux' });
   return bytes;
 }
 
@@ -840,27 +862,27 @@ function maxPoly(a: Poly, b: Poly): Poly {
   return plus(a, b);
 }
 
-function peakBytes(s: Stmt, names: string[], sizeOf: SizeOf): Poly {
+function peakBytes(s: Stmt, items: SpaceItem[], sizeOf: SizeOf, outputs: Set<string>): Poly {
   switch (s.kind) {
     case 'block': {
       let own: Poly = [];
-      for (const x of s.body) if (x.kind === 'decl') for (const d of x.decls) own = plus(own, declBytes(x, d, names, sizeOf));
-      const inner = s.body.filter((x) => x.kind !== 'decl').map((x) => peakBytes(x, names, sizeOf));
+      for (const x of s.body) if (x.kind === 'decl') for (const d of x.decls) own = plus(own, declBytes(x, d, items, sizeOf, outputs));
+      const inner = s.body.filter((x) => x.kind !== 'decl').map((x) => peakBytes(x, items, sizeOf, outputs));
       return plus(own, inner.reduce(maxPoly, [] as Poly));
     }
     case 'for': {
       let init: Poly = [];
-      if (s.init?.kind === 'decl') for (const d of s.init.decls) init = plus(init, declBytes(s.init, d, names, sizeOf));
-      return plus(init, peakBytes(s.body, names, sizeOf));
+      if (s.init?.kind === 'decl') for (const d of s.init.decls) init = plus(init, declBytes(s.init, d, items, sizeOf, outputs));
+      return plus(init, peakBytes(s.body, items, sizeOf, outputs));
     }
     case 'while':
     case 'dowhile':
-      return peakBytes(s.body, names, sizeOf);
+      return peakBytes(s.body, items, sizeOf, outputs);
     case 'if':
-      return maxPoly(peakBytes(s.then, names, sizeOf), s.else ? peakBytes(s.else, names, sizeOf) : []);
+      return maxPoly(peakBytes(s.then, items, sizeOf, outputs), s.else ? peakBytes(s.else, items, sizeOf, outputs) : []);
     case 'decl': {
       let all: Poly = [];
-      for (const d of s.decls) all = plus(all, declBytes(s, d, names, sizeOf));
+      for (const d of s.decls) all = plus(all, declBytes(s, d, items, sizeOf, outputs));
       return all;
     }
     default:
@@ -868,35 +890,88 @@ function peakBytes(s: Stmt, names: string[], sizeOf: SizeOf): Poly {
   }
 }
 
-/** "56 + 4N B" (constant first, like the notes add them up). */
-function bytesText(p: Poly): string {
-  const terms = normalize(p);
-  const konst = terms.filter((t) => Object.keys(t.pow).length === 0);
-  const rest = terms.filter((t) => Object.keys(t.pow).length > 0);
-  const parts = [...(konst.length ? [formatPoly(konst)] : []), ...(rest.length ? [formatPoly(rest)] : [])];
-  return `${parts.length ? parts.join(' + ').replace('+ −', '− ') : '0'} B`;
+const degree = (t: Poly[number]) => Object.values(t.pow).reduce((a, b) => a + b, 0);
+
+/** "8N² + 4N + 16 B" (highest order term first). */
+export function bytesText(p: Poly): string {
+  const terms = [...normalize(p)].sort((a, b) => degree(b) - degree(a));
+  if (terms.length === 0) return '0 B';
+  return `${terms.map((t) => formatPoly([t])).join(' + ').replace(/\+ −/g, '− ').replace(/\+ -/g, '− ')} B`;
 }
 
-function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: string | null; why: string | null } {
-  const names: string[] = [];
+/** Local variables named in a `return` (the function's output). */
+function returnedNames(fn: FunctionDecl): Set<string> {
+  const params = new Set(fn.params.map((p) => p.name));
+  const out = new Set<string>();
+  for (const s of stmts(fn.body)) {
+    if (s.kind !== 'return' || !s.value) continue;
+    for (const x of exprs(s.value)) if (x.kind === 'var' && !params.has(x.name)) out.add(x.name);
+  }
+  return out;
+}
+
+function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: string | null; why: string | null; breakdown: SpaceBreakdown | null } {
+  const items: SpaceItem[] = [];
   const params = new Set(fn.params.filter((p) => !p.dims).map((p) => p.name));
   const sizeOf: SizeOf = (e, line) => {
     const poly = polyOf(e, (n) => (params.has(n) ? variable(sizeLetter(n)) : null));
     if (!poly) giveUp(line, `can't tell the size of an array (\`${e.kind === 'var' ? e.name : 'its size'}\`)`);
     return poly as Poly;
   };
+  const recursive = allExprs(fn.body).some((e) => e.kind === 'call' && e.name === fn.name);
+  // recursion: every call's frame holds all its locals (the returned one too)
+  const outputs = recursive ? new Set<string>() : returnedNames(fn);
   let localsPoly: Poly;
   try {
-    localsPoly = peakBytes(fn.body, names, sizeOf);
+    localsPoly = peakBytes(fn.body, items, sizeOf, outputs);
   } catch (e) {
-    if (e instanceof GiveUp) return { cx: null, formula: null, why: e.message };
+    if (e instanceof GiveUp) return { cx: null, formula: null, why: e.message, breakdown: null };
     throw e;
   }
   const localsCx = magnitude(localsPoly) ?? ONE;
   const arraysGrow = !isConstant(localsPoly);
   const locals = constValue(localsPoly);
-  const recursive = allExprs(fn.body).some((e) => e.kind === 'call' && e.name === fn.name);
-  const listed = names.length ? `${[...new Set(names)].join(' + ')}${names.length > 1 || arraysGrow ? ` = ${bytesText(localsPoly)}` : ''}` : '0 B (no local variables)';
+  const auxItems = items.filter((x) => x.kind === 'aux');
+  const uniqueAux = [...new Map(auxItems.map((x) => [`${x.name} ${x.bytes}`, x])).values()];
+  const listed = uniqueAux.length
+    ? `${uniqueAux.map((x) => `${x.name} ${x.bytes}`).join(' + ')}${uniqueAux.length > 1 || arraysGrow ? ` = ${bytesText(localsPoly)}` : ''}`
+    : `0 B (no extra variables${outputs.size ? `; ${[...outputs].join(', ')} ${outputs.size > 1 ? 'are' : 'is'} the output` : ''})`;
+
+  // total = input (parameters) + output + auxiliary (non-recursive code)
+  const breakdown = (): SpaceBreakdown => {
+    const sizeParam = fn.params.find((p) => !p.dims && (p.name === 'N' || p.name === 'n')) ?? fn.params.find((p) => !p.dims && (p.type === 'int' || p.type === 'll'));
+    const inputItems: SpaceItem[] = [];
+    let input: Poly | null = [];
+    for (const p of fn.params) {
+      if (!p.dims) {
+        inputItems.push({ name: p.name, bytes: `${BYTES[p.type]} B`, kind: 'input' });
+        input = input && plus(input, constant(BYTES[p.type]));
+        continue;
+      }
+      if (!sizeParam) {
+        input = null;
+        continue;
+      }
+      let count = variable(sizeLetter(sizeParam.name));
+      const second = p.dims[1];
+      if (p.dims.length === 2) count = times(count, second && second.kind === 'num' ? constant(second.value) : variable(sizeLetter(sizeParam.name)));
+      const bytes = scale(count, BYTES[p.type]);
+      inputItems.push({ name: p.name, bytes: bytesText(bytes), kind: 'input' });
+      input = input && plus(input, bytes);
+    }
+    const outputItems = items.filter((x) => x.kind === 'output');
+    const output = constant(outputItems.reduce((sum, x) => sum + Number.parseInt(x.bytes, 10), 0));
+    const total = input && !recursive ? plus(plus(input, output), localsPoly) : null;
+    return {
+      items: [...inputItems, ...outputItems, ...uniqueAux],
+      aux: localsPoly,
+      auxText: bytesText(localsPoly),
+      total,
+      totalText: total ? bytesText(total) : null,
+      totalCx: total ? (magnitude(total) ?? ONE) : null,
+    };
+  };
+
   // calls to recursive helpers bring their stack
   const helpers = allExprs(fn.body).filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name !== fn.name);
   const helperStacks: Cx[] = [];
@@ -907,26 +982,27 @@ function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: 
       const r = recursion(program, callee, [fn.name], []);
       helperStacks.push(r.depth);
     } catch (e) {
-      if (e instanceof GiveUp) return { cx: null, formula: null, why: e.message };
+      if (e instanceof GiveUp) return { cx: null, formula: null, why: e.message, breakdown: null };
       throw e;
     }
   }
   if (!recursive) {
     const cx = add(arraysGrow ? localsCx : ONE, ...helperStacks);
-    return { cx, formula: `${listed} → ${formatCx(cx)}`, why: null };
+    return { cx, formula: `${listed} → ${formatCx(cx)}`, why: null, breakdown: helperStacks.length ? null : breakdown() };
   }
-  if (arraysGrow) return { cx: null, formula: null, why: `Line ${fn.line}: a recursive function that creates arrays: not analysable statically` };
+  if (arraysGrow) return { cx: null, formula: null, why: `Line ${fn.line}: a recursive function that creates arrays: not analysable statically`, breakdown: null };
   try {
     const { depth } = recursion(program, fn, [], []);
     const frame = fn.params.reduce((sum, p) => sum + (p.dims ? 8 : BYTES[p.type]), 0) + locals;
     const depthText = formatCx(depth).slice(2, -1);
     return {
       cx: depth,
-      formula: `${frame} B per call (${[...fn.params.map((p) => `${p.name} ${p.dims ? 8 : BYTES[p.type]} B`), ...new Set(names)].join(' + ')}) × ${depthText} calls on the stack = ${frame}·${depthText} B → ${formatCx(depth)}`,
+      formula: `${frame} B per call (${[...fn.params.map((p) => `${p.name} ${p.dims ? 8 : BYTES[p.type]} B`), ...uniqueAux.map((x) => `${x.name} ${x.bytes}`)].join(' + ')}) × ${depthText} calls on the stack = ${frame}·${depthText} B → ${formatCx(depth)}`,
       why: null,
+      breakdown: null,
     };
   } catch (e) {
-    if (e instanceof GiveUp) return { cx: null, formula: null, why: e.message };
+    if (e instanceof GiveUp) return { cx: null, formula: null, why: e.message, breakdown: null };
     throw e;
   }
 }

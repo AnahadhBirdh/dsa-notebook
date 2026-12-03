@@ -247,6 +247,8 @@ interface VarInfo {
   global: boolean;
   /** v2-arrays: 0 for a plain variable, 1 or 2 for an array. */
   dims: number;
+  /** Where it was declared (for "already declared on line 2"). */
+  line: number;
 }
 
 class Scope {
@@ -388,9 +390,10 @@ class Compiler {
 
   private declare(scope: Scope, name: string, type: TypeName, line: number, dims = 0): VarInfo {
     if (type === 'void') throw this.error('type', line, 'a variable cannot be void');
-    if (scope.vars.has(name)) throw this.error('name', line, `\`${name}\` is declared twice here`);
+    const earlier = scope.vars.get(name);
+    if (earlier) throw this.error('name', line, `\`${name}\` is already declared on line ${earlier.line}`);
     const global = this.fn === null;
-    const info: VarInfo = { name, type, slot: global ? this.globalSlots++ : (this.fn as FnCtx).nSlots++, global, dims };
+    const info: VarInfo = { name, type, slot: global ? this.globalSlots++ : (this.fn as FnCtx).nSlots++, global, dims, line };
     scope.vars.set(name, info);
     scope.order.push(info);
     return info;
@@ -1042,6 +1045,11 @@ class Compiler {
   /** The arithmetic of one operator on two values of type `ty` (already converted). */
   private arith(op: string, ty: RuntimeType, line: number): (a: unknown, b: unknown) => unknown {
     const zero = () => new PlaygroundError('runtime', at(line, null, op === '%' ? 'division by zero (% 0)' : 'division by zero'), line);
+    if (op === '^' || op === '&' || op === '|') {
+      if (ty === 'double') throw this.error('type', line, `${op} needs whole numbers`);
+      if (ty === 'll') return op === '^' ? (a, b) => (a as bigint) ^ (b as bigint) : op === '&' ? (a, b) => (a as bigint) & (b as bigint) : (a, b) => (a as bigint) | (b as bigint);
+      return op === '^' ? (a, b) => ((a as number) ^ (b as number)) | 0 : op === '&' ? (a, b) => (a as number) & (b as number) : (a, b) => (a as number) | (b as number);
+    }
     if (ty === 'int' || ty === 'bool') {
       switch (op) {
         case '+':
@@ -1140,6 +1148,25 @@ class Compiler {
     if (['<', '<=', '>', '>=', '==', '!='].includes(e.op)) {
       const cmp = compareFn(e.op);
       return { ty: 'bool', ev: (env) => cmp(lc(le(env)), rc(re(env))), pure, node: e };
+    }
+    if (e.op === '^') {
+      // `10^5` is XOR in C++, not a power: say so once (the notes' Class 6 point)
+      const l0 = e.left.kind === 'num' ? e.left.raw : this.text(e.left);
+      const r0 = e.right.kind === 'num' ? e.right.raw : this.text(e.right);
+      const line = e.line;
+      const text = at(line, null, `\`${l0}^${r0}\` is XOR (a bit operation) in C++, not a power. For ${l0} to the power ${r0} use pow(${l0}, ${r0})${e.left.kind === 'num' && e.right.kind === 'num' && e.left.raw === '10' ? ` or write 1${'0'.repeat(Number(e.right.raw))}` : ''}.`);
+      const f0 = this.arith('^', ty, line);
+      const lc0 = converter(lt, ty, line);
+      const rc0 = converter(rt, ty, line);
+      return {
+        ty,
+        ev: (env) => {
+          warn(text);
+          return f0(lc0(le(env)), rc0(re(env)));
+        },
+        pure,
+        node: e,
+      };
     }
     const f = this.arith(e.op, ty, e.line);
     // the common case int ⊕ int needs no conversion

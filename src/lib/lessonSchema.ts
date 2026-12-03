@@ -12,6 +12,7 @@ import { frameCount, ladderPowers } from './narration';
 import { parseProgram } from '../playground/parser';
 import { defaultEntry } from '../playground/interpreter';
 import { parseMath } from './mathExpr';
+import { spaceSumErrors } from './space';
 
 // ---------- helpers ----------
 
@@ -698,6 +699,43 @@ const TermShareDiagramSchema = z.strictObject({
   interactive: z.boolean().optional(),
 });
 
+const SpaceTallyDiagramSchema = z
+  .strictObject({
+    type: z.literal('space-tally'),
+    filledByExtra,
+    animation,
+    narration,
+    n: z.number().int().positive(),
+    items: z
+      .array(z.strictObject({ line: lineNumber, decl: nonEmptyString, bytes: mathExpr, kind: z.enum(['input', 'output', 'aux']), say: nonEmptyString.optional() }))
+      .min(1),
+    aux: z.strictObject({ expr: mathExpr, text: nonEmptyString, bigO: nonEmptyString }),
+    total: z.strictObject({ expr: mathExpr, text: nonEmptyString, bigO: nonEmptyString }).optional(),
+  })
+  .superRefine((d, ctx) => {
+    if (ctx.issues.length) return;
+    for (const message of spaceSumErrors(d)) ctx.addIssue({ code: 'custom', path: [message.startsWith('all') ? 'total' : 'aux', 'expr'], message });
+  });
+
+const TleCheckDiagramSchema = z.strictObject({
+  type: z.literal('tle-check'),
+  filledByExtra,
+  animation,
+  narration,
+  n: z.number().positive(),
+  exprs: z.array(z.strictObject({ label: nonEmptyString, expr: mathExpr })).min(1),
+  interactive: z.boolean().optional(),
+});
+
+const IoBoxDiagramSchema = z.strictObject({
+  type: z.literal('io-box'),
+  filledByExtra,
+  left: nonEmptyString,
+  right: nonEmptyString,
+  middle: z.array(nonEmptyString).min(1),
+  title: nonEmptyString.optional(),
+});
+
 // Runs the step's code with the playground interpreter (docs/LESSON_FORMAT.md, "code-run").
 const CodeRunDiagramSchema = z.strictObject({
   type: z.literal('code-run'),
@@ -795,6 +833,9 @@ const KnownDiagramSchema = z.discriminatedUnion('type', [
   GrowthChartDiagramSchema,
   OrderLadderDiagramSchema,
   TermShareDiagramSchema,
+  SpaceTallyDiagramSchema,
+  TleCheckDiagramSchema,
+  IoBoxDiagramSchema,
 ]);
 
 export const KNOWN_DIAGRAM_TYPES: readonly KnownDiagramType[] = [
@@ -823,6 +864,9 @@ export const KNOWN_DIAGRAM_TYPES: readonly KnownDiagramType[] = [
   'growth-chart',
   'order-ladder',
   'term-share',
+  'space-tally',
+  'tle-check',
+  'io-box',
 ];
 
 function isKnownDiagramType(type: string): type is KnownDiagramType {
@@ -967,6 +1011,17 @@ const StepSchema = z
         } catch (e) {
           ctx.addIssue({ code: 'custom', path: ['diagram', diagram.runAs ? 'runAs' : 'type'], message: `the code doesn't parse: ${(e as Error).message}${diagram.runAs ? '' : ' (add a runnable `runAs`)'}` });
         }
+      }
+    }
+
+    // space-tally: highlights lines of the step's code
+    if (diagram.type === 'space-tally') {
+      if (!step.code) ctx.addIssue({ code: 'custom', path: ['diagram'], message: '`space-tally` needs the step to have `code`' });
+      else {
+        const lineCount = step.code.content.split('\n').length;
+        diagram.items.forEach((item, k) => {
+          if (item.line > lineCount) ctx.addIssue({ code: 'custom', path: ['diagram', 'items', k, 'line'], message: `line ${item.line} is past the end of the code (${lineCount} lines)` });
+        });
       }
     }
 

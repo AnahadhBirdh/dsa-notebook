@@ -826,3 +826,64 @@
   font-size: var(--text-sm);
   font-weight: 600;
 }
+
+/* Class 6: TLE words and the memory breakdown (red = input / output, blue = auxiliary) */
+.pg-tle {
+  display: block;
+  margin-top: 2px;
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+.pg-tle.is-ok {
+  color: var(--ink-green);
+}
+
+.pg-tle.is-maybe {
+  color: var(--ink-orange);
+}
+
+.pg-tle.is-tle {
+  color: var(--ink-red);
+}
+
+.pg-space2 {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+}
+
+.is-aux {
+  color: var(--ink-blue);
+}
+
+.is-io {
+  color: var(--ink-red);
+}
+
+.pg-space-items ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-1) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-space-items li {
+  padding: 1px 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+}
+
+.pg-space-items__kind {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pg-space-items__sum {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+}

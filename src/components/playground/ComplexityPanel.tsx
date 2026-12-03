@@ -72,12 +72,25 @@ function AnalysisView({ a, targets, code }: { a: AnalysisInfo; targets: TargetIn
           <dt>Time</dt>
           <dd>
             <strong className={a.time.cx ? 'hl' : undefined}>{a.time.text}</strong> <span className="pg-muted">{a.time.detail}</span>
+            {a.tleLine && <span className={`pg-tle is-${a.tleLine.endsWith('TLE') ? 'tle' : a.tleLine.endsWith('works') ? 'ok' : 'maybe'}`}>{a.tleLine}</span>}
           </dd>
         </div>
         <div>
           <dt>Space (extra)</dt>
           <dd>
             <strong className={a.space.cx ? 'hl' : undefined}>{a.space.text}</strong> <span className="pg-muted">{a.space.detail}</span>
+            {a.space2 && (
+              <span className="pg-space2">
+                auxiliary <strong className="is-aux">{a.space2.auxText}</strong>
+                {a.space2.totalText && (
+                  <>
+                    {' '}
+                    · total <strong className="is-io">{a.space2.totalText}</strong>
+                    {a.space2.totalBigO ? ` → ${a.space2.totalBigO}` : ''}
+                  </>
+                )}
+              </span>
+            )}
           </dd>
         </div>
       </dl>
@@ -100,6 +113,27 @@ function AnalysisView({ a, targets, code }: { a: AnalysisInfo; targets: TargetIn
         <p className="pg-space">
           <span className="pg-output__label">Extra space</span> {a.spaceFormula}
         </p>
+      )}
+      {a.space2 && a.space2.items.length > 0 && (
+        <div className="pg-space-items">
+          <p className="pg-output__label">Memory, like the notes (red = input / output, blue = auxiliary)</p>
+          <ul>
+            {a.space2.items.map((x, k) => (
+              <li key={`${x.name}-${k}`} className={x.kind === 'aux' ? 'is-aux' : 'is-io'}>
+                <code>{x.name}</code> {x.bytes} <span className="pg-space-items__kind">{x.kind === 'aux' ? 'auxiliary' : x.kind}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pg-space-items__sum">
+            Auxiliary = <strong className="is-aux">{a.space2.auxText}</strong>
+            {a.space2.totalText && (
+              <>
+                {' '}
+                · Total = input + output + auxiliary = <strong className="is-io">{a.space2.totalText}</strong>
+              </>
+            )}
+          </p>
+        </div>
       )}
 
       {a.predictions.length > 0 && (

@@ -25,6 +25,9 @@ import { CodeRunDiagram } from './CodeRunDiagram';
 import { GrowthChartDiagram } from './GrowthChartDiagram';
 import { OrderLadderDiagram } from './OrderLadderDiagram';
 import { TermShareDiagram } from './TermShareDiagram';
+import { IoBoxDiagram } from './IoBoxDiagram';
+import { SpaceTallyDiagram } from './SpaceTallyDiagram';
+import { TleCheckDiagram } from './TleCheckDiagram';
 import { ModuleMapDiagram } from './ModuleMapDiagram';
 import { NumberLineDiagram } from './NumberLineDiagram';
 import { PairSumDiagram } from './PairSumDiagram';
@@ -130,6 +133,13 @@ function DiagramForType({ lesson, step }: DiagramRendererProps) {
       return <OrderLadderDiagram diagram={diagram} />;
     case 'term-share':
       return <TermShareDiagram diagram={diagram} />;
+    // Class 6: memory, Will it TLE?, Input → algorithm → Output
+    case 'space-tally':
+      return <SpaceTallyDiagram diagram={diagram} />;
+    case 'tle-check':
+      return <TleCheckDiagram diagram={diagram} />;
+    case 'io-box':
+      return <IoBoxDiagram diagram={diagram} />;
     // A type the app does not know: visible placeholder naming it.
     case 'unsupported':
       return <DiagramPlaceholder diagram={diagram} />;

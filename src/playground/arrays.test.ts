@@ -78,3 +78,28 @@ describe('v2-arrays', () => {
     expect(run('int f(int N){ int a[2][2]; return a[1]; }').error?.message).toContain('whole row');
   });
 });
+
+describe('Class 6 (docs/PLAYGROUND.md tests)', () => {
+  it('Sum4 → 15, maxarr → 9', () => {
+    expect(run('int Sum4(int ar[], int N){\n    int s=0;\n    for(int i=0; i<4; i++){\n        s=s+ar[i];\n    }\n    return s;\n}', { args: { ar: [5, 2, 7, 1, 9, 3], N: 6 } }).returnValue).toBe('15');
+    expect(run('int maxarr(int ar[], int N){\n    int max=ar[0];\n    for(int i=0; i<N; i++){\n        if(ar[i]>max){\n            max=ar[i];\n        }\n    }\n    return max;\n}', { args: { ar: [3, 8, 2, 5, 9, 1], N: 6 } }).returnValue).toBe('9');
+  });
+  it('pSum: long holds 3000000000; int wraps to -1294967296 with a warning', () => {
+    const code = (t: string) => `void pSum(int ar[], int N){\n    ${t} s=0;\n    for(int i=0; i<N; i++){\n        s=s+ar[i];\n    }\n    print(s);\n}`;
+    const args = { ar: [1000000000, 1000000000, 1000000000], N: 3 };
+    expect(run(code('long'), { args }).output).toBe('3000000000\n');
+    const r = run(code('int'), { args });
+    expect(r.output).toBe('-1294967296\n');
+    expect(r.warnings[0]).toMatch(/^Line 4: int overflow/);
+  });
+  it('10^5 is XOR = 15, with a warning', () => {
+    const r = run('int f(int N){ return 10^5; }');
+    expect(r.returnValue).toBe('15');
+    expect(r.warnings[0]).toBe('Line 1: `10^5` is XOR (a bit operation) in C++, not a power. For 10 to the power 5 use pow(10, 5) or write 100000.');
+    expect(run('int f(int N){ return (6 & 3) | 8; }').returnValue).toBe('10');
+  });
+  it('a name declared twice in one scope', () => {
+    const r = run('void fun(int N){\n    int ar[10];\n    int x, y;\n    long z;\n    int ar[N];\n}');
+    expect(r.error?.message).toBe('Line 5: `ar` is already declared on line 2');
+  });
+});

@@ -40,7 +40,10 @@ describe('every code block in the lessons', () => {
     }
     expect(() => parseProgram(r.code)).not.toThrow();
     const result = run(r.code, { args: sampleArgs(step), maxWork: 2_000_000, runawayAt: 200_000 });
-    expect(result.error === null || result.error.kind === 'runaway' || result.error.kind === 'limit', result.error?.message).toBe(true);
+    // A C++ compile error the notes contain on purpose and the step's Extra explains (Class 6: two
+    // arrays named `ar`): the playground must report it, not run something else.
+    const explained = result.error?.kind === 'name' && /already declared/.test(result.error.message) && (step.extra ?? []).some((x) => /playground will report/.test(x));
+    expect(result.error === null || result.error.kind === 'runaway' || result.error.kind === 'limit' || explained, result.error?.message).toBe(true);
   });
 
   it('countfactor(10) = 4, its loop runs 10 times', () => {

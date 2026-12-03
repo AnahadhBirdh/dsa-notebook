@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { run } from '../playground/interpreter';
 import type { CodeRunDiagram, Lesson, Step } from '../types/lesson';
-import { argStrings, buildCodeRun, changedLines, DIAGRAM_RUNAWAY } from './codeRun';
+import { argStrings, buildCodeRun, changedLines, DIAGRAM_RUNAWAY, needsRunAs } from './codeRun';
 
 const lessons = Object.values(import.meta.glob<Lesson>('../lessons/*.json', { eager: true, import: 'default' }));
 const steps = lessons.flatMap((l) => l.sections.flatMap((s) => s.steps).map((step, k) => ({ l, step, n: k + 1 }))).filter(({ step }) => step.diagram.type === 'code-run');
@@ -12,7 +12,7 @@ function plan(step: Step) {
   const trace = (d.view ?? 'iterations') === 'trace' || d.infinite === true;
   const opts = { args: argStrings(d.args), trace, runawayAt: DIAGRAM_RUNAWAY };
   const notes = run(step.code?.content ?? '', opts);
-  const runAs = d.runAs && notes.error && notes.error.kind !== 'runaway' ? run(d.runAs, opts) : null;
+  const runAs = d.runAs && needsRunAs(d, notes) ? run(d.runAs, opts) : null;
   return { d, p: buildCodeRun(d, notes, runAs) };
 }
 

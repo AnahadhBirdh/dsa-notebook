@@ -28,6 +28,10 @@ export interface AnalysisInfo {
   reasons: string[];
   why: string | null;
   spaceFormula: string | null;
+  /** Like the notes: input / output (red) and auxiliary (blue) variables, auxiliary and total bytes. */
+  space2: { items: { name: string; bytes: string; kind: 'input' | 'output' | 'aux' }[]; auxText: string; totalText: string | null; totalBigO: string | null } | null;
+  /** The course's TLE rule for the student's N: "N = 10⁵ → 10¹⁰ iterations ≈ 1.7 min → TLE". */
+  tleLine: string | null;
   /** One measurement series per size parameter (N, M). */
   params: { param: string; letter: string; samples: Sample[]; time: Fit; space: Fit }[];
   error: ErrorInfo | null;

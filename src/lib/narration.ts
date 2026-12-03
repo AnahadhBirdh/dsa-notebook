@@ -16,6 +16,7 @@
 import { bruteScan, factorPairs, factors, pairsScan, roundGroups, type Scan, type ScanStep } from './factors';
 import { adjacency, dijkstra, fireEvents, type DijkstraResult, type FireEvent } from './graph';
 import { growthFrames, ladderFrames, termShareFrames } from './growth';
+import { spaceFrames, tleFrames } from './space';
 import { loopOfFrame, simulateLoops, updateText, wantsFineInner, type LoopFrame, type LoopRunResult } from './loops';
 import type {
   CardSortDiagram,
@@ -546,6 +547,10 @@ export function baseNarration(diagram: Diagram, step: Pick<Step, 'code'>): strin
       return ladderFrames(diagram);
     case 'term-share':
       return termShareFrames(diagram);
+    case 'space-tally':
+      return spaceFrames(diagram);
+    case 'tle-check':
+      return tleFrames(diagram);
     default:
       return null;
   }

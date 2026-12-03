@@ -543,7 +543,38 @@ export type KnownDiagram =
   | CodeRunDiagram
   | GrowthChartDiagram
   | OrderLadderDiagram
-  | TermShareDiagram;
+  | TermShareDiagram
+  | SpaceTallyDiagram
+  | TleCheckDiagram
+  | IoBoxDiagram;
+
+/** Memory of a function, variable by variable (Class 6): red = input / output, blue = auxiliary. */
+export interface SpaceTallyDiagram extends AnimatedBase {
+  type: 'space-tally';
+  /** Sample N, to show real byte counts next to the formulas. */
+  n: number;
+  /** In order. `line`: the line of step.code to highlight (parameters are on line 1); `bytes`: a formula in N. */
+  items: { line: number; decl: string; bytes: string; kind: 'input' | 'output' | 'aux'; say?: string }[];
+  aux: { expr: string; text: string; bigO: string };
+  total?: { expr: string; text: string; bigO: string };
+}
+
+/** "Will it TLE?": iterations of several complexities at one N, against 10⁸ per second. */
+export interface TleCheckDiagram extends AnimatedBase {
+  type: 'tle-check';
+  n: number;
+  exprs: { label: string; expr: string }[];
+  interactive?: boolean;
+}
+
+/** Input → [algorithm] → Output (static). */
+export interface IoBoxDiagram extends DiagramBase {
+  type: 'io-box';
+  left: string;
+  right: string;
+  middle: string[];
+  title?: string;
+}
 
 /** A curve of a growth chart: a formula in N (src/lib/mathExpr.ts). */
 export interface GrowthFunction {

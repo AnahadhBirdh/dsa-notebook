@@ -17,6 +17,8 @@ import type { VariableRow } from './variables';
 
 export interface RunLike {
   error: { kind: string; message: string; line: number } | null;
+  /** Interpreter warnings ("`2^N` is XOR in C++, not a power …"). */
+  warnings?: string[];
   trace: TraceEvent[] | null;
   loops: LoopStat[];
   output: string;
@@ -64,6 +66,21 @@ export const KEEP_LAST = 12;
 const INFINITE_SHOWN = 15;
 
 const isCodeError = (run: RunLike) => run.error !== null && run.error.kind !== 'runaway';
+const xorWarning = (run: RunLike) => run.warnings?.find((w) => w.includes('is XOR')) ?? null;
+
+/**
+ * The notes' code can't be used as written: it stops with an error, or (with a runnable version
+ * given) it writes `^` meaning a power, which C++ reads as XOR (`2^N`).
+ */
+export function needsRunAs(d: CodeRunDiagram, notesRun: RunLike): boolean {
+  return d.runAs !== undefined && (isCodeError(notesRun) || xorWarning(notesRun) !== null);
+}
+
+/** Why the notes' code doesn't run as meant (shown like the playground shows it). */
+function notesProblem(run: RunLike): string | null {
+  if (isCodeError(run)) return run.error?.message ?? null;
+  return xorWarning(run);
+}
 
 function traceFrames(run: RunLike, infinite: boolean): CodeRunFrame[] {
   const events = run.trace ?? [];
@@ -166,7 +183,7 @@ export function loopCountText(run: RunLike): string | null {
  * @param scenario  a `scenarios` tab: its `say` and the loop count are added to the last frame.
  */
 export function buildCodeRun(d: CodeRunDiagram, notesRun: RunLike, runAsRun: RunLike | null, scenario: { say?: string } | null = null): CodeRunPlan {
-  const notesBroken = isCodeError(notesRun);
+  const notesBroken = isCodeError(notesRun) || (d.runAs !== undefined && xorWarning(notesRun) !== null);
   const useRunAs = notesBroken && runAsRun !== null;
   const run = useRunAs ? (runAsRun as RunLike) : notesRun;
   const frames: CodeRunFrame[] = [];
@@ -174,7 +191,7 @@ export function buildCodeRun(d: CodeRunDiagram, notesRun: RunLike, runAsRun: Run
     frames.push({
       kind: 'error',
       say: useRunAs
-        ? `The notes' code can't run exactly as written (${notesRun.error?.message}). The idea is the same: below we run the **runnable version** (Extra), which only changes that part.`
+        ? `The notes' code can't run exactly as written (${notesProblem(notesRun)}). The idea is the same: below we run the **runnable version** (Extra), which only changes that part.`
         : `The code stops with an error: ${notesRun.error?.message}`,
       line: null,
       rows: null,
@@ -196,7 +213,7 @@ export function buildCodeRun(d: CodeRunDiagram, notesRun: RunLike, runAsRun: Run
     if (extra) frames[frames.length - 1] = { ...last, say: `${last.say}\n${extra}` };
   }
   const runaway = run.error?.kind === 'runaway';
-  return { source: useRunAs ? 'runAs' : 'notes', notesError: notesBroken ? (notesRun.error?.message ?? null) : null, frames, infiniteAgrees: runaway === (d.infinite === true) };
+  return { source: useRunAs ? 'runAs' : 'notes', notesError: notesBroken ? notesProblem(notesRun) : null, frames, infiniteAgrees: runaway === (d.infinite === true) };
 }
 
 /** The lines of `runAs` that differ from the notes' code (to highlight in the Runnable version). */

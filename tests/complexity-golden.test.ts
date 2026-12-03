@@ -10,6 +10,9 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { analyzeSource, type Part } from '../src/analysis/analyze';
 import { cxEqual, formatCx, parseCx } from '../src/analysis/cx';
+import type { Poly } from '../src/analysis/poly';
+import { bytesText } from '../src/analysis/static';
+import { evaluate } from '../src/lib/mathExpr';
 import { runnableCode } from '../src/lib/runnableCode';
 import type { Lesson } from '../src/types/lesson';
 
@@ -27,6 +30,31 @@ interface GoldenCase {
   why?: string;
   /** Input generators for arrays / data parameters (docs/COMPLEXITY.md, "Inputs"). */
   inputs?: Record<string, string[]>;
+  /** The byte formulas like the notes ("4", "4N + 12"): when given, the analyzer's must be equal. */
+  auxBytes?: string;
+  totalBytes?: string;
+  /** Made from a lesson step (its code as the notes wrote it). */
+  fromLesson?: boolean;
+}
+
+/** "4N + 12" → a function of N (via the formula language: 4*N + 12). */
+function bytesFormula(text: string): (n: number) => number {
+  const expr = text.replace(/\s*B$/, '').replace(/(\d)\s*([NM])/g, '$1*$2').replace(/²/g, '^2').replace(/³/g, '^3');
+  return (n) => evaluate(expr, n);
+}
+
+/** A polynomial of the analyzer at N (one size letter). */
+function polyAt(p: Poly, n: number): number {
+  return p.reduce((sum, t) => sum + t.c * Object.values(t.pow).reduce((m, k) => m * n ** k, 1), 0);
+}
+
+/** "" when the analyzer's bytes equal the expected formula for N = 1 … 30, else what differs. */
+function bytesMismatch(label: string, want: string | undefined, got: Poly | null | undefined): string {
+  if (want === undefined) return '';
+  if (!got) return `${label}: expected ${want}, the analyzer gave none`;
+  const f = bytesFormula(want);
+  for (let n = 1; n <= 30; n++) if (Math.abs(f(n) - polyAt(got, n)) > 1e-9) return `${label}: expected ${want}, the analyzer says ${bytesText(got)}`;
+  return '';
 }
 
 const golden = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'complexity-golden.json'), 'utf8')) as { cases: GoldenCase[] };
@@ -52,6 +80,7 @@ const lessonCases: GoldenCase[] = readdirSync(lessonDir)
                   code,
                   time: step.complexity.time.value,
                   auxSpace: step.complexity.space.value,
+                  fromLesson: true,
                   ...(step.problem?.inputs ? { inputs: step.problem.inputs } : {}),
                   ...(r.kind === 'coming-soon' ? { requires: `later (${r.reason})` } : {}),
                 };
@@ -86,10 +115,19 @@ describe('golden complexity suite', () => {
       return;
     }
     const analysis = analyzeSource(c.code, c.entry, {}, c.inputs ?? {});
+    // A lesson step whose notes' code isn't valid C++ as written and has no runnable version
+    // (Class 6: `i<=10^5` is `(i<=10)^5` in C++, never false; two arrays named `ar`): nothing to
+    // judge. The same programs, written as valid C++, are cases in complexity-golden.json.
+    const notValid = c.fromLesson && analysis.error && (analysis.error.kind === 'name' || (analysis.error.kind === 'runaway' && c.time !== 'INFINITE'));
+    if (notValid) {
+      results.push({ id: c.id, outcome: 'skipped', note: `the notes' code doesn't run as written in C++: ${analysis.error?.message}` });
+      return;
+    }
     const time = judge(analysis.time, c.time);
     const space = judge(analysis.space, c.auxSpace);
-    const outcome: Outcome = time === 'wrong' || space === 'wrong' ? 'wrong' : time === 'exact' && space === 'exact' ? 'exact' : 'unknown';
-    const note = `time ${analysis.time.cx ? formatCx(analysis.time.cx) : '?'} (want ${c.time}) · space ${analysis.space.cx ? formatCx(analysis.space.cx) : '?'} (want ${c.auxSpace})`;
+    const bytes = [bytesMismatch('auxiliary bytes', c.auxBytes, analysis.staticResult?.spaceBreakdown?.aux), bytesMismatch('total bytes', c.totalBytes, analysis.staticResult?.spaceBreakdown?.total)].filter(Boolean);
+    const outcome: Outcome = time === 'wrong' || space === 'wrong' || bytes.length > 0 ? 'wrong' : time === 'exact' && space === 'exact' ? 'exact' : 'unknown';
+    const note = `${bytes.length ? `${bytes.join('; ')} · ` : ''}time ${analysis.time.cx ? formatCx(analysis.time.cx) : '?'} (want ${c.time}) · space ${analysis.space.cx ? formatCx(analysis.space.cx) : '?'} (want ${c.auxSpace})`;
     results.push({ id: c.id, outcome, note });
     // A confident wrong verdict fails the build.
     expect(outcome, `${c.id}: ${note}`).not.toBe('wrong');
@@ -99,9 +137,9 @@ describe('golden complexity suite', () => {
 
   afterAll(() => {
     const count = (o: Outcome) => results.filter((r) => r.outcome === o).length;
-    const line = `Golden suite: ${count('exact')} exact, ${count('unknown')} unknown, ${count('wrong')} wrong, ${count('skipped')} skipped (needs v3+)`;
+    const line = `Golden suite: ${count('exact')} exact, ${count('unknown')} unknown, ${count('wrong')} wrong, ${count('skipped')} skipped · ${golden.cases.length} golden cases + ${lessonCases.length} lesson steps`;
     // straight to the terminal (Vitest hides console output of passing tests)
-    const details = results.filter((x) => x.outcome === 'unknown' || x.outcome === 'wrong').map((r) => `  ${r.outcome.toUpperCase()} ${r.id}: ${r.note}`);
+    const details = results.filter((x) => x.outcome !== 'exact').map((r) => `  ${r.outcome.toUpperCase()} ${r.id}: ${r.note}`);
     process.stdout.write(`\n${line}\n${details.join('\n')}${details.length ? '\n' : ''}`);
   });
 });

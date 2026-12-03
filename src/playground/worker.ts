@@ -6,7 +6,10 @@
 
 import { analyzeSource } from '../analysis/analyze';
 import { checkCorrectness } from '../analysis/correctness';
-import { cxEqual } from '../analysis/cx';
+import { cxEqual, evalCx, formatCx, vars, type Cx } from '../analysis/cx';
+import { sizeLetter } from '../analysis/measure';
+import { formatNumber } from '../lib/mathExpr';
+import { iterationsText, PER_SECOND, timeText, verdictOf } from '../lib/space';
 import { predictTimes } from '../analysis/predict';
 import { run } from './interpreter';
 import { errorInfo, type AnalysisInfo, type WorkerRequest, type WorkerResponse } from './protocol';
@@ -31,6 +34,15 @@ scope.onmessage = (event) => {
       reasons: a.reasons,
       why: a.why,
       spaceFormula: a.spaceFormula,
+      space2: a.staticResult?.spaceBreakdown
+        ? {
+            items: a.staticResult.spaceBreakdown.items,
+            auxText: a.staticResult.spaceBreakdown.auxText,
+            totalText: a.staticResult.spaceBreakdown.totalText,
+            totalBigO: a.staticResult.spaceBreakdown.totalCx ? formatCx(a.staticResult.spaceBreakdown.totalCx) : null,
+          }
+        : null,
+      tleLine: a.time.cx ? tleLine(a.time.cx, job.args) : null,
       params,
       error: a.error ? errorInfo(a.error) : null,
       correctness: job.reference ? checkCorrectness(job.source, job.entry, job.reference, job.problem ?? undefined) : null,
@@ -42,3 +54,17 @@ scope.onmessage = (event) => {
   const result = run(job.source, { entry: job.entry ?? undefined, args: job.args, trace: job.kind === 'trace', runawayAt: job.runawayAt });
   scope.postMessage({ kind: 'run', result: { ...result, error: result.error ? errorInfo(result.error) : null } });
 };
+
+/** "N = 10⁵ → 10¹⁰ iterations ≈ 1.7 min → TLE" for the N the student typed (Class 6, page 3). */
+function tleLine(cx: Cx, args: Record<string, string>): string | null {
+  const letters = [...new Set(cx.flatMap(vars))];
+  if (letters.length !== 1) return null;
+  const letter = letters[0] as string;
+  const param = Object.keys(args).find((k) => sizeLetter(k) === letter);
+  const n = param ? Number(args[param]) : NaN;
+  if (!Number.isFinite(n) || n < 1) return null;
+  const iterations = evalCx(cx, { [letter]: n });
+  const nText = n >= 1000 && Number.isInteger(Math.log10(n)) ? iterationsText(n) : formatNumber(n);
+  return `${letter} = ${nText} → ${iterationsText(iterations)} iterations ≈ ${timeText(iterations / PER_SECOND)} → ${verdictOf(iterations)}`;
+}
+

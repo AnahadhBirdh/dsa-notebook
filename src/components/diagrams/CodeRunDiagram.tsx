@@ -10,7 +10,7 @@
 import { motion } from 'motion/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useCodeHighlight } from '../../lib/codeHighlight';
-import { argStrings, buildCodeRun, changedLines, DIAGRAM_RUNAWAY, mapRunAsLines, type CodeRunPlan, type RunLike } from '../../lib/codeRun';
+import { argStrings, buildCodeRun, changedLines, DIAGRAM_RUNAWAY, mapRunAsLines, needsRunAs, type CodeRunPlan, type RunLike } from '../../lib/codeRun';
 import { runJob } from '../../playground/runner';
 import { scrollWithin } from '../../lib/scrollWithin';
 import type { CodeRunDiagram as CodeRunData } from '../../types/lesson';
@@ -81,7 +81,7 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
         return;
       }
       let runAs: RunLike | null = null;
-      if (notes.value.error && notes.value.error.kind !== 'runaway' && diagram.runAs) {
+      if (needsRunAs(diagram, notes.value) && diagram.runAs) {
         const second = runJob(input(diagram.runAs), trace);
         cancels.push(second.cancel);
         const r = await second.promise;
