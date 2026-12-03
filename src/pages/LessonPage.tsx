@@ -6,11 +6,20 @@
 // 4. Draw the step. ← / → keys move between steps; a hidden live region announces the new step.
 // 5. Mark the step as seen (progress); on the last step, show the practice questions.
 // 6. The "Ask" AI assistant: told the current lesson and step on every render.
+// 7. My Notes (docs/MY_NOTES.md): bookmark / review / notes buttons, ★ ⟳ ✎ markers in the step
+//    list, the notes drawer, "Add to my notes" on selected text; keys b (bookmark) and n (notes).
+//    The mentor's Review mode never shows a student's notes.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { AskAssistant } from '../components/assistant/AskAssistant';
-import { CodeSelectionAsk } from '../components/assistant/AskChip';
+import { NotesDrawer } from '../components/user/NotesDrawer';
+import { SelectionTools } from '../components/user/SelectionTools';
+import { StepTools } from '../components/user/StepTools';
+import { isReviewSearch } from '../lib/reviewMode';
+import { toggleBookmark } from '../user/actions';
+import { useUser } from '../user/context';
+import { notesForStep, stepKey } from '../user/model';
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
 import { ProgressBar } from '../components/lesson/ProgressBar';
 import { StepPanel } from '../components/lesson/StepPanel';
@@ -52,6 +61,44 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const flat = current === null ? undefined : steps[current - 1];
   const progress = useLessonProgress(lesson.id);
   const homePath = `/${search}`;
+  const mentorReview = isReviewSearch(search);
+  const user = useUser();
+  const key = flat ? stepKey(lesson.id, flat.step.id) : null;
+  const [notesOpen, setNotesOpen] = useState(false);
+  const markers = useCallback(
+    (stepId: string) => {
+      const k = stepKey(lesson.id, stepId);
+      const m = user.data.marks[k];
+      return { bookmarked: m?.bookmarked === true, review: m?.review !== undefined, notes: notesForStep(user.data, k).length > 0 };
+    },
+    [lesson.id, user.data],
+  );
+
+  // b: bookmark this step · n: my notes for this step (not while typing, not in Review mode).
+  const keyRef = useRef(key);
+  useEffect(() => {
+    keyRef.current = key;
+  });
+  const { update } = user;
+  useEffect(() => {
+    if (mentorReview) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], .cm-editor')) return;
+      const k = keyRef.current;
+      if (!k) return;
+      if (event.key === 'b') {
+        event.preventDefault();
+        update((d) => toggleBookmark(d, k));
+      } else if (event.key === 'n') {
+        event.preventDefault();
+        setNotesOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mentorReview, update]);
 
   const reachable = steps;
   const prevStep = current === null ? undefined : reachable.filter((f) => f.number < current).at(-1);
@@ -153,6 +200,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
           current={current}
           total={steps.length}
           pathFor={(n) => stepPath(lesson.id, n, search)}
+          markers={mentorReview ? undefined : markers}
         />
         <ProgressBar
           seen={countSeen(progress, steps.map((f) => f.step.id))}
@@ -172,6 +220,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
           nextPath={nextPath}
           homePath={homePath}
           playgroundPath={`/playground/${lesson.id}/${current}${search}`}
+          tools={!mentorReview && key ? <StepTools stepKey={key} onOpenNotes={() => setNotesOpen(true)} /> : null}
         />
 
         <div className="lesson-layout__timeline">
@@ -179,7 +228,8 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
             steps={steps}
             current={current}
             pathFor={(n) => stepPath(lesson.id, n, search)}
-            />
+            markers={mentorReview ? undefined : markers}
+          />
           <p className="keys-hint" aria-hidden="true">
             Tip: use the <kbd>←</kbd> <kbd>→</kbd> keys to move between steps.
           </p>
@@ -201,10 +251,18 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
           label: `Class ${lesson.classNumber} · step ${current}`,
           chip: `About: Class ${lesson.classNumber} · step ${current} · ${flat.step.title}`,
           conversation: lesson.id,
+          stepKey: key ?? undefined,
         }}
       />
-      {/* Select some of the notes' code → "Ask Satya about this" */}
-      <CodeSelectionAsk />
+      {/* Select lesson text → "Add to my notes" (and, in code, "Ask Satya about this") */}
+      <SelectionTools stepKey={mentorReview ? null : key} />
+      {notesOpen && !mentorReview && key && (
+        <NotesDrawer
+          stepKey={key}
+          stepLabel={`Class ${lesson.classNumber} · step ${current} · ${flat.step.title}`}
+          onClose={() => setNotesOpen(false)}
+        />
+      )}
     </div>
   );
 }

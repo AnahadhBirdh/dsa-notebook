@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router';
 import App from './App';
+import { UserProvider } from './user/UserProvider';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/layout.css';
@@ -12,6 +13,7 @@ import './styles/review.css';
 import './styles/animated.css';
 import './styles/assistant.css';
 import './styles/playground.css';
+import './styles/mynotes.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element in index.html');
@@ -19,7 +21,9 @@ if (!root) throw new Error('Missing #root element in index.html');
 createRoot(root).render(
   <StrictMode>
     <HashRouter>
-      <App />
+      <UserProvider>
+        <App />
+      </UserProvider>
     </HashRouter>
   </StrictMode>,
 );

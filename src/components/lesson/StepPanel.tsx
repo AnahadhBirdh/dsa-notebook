@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useCodeHighlight } from '../../lib/codeHighlight';
 import { useReviewMode } from '../../lib/reviewMode';
@@ -20,13 +21,15 @@ interface StepPanelProps {
   homePath: string;
   /** Where "✏️ Try it: edit & run" opens this step's code in the playground. */
   playgroundPath?: string;
+  /** The student's buttons (bookmark, review, my notes): shown under the title. */
+  tools?: ReactNode;
 }
 
 /**
  * The text side of a step: tag · title · notes · Extra · source · Back / Next.
  * Review mode: the source badge moves to the top and grows, the review flag (if any) is shown.
  */
-export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath }: StepPanelProps) {
+export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath, tools }: StepPanelProps) {
   const review = useReviewMode();
   const { line: codeLine, variables } = useCodeHighlight();
   const extraOnly = step.extraOnly === true;
@@ -46,6 +49,7 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
       <h2 id="step-title" className="step-panel__title">
         <MathText text={step.title} />
       </h2>
+      {tools}
 
       {/* Guide layer: what this step is about (not the notes: guide style). */}
       {step.intro && (

@@ -1,7 +1,11 @@
 import { Link } from 'react-router';
 import { APP_NAME } from '../../config';
+import { useUser } from '../../user/context';
+import { dueCount, today } from '../../user/model';
 
 export function Header() {
+  const { data } = useUser();
+  const due = dueCount(data, today());
   return (
     <header className="app-header">
       <div className="app-header__inner">
@@ -12,6 +16,15 @@ export function Header() {
         <Link to="/playground" className="header-link" aria-label="Playground: edit and run code">
           <span aria-hidden="true">✏️</span>
           <span className="header-link__text">Playground</span>
+        </Link>
+        <Link to={due > 0 ? '/my?tab=review' : '/my'} className="header-link is-notes" aria-label={`My Notes${due ? `: ${due} review${due === 1 ? '' : 's'} due today` : ''}`}>
+          <span aria-hidden="true">📒</span>
+          <span className="header-link__text">My Notes</span>
+          {due > 0 && (
+            <span className="header-badge" aria-hidden="true">
+              {due}
+            </span>
+          )}
         </Link>
       </div>
     </header>

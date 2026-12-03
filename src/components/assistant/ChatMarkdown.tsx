@@ -63,9 +63,23 @@ export function ChatMarkdown({ text, links, search, onNavigate }: ChatMarkdownPr
             const Tag = block.ordered ? 'ol' : 'ul';
             return (
               <Tag key={i}>
-                {block.items.map((item, j) => (
-                  <li key={j}>{inline(item)}</li>
-                ))}
+                {block.items.map((item, j) => {
+                  // "- [ ] task" / "- [x] done": a checkbox (shown, not clickable)
+                  const first = item[0];
+                  const box = first?.kind === 'text' ? /^\[( |x|X)\]\s+/.exec(first.text) : null;
+                  if (!box || first?.kind !== 'text') return <li key={j}>{inline(item)}</li>;
+                  const done = box[1] !== ' ';
+                  const rest = [{ ...first, text: first.text.slice(box[0].length) }, ...item.slice(1)];
+                  return (
+                    <li key={j} className="md-task">
+                      <span className="md-task__box" aria-hidden="true">
+                        {done ? '☑' : '☐'}
+                      </span>
+                      <span className="sr-only">{done ? 'Done: ' : 'To do: '}</span>
+                      {inline(rest)}
+                    </li>
+                  );
+                })}
               </Tag>
             );
           }

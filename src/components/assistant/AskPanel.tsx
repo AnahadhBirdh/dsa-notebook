@@ -25,6 +25,8 @@ interface AskPanelProps {
   onAcceptPrivacy: () => void;
   onSend: (question: string) => void;
   onRetry: (item: Extract<ChatItem, { kind: 'error' }>) => void;
+  /** "Save to my notes" under an answer. */
+  onSaveAnswer: (text: string) => void;
   onClose: () => void;
   /** A link inside the panel was followed. */
   onNavigate: () => void;
@@ -42,7 +44,7 @@ interface AskPanelProps {
 type Tab = 'ask' | 'search';
 
 export function AskPanel(props: AskPanelProps) {
-  const { aboutText, items, pending, privacyAccepted, review, search, onAcceptPrivacy, onSend, onRetry, onClose, onNavigate } = props;
+  const { aboutText, items, pending, privacyAccepted, review, search, onAcceptPrivacy, onSend, onRetry, onClose, onNavigate, onSaveAnswer } = props;
   const { ownKey, onSaveKey, onRemoveKey, attachment, onClearAttachment, prefill } = props;
   const [tab, setTab] = useState<Tab>('ask');
   const [showKey, setShowKey] = useState(false);
@@ -193,6 +195,7 @@ export function AskPanel(props: AskPanelProps) {
                 onNavigate={onNavigate}
                 pending={pending}
                 onOpenKey={ownKey ? null : openKey}
+                onSaveAnswer={onSaveAnswer}
               />
             ))}
 
@@ -277,9 +280,11 @@ interface ChatItemViewProps {
   onNavigate: () => void;
   /** Offered next to the notes search when the shared quota is used up (null: already own key). */
   onOpenKey: (() => void) | null;
+  onSaveAnswer: (text: string) => void;
 }
 
-function ChatItemView({ item, review, search, pending, onRetry, onNavigate, onOpenKey }: ChatItemViewProps) {
+function ChatItemView({ item, review, search, pending, onRetry, onNavigate, onOpenKey, onSaveAnswer }: ChatItemViewProps) {
+  const [saved, setSaved] = useState(false);
   switch (item.kind) {
     case 'user':
       return (
@@ -294,6 +299,19 @@ function ChatItemView({ item, review, search, pending, onRetry, onNavigate, onOp
         <div className="ask-msg ask-msg--assistant">
           <span className="sr-only">{ASSISTANT_NAME}: </span>
           <ChatMarkdown text={item.text} links={item.links} search={search} onNavigate={onNavigate} />
+          {!review && (
+            <button
+              type="button"
+              className="ask-save"
+              disabled={saved}
+              onClick={() => {
+                onSaveAnswer(item.text);
+                setSaved(true);
+              }}
+            >
+              {saved ? 'Saved to my notes ✓' : 'Save to my notes'}
+            </button>
+          )}
           {review && (
             <p className="ask-msg__context">
               Context: {item.about.label}

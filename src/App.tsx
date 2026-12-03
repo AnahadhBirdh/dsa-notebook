@@ -10,6 +10,7 @@ import { NotFound } from './pages/NotFound';
 const DevDiagramsPage = import.meta.env.DEV ? lazy(() => import('./pages/DevDiagramsPage')) : null;
 // The playground (code editor + interpreter) loads only when it is opened.
 const PlaygroundPage = lazy(() => import('./pages/PlaygroundPage'));
+const MyNotesPage = lazy(() => import('./pages/MyNotesPage'));
 const playground = (
   <Suspense fallback={<p className="pg-loading">Loading the playground…</p>}>
     <PlaygroundPage />
@@ -23,6 +24,14 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="lesson/:lessonId/:stepNumber" element={<LessonPage />} />
         <Route path="playground" element={playground} />
+        <Route
+          path="my"
+          element={
+            <Suspense fallback={<p className="pg-loading">Loading your notes…</p>}>
+              <MyNotesPage />
+            </Suspense>
+          }
+        />
         <Route path="playground/:lessonId/:stepNumber" element={playground} />
         {DevDiagramsPage && (
           <Route

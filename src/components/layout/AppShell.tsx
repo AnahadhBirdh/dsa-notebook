@@ -3,6 +3,7 @@ import { Outlet } from 'react-router';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { ReviewBanner } from './ReviewBanner';
+import { BackupBanner } from '../user/BackupBanner';
 
 /** The frame around every page: skip link, header, and the page itself (<Outlet />). */
 export function AppShell() {
@@ -19,6 +20,7 @@ export function AppShell() {
       </a>
       <Header />
       <ReviewBanner />
+      <BackupBanner />
       <main id="main" tabIndex={-1}>
         <Outlet />
       </main>

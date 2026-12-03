@@ -23,6 +23,8 @@ import { loadOwnKey, removeOwnKey, saveOwnKey, type OwnKey } from '../../lib/own
 import { askQuestion } from '../../lib/ownKeyClient';
 import { isReviewSearch } from '../../lib/reviewMode';
 import { readStorage, writeStorage } from '../../lib/storage';
+import { addQuote } from '../../user/actions';
+import { useUser } from '../../user/context';
 import { onAsk } from './assistantBus';
 import { AskButton } from './AskButton';
 import { AskPanel } from './AskPanel';
@@ -36,6 +38,8 @@ export interface AskAbout extends AskedAbout {
   chip: string;
   /** Which conversation (in memory) this page continues. */
   conversation: string;
+  /** The step's key for "Save to my notes" (none: saved to a free page). */
+  stepKey?: string;
 }
 
 interface AskAssistantProps {
@@ -50,6 +54,7 @@ export function AskAssistant({ about, defaultAttachment }: AskAssistantProps) {
   const reduceMotion = useReducedMotion();
   const key = about.conversation;
   const [open, setOpen] = useState(false);
+  const user = useUser();
   const [items, setItems] = useState<ChatItem[]>(() => getConversation(key));
   const [pending, setPending] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(() => readStorage(STORAGE_KEYS.assistantPrivacy) === '1');
@@ -137,6 +142,15 @@ export function AskAssistant({ about, defaultAttachment }: AskAssistantProps) {
     [privacyAccepted, send],
   );
 
+  // Opened from a review item "Ask Satya AI" (…?ask=doubt): ready to type the doubt.
+  const askedFromLink = useRef(false);
+  useEffect(() => {
+    if (askedFromLink.current || new URLSearchParams(search).get('ask') !== 'doubt') return;
+    askedFromLink.current = true;
+    setOpen(true);
+    setPrefill((p) => ({ text: 'I have a doubt about this step: ', key: p.key + 1 }));
+  }, [search]);
+
   const close = useCallback(() => {
     returnFocus.current = true;
     setOpen(false);
@@ -211,6 +225,9 @@ export function AskAssistant({ about, defaultAttachment }: AskAssistantProps) {
               }}
               onSend={(question) => void send(question, { lessonId: about.lessonId, stepNumber: about.stepNumber, label: about.label }, attachment ?? undefined)}
               onRetry={retry}
+              onSaveAnswer={(text) =>
+                user.update((d) => addQuote(d, { text, from: 'ai', stepKey: about.stepKey ?? '' }, `Saved from ${ASSISTANT_NAME}`).data)
+              }
               onClose={close}
               onNavigate={onNavigate}
               ownKey={ownKey}

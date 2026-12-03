@@ -15,6 +15,8 @@ interface StepListProps {
   pathFor: (stepNumber: number) => string;
   /** Called after a step is picked (the phone dropdown closes). */
   onPick?: () => void;
+  /** The student's markers for a step: ★ bookmarked, ⟳ in review, ✎ has notes. */
+  markers?: (stepId: string) => { bookmarked: boolean; review: boolean; notes: boolean };
 }
 
 interface Group {
@@ -32,7 +34,7 @@ function groupBySection(steps: FlatStep[]): Group[] {
   return groups;
 }
 
-export function StepList({ steps, current, pathFor, onPick }: StepListProps) {
+export function StepList({ steps, current, pathFor, onPick, markers }: StepListProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const currentRef = useRef<HTMLAnchorElement>(null);
 
@@ -70,6 +72,7 @@ export function StepList({ steps, current, pathFor, onPick }: StepListProps) {
                       <MathText text={flat.step.title} />
                     </span>
                     {isExtra && <span className="step-list__extra">Extra</span>}
+                    {markers && <StepMarkers m={markers(flat.step.id)} />}
                   </Link>
                 </li>
               );
@@ -126,5 +129,20 @@ export function StepPicker(props: StepListProps & { total: number }) {
         </div>
       )}
     </div>
+  );
+}
+
+function StepMarkers({ m }: { m: { bookmarked: boolean; review: boolean; notes: boolean } }) {
+  if (!m.bookmarked && !m.review && !m.notes) return null;
+  const said = [m.bookmarked && 'bookmarked', m.review && 'in review', m.notes && 'has your notes'].filter(Boolean).join(', ');
+  return (
+    <span className="step-list__marks" title={said}>
+      <span aria-hidden="true">
+        {m.bookmarked && '★'}
+        {m.review && '⟳'}
+        {m.notes && '✎'}
+      </span>
+      <span className="sr-only"> ({said})</span>
+    </span>
   );
 }

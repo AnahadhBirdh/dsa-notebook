@@ -135,6 +135,13 @@ Specified in docs/COMPLEXITY.md. Non-negotiable:
   `complexity` target is part of it.
 - Check correctness against the notes' code before comparing speed.
 
+## My Notes, bookmarks & review
+
+Specified in docs/MY_NOTES.md. Students' own notes live only in their browser (versioned
+localStorage, keyed by step **id**), are rendered as safe Markdown, always look clearly different
+from the mentor's notes and the guide ("Your notes" style), and can be exported / backed up. Never
+send them to a server.
+
 ## Design direction
 
 Our own identity, inspired by the **mentor's notebook**: warm off-white paper background with faint
