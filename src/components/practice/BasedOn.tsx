@@ -72,7 +72,7 @@ function TopicChip({ found, onOpen }: { found: FoundStep; onOpen: (button: HTMLB
 }
 
 /** The lesson step, as the lesson page draws it (notes, diagram + animation, code + Variables). */
-function StepDrawer({ found, onClose }: { found: FoundStep; onClose: () => void }) {
+export function StepDrawer({ found, onClose, backLabel = '← Back to the question' }: { found: FoundStep; onClose: () => void; backLabel?: string }) {
   const { lesson, step, number } = found;
   const back = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -96,7 +96,7 @@ function StepDrawer({ found, onClose }: { found: FoundStep; onClose: () => void 
       <aside className="pr-drawer" role="dialog" aria-modal="true" aria-labelledby="pr-drawer-title" onClick={(e) => e.stopPropagation()}>
         <div className="pr-drawer__bar">
           <button ref={back} type="button" className="pr-btn is-main" onClick={onClose}>
-            ← Back to the question
+            {backLabel}
           </button>
           <Link className="pr-btn" to={`/lesson/${lesson.id}/${number}`}>
             Open full lesson

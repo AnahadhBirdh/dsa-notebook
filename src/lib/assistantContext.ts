@@ -51,8 +51,18 @@ const HINT_RULES = `The student is working on a practice question (written for t
 for a hint. Give one hint that moves the student one step forward. Never give the full solution or
 full code. Point to the lesson step that helps (by its title). Keep it under 80 words.`;
 
-export function systemPrompt(name: string, mode?: 'hint'): string {
-  return `${SYSTEM_PROMPT.replaceAll('{NAME}', name)}\n\n${SYSTEM_PROMPT_ADDITION}${mode === 'hint' ? `\n\n${HINT_RULES}` : ''}`;
+// "Explain my code" (docs/EXPLAIN_MY_CODE.md "In plain words"): the app already worked out every
+// number by running the code; the AI only puts the given facts into plain words.
+const EXPLAIN_RULES = `Explain this student's code in 3-6 short sentences for a beginner, in the order the code runs.
+Use only the facts given (complexity, counts, warnings); do not state any other numbers. If the code
+has a bug listed in warnings, explain it kindly.`;
+
+/** Facts for "Explain my code" are at most this long (built by the app, not typed by the student). */
+export const EXPLAIN_FACTS_LIMIT = 2000;
+
+export function systemPrompt(name: string, mode?: 'hint' | 'explain'): string {
+  const rules = mode === 'hint' ? `\n\n${HINT_RULES}` : mode === 'explain' ? `\n\n${EXPLAIN_RULES}` : '';
+  return `${SYSTEM_PROMPT.replaceAll('{NAME}', name)}\n\n${SYSTEM_PROMPT_ADDITION}${rules}`;
 }
 
 /** A practice question as the hint context needs it (never its solution or reference code). */
@@ -104,6 +114,8 @@ export interface AskExtras {
   code?: string;
   /** A playground error message. */
   error?: string;
+  /** "Explain my code": the facts the app computed (code map, patterns, complexity, warnings). */
+  explain?: string;
 }
 
 export interface AskInput extends AskExtras {
@@ -128,8 +140,14 @@ export function validateAskInput(body: unknown, lessons: readonly Lesson[], find
   if (!isRecord(body)) return { ok: false, error: 'The body must be a JSON object.' };
   // a hint on a practice question: { mode: "hint", practiceId, verdict? } (the question text comes from our files)
   let practice: AskExtras['practice'];
-  if (body.mode !== undefined) {
-    if (body.mode !== 'hint') return { ok: false, error: 'mode must be "hint".' };
+  let explain: string | undefined;
+  if (body.mode === 'explain') {
+    // "Explain my code": { mode: "explain", facts, code } from the playground (lessonId "playground")
+    if (typeof body.facts !== 'string' || body.facts.trim() === '' || body.facts.length > EXPLAIN_FACTS_LIMIT) return { ok: false, error: `facts must be a non-empty string of at most ${EXPLAIN_FACTS_LIMIT} characters.` };
+    if (body.lessonId !== PLAYGROUND_LESSON) return { ok: false, error: 'Explanations come from the playground (lessonId "playground").' };
+    explain = body.facts;
+  } else if (body.mode !== undefined) {
+    if (body.mode !== 'hint') return { ok: false, error: 'mode must be "hint" or "explain".' };
     if (typeof body.practiceId !== 'string' || body.practiceId.length > 40) return { ok: false, error: 'practiceId must be a short string.' };
     const found = findPractice?.(body.practiceId) ?? null;
     if (!found) return { ok: false, error: `Unknown practice question "${body.practiceId.slice(0, 40)}".` };
@@ -210,7 +228,7 @@ export function validateAskInput(body: unknown, lessons: readonly Lesson[], find
     turns.push({ role: turn.role, text: turn.text });
   }
 
-  return { ok: true, value: { question: question.trim(), lessonId, stepNumber: stepNumber as number, history: turns, ...extras, ...(practice ? { practice } : {}) } };
+  return { ok: true, value: { question: question.trim(), lessonId, stepNumber: stepNumber as number, history: turns, ...extras, ...(practice ? { practice } : {}), ...(explain ? { explain } : {}) } };
 }
 
 // ---------- Context ----------
@@ -330,6 +348,9 @@ export function buildContext(lessons: readonly Lesson[], lessonId: string, stepN
       ? `SELECTED PART OF THE STUDENT'S CODE (the student selected this and asks about it):\n${fence(extras.selection.text)}`
       : null,
     extras.error !== undefined ? `ERROR MESSAGE (from the playground, for the student's code):\n${extras.error}` : null,
+    extras.explain
+      ? `FACTS COMPUTED BY THE APP by running the student's code (the ONLY numbers you may use):\n${extras.explain}`
+      : null,
     extras.practice
       ? `PRACTICE QUESTION (written for this app, NOT from the notes; the student wants ONE hint, not the solution):\n${extras.practice.title}\n${extras.practice.prompt}\nBased on these lesson steps: ${extras.practice.topics.join('; ') || '(none)'}${extras.practice.verdict ? `\nLAST VERDICT on the student's code: ${extras.practice.verdict}` : ''}`
       : null,

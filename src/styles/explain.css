@@ -1,0 +1,518 @@
+/* "Explain my code" (#/explain, docs/EXPLAIN_MY_CODE.md). The animation uses the lessons' stage
+   (stage.css): picture, narration and controls with the code and Variables beside them.
+   desktop ≥ 1100 px  the stage card (picture | code) on the left, the code map on the right
+   below 1100 px      summary, code map, animation, then the other sections, top to bottom */
+
+.explain-page .ex-h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  color: var(--ink-purple);
+}
+
+.ex-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.ex-toolbar {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ex-tip {
+  margin: 0;
+}
+
+.ex-history {
+  font-size: var(--text-sm);
+}
+
+.ex-history > summary {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.ex-history ul {
+  margin: var(--space-1) 0 var(--space-2);
+  padding-left: var(--space-4);
+}
+
+.ex-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.ex-summary,
+.ex-honest {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+}
+
+.ex-note {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+
+/* ----- the main area: stage + code map ----- */
+.ex-main {
+  display: flex;
+  flex-direction: column-reverse; /* phones: the code map first, then the animation */
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.ex-main__stage,
+.ex-main__map {
+  min-width: 0;
+  scroll-margin-top: calc(var(--header-height) + 8px);
+}
+
+/* chapters */
+.ex-chapters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.ex-chapters__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+  min-width: 0;
+}
+
+.ex-chapter {
+  min-height: 34px;
+  padding: 2px var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--paper-raised);
+  color: var(--ink-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.ex-chapter.is-current {
+  border: 2px solid var(--ink-purple);
+  font-weight: 800;
+  color: var(--ink-purple);
+}
+
+/* the picture */
+.ex-pic {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.ex-pic__chip {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--guide-border);
+  border-radius: var(--radius-pill);
+  background: var(--guide-bg);
+  color: var(--guide-ink);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.ex-pic__empty {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.ex-stamp.is-overflow,
+.ex-stamp.is-cut {
+  border-color: var(--ink-orange);
+  color: var(--ink-orange);
+  font-size: var(--text-lg);
+}
+
+.ex-bar__mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  right: 0;
+  width: 3px;
+  background: var(--ink-red);
+}
+
+.ex-cells {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ex-cells__one {
+  overflow-x: auto;
+}
+
+.ex-cells__name {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* call stack: newest call on top, like a stack of plates */
+.ex-stack__frames {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ex-frame {
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.ex-frame.is-current {
+  border: 3px solid var(--ink-purple);
+}
+
+.ex-frame.is-waiting {
+  background: var(--paper-sunken);
+}
+
+.ex-frame.is-returning {
+  border-color: var(--ink-green);
+}
+
+.ex-frame p {
+  margin: 0;
+}
+
+.ex-frame__state {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ex-frame__vars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.ex-frame__ret,
+.ex-frame__got {
+  color: var(--ink-green);
+  font-weight: 700;
+}
+
+.ex-frame__ret strong,
+.ex-frame__got strong {
+  background: var(--highlighter);
+  color: var(--ink-green-on-hl);
+  padding: 0 4px;
+  border-radius: 3px;
+}
+
+.ex-steps {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+}
+
+.ex-steps li.is-current {
+  font-weight: 800;
+  background: var(--highlighter);
+  color: var(--ink-green-on-hl);
+}
+
+/* ----- code map ----- */
+.ex-map__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ex-map__code {
+  margin: 0;
+  padding: var(--space-2) 0;
+  max-height: 22em;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--code-bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.ex-map__line {
+  display: block;
+  padding-left: 10px;
+  border-left: 4px solid transparent;
+  white-space: pre;
+}
+
+/* the coloured bracket beside each part (colour + a corner at its first / last line) */
+.ex-map__line.is-part {
+  border-left-color: var(--bracket);
+}
+
+.ex-map__line.is-start {
+  border-top-left-radius: 6px;
+  box-shadow: inset 6px 1px 0 -4px var(--bracket);
+}
+
+.ex-map__line.is-end {
+  border-bottom-left-radius: 6px;
+}
+
+.ex-map__line .code-line__num {
+  display: inline-block;
+  width: 2.2em;
+  color: var(--ink-muted);
+}
+
+.c0 {
+  --bracket: var(--pair-0);
+}
+.c1 {
+  --bracket: var(--pair-1);
+}
+.c2 {
+  --bracket: var(--pair-2);
+}
+.c3 {
+  --bracket: var(--pair-3);
+}
+
+.ex-map__cards,
+.ex-card__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ex-card__inner {
+  margin: var(--space-2) 0 0 var(--space-4);
+}
+
+.ex-card {
+  border-left: 5px solid var(--bracket, var(--border-strong));
+  border-radius: var(--radius-md);
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-2);
+}
+
+.ex-card.is-inner {
+  border-left-width: 3px;
+  box-shadow: none;
+  background: var(--paper);
+}
+
+.ex-card__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-1);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.ex-card__btn.is-static {
+  cursor: default;
+}
+
+.ex-card__btn:not(.is-static):hover {
+  background: var(--paper-sunken);
+}
+
+.ex-card__title {
+  font-weight: 800;
+}
+
+.ex-card__text {
+  font-size: var(--text-sm);
+}
+
+.ex-card__jump {
+  font-size: var(--text-xs);
+  color: var(--guide-ink);
+  font-weight: 700;
+}
+
+/* ----- sections ----- */
+.ex-section {
+  min-width: 0;
+}
+
+.ex-learn,
+.ex-checks,
+.ex-practise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ex-learn__card,
+.ex-check {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--paper-raised);
+}
+
+.ex-check {
+  border-color: var(--ink-orange);
+}
+
+.ex-learn__name {
+  margin: 0;
+  font-weight: 800;
+}
+
+.ex-learn__lines {
+  font-weight: 400;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.ex-learn__explain,
+.ex-check p {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.pg-btn--explain {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.pr-explain {
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--space-2);
+  text-decoration: none;
+}
+
+/* ----- desktop: the stage card (picture | code) on the left, the code map on the right ----- */
+@media (min-width: 1100px) {
+  .explain-page {
+    max-width: min(1500px, 100%);
+  }
+
+  .ex-main {
+    display: grid;
+    grid-template-columns: minmax(0, 2.3fr) minmax(300px, 1fr);
+    align-items: start;
+  }
+
+  .ex-main__stage {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .ex-main__map {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .explain-page .lesson-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    align-items: start;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--paper-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  .explain-page .lesson-stage > .diagram-panel {
+    grid-area: auto;
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+
+  .explain-page .lesson-stage > .code-dock,
+  .explain-page .lesson-stage > .code-dock.has-vars {
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .explain-page .lesson-stage.is-sticky {
+    position: sticky;
+    top: calc(var(--header-height) + 12px);
+  }
+}
+
+@media (max-width: 767px) {
+  .ex-chapters__list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .ex-chapter {
+    white-space: nowrap;
+  }
+
+  .ex-summary {
+    font-size: var(--text-sm);
+  }
+}
+
+/* `code` inside guide text (narration, code map, summary) */
+.guide-code {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--code-bg);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}

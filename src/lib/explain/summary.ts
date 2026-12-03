@@ -24,7 +24,8 @@ export function buildSummary(map: CodeMap, verdict: SummaryVerdict): string {
     bits.push(map.nested ? `has ${loops}, one inside another${how}` : `has ${loops}${map.loopCount === 1 ? how : ''}`);
   }
   if (map.firstCheck) bits.push(`checks \`${map.firstCheck.replace(/\s+/g, ' ')}\``);
-  if (map.returns) bits.push(`returns \`${map.returns.replace(/\s+/g, ' ')}\``);
+  if (map.returns === 'true or false') bits.push('returns true or false');
+  else if (map.returns) bits.push(`returns \`${map.returns.replace(/\s+/g, ' ')}\``);
   else if (map.prints) bits.push('prints its output');
   const what = bits.length > 1 ? `${bits.slice(0, -1).join(', ')} and ${bits.at(-1) as string}` : (bits[0] ?? 'runs');
   const time = verdict.infinite ? 'Time: **never ends** (infinite loop)' : verdict.time ? `Time **${verdict.time}**` : "Time: can't determine exactly";

@@ -12,92 +12,28 @@ import { AskAssistant, type AskAbout } from '../components/assistant/AskAssistan
 import { AskChip, EXPLAIN_PROMPT } from '../components/assistant/AskChip';
 import { openAsk } from '../components/assistant/assistantBus';
 import { GuideIcon } from '../components/guide/GuideIcon';
-import { ComplexityPanel, type TargetInfo } from '../components/playground/ComplexityPanel';
+import { ComplexityPanel } from '../components/playground/ComplexityPanel';
 import { IterationsTab, OutputTab } from '../components/playground/ResultTabs';
 import { TraceView } from '../components/playground/TraceView';
 import { APP_NAME, ASK_LIMITS, ASSISTANT_NAME } from '../config';
 import { PLAYGROUND_LESSON } from '../lib/assistantContext';
-import { loadLessons } from '../lib/loadLessons';
-import { runnableCode } from '../lib/runnableCode';
-import { flattenSteps, stepPath } from '../lib/steps';
+import { stepPath } from '../lib/steps';
 import { CodeEditor, type EditorSelection } from '../playground/CodeEditor';
 import { clearDraft, draftKey, loadDraft, saveDraft, TEMPLATE } from '../playground/drafts';
 import { PlaygroundError } from '../playground/errors';
 import { DEFAULT_ARRAY, defaultArg, defaultEntry, listFunctions, typeName, type FunctionInfo } from '../playground/interpreter';
 import { ArrayParamField } from '../components/playground/ArrayParamField';
 import { parseProgram } from '../playground/parser';
-import { loadPractice } from '../lib/practice/load';
-import { findStep } from '../lib/practice/steps';
-import type { Problem } from '../types/lesson';
 import type { AnalysisInfo, RunInfo } from '../playground/protocol';
+import { explainPath } from '../lib/explain/share';
+import { originFor, type PlaygroundOrigin } from '../playground/origin';
 import { analyzeJob, runJob } from '../playground/runner';
 
 export const PLAYGROUND_LABEL = 'Playground: your own experiments, not part of the notes';
 
-export interface PlaygroundOrigin {
-  lessonId: string;
-  classNumber: number;
-  stepNumber: number;
-  stepTitle: string;
-  code: string;
-  /** "What it should be" for this step's code (docs/COMPLEXITY.md). */
-  targets: TargetInfo | null;
-  /** The copy starts from the runnable version (Extra) because the notes' code can't run as written. */
-  runnableVersion: boolean;
-  /** The code to compare answers with, and how to test (problem.reference or the notes' code). */
-  reference: string;
-  problem: Problem | null;
-  /** Opened from a practice question's solution ("Open in Playground"). */
-  practiceId?: string;
-}
-
-/** A practice question's reference solution, opened in the playground (written for this app). */
-function practiceOrigin(id: string): PlaygroundOrigin | null {
-  const q = loadPractice().byId.get(id);
-  if (!q || q.kind !== 'code') return null;
-  // the lesson step the question is based on first (for the Ask panel's context)
-  const anchor = q.topics.map((t) => findStep(`${t.lesson}/${t.step}`)).find(Boolean);
-  if (!anchor) return null;
-  const spec = q.code;
-  return {
-    lessonId: anchor.lesson.id,
-    classNumber: anchor.lesson.classNumber,
-    stepNumber: anchor.number,
-    stepTitle: `Practice: ${q.title}`,
-    code: spec.reference,
-    runnableVersion: false,
-    targets: { classNumber: anchor.lesson.classNumber, stepNumber: anchor.number, time: { value: spec.target.time, source: 'extra' }, space: { value: spec.target.space, source: 'extra' } },
-    reference: spec.reference,
-    problem: { constraints: spec.constraints, tests: spec.tests, ...(spec.inputs ? { inputs: spec.inputs } : {}) },
-    practiceId: q.id,
-  };
-}
-
 export default function PlaygroundPage() {
   const { lessonId, stepNumber } = useParams();
-  const origin = useMemo<PlaygroundOrigin | null>(() => {
-    if (!lessonId || !stepNumber) return null;
-    if (lessonId === 'practice') return practiceOrigin(stepNumber);
-    const lesson = loadLessons().lessons.find((l) => l.id === lessonId);
-    const flat = lesson ? flattenSteps(lesson)[Number(stepNumber) - 1] : undefined;
-    if (!lesson || !flat?.step.code) return null;
-    const step = flat.step;
-    const code = step.code as NonNullable<typeof step.code>;
-    // the runnable version when the notes' code is not valid C++ as written
-    const runnable = runnableCode(step);
-    const startCode = runnable.kind === 'runAs' ? runnable.code : code.content;
-    return {
-      lessonId: lesson.id,
-      classNumber: lesson.classNumber,
-      stepNumber: flat.number,
-      stepTitle: step.title,
-      code: startCode,
-      runnableVersion: runnable.kind === 'runAs',
-      targets: step.complexity ? { classNumber: lesson.classNumber, stepNumber: flat.number, ...step.complexity } : null,
-      reference: step.problem?.reference ?? startCode,
-      problem: step.problem ?? null,
-    };
-  }, [lessonId, stepNumber]);
+  const origin = useMemo<PlaygroundOrigin | null>(() => originFor(lessonId, stepNumber), [lessonId, stepNumber]);
   const key = origin?.practiceId ? `${draftKey(null, null)}:practice:${origin.practiceId}` : draftKey(origin?.lessonId ?? null, origin?.stepNumber ?? null);
   return <PlaygroundView key={key} origin={origin} draft={key} missing={Boolean(lessonId) && origin === null} />;
 }
@@ -376,6 +312,12 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
             <button type="button" className="pg-btn pg-btn--run" onClick={() => void start('run')} disabled={running !== null}>
               {running === 'run' ? 'Running…' : '▶ Run'}
             </button>
+            <Link
+              className="pg-btn pg-btn--explain"
+              to={`${explainPath({ code, entry, args: argValues })}${origin ? `&from=${origin.practiceId ? `practice/${origin.practiceId}` : `${origin.lessonId}/${origin.stepNumber}`}` : ''}`}
+            >
+              ✨ Explain my code
+            </Link>
           </div>
           <div className="pg-ask">
             <button

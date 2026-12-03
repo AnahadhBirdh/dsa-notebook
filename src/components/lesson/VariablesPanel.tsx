@@ -50,7 +50,7 @@ export function VariablesPanel({ rows }: { rows: VariableRow[] }) {
 
 /** An array as a row of cells with indexes under them (2D: a small grid). The cell read now is
  * outlined blue, the cell written now green; an index variable (i) points at its cell. */
-function ArrayCells({ name, array }: { name: string; array: TraceArray }) {
+export function ArrayCells({ name, array }: { name: string; array: TraceArray }) {
   const is = (list: [number, number][], r: number, c: number) => list.some(([a, b]) => a === r && b === c);
   const cut = array.dims.length === 1 ? (array.dims[0] ?? 0) > (array.cells[0]?.length ?? 0) : (array.dims[0] ?? 0) > array.cells.length || (array.dims[1] ?? 0) > (array.cells[0]?.length ?? 0);
   const describe = (r: number, c: number) => {

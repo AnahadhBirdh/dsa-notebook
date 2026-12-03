@@ -234,7 +234,10 @@ export function buildCodeMap(program: Program, entry: string): CodeMap | null {
   const nestedFlag = { nested: false };
   walk(fn.body, false, nestedFlag);
   const firstIf = findFirstIf(fn.body);
-  const ret = findReturns(fn.body).find((r) => r.value)?.value ?? null;
+  // what it returns: the last return at the top level (the main answer; a base case or an early
+  // return is not the summary), else the last one anywhere
+  const top = [...fn.body.body].reverse().find((s): s is Stmt & { kind: 'return' } => s.kind === 'return' && s.value !== null);
+  const ret = (top ?? findReturns(fn.body).filter((r) => r.value).at(-1))?.value ?? null;
   return {
     fn: fn.name,
     signature: `${fn.name}(${fn.params.map((p) => `${p.type === 'll' ? 'long long' : p.type} ${p.name}${p.dims ? '[]'.repeat(p.dims.length) : ''}`).join(', ')})`,
@@ -244,7 +247,7 @@ export function buildCodeMap(program: Program, entry: string): CodeMap | null {
     loopCount: loops.length,
     nested: nestedFlag.nested,
     firstCheck: firstIf ? textOf(program, firstIf.cond) : null,
-    returns: ret ? textOf(program, ret) : null,
+    returns: fn.returnType === 'bool' && ret ? 'true or false' : ret ? textOf(program, ret) : null,
     prints: findPrints(fn.body),
   };
 }

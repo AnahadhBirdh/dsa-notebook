@@ -5,6 +5,8 @@
 // in the question's topics.
 
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { explainPath } from '../../lib/explain/share';
 import { SUPPORTED_VERSIONS } from '../../lib/practice/check';
 import { setLastVerdict } from '../../lib/practice/lastVerdict';
 import type { Judgement } from '../../lib/practice/judge';
@@ -113,6 +115,11 @@ export function CodeAnswer({ q, onAnswer, solved }: { q: CodeQuestion; onAnswer:
       <div aria-live="polite">
         {failure && <p className="pr-verdict is-bad">{failure}</p>}
         {verdict && <VerdictCard j={verdict} q={q} />}
+        {verdict && (
+          <Link className="pr-btn pr-explain" to={`${explainPath({ code, entry: spec.entry, args })}&from=practice/${q.id}`}>
+            ✨ Explain my code
+          </Link>
+        )}
         {!verdict && !failure && solved && <p className="pr-feedback is-ok">✓ Solved before. Submit again any time.</p>}
       </div>
       {trace && trace.events.length > 0 && <TraceView events={trace.events} runId={trace.id} onLine={setLine} error={trace.error} />}

@@ -55,7 +55,7 @@ export function ComplexityPanel({ analysis, failure, running, canAnalyze, target
   );
 }
 
-function AnalysisView({ a, targets, code }: { a: AnalysisInfo; targets: TargetInfo | null; code: string }) {
+export function AnalysisView({ a, targets, code }: { a: AnalysisInfo; targets: TargetInfo | null; code: string }) {
   const wrong = a.correctness?.kind === 'different';
   return (
     <div className="pg-cx__result" aria-live="polite">

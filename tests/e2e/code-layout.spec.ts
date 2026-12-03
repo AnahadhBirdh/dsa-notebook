@@ -18,6 +18,9 @@
 import { appendFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import lz from 'lz-string';
+
+const { compressToEncodedURIComponent } = lz;
 
 interface LessonFile {
   id: string;
@@ -175,6 +178,63 @@ for (const lesson of lessons) {
         expect(failures, failures.join('\n')).toEqual([]);
       });
     }
+  }
+}
+
+// "Explain my code" uses the same stage: every fixture of tests/explain-fixtures.json, same checks.
+interface ExplainFixture {
+  id: string;
+  code: string;
+  entry: string;
+  args: Record<string, number | number[]>;
+}
+const explainFixtures = (JSON.parse(readFileSync(join(process.cwd(), 'tests', 'explain-fixtures.json'), 'utf8')) as { fixtures: ExplainFixture[] }).fixtures;
+const explainUrl = (f: ExplainFixture) =>
+  `/#/explain?c=${compressToEncodedURIComponent(JSON.stringify({ c: f.code, e: f.entry, a: Object.fromEntries(Object.entries(f.args).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v)])) }))}`;
+
+for (const vp of VIEWPORTS) {
+  for (const scrollY of [0, 300]) {
+    test(`explain fixtures at ${vp.width}×${vp.height}, scrollY ${scrollY}`, async ({ page }) => {
+      mkdirSync(SHOTS, { recursive: true });
+      await page.setViewportSize(vp);
+      const phone = vp.width < 768;
+      const failures: string[] = [];
+      for (const f of explainFixtures) {
+        const label = `explain ${f.id} at ${vp.width}${scrollY ? `, scrollY ${scrollY}` : ''}`;
+        await page.goto(explainUrl(f));
+        await page.reload();
+        await page.locator('.lesson-stage .anim__stage').waitFor({ timeout: 30_000 });
+        await page.evaluate(() => document.fonts.ready);
+        if (scrollY) await page.evaluate((y) => window.scrollTo(0, y), scrollY);
+        const y0 = await page.evaluate(() => window.scrollY);
+        const problems: string[] = [];
+        const run = async (when: string) => {
+          for (const p of await check(page, phone)) problems.push(`${when}: ${p}`);
+          const { y, max } = await page.evaluate(() => ({ y: window.scrollY, max: document.documentElement.scrollHeight - window.innerHeight }));
+          if (Math.abs(y - y0) > 1 && !(y < y0 && Math.abs(y - max) <= 1)) problems.push(`${when}: the page scrolled (${y0} → ${y})`);
+        };
+        await run('on load');
+        if (await press(page, 'Play')) {
+          const start = await frameNumber(page);
+          await expect.poll(() => frameNumber(page), { timeout: 9000 }).toBeGreaterThanOrEqual(start + 2);
+          await run('while playing');
+          await press(page, 'Pause');
+        }
+        for (let i = 0; i < 3; i++) {
+          await press(page, 'Next frame');
+          await page.waitForTimeout(250);
+        }
+        await page.waitForTimeout(400);
+        await run('after Next ×3');
+        if (problems.length) {
+          failures.push(`${label}: ${problems.join('; ')}`);
+          await page.screenshot({ path: join(SHOTS, `explain-${f.id}-${vp.width}${scrollY ? '-s300' : ''}.png`) });
+        }
+      }
+      mkdirSync(RESULTS, { recursive: true });
+      appendFileSync(join(RESULTS, `explain-${vp.width}-${scrollY}.jsonl`), `${JSON.stringify({ lesson: 'explain', width: vp.width, scrollY, steps: explainFixtures.length, failures })}\n`);
+      expect(failures, failures.join('\n')).toEqual([]);
+    });
   }
 }
 

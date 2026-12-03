@@ -70,6 +70,8 @@ export interface Frames {
   next: () => void;
   prev: () => void;
   restart: () => void;
+  /** Jump to a frame (0-based) and pause: "Explain my code" chapters and code-map cards. */
+  goTo: (frame: number) => void;
   setSpeed: (speed: Speed) => void;
 }
 
@@ -129,6 +131,7 @@ export function useFrames(frameCount: number, animation?: AnimationSettings, opt
     () => setState((s) => ({ ...s, frame: 0, playing: count > 1 && !stepByStep })),
     [count, stepByStep],
   );
+  const goTo = useCallback((target: number) => setState((s) => ({ ...s, frame: Math.max(0, Math.min(Math.floor(target), last)), playing: false })), [last]);
   const setStepByStep = useCallback((on: boolean) => {
     setStepByStepState(on);
     if (on) setState((s) => ({ ...s, playing: false }));
@@ -152,6 +155,7 @@ export function useFrames(frameCount: number, animation?: AnimationSettings, opt
     next,
     prev,
     restart,
+    goTo,
     setSpeed,
   };
 }

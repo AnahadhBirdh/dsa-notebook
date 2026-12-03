@@ -68,6 +68,10 @@ export function askQuestion(body: AskRequestBody, own: OwnKey | null, deps: AskD
     request.practiceId = body.practiceId;
     if (body.verdict !== undefined) request.verdict = body.verdict;
   }
+  if (body.mode === 'explain') {
+    request.mode = 'explain';
+    request.facts = body.facts;
+  }
   return askAssistant(request, deps.fetchImpl);
 }
 

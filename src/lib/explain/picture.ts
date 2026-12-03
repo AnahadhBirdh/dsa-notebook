@@ -69,3 +69,42 @@ export function mainPicture(parts: readonly CodePart[], program: Program, entry:
   const all = picturesFor(parts, program, entry);
   return all.find((p) => p !== 'step-list') ?? 'step-list';
 }
+
+/** What a picture needs to know about its part's loop (read from the syntax tree). */
+export interface PictureFacts {
+  picture: Picture;
+  /** The part's (outer) loop: its line and variable. */
+  loopLine: number | null;
+  variable: string | null;
+  /** The loop's bound as written when it is a number or a variable (`N`, `10`), else null. */
+  bound: string | null;
+  /** Iteration table: the inner loop. */
+  inner: { line: number; variable: string | null } | null;
+  /** Arrays indexed with the loop variable (array cells: these first). */
+  arrays: string[];
+  /** The variable gets smaller each round (÷, −): a value bar measures it against its start. */
+  shrinks: boolean;
+}
+
+export function pictureFacts(part: CodePart, picture: Picture, program: Program, entry: string): PictureFacts {
+  const none: PictureFacts = { picture, loopLine: null, variable: null, bound: null, inner: null, arrays: [], shrinks: false };
+  const fn = program.functions.find((f) => f.name === entry);
+  if (!fn) return none;
+  const outer = loopsOfPart(fn, part)[0];
+  if (!outer) return none;
+  const body = fn.body.body;
+  const k = body.indexOf(outer as Stmt);
+  const shape = loopShape(outer, k >= 0 ? body.slice(0, k) : []);
+  const b = shape.relation?.bound;
+  const bound = b && (b.kind === 'var' || b.kind === 'num') ? (b.kind === 'var' ? b.name : String(b.value)) : null;
+  const innerLoop = allStatements(outer.body).find(isLoop);
+  const innerBody = outer.body.kind === 'block' ? outer.body.body : [outer.body];
+  const ik = innerLoop ? innerBody.indexOf(innerLoop as Stmt) : -1;
+  const inner = innerLoop ? { line: innerLoop.line, variable: loopShape(innerLoop, ik >= 0 ? innerBody.slice(0, ik) : []).variable } : null;
+  const v = shape.variable;
+  const arrays = v
+    ? [...new Set([...expressionsIn(outer.body), ...(outer.cond ? allExpressions(outer.cond) : [])].flatMap((e) => (e.kind === 'index' && isVar(e.index, v) && isVar(e.array) ? [e.array.name] : [])))]
+    : [];
+  const shrinks = shape.update?.kind === 'div' || shape.update?.kind === 'sub';
+  return { picture, loopLine: outer.line, variable: v, bound, inner, arrays, shrinks };
+}
