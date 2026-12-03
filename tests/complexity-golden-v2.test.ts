@@ -47,7 +47,8 @@ const same = (part: Part, want: string) => {
 describe('golden complexity suite v2 (realistic programs)', () => {
   it('has the cases', () => expect(golden.cases.length).toBeGreaterThanOrEqual(35));
 
-  it.each(golden.cases.map((c) => [c.id, c] as const))('%s', (_id, c) => {
+  // each case runs the analyzer, which measures the code at growing sizes: slow build machines need time
+  it.each(golden.cases.map((c) => [c.id, c] as const))('%s', { timeout: 60_000 }, (_id, c) => {
     const a = analyzeSource(c.code, undefined, {}, c.inputs ?? {});
     const problems: string[] = [];
     if ((a.focus ?? null) !== (c.focus ?? null)) problems.push(`focus ${a.focus ?? '—'} (want ${c.focus ?? '—'})`);

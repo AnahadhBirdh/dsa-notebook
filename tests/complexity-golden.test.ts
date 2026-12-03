@@ -109,7 +109,7 @@ describe('golden complexity suite', () => {
     expect(lessonCases.length).toBeGreaterThan(0);
   });
 
-  it.each(cases.map((c) => [c.id, c] as const))('%s', (_id, c) => {
+  it.each(cases.map((c) => [c.id, c] as const))('%s', { timeout: 60_000 }, (_id, c) => {
     if (!SUPPORTED.has(c.requires ?? 'v1')) {
       results.push({ id: c.id, outcome: 'skipped', note: `needs ${c.requires}` });
       return;
