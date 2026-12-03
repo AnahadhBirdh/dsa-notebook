@@ -187,7 +187,7 @@ export function defaultEntry(program: Program): string | null {
 }
 
 export function defaultArg(name: string): number {
-  return name === 'N' ? 10 : name === 'M' ? 5 : 0;
+  return name === 'N' || name === 'n' ? 10 : name === 'M' || name === 'm' ? 5 : 0;
 }
 
 // ---------- runtime state (one run at a time) ----------

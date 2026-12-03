@@ -3,7 +3,9 @@
 // return value, output and stack depth when traced, the analyzer's time, and frames that all have
 // narration and obey the sync rule.
 
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import fixtures from '../../../tests/explain-fixtures.json';
 import { analysisInfo } from '../../playground/analysisInfo';
 import { explainJob } from '../../playground/explainJob';
@@ -17,7 +19,7 @@ import { EXAMPLES } from './examples';
 import { dataInputs, defaultInputs } from './inputs';
 import { PATTERNS, detectPatterns } from './patterns';
 import { choosePicture, mainPicture } from './picture';
-import { stackState, tableState, trackState } from './pictureState';
+import { rangeState, stackState, tableState, trackState } from './pictureState';
 import { roughCodeMap, unsupportedMessage } from './rough';
 import { decodeShare, encodeShare } from './share';
 import { buildSummary } from './summary';
@@ -39,11 +41,19 @@ describe('lesson links', () => {
   });
 });
 
+// the release summary line (docs/COMPLEXITY.md "Release rule": the 14 fixtures, 0 wrong)
+const fixtureResults = new Map<string, boolean>();
+afterAll(() => {
+  const wrong = [...fixtureResults].filter(([, ok]) => !ok).map(([id]) => id);
+  process.stdout.write(`\nExplain fixtures: ${fixtureResults.size - wrong.length} exact, ${wrong.length} wrong · ${all.length} programs${wrong.length ? ` (${wrong.join(', ')})` : ''}\n`);
+});
+
 describe.each(all.map((f) => [f.id, f] as const))('fixture %s', (_id, f) => {
   const program = parseProgram(f.code);
   const traced = explainJob({ source: f.code, entry: f.entry, args: argsOf(f) }).run;
 
   it('patterns (exactly, in table order) and picture', () => {
+    fixtureResults.set(f.id, JSON.stringify(detectPatterns(program, f.entry, traced).map((p) => p.id)) === JSON.stringify(f.patterns) && (fixtureResults.get(f.id) ?? true));
     expect(detectPatterns(program, f.entry, traced).map((p) => p.id)).toEqual(f.patterns);
     const map = buildCodeMap(program, f.entry);
     expect(map).not.toBeNull();
@@ -71,6 +81,8 @@ describe.each(all.map((f) => [f.id, f] as const))('fixture %s', (_id, f) => {
 
   it("the analyzer's time", { timeout: 60_000 }, () => {
     const a = analysisInfo({ source: f.code, entry: f.entry, args: argsOf(f), inputs: dataInputs(program, f.entry) });
+    const ok = f.time === 'INFINITE' ? a.time.status === 'infinite' : verdictText(a.time)?.replace(/ worst case$/, '') === f.time;
+    fixtureResults.set(f.id, ok && (fixtureResults.get(f.id) ?? true));
     if (f.time === 'INFINITE') expect(a.time.status).toBe('infinite');
     else expect(verdictText(a.time)?.replace(/ worst case$/, '')).toBe(f.time);
   });
@@ -227,5 +239,79 @@ describe('code map, summary, inputs, share', () => {
     }
     expect(decodeShare('not-a-link')).toBeNull();
     expect(EXAMPLES).toHaveLength(14);
+  });
+});
+
+describe('programs with main (golden v2 bs-iter-main, docs/EXPLAIN_MY_CODE.md "Programs with main")', () => {
+  const v2 = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'complexity-golden-v2.json'), 'utf8')) as { cases: { id: string; code: string }[] };
+  const code = (v2.cases.find((c) => c.id === 'bs-iter-main') as { code: string }).code;
+  const parsed = parseForExplain(code, null);
+  const out = explainJob({ source: code, entry: parsed.kind === 'ok' ? parsed.entry : null, args: {} });
+  const e = parsed.kind === 'ok' ? buildExplanation(parsed.program, parsed.entry, out.run, out.analysis) : null;
+
+  it('runs the program (main) and explains binarySearch, saying so at the top', () => {
+    expect(parsed.kind === 'ok' && parsed.entry).toBe('main');
+    expect(e?.focus).toBe('binarySearch');
+    expect(e?.banner).toBe('`main` sets up example data and calls `binarySearch`; here is how `binarySearch` works.');
+    expect(e?.summary).toContain('N = n (the number of elements in arr)');
+  });
+  it('the range picture, 2 rounds (mid = 3 → 40 < 60 → low = 4; mid = 5 → found), returns 5, prints 5', () => {
+    expect(e?.picture).toBe('range-cells');
+    const trace = out.run.trace ?? [];
+    const rounds = trace.filter((x) => x.line === 7 && x.detail.kind === 'condition' && x.detail.context === 'loop' && x.detail.result);
+    expect(rounds).toHaveLength(2);
+    expect(trace.filter((x) => x.detail.kind === 'declare' && x.detail.name === 'mid').map((x) => (x.detail as { value: string }).value)).toEqual(['3', '5']);
+    expect(trace.find((x) => x.detail.kind === 'assign' && x.detail.name === 'low')?.detail).toMatchObject({ old: '0', value: '4' });
+    expect(trace.find((x) => x.detail.kind === 'return' && x.detail.fn === 'binarySearch')?.detail).toMatchObject({ value: '5' });
+    expect(out.run.output).toBe('5');
+    const end = rangeState(trace, trace.findIndex((x) => x.detail.kind === 'return' && x.detail.fn === 'binarySearch'), { lo: 'low', hi: 'high', mid: 'mid', array: 'arr', line: 7, recursive: false }, 'binarySearch');
+    expect([end.lo, end.mid, end.hi, end.rounds]).toEqual([4, 5, 7, 2]);
+  });
+  it('the card: O(log N) time, O(1) auxiliary (low, high, mid = 12 B), arr / n / target are input', () => {
+    expect(verdictText(out.analysis?.time)).toMatch(/^O\(log N\)/);
+    expect(verdictText(out.analysis?.space)).toBe('O(1)');
+    expect(out.analysis?.space2?.auxText).toBe('12 B');
+    expect(out.analysis?.space2?.items.filter((x) => x.kind === 'aux').map((x) => x.name)).toEqual(['low', 'high', 'mid']);
+    expect(out.analysis?.space2?.items.filter((x) => x.kind === 'input').map((x) => x.name)).toEqual(['arr', 'n', 'target']);
+  });
+  it('chapters per function, and the binary-search pattern without a warning (the array is sorted)', () => {
+    expect(e?.plan.chapters.map((c) => c.title)).toEqual(['main: Setup', 'main: Print', 'binarySearch: Setup', 'binarySearch: Loop on low', 'main: Return']);
+    expect(e?.patterns.map((p) => [p.id, p.warning])).toEqual([['binary-search', null]]);
+  });
+  it('an unsorted array gets "Needs a sorted array"', () => {
+    const bad = code.replace('{10, 20, 30, 40, 50, 60, 70, 80}', '{50, 20, 70, 10, 60, 30, 80, 40}');
+    const p = parseForExplain(bad, null);
+    const o = explainJob({ source: bad, entry: 'main', args: {} });
+    const x = p.kind === 'ok' ? buildExplanation(p.program, p.entry, o.run, o.analysis) : null;
+    expect(x?.checks.map((c) => c.text)).toContain('Needs a sorted array: on this input the values are not in order, so binary search can miss the key.');
+  });
+});
+
+describe('merge sort is not a binary search', () => {
+  const v2 = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'complexity-golden-v2.json'), 'utf8')) as { cases: { id: string; code: string }[] };
+  const code = (v2.cases.find((c) => c.id === 'merge-sort') as { code: string }).code;
+  it('splitting at m = (l + r) / 2 without reading a[m]: call stack, no binary-search pattern, sensible reasons', () => {
+    const p = parseForExplain(code, null);
+    const out = explainJob({ source: code, entry: p.kind === 'ok' ? p.entry : null, args: { a: '5, 2, 8, 1, 9, 3', l: '0', r: '5' } });
+    const e = p.kind === 'ok' ? buildExplanation(p.program, p.entry, out.run, out.analysis) : null;
+    expect(e?.focus).toBe('mergeSort');
+    expect(e?.picture).toBe('call-stack');
+    expect(e?.patterns.map((x) => x.id)).not.toContain('binary-search');
+    expect(out.analysis?.reasons.join('\n')).not.toMatch(/−N\/2|only goes down/);
+    expect(out.analysis?.reasons.join('\n')).toMatch(/T\(N\) = 2T\(N\/2\) \+ N → O\(N log N\)/);
+  });
+});
+
+describe('a recursive binary search', () => {
+  const v2 = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'complexity-golden-v2.json'), 'utf8')) as { cases: { id: string; code: string }[] };
+  const code = (v2.cases.find((c) => c.id === 'bs-recursive') as { code: string }).code;
+  it('gets the range picture (the first rule) and the binary-search pattern', () => {
+    const p = parseForExplain(code, null);
+    const out = explainJob({ source: code, entry: 'bs', args: { arr: '2, 5, 6, 7, 9, 9', lo: '0', hi: '5', target: '6' } });
+    const e = p.kind === 'ok' ? buildExplanation(p.program, 'bs', out.run, out.analysis) : null;
+    expect(e?.picture).toBe('range-cells');
+    expect(e?.plan.chapters.map((c) => c.picture)).toEqual(['range-cells', 'range-cells']);
+    expect(e?.patterns.map((x) => x.id)).toContain('binary-search');
+    expect(out.run.returnValue).toBe('2');
   });
 });

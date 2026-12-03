@@ -21,6 +21,8 @@ export interface CodePart {
   children: CodePart[];
   /** A loop's variable. */
   loopVar?: string | null;
+  /** The function it belongs to. */
+  fn?: string;
 }
 
 export interface CodeMap {
@@ -80,7 +82,17 @@ function loopText(program: Program, s: LoopStmt, before: readonly Stmt[]): { tex
   return { text: `${range}: ${kind}${pieces.length ? `, ${pieces.join(', ')}` : ''}`, variable: shape.variable };
 }
 
-const isPrint = (s: Stmt): boolean => s.kind === 'expr' && s.expr.kind === 'call' && (s.expr.name === 'print' || s.expr.name === 'printf' || s.expr.name === 'cout');
+/** `cout << a << b` (the leftmost operand of a chain of <<). */
+function coutChain(e: Expr): Expr[] | null {
+  if (e.kind === 'binary' && e.op === '<<') {
+    if (e.left.kind === 'var' && e.left.name === 'cout') return [e.right];
+    const left = coutChain(e.left);
+    return left ? [...left, e.right] : null;
+  }
+  return null;
+}
+
+const isPrint = (s: Stmt): boolean => s.kind === 'expr' && ((s.expr.kind === 'call' && (s.expr.name === 'print' || s.expr.name === 'printf')) || coutChain(s.expr) !== null);
 
 function selfCallsIn(fn: FunctionDecl, s: Stmt): (Expr & { kind: 'call' })[] {
   return expressionsIn(s).filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name === fn.name);
@@ -124,7 +136,10 @@ function innerParts(program: Program, fn: FunctionDecl, body: Stmt, prefix: stri
 }
 
 function printArgs(program: Program, s: Stmt): string {
-  return s.kind === 'expr' && s.expr.kind === 'call' ? s.expr.args.map((a) => textOf(program, a)).join(', ') : textOf(program, s);
+  if (s.kind !== 'expr') return textOf(program, s);
+  const chain = coutChain(s.expr);
+  if (chain) return chain.filter((x) => !(x.kind === 'var' && x.name === 'endl')).map((a) => textOf(program, a)).join(', ');
+  return s.expr.kind === 'call' ? s.expr.args.map((a) => textOf(program, a)).join(', ') : textOf(program, s);
 }
 
 function recursiveParts(program: Program, fn: FunctionDecl, s: Stmt, id: string): CodePart[] {
@@ -234,10 +249,8 @@ export function buildCodeMap(program: Program, entry: string): CodeMap | null {
   const nestedFlag = { nested: false };
   walk(fn.body, false, nestedFlag);
   const firstIf = findFirstIf(fn.body);
-  // what it returns: the last return at the top level (the main answer; a base case or an early
-  // return is not the summary), else the last one anywhere
-  const top = [...fn.body.body].reverse().find((s): s is Stmt & { kind: 'return' } => s.kind === 'return' && s.value !== null);
-  const ret = (top ?? findReturns(fn.body).filter((r) => r.value).at(-1))?.value ?? null;
+  // what it returns: every value it can return ("`mid` or `-1`"), the last one first when several
+  const values = [...new Set(findReturns(fn.body).filter((r) => r.value).map((r) => textOf(program, r.value as Expr).replace(/\s+/g, ' ')))];
   return {
     fn: fn.name,
     signature: `${fn.name}(${fn.params.map((p) => `${p.type === 'll' ? 'long long' : p.type} ${p.name}${p.dims ? '[]'.repeat(p.dims.length) : ''}`).join(', ')})`,
@@ -247,7 +260,7 @@ export function buildCodeMap(program: Program, entry: string): CodeMap | null {
     loopCount: loops.length,
     nested: nestedFlag.nested,
     firstCheck: firstIf ? textOf(program, firstIf.cond) : null,
-    returns: fn.returnType === 'bool' && ret ? 'true or false' : ret ? textOf(program, ret) : null,
+    returns: fn.returnType === 'bool' && values.length ? 'true or false' : values.length ? values.join('` or `') : null,
     prints: findPrints(fn.body),
   };
 }
@@ -277,4 +290,16 @@ function findPrints(s: Stmt): boolean {
 /** Every part, flattened (a part, then the parts inside it). */
 export function flattenParts(parts: readonly CodePart[]): CodePart[] {
   return parts.flatMap((p) => [p, ...flattenParts(p.children)]);
+}
+
+/** Code maps of every function, in code order (whole programs: main and its helpers). Part ids and
+ * top-level titles carry the function's name ("binarySearch: Loop on low") when there are several. */
+export function buildCodeMaps(program: Program): CodeMap[] {
+  const several = program.functions.length > 1;
+  const tag = (parts: CodePart[], fn: string, top: boolean): CodePart[] =>
+    parts.map((p) => ({ ...p, id: several ? `${fn}:${p.id}` : p.id, fn, title: several && top ? `${fn}: ${p.title}` : p.title, children: tag(p.children, fn, false) }));
+  return program.functions.flatMap((f) => {
+    const map = buildCodeMap(program, f.name);
+    return map ? [{ ...map, parts: tag(map.parts, f.name, true) }] : [];
+  });
 }

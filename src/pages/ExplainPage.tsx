@@ -209,11 +209,11 @@ export default function ExplainPage() {
         <div className="pg-run">
           {program && listFunctions(program).length > 1 && (
             <label className="pg-field">
-              <span>Explain</span>
+              <span>Run with</span>
               <select value={entry ?? ''} onChange={(e) => setEntryChoice(e.target.value)}>
                 {listFunctions(program).map((f) => (
                   <option key={f.name} value={f.name}>
-                    {f.name}({f.params.map((p) => `${typeName(p.type)} ${p.name}${p.dims ? '[]'.repeat(p.dims) : ''}`).join(', ')})
+                    {f.name === 'main' ? 'the program (main)' : `${f.name}(${f.params.map((p) => `${typeName(p.type)} ${p.name}${p.dims ? '[]'.repeat(p.dims) : ''}`).join(', ')})`}
                   </option>
                 ))}
               </select>
@@ -273,6 +273,11 @@ export default function ExplainPage() {
 
       {result?.kind === 'ok' && (
         <div className="ex-result" aria-live="polite">
+          {result.explanation.banner && (
+            <p className="ex-banner">
+              <GuideText text={result.explanation.banner} />
+            </p>
+          )}
           <p className="ex-summary guide">
             <GuideIcon />
             <span>
@@ -284,7 +289,7 @@ export default function ExplainPage() {
               <ExplainStage explanation={result.explanation} program={result.program} entry={result.entry} code={result.code} runKey={result.key} jump={jump} />
             </div>
             <div className="ex-main__map">
-              <CodeMapView code={result.code} parts={result.explanation.map.parts} partFrame={result.explanation.plan.partFrame} onJump={onJump} />
+              <CodeMapView code={result.code} parts={result.explanation.parts} partFrame={result.explanation.plan.partFrame} onJump={onJump} />
             </div>
           </div>
           <ComplexityCard explanation={result.explanation} targets={origin && origin.code.trim() !== '' ? origin.targets : null} code={result.code} />

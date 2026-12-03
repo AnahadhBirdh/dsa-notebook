@@ -1,8 +1,8 @@
 // The worker's `explain` job ("Explain my code", docs/EXPLAIN_MY_CODE.md): one traced run with the
-// student's inputs, and the complexity analysis for all N (arrays and a search key are data, not
-// sizes). The page builds the code map, patterns, pictures and frames from these.
+// student's inputs ("Run with": the program's main when it has one), and the complexity analysis of
+// the focus function for all N. The analyzer picks the inputs that grow by their role (sorted arrays
+// for a binary search, a missing / present search key), so nothing is passed here.
 
-import { dataInputs } from '../lib/explain/inputs';
 import { analysisInfo } from './analysisInfo';
 import { PlaygroundError } from './errors';
 import { defaultEntry, run } from './interpreter';
@@ -13,17 +13,14 @@ import { errorInfo, type ExplainInput, type ExplainOutput } from './protocol';
 export const EXPLAIN_RUNAWAY = 100_000;
 
 export function explainJob(job: ExplainInput): ExplainOutput {
-  let inputs: Record<string, string[]> = {};
   let entry = job.entry;
   try {
-    const program = parseProgram(job.source);
-    entry ??= defaultEntry(program);
-    if (entry) inputs = dataInputs(program, entry);
+    entry ??= defaultEntry(parseProgram(job.source));
   } catch (e) {
     if (!(e instanceof PlaygroundError)) throw e;
   }
   const r = run(job.source, { entry: entry ?? undefined, args: job.args, trace: true, runawayAt: EXPLAIN_RUNAWAY });
   const result = { ...r, error: r.error ? errorInfo(r.error) : null };
-  const analysis = r.error && (r.error.kind === 'syntax' || r.error.kind === 'unsupported') ? null : analysisInfo({ source: job.source, entry, args: job.args, inputs });
+  const analysis = r.error && (r.error.kind === 'syntax' || r.error.kind === 'unsupported') ? null : analysisInfo({ source: job.source, entry, args: job.args, inputs: {} });
   return { run: result, analysis };
 }

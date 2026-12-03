@@ -8,7 +8,7 @@ import { useMemo } from 'react';
 import type { TraceEvent } from '../../playground/interpreter';
 import type { ExplainFrame } from '../../lib/explain/frames';
 import { PICTURE_NAMES, type PictureFacts } from '../../lib/explain/picture';
-import { arraysNow, roundsSoFar, stackState, tableState, trackState } from '../../lib/explain/pictureState';
+import { arraysNow, rangeState, roundsSoFar, stackState, tableState, trackState } from '../../lib/explain/pictureState';
 import { ArrayCells } from '../lesson/VariablesPanel';
 import { transitionFor, type Frames } from '../diagrams/animation/useFrames';
 
@@ -20,15 +20,19 @@ interface Props {
   history: readonly ExplainFrame[];
   entryCall: string;
   frames: Frames;
+  /** The function this chapter belongs to (a recursive range search counts its calls as rounds). */
+  fn: string;
 }
 
-export function ExplainPicture({ facts, events, frame, history, entryCall, frames }: Props) {
+export function ExplainPicture({ facts, events, frame, history, entryCall, frames, fn }: Props) {
   const upto = frame.event;
   return (
     <div className="ex-pic">
       <p className="ex-pic__chip">Picture: {PICTURE_NAMES[facts.picture]}</p>
       {upto < 0 ? (
         <p className="ex-pic__empty">Nothing has run yet.</p>
+      ) : facts.picture === 'range-cells' && facts.range ? (
+        <RangeCells events={events} upto={upto} facts={facts} fn={fn} />
       ) : facts.picture === 'call-stack' ? (
         <CallStack events={events} upto={upto} entryCall={entryCall} frames={frames} />
       ) : facts.picture === 'iterations-table' && facts.loopLine && facts.inner ? (
@@ -268,5 +272,66 @@ function StepList({ history }: { history: readonly ExplainFrame[] }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+/** Binary search: lo, mid and hi above the cells; the live range shaded, the discarded part greyed. */
+function RangeCells({ events, upto, facts, fn }: { events: readonly TraceEvent[]; upto: number; facts: PictureFacts; fn: string }) {
+  const shape = facts.range as NonNullable<PictureFacts['range']>;
+  const s = useMemo(() => rangeState(events, upto, shape, fn), [events, upto, shape, fn]);
+  const inRange = (k: number) => s.lo !== null && s.hi !== null && k >= s.lo && k <= s.hi;
+  const label = (k: number) => [k === s.lo ? shape.lo : null, k === s.mid ? shape.mid : null, k === s.hi ? shape.hi : null].filter(Boolean).join(' ');
+  return (
+    <div className="ex-range">
+      {s.cells.length === 0 ? (
+        <p className="pg-muted">The array is not in this function yet.</p>
+      ) : (
+        <div className="ex-range__wrap">
+          <table className="ex-range__table" aria-label={`${s.name ?? 'array'}: the live range is ${shape.lo} = ${s.lo ?? '?'} to ${shape.hi} = ${s.hi ?? '?'}${s.mid !== null ? `, ${shape.mid} = ${s.mid}` : ''}`}>
+            <tbody>
+              <tr className="ex-range__pointers" aria-hidden="true">
+                {s.cells.map((_, k) => (
+                  <td key={k} className={k === s.mid ? 'is-mid' : undefined}>
+                    {label(k)}
+                    {label(k) ? ' ↓' : ''}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                {s.cells.map((c, k) => (
+                  <td key={k} className={`ex-range__cell${inRange(k) ? ' is-live' : ' is-out'}${k === s.mid ? ' is-mid' : ''}`}>
+                    {c}
+                  </td>
+                ))}
+              </tr>
+              <tr className="ex-range__indexes" aria-hidden="true">
+                {s.cells.map((_, k) => (
+                  <td key={k}>{k}</td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="lrun__counts">
+        <span>
+          Round: <strong>{s.rounds}</strong>
+        </span>
+        <span>
+          {shape.lo} = <strong>{s.lo ?? '—'}</strong>
+        </span>
+        <span>
+          {shape.mid} = <strong>{s.mid ?? '—'}</strong>
+        </span>
+        <span>
+          {shape.hi} = <strong>{s.hi ?? '—'}</strong>
+        </span>
+        {s.lo !== null && s.hi !== null && (
+          <span>
+            Range size: <strong>{Math.max(0, s.hi - s.lo + 1)}</strong>
+          </span>
+        )}
+      </p>
+    </div>
   );
 }

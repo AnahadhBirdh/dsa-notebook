@@ -37,10 +37,10 @@ export function ExplainStage({ explanation, program, entry, code, runKey, jump }
   const facts = useMemo<PictureFacts[]>(
     () =>
       plan.chapters.map((c) => {
-        const part = explanation.map.parts.find((p) => p.id === c.partId);
-        return part ? pictureFacts(part, c.picture, program, entry) : { picture: c.picture, loopLine: null, variable: null, bound: null, inner: null, arrays: [], shrinks: false };
+        const part = explanation.parts.find((p) => p.id === c.partId);
+        return part ? pictureFacts(part, c.picture, program, entry) : { picture: c.picture, loopLine: null, variable: null, bound: null, inner: null, arrays: [], shrinks: false, range: null };
       }),
-    [plan.chapters, explanation.map.parts, program, entry],
+    [plan.chapters, explanation.parts, program, entry],
   );
 
   // code-map cards jump here
@@ -112,12 +112,13 @@ export function ExplainStage({ explanation, program, entry, code, runKey, jump }
             <AnimatedDiagram frames={frames} narration={frame?.say ?? ''}>
               {frame && (
                 <ExplainPicture
-                  facts={facts[chapterIndex] ?? facts[0] ?? { picture: chapter?.picture ?? 'step-list', loopLine: null, variable: null, bound: null, inner: null, arrays: [], shrinks: false }}
+                  facts={facts[chapterIndex] ?? facts[0] ?? { picture: chapter?.picture ?? 'step-list', loopLine: null, variable: null, bound: null, inner: null, arrays: [], shrinks: false, range: null }}
                   events={events}
                   frame={frame}
                   history={plan.frames.slice(0, frames.frame + 1)}
                   entryCall={explanation.run.entryCall ?? `${entry}(…)`}
                   frames={frames}
+                  fn={explanation.parts.find((p) => p.id === chapter?.partId)?.fn ?? explanation.entry}
                 />
               )}
             </AnimatedDiagram>

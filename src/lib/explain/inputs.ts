@@ -3,7 +3,8 @@
 // which parameters are DATA rather than sizes (for the complexity measurement).
 
 import type { FunctionDecl, Program } from '../../playground/ast';
-import { expressionsIn, isVar } from './astTools';
+import { sizeRoles } from '../../analysis/roles';
+import { expressionsIn, isVar, rangeShapes } from './astTools';
 
 export const INPUT_TIP = 'Small inputs make a clearer animation. The complexity is worked out for all N.';
 
@@ -35,13 +36,27 @@ export function dataInputs(program: Program, entry: string): Record<string, stri
 
 export const sizeDefault = (name: string): number => (name === 'N' || name === 'n' ? 6 : name === 'M' || name === 'm' ? 4 : 3);
 
-/** Default inputs for the entry function. `random` returns a number in [0, 1). */
+/** Default inputs for the entry function, by role (docs/COMPLEXITY.md): sizes 6 (M 4), a range
+ * lo = 0 … hi = 5, arrays of that many values in 1…9, a search key that is in the array, a bound k ≤ n
+ * half of it, other values 3. `random` returns a number in [0, 1). */
 export function defaultInputs(program: Program, entry: string, random: () => number = Math.random): Record<string, string> {
   const fn = program.functions.find((f) => f.name === entry);
   if (!fn) return {};
+  const roles = sizeRoles(fn);
   const keys = keyParams(fn);
-  const sizeName = fn.params.find((p) => !p.dims && (p.name === 'N' || p.name === 'n'))?.name;
-  const length = sizeName ? sizeDefault(sizeName) : 6;
+  const value = (name: string) => {
+    if (roles.range && name === roles.range.lo) return 0;
+    if (roles.range && name === roles.range.hi) return 5;
+    if (roles.sizes.includes(name)) return roles.letters.get(name) === 'M' ? 4 : 6;
+    const owner = roles.bounded.get(name);
+    if (owner) return 3;
+    return sizeDefault(name);
+  };
+  const lengthOf = (array: string) => {
+    const p = roles.arrayLength.get(array);
+    if (!p) return 6;
+    return roles.range && p === roles.range.hi ? value(p) + 1 : value(p);
+  };
   const out: Record<string, string> = {};
   let firstArray: number[] | null = null;
   for (const p of fn.params) {
@@ -49,7 +64,9 @@ export function defaultInputs(program: Program, entry: string, random: () => num
       const rows = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => 1 + Math.floor(random() * 9)));
       out[p.name] = JSON.stringify(rows);
     } else if (p.dims) {
-      const values = Array.from({ length }, () => 1 + Math.floor(random() * 9));
+      const values = Array.from({ length: lengthOf(p.name) }, () => 1 + Math.floor(random() * 9));
+      // a binary search needs its array in order
+      if (rangeShapes(fn).length > 0) values.sort((a, b) => a - b);
       firstArray ??= values;
       out[p.name] = values.join(', ');
     }
@@ -57,7 +74,7 @@ export function defaultInputs(program: Program, entry: string, random: () => num
   for (const p of fn.params) {
     if (p.dims) continue;
     if (keys.has(p.name) && firstArray) out[p.name] = String(firstArray[Math.floor(random() * firstArray.length)] ?? firstArray[0]);
-    else out[p.name] = p.type === 'bool' ? 'true' : String(sizeDefault(p.name));
+    else out[p.name] = p.type === 'bool' ? 'true' : String(value(p.name));
   }
   return out;
 }

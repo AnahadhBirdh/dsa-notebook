@@ -251,3 +251,62 @@ export const arrayParams = (fn: FunctionDecl): Set<string> => new Set(fn.params.
 export function selfCalls(fn: FunctionDecl): (Expr & { kind: 'call' })[] {
   return expressionsIn(fn.body).filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name === fn.name);
 }
+
+// ---------- a shrinking range (binary search) ----------
+
+export interface RangeShape {
+  lo: string;
+  hi: string;
+  mid: string;
+  /** The array read at mid (arr[mid]). */
+  array: string | null;
+  /** The loop's line (a loop), or the function's line (recursion). */
+  line: number;
+  recursive: boolean;
+}
+
+const halves = (e: Expr, lo: string, hi: string): boolean => {
+  const names = new Set(allExpressions(e).flatMap((x) => (x.kind === 'var' ? [x.name] : [])));
+  return names.has(lo) && names.has(hi) && allExpressions(e).some((x) => x.kind === 'binary' && ((x.op === '/' && isNum(x.right) && x.right.value === 2) || (x.op === '>>' && isNum(x.right) && x.right.value === 1)));
+};
+
+/** `mid` = (lo + hi) / 2 (or lo + (hi − lo) / 2) somewhere in `s`. */
+function midIn(s: Stmt, lo: string, hi: string): string | null {
+  for (const x of allStatements(s)) {
+    if (x.kind === 'decl') for (const d of x.decls) if (d.init && halves(d.init, lo, hi)) return d.name;
+    if (x.kind === 'expr' && x.expr.kind === 'assign' && x.expr.op === '=' && isVar(x.expr.target) && halves(x.expr.value, lo, hi)) return x.expr.target.name;
+  }
+  return null;
+}
+
+const arrayAt = (s: Stmt, mid: string): string | null => {
+  const e = expressionsIn(s).find((x): x is Expr & { kind: 'index' } => x.kind === 'index' && isVar(x.index, mid) && isVar(x.array));
+  return e && e.array.kind === 'var' ? e.array.name : null;
+};
+
+/** Binary-search shapes in a function: `while (lo <= hi) { mid = …/2; … lo = mid + 1 / hi = mid − 1 }`,
+ * or a recursive function on a range (lo, hi) with a middle. */
+export function rangeShapes(fn: FunctionDecl): RangeShape[] {
+  const out: RangeShape[] = [];
+  for (const s of allStatements(fn.body)) {
+    if (!isLoop(s) || !s.cond || s.cond.kind !== 'binary' || (s.cond.op !== '<=' && s.cond.op !== '<') || !isVar(s.cond.left) || !isVar(s.cond.right)) continue;
+    const lo = s.cond.left.name;
+    const hi = s.cond.right.name;
+    const mid = midIn(s.body, lo, hi);
+    if (!mid) continue;
+    const moves = expressionsIn(s.body).filter((e) => e.kind === 'assign' && isVar(e.target) && (e.target.name === lo || e.target.name === hi));
+    if (moves.length === 0 || !moves.every((e) => e.kind === 'assign' && allExpressions(e.value).some((x) => isVar(x, mid)))) continue;
+    out.push({ lo, hi, mid, array: arrayAt(s.body, mid), line: s.line, recursive: false });
+  }
+  if (selfCalls(fn).length > 0) {
+    const ints = fn.params.filter((p) => !p.dims).map((p) => p.name);
+    for (let a = 0; a < ints.length; a++) {
+      for (let b = a + 1; b < ints.length; b++) {
+        const mid = midIn(fn.body, ints[a] as string, ints[b] as string);
+        // a search reads the middle (arr[mid]); merge sort only splits at it
+        if (mid && arrayAt(fn.body, mid)) out.push({ lo: ints[a] as string, hi: ints[b] as string, mid, array: arrayAt(fn.body, mid), line: fn.line, recursive: true });
+      }
+    }
+  }
+  return out;
+}

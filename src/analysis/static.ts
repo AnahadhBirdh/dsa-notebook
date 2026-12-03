@@ -708,7 +708,7 @@ function specialLoop(s: LoopStmt, ctx: Ctx): Cx | null {
     const movesI = deep.map((e) => moveOf(e, i)).filter((m) => m !== null);
     const movesJ = deep.map((e) => moveOf(e, j)).filter((m) => m !== null);
     const declared = [...stmts(s.body)].some((x) => x.kind === 'decl' && x.decls.some((d) => d.name === i || d.name === j));
-    if (!declared && movesI.length + movesJ.length > 0 && movesI.every((m) => m === 'up') && movesJ.every((m) => m === 'down') && covers(s.body, (e) => moveOf(e, i) === 'up' || moveOf(e, j) === 'down')) {
+    if (!declared && movesI.length > 0 && movesJ.length > 0 && movesI.every((m) => m === 'up') && movesJ.every((m) => m === 'down') && covers(s.body, (e) => moveOf(e, i) === 'up' || moveOf(e, j) === 'down')) {
       const a = lookup(i);
       const b = lookup(j);
       if (a && b) {

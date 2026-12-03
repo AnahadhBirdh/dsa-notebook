@@ -284,8 +284,8 @@ export function sizeRoles(fn: FunctionDecl): SizeRoles {
     const l = letters.get(p) as string;
     if (range && p === range.hi) return `${l} = ${range.hi} − ${range.lo} + 1 (the size of the range)`;
     const arrs = [...arrayLength.entries()].filter(([, q]) => q === p).map(([a]) => a);
-    return arrs.length ? `${l} = ${p} (the number of elements in ${arrs.join(' and ')})` : `${l} = ${p}`;
-  });
+    return arrs.length ? `${l} = ${p} (the number of elements in ${arrs.join(' and ')})` : l === p ? '' : `${l} = ${p}`;
+  }).filter((x) => x !== '');
   const values = ints.filter((p) => !sizes.includes(p) && !bounded.has(p) && !(range && p === range.lo));
   return { sizes, letters, bounded, range, arrayLength, values, describe };
 }
@@ -323,8 +323,12 @@ function reachable(program: Program, start: FunctionDecl): FunctionDecl[] {
 export function chooseFocus(program: Program, picked?: string | null): Focus {
   const fns = program.functions.filter((f) => f.name !== 'main');
   const main = program.functions.find((f) => f.name === 'main');
-  if (picked && picked !== 'main' && fns.some((f) => f.name === picked)) return { focus: picked, others: [], mainNote: null, fixed: false };
   const withSize = (f: FunctionDecl) => sizeRoles(f).sizes.length > 0;
+  if (picked && picked !== 'main' && fns.some((f) => f.name === picked)) {
+    const calls = main ? callsIn(main).map((c) => c.name) : [];
+    const note = main && reachable(program, main).some((f) => f.name === picked) ? `\`main\` only sets up fixed example data and calls ${[...new Set(calls.filter((n) => fns.some((f) => f.name === n)))].map((n) => `\`${n}\``).join(', ')}. Its own time is constant; the complexity that matters is \`${picked}\`'s.` : null;
+    return { focus: picked, others: [], mainNote: note, fixed: false };
+  }
   if (main) {
     const called = reachable(program, main);
     const algos = called.filter(withSize);

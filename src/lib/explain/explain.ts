@@ -7,7 +7,8 @@ import type { Program } from '../../playground/ast';
 import { defaultEntry } from '../../playground/interpreter';
 import { parseProgram } from '../../playground/parser';
 import type { AnalysisInfo, RunInfo } from '../../playground/protocol';
-import { buildCodeMap, flattenParts, type CodeMap, type CodePart } from './codeMap';
+import { chooseFocus } from '../../analysis/roles';
+import { buildCodeMap, buildCodeMaps, flattenParts, type CodeMap, type CodePart } from './codeMap';
 import { buildFrames, CUT_NOTE, type ExplainPlan } from './frames';
 import { detectPatterns, type FoundPattern } from './patterns';
 import { mainPicture, picturesFor, type Picture } from './picture';
@@ -25,7 +26,9 @@ export type Parsed =
 export function parseForExplain(source: string, entry: string | null): Parsed {
   try {
     const program = parseProgram(source);
-    const name = entry && program.functions.some((f) => f.name === entry) ? entry : defaultEntry(program);
+    // "Run with": the program (main) when there is one, so the student's own example data is used
+    const main = program.functions.some((f) => f.name === 'main') ? 'main' : null;
+    const name = entry && program.functions.some((f) => f.name === entry) ? entry : (main ?? chooseFocus(program).focus ?? defaultEntry(program));
     if (!name) return { kind: 'error', message: 'Write a function to explain, e.g. `int fun(int N){ … }`.' };
     return { kind: 'ok', program, entry: name };
   } catch (e) {
@@ -36,7 +39,14 @@ export function parseForExplain(source: string, entry: string | null): Parsed {
 }
 
 export interface Explanation {
+  /** The function explained (the analyzer's focus), and the one that was run (main for a whole program). */
+  focus: string;
+  entry: string;
+  /** "`main` sets up example data and calls `binarySearch`; here is how `binarySearch` works." */
+  banner: string | null;
+  /** The focus function's map (summary, patterns) and every function's parts (code map, chapters). */
   map: CodeMap;
+  parts: CodePart[];
   patterns: FoundPattern[];
   /** The picture of each top-level part, and the program's main one. */
   pictures: Picture[];
@@ -72,24 +82,37 @@ function runChecks(run: RunInfo, patterns: readonly FoundPattern[]): { text: str
 }
 
 export function buildExplanation(program: Program, entry: string, run: RunInfo, analysis: AnalysisInfo | null): Explanation | null {
-  const map = buildCodeMap(program, entry);
+  const focus = analysis?.focus ?? chooseFocus(program, entry).focus ?? entry;
+  const map = buildCodeMap(program, focus);
   if (!map) return null;
-  const patterns = detectPatterns(program, entry, run);
-  const pictures = picturesFor(map.parts, program, entry);
-  const picture = mainPicture(map.parts, program, entry);
-  const plan = buildFrames(run, map.parts, pictures, { recursive: map.recursive, entryCall: run.entryCall ?? `${entry}(…)` });
+  // a whole program (main + helpers): every function's parts; one function: its own
+  const several = program.functions.length > 1;
+  const parts = several ? buildCodeMaps(program).flatMap((m) => m.parts) : map.parts;
+  const patterns = detectPatterns(program, focus, run);
+  const pictures = picturesFor(parts, program, entry);
+  const focusParts = several ? parts.filter((p) => p.fn === focus) : map.parts;
+  const picture = mainPicture(focusParts, program, focus);
+  const entryFn = program.functions.find((f) => f.name === entry);
+  const recursive = entryFn !== undefined && buildCodeMap(program, entry)?.recursive === true && !several;
+  const plan = buildFrames(run, parts, pictures, { recursive, entryCall: run.entryCall ?? `${entry}(…)`, entry });
   const verdict: SummaryVerdict = {
     time: verdictText(analysis?.time),
     space: verdictText(analysis?.space),
     infinite: run.error?.kind === 'runaway' || analysis?.time.status === 'infinite',
   };
+  const sizeText = analysis?.sizeText.length ? ` (${analysis.sizeText.join('; ')})` : '';
+  const banner = entry === 'main' && focus !== 'main' ? `\`main\` sets up example data and calls \`${focus}\`; here is how \`${focus}\` works.` : null;
   return {
+    focus,
+    entry,
+    banner,
     map,
+    parts,
     patterns,
     pictures,
     picture,
     plan,
-    summary: buildSummary(map, verdict),
+    summary: `${buildSummary(map, verdict).replace(/\.$/, '')}${sizeText}.`,
     checks: runChecks(run, patterns),
     run,
     analysis,

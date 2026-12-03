@@ -91,6 +91,23 @@ for (const vp of [
       await expect(other.locator('.ex-stack .lrun__counts')).toContainText('Deepest so far: 4');
     });
 
+    test('a whole program with main: explains binarySearch with the range picture', async ({ page }) => {
+      const v2 = (JSON.parse(readFileSync(join(process.cwd(), 'tests', 'complexity-golden-v2.json'), 'utf8')) as { cases: { id: string; code: string }[] }).cases;
+      const code = (v2.find((c) => c.id === 'bs-iter-main') as { code: string }).code;
+      await page.goto('/#/explain');
+      await typeCode(page, code);
+      await expect(page.getByRole('combobox', { name: 'Run with' })).toHaveValue('main');
+      await page.getByRole('button', { name: '✨ Explain my code' }).click();
+      await page.locator('.lesson-stage .anim__stage').waitFor({ timeout: 30_000 });
+      await expect(page.locator('.ex-banner')).toContainText('main sets up example data and calls binarySearch; here is how binarySearch works.');
+      await expect(page.locator('.ex-summary')).toContainText('N = n (the number of elements in arr)');
+      await page.locator('.ex-chapter', { hasText: 'binarySearch: Loop on low' }).click();
+      await expect(page.locator('.ex-pic__chip')).toHaveText('Picture: range on array cells');
+      await expect(page.locator('.pg-focus__line')).toContainText('Analysing binarySearch');
+      await expect(page.locator('.pg-verdict')).toContainText('O(log N)');
+      await expect(page.locator('.pg-space2')).toContainText('12 B');
+    });
+
     test('code with a vector: the honest message, a code map, no animation', async ({ page }) => {
       await page.goto('/#/explain');
       await typeCode(page, 'int total(vector<int>& v){\n    int s = 0;\n    for(int i=0; i<v.size(); i++){\n        s += v[i];\n    }\n    return s;\n}');

@@ -141,3 +141,34 @@ export function stackState(events: readonly TraceEvent[], upto: number, entryCal
   }
   return { frames: seen.map((f) => ({ ...f, vars: [...f.vars] })), returning, depth: seen.length, maxDepth };
 }
+
+// ---------- range on array cells (binary search) ----------
+
+export interface RangeState {
+  /** The array's cells as text, and its name. */
+  name: string | null;
+  cells: string[];
+  lo: number | null;
+  hi: number | null;
+  mid: number | null;
+  /** Rounds so far: true loop checks (a loop) or calls of the function (recursion). */
+  rounds: number;
+}
+
+export function rangeState(events: readonly TraceEvent[], upto: number, shape: { lo: string; hi: string; mid: string; array: string | null; line: number; recursive: boolean }, fn: string): RangeState {
+  const e = events[Math.min(upto, events.length - 1)];
+  const num = (name: string) => {
+    const v = e?.vars.find((x) => x.name === name && !x.array)?.value;
+    return v === undefined || v === '—' ? null : Number(v);
+  };
+  const arr = shape.array ? e?.vars.find((x) => x.name === shape.array && x.array) : undefined;
+  let rounds = 0;
+  for (let k = 0; k <= upto && k < events.length; k++) {
+    const x = events[k] as TraceEvent;
+    if (!shape.recursive && x.line === shape.line && x.detail.kind === 'condition' && x.detail.context === 'loop' && x.detail.result) rounds++;
+    if (shape.recursive && x.detail.kind === 'call' && x.detail.call.startsWith(`${fn}(`)) rounds++;
+  }
+  // a recursive search: the first call (the one main makes, or the entry) is round 1
+  if (shape.recursive && rounds === 0 && e) rounds = 1;
+  return { name: shape.array, cells: arr?.array?.cells[0] ?? [], lo: num(shape.lo), hi: num(shape.hi), mid: num(shape.mid), rounds };
+}

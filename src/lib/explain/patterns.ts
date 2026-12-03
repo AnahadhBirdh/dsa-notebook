@@ -3,7 +3,9 @@
 // some carry a warning about a real bug. Reported in the table's order, each at most once.
 
 import type { Expr, FunctionDecl, Program, Stmt } from '../../playground/ast';
+import type { TraceEvent } from '../../playground/interpreter';
 import {
+  rangeShapes,
   allExpressions,
   allStatements,
   declaredIn,
@@ -38,6 +40,8 @@ export type PatternId =
   | 'recursion-linear'
   | 'infinite-multiply-zero'
   | 'caret-is-xor'
+  | 'binary-search'
+  | 'two-pointers-converge'
   | 'int-overflow';
 
 export interface PatternInfo {
@@ -73,6 +77,8 @@ export const PATTERNS: readonly PatternInfo[] = [
   { id: 'recursion-linear', name: 'Recursion that goes down by 1', explain: 'The function calls itself with N − 1 until the base case: N calls, one waiting on top of the other.', links: [], skills: [] },
   { id: 'infinite-multiply-zero', name: 'Multiplying a value that never changes', explain: 'Multiplying 0 (or squaring 1) gives the same value again, so the loop variable never moves.', links: ['class-03/it-8', 'class-03-5/q5'], skills: ['infinite-loop', 'trap'] },
   { id: 'caret-is-xor', name: '^ is not "to the power"', explain: 'In C++, ^ is XOR, a bit operation. It is not a power.', links: ['class-04/hw2', 'class-06/loop-1e5'], skills: ['trap'] },
+  { id: 'binary-search', name: 'Binary search', explain: 'The range lo…hi halves each round (mid is its middle), so it takes about log₂N rounds.', links: [], skills: ['log'] },
+  { id: 'two-pointers-converge', name: 'Two pointers moving towards each other', explain: 'One index starts at the beginning and one at the end; each round at least one moves inwards, so together they take at most N steps.', links: [], skills: [] },
   { id: 'int-overflow', name: 'int overflow', explain: 'An int holds values up to about 2 × 10⁹. A bigger result wraps around to a wrong (often negative) number.', links: ['class-06/con-q', 'class-06/con-code'], skills: ['data-types', 'constraints'] },
 ];
 
@@ -81,6 +87,7 @@ export const WARNINGS: Partial<Record<PatternId, string>> = {
   'early-return-search': 'Best case 1 round, worst case N: Big O takes the worst case.',
   'infinite-multiply-zero': 'This loop never ends: i stays the same.',
   'caret-is-xor': '`^` is XOR in C++, not power, and `<=` is checked before `^`: `i<=2^N` means `(i<=2)^N`. Use `pow(2, N)` or `1<<N`.',
+  'binary-search': 'Needs a sorted array: on this input the values are not in order, so binary search can miss the key.',
   'int-overflow': "The value went past int's limit (≈ 2×10⁹) and wrapped around. Use long / long long.",
 };
 
@@ -96,6 +103,8 @@ export interface FoundPattern {
 /** What detection needs from the run (null: the code was not run). */
 export interface RunFacts {
   warnings: readonly string[];
+  /** The traced run (binary search: is the array really sorted?). */
+  trace?: readonly TraceEvent[] | null;
 }
 
 const num = (e: Expr | null | undefined): number | null => (isNum(e) ? e.value : null);
@@ -151,6 +160,27 @@ export function detectPatterns(program: Program, entry: string, run: RunFacts | 
   // the functions to look at: the entry and the functions it can call (helpers)
   const functions = [fn, ...program.functions.filter((f) => f !== fn && f.name !== 'main')];
   for (const f of functions) detectIn(program, f, add, f === fn);
+  for (const f of functions) {
+    for (const r of rangeShapes(f)) {
+      // "Needs a sorted array" only when this run's array is certainly not in order
+      const first = r.array ? run?.trace?.find((e) => e.vars.some((v) => v.name === r.array && v.array)) : undefined;
+      const cells = first?.vars.find((v) => v.name === r.array)?.array?.cells[0] ?? [];
+      const nums = cells.map(Number);
+      const unsorted = nums.length > 1 && nums.every((x) => Number.isFinite(x)) && nums.some((x, k) => k > 0 && x < (nums[k - 1] as number));
+      add('binary-search', r.line, unsorted ? (WARNINGS['binary-search'] ?? null) : null);
+    }
+    for (const s of allStatements(f.body)) {
+      if ((s.kind !== 'while' && s.kind !== 'for') || !s.cond || s.cond.kind !== 'binary' || (s.cond.op !== '<' && s.cond.op !== '<=') || !isVar(s.cond.left) || !isVar(s.cond.right)) continue;
+      const i = s.cond.left.name;
+      const j = s.cond.right.name;
+      if (i === j || rangeShapes(f).some((r) => r.line === s.line)) continue;
+      const exprs = [...expressionsIn(s.body), ...(s.kind === 'for' && s.update ? allExpressions(s.update) : [])];
+      const moves = (v: string) => exprs.filter((e) => (e.kind === 'incdec' || e.kind === 'assign') && isVar(e.target, v));
+      const up = (e: Expr) => (e.kind === 'incdec' && e.op === '++') || (e.kind === 'assign' && e.op === '+=');
+      const down = (e: Expr) => (e.kind === 'incdec' && e.op === '--') || (e.kind === 'assign' && e.op === '-=');
+      if (moves(i).length > 0 && moves(j).length > 0 && moves(i).every(up) && moves(j).every(down)) add('two-pointers-converge', s.line);
+    }
+  }
   if (run?.warnings.some((w) => /\bint overflow\b/.test(w))) {
     const line = Number(/^Line (\d+)/.exec(run.warnings.find((w) => /\bint overflow\b/.test(w)) ?? '')?.[1] ?? fn.line);
     add('int-overflow', line, WARNINGS['int-overflow'] ?? null);

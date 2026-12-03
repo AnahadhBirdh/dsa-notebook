@@ -91,7 +91,7 @@ function chapterOfLine(parts: readonly CodePart[], line: number): number {
   return parts.findIndex((p) => line >= p.from && line <= p.to);
 }
 
-export function buildFrames(run: RunForFrames, parts: readonly CodePart[], pictures: readonly Picture[], opts: { recursive: boolean; entryCall: string }): ExplainPlan {
+export function buildFrames(run: RunForFrames, parts: readonly CodePart[], pictures: readonly Picture[], opts: { recursive: boolean; entryCall: string; entry?: string }): ExplainPlan {
   const events = run.trace ?? [];
   const stacks = opts.recursive ? stackLabels(events, opts.entryCall) : null;
 
@@ -101,14 +101,18 @@ export function buildFrames(run: RunForFrames, parts: readonly CodePart[], pictu
   const eventChapter: number[] = [];
   if (opts.recursive) {
     const firstReturn = events.findIndex((e) => e.detail.kind === 'return');
-    chapterKeys.push({ title: 'Calling itself', partId: null, picture: 'call-stack' });
-    if (firstReturn >= 0) chapterKeys.push({ title: 'Answers coming back', partId: null, picture: 'call-stack' });
+    // the function's picture (call stack; a binary search on a range: the range on the array)
+    const picture = pictures[0] ?? 'call-stack';
+    chapterKeys.push({ title: 'Calling itself', partId: parts[0]?.id ?? null, picture });
+    if (firstReturn >= 0) chapterKeys.push({ title: 'Answers coming back', partId: parts[0]?.id ?? null, picture });
     events.forEach((_, k) => eventChapter.push(firstReturn >= 0 && k >= firstReturn ? 1 : 0));
   } else {
     const index = new Map<number, number>();
     let current = -1;
     events.forEach((e) => {
-      const part = e.depth <= 1 ? chapterOfLine(parts, e.line) : -1;
+      // whole programs: every function's parts are chapters, so an event in a called function goes to
+      // that function's chapter; otherwise (a helper not on the map) it stays in the caller's
+      const part = chapterOfLine(parts, e.line);
       if (part >= 0 && part !== current) current = part;
       if (current < 0) current = 0;
       if (!index.has(current)) {
@@ -125,12 +129,18 @@ export function buildFrames(run: RunForFrames, parts: readonly CodePart[], pictu
   const keep = new Array<boolean>(events.length).fill(true);
   const gaps = new Map<number, { skipped: number; last: number }>(); // first kept event after a gap → the gap
   if (!opts.recursive) {
+    // how many times each function runs (its loop's rounds can be cut only when it runs once)
+    const calls = new Map<string, number>();
+    for (const e of events) if (e.detail.kind === 'call') calls.set(e.detail.call.split('(')[0] as string, (calls.get(e.detail.call.split('(')[0] as string) ?? 0) + 1);
     for (const part of parts) {
       if (part.kind !== 'loop') continue;
+      const fn = part.fn ?? opts.entry ?? '';
+      const runs = (calls.get(fn) ?? 0) + (fn === (opts.entry ?? fn) ? 1 : 0);
+      if (runs > 1) continue;
       const starts: number[] = [];
       let exit = -1;
       events.forEach((e, k) => {
-        if (e.depth > 1 || e.line !== part.from || e.detail.kind !== 'condition' || e.detail.context !== 'loop') return;
+        if (e.line !== part.from || e.detail.kind !== 'condition' || e.detail.context !== 'loop') return;
         if (e.detail.result) {
           starts.push(k);
           roundOf.set(k, starts.length);

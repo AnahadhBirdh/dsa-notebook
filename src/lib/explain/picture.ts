@@ -2,12 +2,13 @@
 // picture"). Deterministic: per top-level part, the first rule that matches wins.
 
 import type { Expr, FunctionDecl, Program, Stmt } from '../../playground/ast';
-import { allExpressions, allStatements, expressionsIn, isLoop, isNum, isVar, loopShape, selfCalls, type LoopStmt } from './astTools';
+import { allExpressions, allStatements, expressionsIn, isLoop, isNum, isVar, loopShape, rangeShapes, selfCalls, type LoopStmt, type RangeShape } from './astTools';
 import type { CodePart } from './codeMap';
 
-export type Picture = 'call-stack' | 'iterations-table' | 'array-cells' | 'value-bar' | 'value-track' | 'step-list';
+export type Picture = 'range-cells' | 'call-stack' | 'iterations-table' | 'array-cells' | 'value-bar' | 'value-track' | 'step-list';
 
 export const PICTURE_NAMES: Record<Picture, string> = {
+  'range-cells': 'range on array cells',
   'call-stack': 'call stack',
   'iterations-table': 'iteration table',
   'array-cells': 'array cells',
@@ -28,8 +29,9 @@ function indexesWithVar(loop: LoopStmt, v: string): boolean {
 
 /** The picture for one top-level part. */
 export function choosePicture(part: CodePart, program: Program, entry: string): Picture {
-  const fn = program.functions.find((f) => f.name === entry);
+  const fn = program.functions.find((f) => f.name === (part.fn ?? entry));
   if (!fn) return 'step-list';
+  if (rangeOfPart(fn, part)) return 'range-cells';
   if (selfCalls(fn).length > 0) return 'call-stack';
   const loops = loopsOfPart(fn, part);
   const outer = loops[0];
@@ -51,7 +53,27 @@ export function choosePicture(part: CodePart, program: Program, entry: string): 
  * The picture for each top-level part. Parts without a loop (setup, return) show the picture of
  * the nearest loop part before them (else after them), so the picture does not jump around.
  */
+/** A binary-search range in this part (its loop), or the whole recursive function on a range. */
+function rangeOfPart(fn: FunctionDecl, part: CodePart): RangeShape | null {
+  return rangeShapes(fn).find((r) => r.recursive || (r.line >= part.from && r.line <= part.to)) ?? null;
+}
+
 export function picturesFor(parts: readonly CodePart[], program: Program, entry: string): Picture[] {
+  // several functions: each function's parts on their own
+  const fns = [...new Set(parts.map((p) => p.fn ?? entry))];
+  if (fns.length > 1) {
+    const out: Picture[] = parts.map(() => 'step-list');
+    for (const f of fns) {
+      const mine = parts.map((p, k) => [p, k] as const).filter(([p]) => (p.fn ?? entry) === f);
+      const pics = picturesFor(
+        mine.map(([p]) => p),
+        program,
+        entry,
+      );
+      mine.forEach(([, k], j) => (out[k] = pics[j] ?? 'step-list'));
+    }
+    return out;
+  }
   const own = parts.map((p) => choosePicture(p, program, entry));
   if (own.includes('call-stack')) return own.map(() => 'call-stack');
   const hasLoop = own.map((pic) => pic !== 'step-list');
@@ -84,11 +106,14 @@ export interface PictureFacts {
   arrays: string[];
   /** The variable gets smaller each round (÷, −): a value bar measures it against its start. */
   shrinks: boolean;
+  /** Binary search: the range's variables and the array. */
+  range: RangeShape | null;
 }
 
 export function pictureFacts(part: CodePart, picture: Picture, program: Program, entry: string): PictureFacts {
-  const none: PictureFacts = { picture, loopLine: null, variable: null, bound: null, inner: null, arrays: [], shrinks: false };
-  const fn = program.functions.find((f) => f.name === entry);
+  const fn = program.functions.find((f) => f.name === (part.fn ?? entry));
+  const range = fn ? rangeOfPart(fn, part) : null;
+  const none: PictureFacts = { picture, loopLine: range && !range.recursive ? range.line : null, variable: null, bound: null, inner: null, arrays: range?.array ? [range.array] : [], shrinks: false, range };
   if (!fn) return none;
   const outer = loopsOfPart(fn, part)[0];
   if (!outer) return none;
@@ -106,5 +131,5 @@ export function pictureFacts(part: CodePart, picture: Picture, program: Program,
     ? [...new Set([...expressionsIn(outer.body), ...(outer.cond ? allExpressions(outer.cond) : [])].flatMap((e) => (e.kind === 'index' && isVar(e.index, v) && isVar(e.array) ? [e.array.name] : [])))]
     : [];
   const shrinks = shape.update?.kind === 'div' || shape.update?.kind === 'sub';
-  return { picture, loopLine: outer.line, variable: v, bound, inner, arrays, shrinks };
+  return { picture, loopLine: outer.line, variable: v, bound, inner, arrays, shrinks, range };
 }
