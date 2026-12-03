@@ -15,6 +15,7 @@
 
 import { bruteScan, factorPairs, factors, pairsScan, roundGroups, type Scan, type ScanStep } from './factors';
 import { adjacency, dijkstra, fireEvents, type DijkstraResult, type FireEvent } from './graph';
+import { growthFrames, ladderFrames, termShareFrames } from './growth';
 import { loopOfFrame, simulateLoops, updateText, wantsFineInner, type LoopFrame, type LoopRunResult } from './loops';
 import type {
   CardSortDiagram,
@@ -538,6 +539,13 @@ export function baseNarration(diagram: Diagram, step: Pick<Step, 'code'>): strin
       return pairSum(diagram.n);
     case 'loop-run':
       return loopRun(diagram, step.code !== undefined).say;
+    case 'growth-chart':
+      // with tabs, the first tab's frames (each tab builds its own when chosen)
+      return growthFrames(diagram, 0).map((f) => f.say);
+    case 'order-ladder':
+      return ladderFrames(diagram);
+    case 'term-share':
+      return termShareFrames(diagram);
     default:
       return null;
   }

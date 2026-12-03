@@ -134,7 +134,7 @@ class Parser {
         this.expect(';');
         continue;
       }
-      if (this.atType() && this.peek(this.is('const') ? 2 : 1).kind === 'ident' && this.isFunctionStart()) {
+      if (this.atType() && this.isFunctionStart()) {
         functions.push(this.functionDecl());
         continue;
       }
@@ -176,8 +176,8 @@ class Parser {
           const type = this.type();
           if (type === 'void') throw syntaxError(this.prev().line, this.prev().col, 'a parameter cannot be void');
           const pname = this.ident('a parameter name');
-          if (this.is('[')) throw unsupported('arrays', this.peek().line, this.peek().col);
-          params.push({ type, name: pname.text });
+          const dims = this.dims(true);
+          params.push(dims ? { type, name: pname.text, dims } : { type, name: pname.text });
         } while (this.accept(','));
       }
     }
@@ -260,12 +260,46 @@ class Parser {
     const decls: Declarator[] = [];
     do {
       const name = this.ident('a variable name');
-      if (this.is('[')) throw unsupported('arrays', this.peek().line, this.peek().col);
+      const dims = this.dims(false);
       if (this.is('(')) throw syntaxError(name.line, name.col, `a function (\`${name.text}\`) can only be written outside other functions`);
+      if (dims) {
+        let list: Expr[] | undefined;
+        if (this.accept('=')) {
+          const open = this.expect('{', `${name.text}[…] =`);
+          list = [];
+          if (!this.is('}')) {
+            do {
+              if (this.is('{')) throw unsupported('nested { } initialisers (give a 2D array its values with loops)', this.peek().line, this.peek().col);
+              if (this.is('}')) break; // a trailing comma
+              list.push(this.assignment());
+            } while (this.accept(','));
+          }
+          if (!this.is('}')) throw syntaxError(open.line, open.col, "this '{' is never closed with '}'");
+          this.next();
+        }
+        if (dims[0] === null && !list) throw syntaxError(name.line, name.col, `\`${name.text}[]\` needs a size or values: \`${name.text}[5]\` or \`${name.text}[] = {1, 2}\``);
+        if (dims.slice(1).some((d) => d === null)) throw syntaxError(name.line, name.col, `only the first size of \`${name.text}\` can be left out`);
+        decls.push({ ...this.pos(name), name: name.text, init: null, dims, ...(list ? { list } : {}) });
+        continue;
+      }
       const init = this.accept('=') ? this.assignment() : null;
       decls.push({ ...this.pos(name), name: name.text, init });
     } while (this.accept(','));
     return { ...this.pos(start), kind: 'decl', type, decls };
+  }
+
+  /** `[N]`, `[]`, `[N][N]`, `[][100]` after a name (null = no size written). At most 2. */
+  private dims(isParam: boolean): (Expr | null)[] | null {
+    if (!this.is('[')) return null;
+    const dims: (Expr | null)[] = [];
+    while (this.is('[')) {
+      const open = this.next();
+      if (dims.length === 2) throw unsupported('arrays with more than 2 dimensions', open.line, open.col);
+      dims.push(this.is(']') ? null : this.expression());
+      this.expect(']', 'the size');
+    }
+    if (isParam && dims.length === 2 && dims[1] === null) throw syntaxError(this.prev().line, this.prev().col, 'a 2D array parameter needs its second size, like `int m[][100]`');
+    return dims;
   }
 
   private paren(what: string): Expr {
@@ -338,7 +372,7 @@ class Parser {
     const t = this.peek();
     if (t.kind === 'op' && ['=', '+=', '-=', '*=', '/=', '%='].includes(t.text)) {
       this.next();
-      if (left.kind !== 'var') throw syntaxError(t.line, t.col, `you can only assign to a variable, not to \`${this.textOf(left)}\``);
+      if (left.kind !== 'var' && left.kind !== 'index') throw syntaxError(t.line, t.col, `you can only assign to a variable, not to \`${this.textOf(left)}\``);
       const value = this.assignment();
       return { line: left.line, col: left.col, start: left.start, end: value.end, kind: 'assign', op: t.text, target: left, value };
     }
@@ -417,7 +451,7 @@ class Parser {
       if (t.text === '++' || t.text === '--') {
         this.next();
         const target = this.unary();
-        if (target.kind !== 'var') throw syntaxError(t.line, t.col, `${t.text} needs a variable`);
+        if (target.kind !== 'var' && target.kind !== 'index') throw syntaxError(t.line, t.col, `${t.text} needs a variable`);
         return { line: t.line, col: t.col, start: t.start, end: target.end, kind: 'incdec', op: t.text, prefix: true, target };
       }
       if (t.text === '*' || t.text === '&') throw unsupported('pointers', t.line, t.col);
@@ -442,11 +476,18 @@ class Parser {
       if (t.kind !== 'op') return e;
       if (t.text === '++' || t.text === '--') {
         this.next();
-        if (e.kind !== 'var') throw syntaxError(t.line, t.col, `${t.text} needs a variable`);
+        if (e.kind !== 'var' && e.kind !== 'index') throw syntaxError(t.line, t.col, `${t.text} needs a variable`);
         e = { line: e.line, col: e.col, start: e.start, end: t.end, kind: 'incdec', op: t.text, prefix: false, target: e };
         continue;
       }
-      if (t.text === '[') throw unsupported('arrays', t.line, t.col);
+      if (t.text === '[') {
+        this.next();
+        if (this.is(']')) throw syntaxError(t.line, t.col, 'expected an index inside [ ]');
+        const index = this.expression();
+        const close = this.expect(']', this.textOf(index));
+        e = { line: e.line, col: e.col, start: e.start, end: close.end, kind: 'index', array: e, index };
+        continue;
+      }
       if (t.text === '.' || t.text === '->') throw unsupported('structs and strings (the `.` operator)', t.line, t.col);
       if (t.text === '&' || t.text === '|' || t.text === '^') throw unsupported('bit operations', t.line, t.col);
       return e;

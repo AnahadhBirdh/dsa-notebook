@@ -8,7 +8,7 @@
 // panel always shows the notes' code, unchanged.
 
 import { motion } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useCodeHighlight } from '../../lib/codeHighlight';
 import { argStrings, buildCodeRun, changedLines, DIAGRAM_RUNAWAY, type CodeRunPlan, type RunLike } from '../../lib/codeRun';
 import { runJob } from '../../playground/runner';
@@ -23,7 +23,44 @@ import { useDiagramContext } from './diagramContext';
 
 type Load = { status: 'loading' } | { status: 'done'; plan: CodeRunPlan } | { status: 'failed'; message: string };
 
+/** With `scenarios`: tabs ("Best case" / "Worst case"), each running the code with its own args. */
 export function CodeRunDiagram({ diagram }: { diagram: CodeRunData }) {
+  const [tab, setTab] = useState(0);
+  const id = useId();
+  const scenarios = diagram.scenarios;
+  if (!scenarios) return <CodeRunView diagram={diagram} args={diagram.args} scenario={null} />;
+  const current = scenarios[tab] ?? scenarios[0];
+  return (
+    <div className="crun-scenarios">
+      <div className="gc-tabs" role="tablist" aria-label="Inputs to run">
+        {scenarios.map((s, k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            id={`${id}-tab-${k}`}
+            aria-selected={k === tab}
+            aria-controls={`${id}-panel`}
+            className={`gc-tab${k === tab ? ' is-active' : ''}`}
+            onClick={() => setTab(k)}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${tab}`}>
+        <p className="crun-args">
+          {Object.entries(current?.args ?? {})
+            .map(([k, v]) => `${k} = ${Array.isArray(v) ? `[${v.join(', ')}]` : String(v)}`)
+            .join(' · ')}
+        </p>
+        <CodeRunView key={tab} diagram={diagram} args={current?.args} scenario={current ?? null} />
+      </div>
+    </div>
+  );
+}
+
+function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: CodeRunData['args']; scenario: { say?: string } | null }) {
   const context = useDiagramContext();
   const code = context?.step.code?.content ?? '';
   const [load, setLoad] = useState<Load>({ status: 'loading' });
@@ -34,7 +71,7 @@ export function CodeRunDiagram({ diagram }: { diagram: CodeRunData }) {
     let alive = true;
     const cancels: (() => void)[] = [];
     const go = async () => {
-      const input = (source: string) => ({ source, entry: null, args: argStrings(diagram), runawayAt: DIAGRAM_RUNAWAY });
+      const input = (source: string) => ({ source, entry: null, args: argStrings(args), runawayAt: DIAGRAM_RUNAWAY });
       const first = runJob(input(code), trace);
       cancels.push(first.cancel);
       const notes = await first.promise;
@@ -51,14 +88,14 @@ export function CodeRunDiagram({ diagram }: { diagram: CodeRunData }) {
         if (!alive) return;
         if (r.ok) runAs = r.value;
       }
-      setLoad({ status: 'done', plan: buildCodeRun(diagram, notes.value, runAs) });
+      setLoad({ status: 'done', plan: buildCodeRun(diagram, notes.value, runAs, scenario) });
     };
     void go();
     return () => {
       alive = false;
       cancels.forEach((c) => c());
     };
-  }, [code, diagram, trace]);
+  }, [code, diagram, trace, args, scenario]);
 
   const plan = load.status === 'done' ? load.plan : null;
   const frames = useFrames(plan ? plan.frames.length : 1, diagram.animation, { resetKey: plan ? 'ready' : 'loading' });

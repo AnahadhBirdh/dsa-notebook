@@ -3,6 +3,7 @@
 // frame flashes and shows its old value struck through; a variable that does not exist yet
 // (i before the loop, N % i before it is computed) shows "—".
 
+import type { TraceArray } from '../playground/interpreter';
 import type { LoopRunDiagram } from '../types/lesson';
 import type { ScanStep } from './factors';
 import { loopOfFrame, type LoopFrame } from './loops';
@@ -16,6 +17,8 @@ export interface VariableRow {
   changed: boolean;
   /** This row is the expression being tested in this frame. */
   tested: boolean;
+  /** v2-arrays: the array's cells (drawn as a row of boxes, or a small grid for 2D). */
+  array?: TraceArray;
 }
 
 function scanValues(n: number, mode: 'brute' | 'pairs', s: ScanStep): { rows: [string, string | null][]; tested: string | null } {

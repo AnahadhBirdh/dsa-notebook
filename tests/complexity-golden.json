@@ -598,6 +598,37 @@
       "auxSpace": "O(1)",
       "source": "Class 3.5 homework, Q7",
       "why": "Sum of the first k odd numbers is k²: about 2√N rounds."
+    },
+    {
+      "id": "c5-search-worst",
+      "requires": "v2-arrays",
+      "code": "bool search(int arr[], int N, int k){\n    for(int i=0; i<N; i++){\n        if(arr[i]==k){\n            return true;\n        }\n    }\n    return false;\n}",
+      "time": "O(N)",
+      "auxSpace": "O(1)",
+      "why": "Best case 1 iteration, worst case N (k missing). Big O takes the worst case, so the 'missing' generator must be used.",
+      "source": "Class 5, page 6: Best 1, Worst N; Big O always takes the worst case",
+      "inputs": {
+        "arr": [
+          "random"
+        ],
+        "k": [
+          "missing"
+        ]
+      }
+    },
+    {
+      "id": "c5-max4-const",
+      "requires": "v2-arrays",
+      "code": "int max4(int arr[], int N){\n    int max = INT_MIN;\n    for(int i=0; i<4; i++){\n        if(arr[i]>max){\n            max = arr[i];\n        }\n    }\n    return max;\n}",
+      "time": "O(1)",
+      "auxSpace": "O(1)",
+      "why": "The loop bound is 4, not N: 4 iterations for every N. Trap: the function takes an array and N but does not depend on N. Also checks that a local `max` hides the built-in.",
+      "source": "Class 5, page 6 (answered by the same pattern in Class 6, page 2: O(1))",
+      "inputs": {
+        "arr": [
+          "random"
+        ]
+      }
     }
   ]
 }

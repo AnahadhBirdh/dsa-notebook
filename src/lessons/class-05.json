@@ -1,0 +1,1316 @@
+{
+  "schemaVersion": 1,
+  "id": "class-05",
+  "classNumber": 5,
+  "title": "Time Complexity 3: Big O",
+  "source": {
+    "file": "Class 5 TC 3  Copy 1.pdf",
+    "pages": 7,
+    "language": "cpp"
+  },
+  "conventions": {
+    "notes": "Mentor's text, lightly cleaned; meaning and order unchanged. Page 7 is unfinished (continued in Class 6).",
+    "extra": "Added explanation, NOT in the notes. Crossing points and exact percentages were computed and checked by a script.",
+    "code": "Code exactly as in the notes. The array code (pages 6 and 7) needs interpreter v2 (arrays)."
+  },
+  "sections": [
+    {
+      "id": "agenda",
+      "title": "Today's Content",
+      "steps": [
+        {
+          "id": "agenda-1",
+          "title": "Today's content",
+          "intro": "Five topics: why counting iterations gets hard, Big O, and why TLE happens.",
+          "tag": "INTRO",
+          "source": {
+            "page": 1
+          },
+          "notes": [
+            "Today's Content:",
+            "1. Issues with Iteration to compare",
+            "2. Asymptotic Analysis",
+            "   a. BigO   b. Theta   c. Omega",
+            "3. How to calculate BigO",
+            "4. Issues with BigO",
+            "5. Why TLE occurs?"
+          ],
+          "extra": [
+            "These notes teach Big O in full. Theta and Omega are named on pages 1 and 3 but not explained in this class, and TLE is only started on page 7 (Class 6 finishes it)."
+          ],
+          "reviewFlag": "Theta and Omega are listed (pages 1 and 3) but not explained in these notes. Should the app explain them now (as Extra), or wait for a later class?",
+          "diagram": {
+            "type": "agenda",
+            "items": [
+              "Issues with Iteration to compare",
+              "Asymptotic Analysis (a. BigO, b. Theta, c. Omega)",
+              "How to calculate BigO",
+              "Issues with BigO",
+              "Why TLE occurs?"
+            ],
+            "active": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Comparing algorithms with iterations",
+      "steps": [
+        {
+          "id": "sort-two",
+          "title": "Two ways to sort",
+          "intro": "One problem, two solutions: which one is faster?",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "# We use iterations to compare algo",
+            "# ↑ iterations ↑ Time",
+            "Q1: Given arr[N] elements sort them in inc order",
+            "S1: DSort        S2: NSort",
+            "Code1: 100 log₂N        Code2: N/10"
+          ],
+          "interaction": {
+            "type": "predict",
+            "question": "For a very big N, like N = 1,000,000, which code does fewer iterations?",
+            "options": [
+              "DSort (100 log₂N)",
+              "NSort (N/10)",
+              "Both the same"
+            ],
+            "correct": 0,
+            "why": "100·log₂(1,000,000) ≈ 1,993, but 1,000,000 / 10 = 100,000."
+          },
+          "answer": [
+            "For small N, NSort wins: at N = 100, DSort does 100·log₂100 ≈ 664 iterations and NSort only 10.",
+            "But log₂N grows very slowly, while N/10 keeps growing. At N = 1,000,000: DSort ≈ 1,993, NSort = 100,000.",
+            "So the answer changes with N. The next step (the graph in the notes) shows where it changes."
+          ],
+          "extra": [
+            "\"DSort\" and \"NSort\" are just names for two made-up sorting codes. Only their iteration counts matter here: 100·log₂N and N/10."
+          ],
+          "diagram": {
+            "type": "growth-chart",
+            "functions": [
+              {
+                "label": "DSort",
+                "expr": "100*log2(N)",
+                "color": "green"
+              },
+              {
+                "label": "NSort",
+                "expr": "N/10",
+                "color": "red"
+              }
+            ],
+            "xMin": 2,
+            "xMax": 1000,
+            "crossover": false,
+            "probes": [
+              100,
+              1000
+            ],
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 2000
+            }
+          }
+        },
+        {
+          "id": "graph",
+          "title": "The graph: where they cross",
+          "intro": "Plot both iteration counts against N and look for the crossing point.",
+          "tag": "OBSERVATION",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "Graph: (green: DSort, red: NSort)",
+            "#obs:",
+            "N <= 3550: DSort more iterations ↑ Time: Prefer NSort",
+            "N > 3550: NSort more iterations ↑ Time: Prefer DSort",
+            "#obs: For very large inputs prefer DSort",
+            "# Comparing algo with iterations is slightly tedious."
+          ],
+          "extra": [
+            "The lesson is the same with either log: for small inputs NSort is faster, for very large inputs DSort is faster, because log N grows much more slowly than N.",
+            "Why 3550? The graph in the notes was drawn with log base 10. With log base 2 (as Code1 says) the crossing point is N ≈ 13,747. Use the tabs above the graph to see both.",
+            "Big O ignores the base of the log anyway: log₂N = 3.32 × log₁₀N, and constant multipliers are dropped (rule 3 on page 3)."
+          ],
+          "reviewFlag": "Code1 says 100·log₂N, but the graph and the 3550 cut-off come from 100·log₁₀N (with log₂ the cut-off is 13,747). The app shows both, notes text unchanged. OK, or should the notes' numbers be changed?",
+          "diagram": {
+            "type": "growth-chart",
+            "variants": [
+              {
+                "name": "As drawn in the notes (log base 10)",
+                "functions": [
+                  {
+                    "label": "DSort",
+                    "expr": "100*log10(N)",
+                    "color": "green"
+                  },
+                  {
+                    "label": "NSort",
+                    "expr": "N/10",
+                    "color": "red"
+                  }
+                ],
+                "note": "The graph on page 2 crosses at N ≈ 3550. That happens when the log is base 10: 100·log₁₀3550 ≈ 355 = 3550/10."
+              },
+              {
+                "name": "As written in Code1 (log base 2)",
+                "functions": [
+                  {
+                    "label": "DSort",
+                    "expr": "100*log2(N)",
+                    "color": "green"
+                  },
+                  {
+                    "label": "NSort",
+                    "expr": "N/10",
+                    "color": "red"
+                  }
+                ],
+                "note": "With 100·log₂N exactly as written, the lines cross later: NSort is faster up to N = 13,746, DSort from N = 13,747."
+              }
+            ],
+            "xMin": 2,
+            "xMax": 20000,
+            "crossover": true,
+            "regions": true,
+            "probes": [
+              1000,
+              3550,
+              20000
+            ],
+            "interactive": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "asymptotic",
+      "title": "Asymptotic Analysis and Big O",
+      "steps": [
+        {
+          "id": "aa-def",
+          "title": "Asymptotic analysis",
+          "intro": "Instead of drawing graphs every time, look only at how an algorithm behaves for large inputs.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "Asymptotic Analysis: Analyze performance of algo for large inputs",
+            "1. BigO     2. Omega     3. Theta",
+            "BigO → What? Why? How?"
+          ],
+          "extra": [
+            "\"Asymptotic\" means \"as N gets very large\". We stop asking \"exactly how many iterations?\" and ask \"how fast does the count grow when N grows?\".",
+            "That fixes the problem from the last step: no graph, no crossing point. For large inputs the faster-growing code always loses."
+          ],
+          "diagram": {
+            "type": "agenda",
+            "items": [
+              "BigO",
+              "Omega",
+              "Theta"
+            ],
+            "active": 0,
+            "highlightItem": 0,
+            "highlightLabel": "This class: How?"
+          }
+        },
+        {
+          "id": "aa-how",
+          "title": "How to calculate Big O",
+          "intro": "Three rules turn an iteration count into Big O.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "How to Calculate",
+            "1. Calculate iterations of code based on input.",
+            "2. Consider highest order term ⇔ Neglect all lower order terms",
+            "3. Neglect constant coefficient",
+            "#Calculate BigO",
+            "NSort: N/10 = O(N)",
+            "DSort = 100 log₂N = O(log₂N)"
+          ],
+          "extra": [
+            "A \"term\" is one piece of a sum: 4N + 3N log N + 1 has three terms. The \"coefficient\" is the number multiplied in front: 3 in 3N log N.",
+            "Big O is read \"order of\": O(N) = \"grows like N\"."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "NSort: N/10",
+                "say": "Rule 1: count the iterations. NSort does **N/10**."
+              },
+              {
+                "text": "N/10 = O(N)",
+                "highlight": "green",
+                "note": "10 crossed out",
+                "say": "Rule 2: only one term, nothing to drop. Rule 3: drop the constant 1/10 (the notes cross out the 10) → **O(N)**."
+              },
+              {
+                "text": "DSort: 100 log₂N",
+                "say": "Rule 1 for DSort: **100 log₂N** iterations."
+              },
+              {
+                "text": "100 log₂N = O(log₂N)",
+                "highlight": "green",
+                "note": "100 dropped",
+                "say": "Rule 3: drop the constant 100 → **O(log₂N)**. O(log N) grows slower than O(N), so for large inputs DSort wins, with no graph needed."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "title": "Higher order terms",
+      "steps": [
+        {
+          "id": "order-ladder",
+          "title": "Which terms grow faster?",
+          "intro": "The order of growth from slowest to fastest, checked with N = 64.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "Higher Order Terms:",
+            "log₂N < √N < N < N logN < N√N < N² < N³ < 2^N < N! < N^N",
+            "N = 64",
+            "log₂64 < √64 < 64 < 64 log₂64 < 64√64 < 64² < 64³ < 2^64 < 64! < 64^64",
+            "6 < 8 < 64 < 64*6 < 64*8 < 64*64 < 64³ < 2^64 < 64! < 64^64",
+            "2^64 = 2*2* … 2,   64! = 64*63* … 1,   64^64 = 64*64* … 64"
+          ],
+          "extra": [
+            "The big ones in full: 2^64 = 18,446,744,073,709,551,616 (20 digits), 64! ≈ 1.27 × 10⁸⁹ (90 digits), 64^64 ≈ 3.94 × 10¹¹⁵ (116 digits).",
+            "Why 64! < 64^64: both multiply 64 numbers, but 64! uses 64, 63, 62, … 1 while 64^64 uses 64 every time (the notes' arrows show this).",
+            "This order is for large N. For small N it can break: at N = 9, N³ = 729 is still bigger than 2^9 = 512; from N = 10 on, 2^N stays ahead (1,024 > 1,000). Move the N slider to see where the order holds."
+          ],
+          "reviewFlag": "The last value on the N = 64 line reads \"64^7\" in the notes; the line above has 64^64. The app shows 64^64. Correct?",
+          "diagram": {
+            "type": "order-ladder",
+            "terms": [
+              {
+                "label": "log₂N",
+                "expr": "log2(N)"
+              },
+              {
+                "label": "√N",
+                "expr": "sqrt(N)"
+              },
+              {
+                "label": "N",
+                "expr": "N"
+              },
+              {
+                "label": "N log N",
+                "expr": "N*log2(N)"
+              },
+              {
+                "label": "N√N",
+                "expr": "N*sqrt(N)"
+              },
+              {
+                "label": "N²",
+                "expr": "N^2"
+              },
+              {
+                "label": "N³",
+                "expr": "N^3"
+              },
+              {
+                "label": "2^N",
+                "expr": "2^N"
+              },
+              {
+                "label": "N!",
+                "expr": "fact(N)"
+              },
+              {
+                "label": "N^N",
+                "expr": "N^N"
+              }
+            ],
+            "n": 64,
+            "expand": [
+              {
+                "term": 7,
+                "text": "2 × 2 × … × 2 (64 times)"
+              },
+              {
+                "term": 8,
+                "text": "64 × 63 × … × 1"
+              },
+              {
+                "term": 9,
+                "text": "64 × 64 × … × 64 (64 times)"
+              }
+            ],
+            "interactive": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 1800
+            }
+          }
+        },
+        {
+          "id": "bo-q1",
+          "title": "Big O of Q1",
+          "intro": "Find the highest order term, then drop its constant.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "#Calculate BigO for below iterations",
+            "Q1 F(N) = 4N + 3N logN + 1",
+            "Higher order: 3N logN = O(N logN)"
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "F(N) = 4N + 3N logN + 1",
+                "say": "Three terms: **4N**, **3N log N** and **1**."
+              },
+              {
+                "text": "Highest order term: 3N logN",
+                "highlight": "green",
+                "note": "boxed in the notes",
+                "say": "In the order list N log N comes after N, and 1 never grows. Keep **3N log N**; drop 4N and 1 (rule 2)."
+              },
+              {
+                "text": "= O(N logN)",
+                "highlight": "green",
+                "say": "Drop the constant 3 (rule 3): **O(N log N)**."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "bo-q2",
+          "title": "Big O of Q2",
+          "intro": "Find the highest order term, then drop its constant.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "#Calculate BigO for below iterations",
+            "Q2 F(N) = 4N logN + 3N√N + 10³",
+            "Higher order: 3N√N = O(N√N)"
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "F(N) = 4N logN + 3N√N + 10³",
+                "say": "Three terms: **4N log N**, **3N√N** and **10³** (just the number 1000)."
+              },
+              {
+                "text": "Highest order term: 3N√N",
+                "highlight": "green",
+                "note": "boxed in the notes",
+                "say": "N√N comes after N log N in the order list, and 10³ never grows. Keep **3N√N** (rule 2)."
+              },
+              {
+                "text": "= O(N√N)",
+                "highlight": "green",
+                "say": "Drop the 3 (rule 3): **O(N√N)**."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "bo-q3",
+          "title": "Big O of Q3",
+          "intro": "Find the highest order term, then drop its constant.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "#Calculate BigO for below iterations",
+            "Q3 F(N) = 4N² + 5N logN + 10²",
+            "Higher order: 4N² = O(N²)"
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "F(N) = 4N² + 5N logN + 10²",
+                "say": "Three terms: **4N²**, **5N log N** and **10²** (the number 100)."
+              },
+              {
+                "text": "Highest order term: 4N²",
+                "highlight": "green",
+                "note": "boxed in the notes",
+                "say": "N² comes after N log N in the order list. Keep **4N²** (rule 2)."
+              },
+              {
+                "text": "= O(N²)",
+                "highlight": "green",
+                "say": "Drop the 4 (rule 3): **O(N²)**."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          },
+          "extra": [
+            "A bigger coefficient does not make a term \"higher order\": 5N log N has the bigger number, but N² grows faster. Only the order list decides."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-ho",
+      "title": "Why only the highest order term?",
+      "steps": [
+        {
+          "id": "why-ho",
+          "title": "Lower order terms fade away",
+          "intro": "Watch how much of the total the smaller term really is as N grows.",
+          "tag": "PROOF",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "Why consider only higher order terms?",
+            "Q. Say f(N) = N² + 10N",
+            "Input size | Total iterations | % lower order terms = 10N iterations in Total",
+            "N: 10 → N² + 10N = 10² + 10×10 = 200 | 10×10 / 200 × 100% = 50%",
+            "N: 10² → N² + 10N = (10²)² + 10×10² = 10⁴ + 10³ | 10³ / (10⁴ + 10³) × 100% ≈ 10%",
+            "N: 10⁴ → N² + 10N = (10⁴)² + 10×10⁴ = 10⁸ + 10⁵ | 10⁵ / (10⁸ + 10⁵) × 100% ≈ 0.1%",
+            "obs: Input ↑ contribution of lower order term ↓, It almost becomes insignificant we can neglect them."
+          ],
+          "extra": [
+            "Exact values: 10³ / 11,000 = 9.09% (the notes round to ≈ 10%) and 10⁵ / 100,100,000 = 0.0999% (≈ 0.1%)."
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "header": "f(N) = N² + 10N",
+            "columns": [
+              "Input size",
+              "Total iterations",
+              "10N in total"
+            ],
+            "rows": [
+              {
+                "cells": [
+                  "N = 10",
+                  "10² + 10×10 = 200",
+                  "100 / 200 = 50%"
+                ],
+                "say": "N = 10: N² = 100 and 10N = 100. The lower term is **half** of the work."
+              },
+              {
+                "cells": [
+                  "N = 10²",
+                  "10⁴ + 10³",
+                  "≈ 10%"
+                ],
+                "say": "N = 100: N² = 10,000 and 10N = 1,000. Now 10N is only **about 10%**."
+              },
+              {
+                "cells": [
+                  "N = 10⁴",
+                  "10⁸ + 10⁵",
+                  "≈ 0.1%"
+                ],
+                "say": "N = 10,000: N² = 100,000,000 and 10N = 100,000. 10N is **about 0.1%**: almost nothing."
+              }
+            ],
+            "footer": "Input ↑ → share of 10N ↓ → neglect it",
+            "footerSay": "The bigger the input, the less the lower order term matters. For large inputs we can **neglect** it.",
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "why-ho-try",
+          "title": "Try it: shrink the lower term",
+          "intro": "Slide N and watch 10N's share of the work disappear.",
+          "tag": "TRY IT",
+          "source": {
+            "page": 4
+          },
+          "notes": [],
+          "extraOnly": true,
+          "extra": [
+            "Same f(N) = N² + 10N as the notes, with one more size: at N = 10⁶, 10N is just 0.001% of the work."
+          ],
+          "diagram": {
+            "type": "term-share",
+            "terms": [
+              {
+                "label": "N²",
+                "expr": "N^2"
+              },
+              {
+                "label": "10N",
+                "expr": "10*N"
+              }
+            ],
+            "ns": [
+              10,
+              100,
+              10000,
+              1000000
+            ],
+            "interactive": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "constants",
+      "title": "Neglect constant coefficients",
+      "steps": [
+        {
+          "id": "const",
+          "title": "Constants don't change the winner",
+          "intro": "Even a big number in front cannot save the faster-growing term.",
+          "tag": "OBSERVATION",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "Neglect Constant Coefficient",
+            "Algo1 | Algo2 | For larger inputs faster algo is",
+            "Q1: 10 log₂N | N | 10 log₂N less iterations, faster",
+            "Q2: 100 log₂N | N | 100 log₂N less iterations, faster",
+            "Q3: 10³ log₂N | N/10 | 10³ log₂N less iterations, faster",
+            "Q4: 10N | N²/10 | 10N less iterations, faster",
+            "Obs2: Constant coefficient will not effect your comparison for large inputs hence neglect it."
+          ],
+          "extra": [
+            "\"Larger inputs\" starts at a different N in each row (found by trying every N): Q1 from N = 59, Q2 from N = 997, Q3 from N = 174,096, Q4 from N = 101 (at N = 100 they are equal: 1,000 each).",
+            "Bigger constants only move the crossing point to the right. They never stop the crossing from happening."
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "columns": [
+              "",
+              "Algo1",
+              "Algo2",
+              "For larger inputs faster"
+            ],
+            "rows": [
+              {
+                "cells": [
+                  "Q1",
+                  "10 log₂N",
+                  "N",
+                  "10 log₂N"
+                ],
+                "say": "Q1: log N against N. log N grows slower, so **10 log₂N** is faster for large N, even with the 10."
+              },
+              {
+                "cells": [
+                  "Q2",
+                  "100 log₂N",
+                  "N",
+                  "100 log₂N"
+                ],
+                "say": "Q2: make the constant 100. Still log N against N: **100 log₂N** wins for large N."
+              },
+              {
+                "cells": [
+                  "Q3",
+                  "10³ log₂N",
+                  "N/10",
+                  "10³ log₂N"
+                ],
+                "say": "Q3: 1000 in front of the log and N divided by 10. Still **10³ log₂N** wins for large N."
+              },
+              {
+                "cells": [
+                  "Q4",
+                  "10N",
+                  "N²/10",
+                  "10N"
+                ],
+                "say": "Q4: N against N². **10N** wins for large N."
+              }
+            ],
+            "footer": "Obs2: constants don't change the comparison for large inputs → neglect them",
+            "footerSay": "In every row the winner is decided by the order (log N < N < N²), never by the constant. So we **neglect** constants.",
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "const-try",
+          "title": "Try it: where does Algo1 start winning?",
+          "intro": "Each tab plots one row of the table and marks the crossing point.",
+          "tag": "TRY IT",
+          "source": {
+            "page": 4
+          },
+          "notes": [],
+          "extraOnly": true,
+          "extra": [
+            "Log scale on both axes, so N = 2 and N = 400,000 fit in one picture."
+          ],
+          "diagram": {
+            "type": "growth-chart",
+            "variants": [
+              {
+                "name": "Q1: 10 log₂N vs N",
+                "functions": [
+                  {
+                    "label": "Algo1",
+                    "expr": "10*log2(N)",
+                    "color": "green"
+                  },
+                  {
+                    "label": "Algo2",
+                    "expr": "N",
+                    "color": "red"
+                  }
+                ],
+                "note": "Algo1 has fewer iterations from N = 59."
+              },
+              {
+                "name": "Q2: 100 log₂N vs N",
+                "functions": [
+                  {
+                    "label": "Algo1",
+                    "expr": "100*log2(N)",
+                    "color": "green"
+                  },
+                  {
+                    "label": "Algo2",
+                    "expr": "N",
+                    "color": "red"
+                  }
+                ],
+                "note": "Algo1 has fewer iterations from N = 997."
+              },
+              {
+                "name": "Q3: 10³ log₂N vs N/10",
+                "functions": [
+                  {
+                    "label": "Algo1",
+                    "expr": "1000*log2(N)",
+                    "color": "green"
+                  },
+                  {
+                    "label": "Algo2",
+                    "expr": "N/10",
+                    "color": "red"
+                  }
+                ],
+                "note": "Algo1 has fewer iterations from N = 174,096."
+              },
+              {
+                "name": "Q4: 10N vs N²/10",
+                "functions": [
+                  {
+                    "label": "Algo1",
+                    "expr": "10*N",
+                    "color": "green"
+                  },
+                  {
+                    "label": "Algo2",
+                    "expr": "N^2/10",
+                    "color": "red"
+                  }
+                ],
+                "note": "Algo1 has fewer iterations from N = 101."
+              }
+            ],
+            "xMin": 2,
+            "xMax": 400000,
+            "scale": "log",
+            "crossover": true,
+            "regions": true,
+            "interactive": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "issues",
+      "title": "Issues with Big O",
+      "steps": [
+        {
+          "id": "issue1",
+          "title": "Issue 1: Big O is only about large inputs",
+          "intro": "O(N) beats O(N²), but not for every N.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "Issue 1:",
+            "Q: Algo1 | Algo2",
+            "Iterations: 10⁴N | N²/10",
+            "#BigO: O(N) | O(N²)     # O(N) less iterations: faster.",
+            "# Issue:",
+            "N = 100: 10⁴ × 10² = 10⁶ | (10²)²/10 = 10³: N²/10 is better",
+            "N = 10⁴: 10⁴ × 10⁴ = 10⁸ | (10⁴)²/10 = 10⁷: N²/10 is better",
+            "N = 10⁵: 10⁴ × 10⁵ = 10⁹ | (10⁵)²/10 = 10⁹: Same",
+            "N = 10⁶: 10⁴ × 10⁶ = 10¹⁰ | (10⁶)²/10 = 10¹¹: 10⁴N is better"
+          ],
+          "extra": [
+            "The big constant 10⁴ makes Algo1 slow for small inputs. Big O drops that constant, so Big O alone can't see it."
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "header": "Algo1: 10⁴N → O(N)     Algo2: N²/10 → O(N²)",
+            "columns": [
+              "N",
+              "Algo1: 10⁴N",
+              "Algo2: N²/10",
+              "Better"
+            ],
+            "rows": [
+              {
+                "cells": [
+                  "100",
+                  "10⁶",
+                  "10³",
+                  "N²/10"
+                ],
+                "say": "N = 100: Algo1 does 10⁶ iterations, Algo2 only 10³. The O(N²) code is **better**!"
+              },
+              {
+                "cells": [
+                  "10⁴",
+                  "10⁸",
+                  "10⁷",
+                  "N²/10"
+                ],
+                "say": "N = 10⁴: 10⁸ against 10⁷. **N²/10** is still better."
+              },
+              {
+                "cells": [
+                  "10⁵",
+                  "10⁹",
+                  "10⁹",
+                  "Same"
+                ],
+                "say": "N = 10⁵: both do 10⁹. **Same.**"
+              },
+              {
+                "cells": [
+                  "10⁶",
+                  "10¹⁰",
+                  "10¹¹",
+                  "10⁴N"
+                ],
+                "say": "N = 10⁶: 10¹⁰ against 10¹¹. Finally **10⁴N** (the O(N) code) is better."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "issue1-con",
+          "title": "So what can Big O claim?",
+          "intro": "Big O tells you who wins for large inputs, not for every input.",
+          "tag": "CONCLUSION",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "#obs: { 1 ← N²/10 faster → 10⁵ ← 10⁴N faster → ∞ }",
+            "#Con: As per BigO we can only claim above Algo1 is better than Algo2 for large inputs,",
+            "# We cannot claim for all inputs"
+          ],
+          "extra": [
+            "10⁴N = N²/10 exactly when N = 10⁵, so 10⁵ is the dividing point from the notes.",
+            "In practice, online judges test large inputs (often N up to 10⁵ or 10⁶), so Big O is usually the right guide. That is where the next part (TLE) is going."
+          ],
+          "diagram": {
+            "type": "growth-chart",
+            "functions": [
+              {
+                "label": "Algo1: 10⁴N",
+                "expr": "10000*N",
+                "color": "blue"
+              },
+              {
+                "label": "Algo2: N²/10",
+                "expr": "N^2/10",
+                "color": "red"
+              }
+            ],
+            "xMin": 10,
+            "xMax": 10000000,
+            "scale": "log",
+            "crossover": true,
+            "regions": true,
+            "probes": [
+              100,
+              100000,
+              1000000
+            ],
+            "interactive": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "issue2",
+          "title": "Issue 2: same Big O, different speed",
+          "intro": "Two O(N²) codes are not always equally fast.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "Issue 2:",
+            "Q: Algo1 | Algo2",
+            "Iterations: 10N² + N | 3N² + 10N",
+            "BigO: O(N²) | O(N²)",
+            "# As per BigO both are same, but 3N² + 10N is faster.",
+            "#Con: If 2 BigO notations are same, we compare their iterations."
+          ],
+          "extra": [
+            "For large N, Algo1 does about 10/3 ≈ 3.3 times the work of Algo2 (10N² against 3N²).",
+            "Exactly: Algo2 is faster for every N ≥ 2. At N = 1 Algo1 does 11 iterations and Algo2 13, so Algo1 wins just that once."
+          ],
+          "diagram": {
+            "type": "growth-chart",
+            "functions": [
+              {
+                "label": "Algo1: 10N² + N",
+                "expr": "10*N^2+N",
+                "color": "purple"
+              },
+              {
+                "label": "Algo2: 3N² + 10N",
+                "expr": "3*N^2+10*N",
+                "color": "green"
+              }
+            ],
+            "xMin": 1,
+            "xMax": 20,
+            "crossover": true,
+            "probes": [
+              1,
+              2,
+              10,
+              20
+            ],
+            "interactive": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cases",
+      "title": "Best case and worst case",
+      "steps": [
+        {
+          "id": "search",
+          "title": "Searching an array: best and worst case",
+          "intro": "The same code can take 1 iteration or N, depending on the input.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 6
+          },
+          "notes": [
+            "#Estimate Iterations for below code",
+            "# Iterations: Best: 1   Worst: N",
+            "#Con: While writing BigO we always take worstcase."
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "bool search(int arr[], int N, int k){\n    for(int i=0; i<N; i++){\n        if(arr[i]==k){\n            return true;\n        }\n    }\n    return false;\n}",
+            "source": "Class 5, page 6"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "notes",
+              "page": 6,
+              "basis": "Worst: N; #Con: While writing BigO we always take worstcase."
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                1,
+                100000
+              ]
+            },
+            "inputs": {
+              "arr": [
+                "random"
+              ],
+              "k": [
+                "missing"
+              ]
+            },
+            "edgeCases": [
+              {
+                "N": 1
+              }
+            ],
+            "tests": [
+              {
+                "args": {
+                  "arr": [
+                    7,
+                    3,
+                    9,
+                    1,
+                    5
+                  ],
+                  "N": 5,
+                  "k": 7
+                },
+                "expect": true
+              },
+              {
+                "args": {
+                  "arr": [
+                    7,
+                    3,
+                    9,
+                    1,
+                    5
+                  ],
+                  "N": 5,
+                  "k": 5
+                },
+                "expect": true
+              },
+              {
+                "args": {
+                  "arr": [
+                    7,
+                    3,
+                    9,
+                    1,
+                    5
+                  ],
+                  "N": 5,
+                  "k": 4
+                },
+                "expect": false
+              }
+            ]
+          },
+          "extra": [
+            "Best case: k is the very first element (1 iteration). Worst case: k is the last element or not there at all (N iterations).",
+            "Why always the worst case? It is a promise: the code never does more than this, whatever input the user (or the online judge) gives."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "scenarios": [
+              {
+                "label": "Best case",
+                "args": {
+                  "arr": [
+                    7,
+                    3,
+                    9,
+                    1,
+                    5
+                  ],
+                  "N": 5,
+                  "k": 7
+                },
+                "say": "k = 7 is at index 0, so the loop stops after **1** iteration."
+              },
+              {
+                "label": "Worst case",
+                "args": {
+                  "arr": [
+                    7,
+                    3,
+                    9,
+                    1,
+                    5
+                  ],
+                  "N": 5,
+                  "k": 4
+                },
+                "say": "k = 4 is not in the array: the loop checks all **5** elements (N), then returns false."
+              }
+            ],
+            "view": "trace",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1400
+            }
+          }
+        },
+        {
+          "id": "max4",
+          "title": "Estimate: the largest of the first 4",
+          "intro": "A loop that does not depend on N at all.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 6
+          },
+          "notes": [
+            "#Estimate Iterations for below code",
+            "#N > 4",
+            "(The number of iterations is not written in the notes.)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "int max4(int arr[], int N){\n    int max = INT_MIN;\n    for(int i=0; i<4; i++){\n        if(arr[i]>max){\n            max = arr[i];\n        }\n    }\n    return max;\n}",
+            "source": "Class 5, page 6"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "How many iterations does the loop run when N = 1000?",
+            "options": [
+              "1000",
+              "4",
+              "N/4",
+              "N − 4"
+            ],
+            "correct": 1,
+            "why": "The loop condition is i < 4, not i < N: i = 0, 1, 2, 3."
+          },
+          "answer": [
+            "The loop runs i = 0, 1, 2, 3: **4 iterations**, whatever N is. (\"N > 4\" only makes sure the array has at least 4 elements.)",
+            "4 iterations that never grow with N = constant iterations → **O(1)**.",
+            "Class 6 (page 2) solves the same pattern (Sum4) the same way: \"# Iterations = 4 → O(1): constant iterations, fixed / not depending on input\"."
+          ],
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "extra",
+              "basis": "the loop runs 4 times for every N; Class 6, page 2 solves the same pattern: O(1)"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                5,
+                100000
+              ]
+            },
+            "inputs": {
+              "arr": [
+                "random"
+              ]
+            },
+            "tests": [
+              {
+                "args": {
+                  "arr": [
+                    3,
+                    8,
+                    2,
+                    5,
+                    9,
+                    1
+                  ],
+                  "N": 6
+                },
+                "expect": 8
+              }
+            ]
+          },
+          "extra": [
+            "Watch the example: the array has 9 at index 4, but max4 returns 8. It only ever looks at the first 4 elements.",
+            "INT_MIN is the smallest int (−2,147,483,648, from <climits>). Any element is ≥ it, so the first comparison always updates max."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "args": {
+              "arr": [
+                3,
+                8,
+                2,
+                5,
+                9,
+                1
+              ],
+              "N": 6
+            },
+            "view": "trace",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1400
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tle",
+      "title": "TLE: Time Limit Exceeded",
+      "steps": [
+        {
+          "id": "tle",
+          "title": "TLE: Time Limit Exceeded",
+          "intro": "Online judges stop code that runs too long. This page starts the reason; Class 6 finishes it.",
+          "tag": "INTRO",
+          "source": {
+            "page": 7,
+            "note": "Page 7 is unfinished; Class 6, page 3 continues it."
+          },
+          "notes": [
+            "TLE: Time Limit Exceeded",
+            "Online Editors",
+            "#Assumption:",
+            "(The page ends here.)"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "int countfactor(int N){\n    int c=0;\n    for(int i=1; i<=N; i++){\n        if(N%i==0){\n            c++;\n        }\n    }\n    return c;\n}",
+            "source": "Class 5, page 7"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra",
+              "basis": "the loop runs N times; Class 6, page 3 counts 5N + 3 instructions"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                1,
+                1000000
+              ]
+            },
+            "tests": [
+              {
+                "args": {
+                  "N": 10
+                },
+                "expect": 4
+              },
+              {
+                "args": {
+                  "N": 36
+                },
+                "expect": 9
+              }
+            ]
+          },
+          "extra": [
+            "\"Online editors\" here means coding platforms (online judges) that run your code on their server against tests, with a time limit (usually about 1 second). Too slow → TLE.",
+            "This is the same countfactor code from Class 1: for N = 10 the loop runs 10 times and finds 4 factors (1, 2, 5, 10).",
+            "The notes stop at \"#Assumption:\". Class 6 (page 3) continues: it counts the instructions in this code and compares them with what an online server can run in 1 second."
+          ],
+          "diagram": {
+            "type": "factor-scan",
+            "n": 10,
+            "mode": "brute",
+            "codeSync": {
+              "init": 2,
+              "loop": 3,
+              "check": 4,
+              "count": 5,
+              "return": 8
+            },
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1200
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "label": "Extra",
+    "note": "Practice questions written for this lesson (not from the notes).",
+    "questions": [
+      {
+        "level": "easy",
+        "q": "Find the Big O of F(N) = 7N³ + 2N² + 100.",
+        "answer": "Highest order term 7N³ (rule 2), drop the 7 (rule 3): O(N³)."
+      },
+      {
+        "level": "easy",
+        "q": "Put in order, slowest-growing first: N², 2^N, N log N, √N.",
+        "answer": "√N < N log N < N² < 2^N (same order as the list on page 3)."
+      },
+      {
+        "level": "medium",
+        "q": "f(N) = N² + 100N. What percent of the total is 100N at N = 100? At N = 10⁴?",
+        "answer": "N = 100: 10⁴ / (10⁴ + 10⁴) = 50%. N = 10⁴: 10⁶ / (10⁸ + 10⁶) ≈ 0.99%. Same idea as page 4: it fades away."
+      },
+      {
+        "level": "medium",
+        "q": "Algo A does 50N iterations, Algo B does N². From which N is A faster?",
+        "answer": "50N < N² when N > 50. At N = 50 they are equal (2,500); from N = 51 A is faster. Big O agrees for large N: O(N) beats O(N²)."
+      },
+      {
+        "level": "hard",
+        "q": "Both are O(N²): Algo A = 2N² + 5, Algo B = N² + 100N. Which is faster at N = 10? At N = 1000?",
+        "answer": "N = 10: A = 205, B = 1,100 → A. N = 1000: A = 2,000,005, B = 1,100,000 → B. B is faster from N = 100 on (20,005 vs 20,000). Same Big O, so compare iterations (Issue 2)."
+      },
+      {
+        "level": "thinking",
+        "q": "Why does Big O usually write just \"log N\" without saying base 2 or base 10?",
+        "answer": "log₂N = 3.32 × log₁₀N: the bases differ only by a constant multiplier, and rule 3 drops constants. That is also why the page 2 graph has the same shape with either base."
+      }
+    ]
+  }
+}

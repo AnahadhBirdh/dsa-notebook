@@ -9,6 +9,10 @@ export function narrateEvent(e: TraceEvent): string {
   const d = e.detail;
   const L = `Line ${e.line}`;
   switch (d.kind) {
+    case 'array':
+      return d.initialized
+        ? `${L}: create \`${d.name}\` with **${d.size}** elements, all given values.`
+        : `${L}: create \`${d.name}\` with **${d.size}** elements (no values yet).`;
     case 'declare':
       return d.initialized ? `${L}: create \`${d.name}\` = **${d.value}**.` : `${L}: create \`${d.name}\` (not given a value yet).`;
     case 'assign':
@@ -34,7 +38,8 @@ export function traceRows(event: TraceEvent, prev: TraceEvent | null): VariableR
   const rows: VariableRow[] = event.vars.map((v) => {
     const old = before.get(v.name);
     const changed = prev !== null && old !== undefined && old !== v.value;
-    return { name: v.name, value: v.value, old: changed ? (old ?? null) : null, changed, tested: false };
+    const row: VariableRow = { name: v.name, value: v.value, old: changed && !v.array ? (old ?? null) : null, changed, tested: false };
+    return v.array ? { ...row, array: v.array } : row;
   });
   const d = event.detail;
   if (d.kind === 'condition') {

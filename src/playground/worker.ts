@@ -19,7 +19,7 @@ const scope = self as unknown as {
 scope.onmessage = (event) => {
   const job = event.data;
   if (job.kind === 'analyze') {
-    const a = analyzeSource(job.source, job.entry ?? undefined, job.args);
+    const a = analyzeSource(job.source, job.entry ?? undefined, job.args, job.problem?.inputs ?? {});
     const m = a.measurement;
     const params = m ? m.params.map((p) => ({ param: p.param, letter: p.letter, samples: p.samples, time: p.time, space: p.space })) : [];
     // the fitted constant only when the measurement agrees with the verdict

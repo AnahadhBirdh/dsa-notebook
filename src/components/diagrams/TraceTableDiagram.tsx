@@ -45,11 +45,15 @@ export function TraceTableDiagram({ diagram }: { diagram: TraceTableData }) {
             )}
             <thead>
               <tr>
-                {columns.map((column, c) => (
-                  <th key={c} scope="col">
-                    <MathText text={column} />
-                  </th>
-                ))}
+                {columns.map((column, c) =>
+                  column.trim() === '' ? (
+                    <td key={c} aria-hidden="true" />
+                  ) : (
+                    <th key={c} scope="col">
+                      <MathText text={column} />
+                    </th>
+                  ),
+                )}
                 <th scope="col" className="trace__status-col">
                   <span className="sr-only">Result</span>
                 </th>

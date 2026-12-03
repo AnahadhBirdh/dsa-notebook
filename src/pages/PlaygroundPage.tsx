@@ -23,7 +23,8 @@ import { flattenSteps, stepPath } from '../lib/steps';
 import { CodeEditor, type EditorSelection } from '../playground/CodeEditor';
 import { clearDraft, draftKey, loadDraft, saveDraft, TEMPLATE } from '../playground/drafts';
 import { PlaygroundError } from '../playground/errors';
-import { defaultArg, defaultEntry, listFunctions, typeName, type FunctionInfo } from '../playground/interpreter';
+import { DEFAULT_ARRAY, defaultArg, defaultEntry, listFunctions, typeName, type FunctionInfo } from '../playground/interpreter';
+import { ArrayParamField } from '../components/playground/ArrayParamField';
 import { parseProgram } from '../playground/parser';
 import type { Problem } from '../types/lesson';
 import type { AnalysisInfo, RunInfo } from '../playground/protocol';
@@ -158,7 +159,10 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
   const entry = entryChoice !== null && parsed.functions.some((f) => f.name === entryChoice) ? entryChoice : parsed.entry;
   const fn = parsed.functions.find((f) => f.name === entry) ?? null;
   const argValues = useMemo(
-    () => Object.fromEntries((fn?.params ?? []).map((p) => [p.name, args[p.name] ?? String(defaultArg(p.name))])),
+    () =>
+      Object.fromEntries(
+        (fn?.params ?? []).map((p) => [p.name, args[p.name] ?? (p.dims ? (p.dims === 2 ? '[[1, 2], [3, 4]]' : DEFAULT_ARRAY) : String(defaultArg(p.name)))]),
+      ),
     [fn, args],
   );
   const canAnalyze = entry !== null && parsed.error === null;
@@ -311,26 +315,37 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
                 <select value={entry ?? ''} onChange={(e) => setEntryChoice(e.target.value)}>
                   {parsed.functions.map((f) => (
                     <option key={f.name} value={f.name}>
-                      {f.name}({f.params.map((p) => `${typeName(p.type)} ${p.name}`).join(', ')})
+                      {f.name}({f.params.map((p) => `${typeName(p.type)} ${p.name}${p.dims ? '[]'.repeat(p.dims) : ''}`).join(', ')})
                     </option>
                   ))}
                 </select>
               </label>
             )}
-            {(fn?.params ?? []).map((p) => (
-              <label key={p.name} className="pg-field pg-field--param">
-                <span>
-                  <code>{p.name}</code> =
-                </span>
-                <input
-                  type="text"
-                  inputMode={p.type === 'double' ? 'decimal' : 'numeric'}
+            {(fn?.params ?? []).map((p) =>
+              p.dims ? (
+                <ArrayParamField
+                  key={p.name}
+                  name={p.name}
+                  dims={p.dims}
                   value={argValues[p.name] ?? ''}
-                  onChange={(e) => setArgs((a) => ({ ...a, [p.name]: e.target.value }))}
-                  aria-label={`Value of ${p.name}`}
+                  onChange={(v) => setArgs((a) => ({ ...a, [p.name]: v }))}
+                  {...arrayLength(fn, argValues)}
                 />
-              </label>
-            ))}
+              ) : (
+                <label key={p.name} className="pg-field pg-field--param">
+                  <span>
+                    <code>{p.name}</code> =
+                  </span>
+                  <input
+                    type="text"
+                    inputMode={p.type === 'double' ? 'decimal' : 'numeric'}
+                    value={argValues[p.name] ?? ''}
+                    onChange={(e) => setArgs((a) => ({ ...a, [p.name]: e.target.value }))}
+                    aria-label={`Value of ${p.name}`}
+                  />
+                </label>
+              ),
+            )}
             <button type="button" className="pg-btn pg-btn--run" onClick={() => void start('run')} disabled={running !== null}>
               {running === 'run' ? 'Running…' : '▶ Run'}
             </button>
@@ -428,4 +443,11 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
       <AskAssistant about={about} defaultAttachment={defaultAttachment} />
     </div>
   );
+}
+
+/** How many values an array input should have: the value of a parameter named N (else 10). */
+function arrayLength(fn: FunctionInfo | null, values: Record<string, string>): { n: number; nName: string | null } {
+  const nName = fn?.params.find((q) => !q.dims && (q.name === 'N' || q.name === 'n'))?.name ?? null;
+  const n = nName ? Number(values[nName]) : 10;
+  return { n: Number.isFinite(n) ? n : 10, nName };
 }

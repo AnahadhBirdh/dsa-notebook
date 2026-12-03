@@ -15,11 +15,11 @@
 //   space      the bytes of the variables alive at the busiest moment, like the notes
 // Anything else: "not analysable statically", with the reason. Never a guess.
 
-import type { Expr, FunctionDecl, Program, Stmt } from '../playground/ast';
+import type { Declarator, Expr, FunctionDecl, Program, Stmt } from '../playground/ast';
 import { TYPE_BYTES } from '../playground/interpreter';
 import { add, cxEqual, cxLeq, expOf, formatCx, logOf, mentions, mono, mul, ONE, power, raise, raiseLog, simplify, substitute, vars, type Cx } from './cx';
 import { sizeLetter } from './measure';
-import { constValue, divide, formatPoly, isConstant, magnitude, minus, normalize, polyOf, scale, setMathPow, usesVar, variable, type Poly } from './poly';
+import { constant, constValue, divide, formatPoly, isConstant, magnitude, minus, normalize, plus, polyOf, scale, setMathPow, times, usesVar, variable, type Poly } from './poly';
 
 export interface StaticResult {
   /** null: not analysable statically. */
@@ -98,6 +98,10 @@ function* exprs(e: Expr): Generator<Expr> {
       break;
     case 'call':
       for (const a of e.args) yield* exprs(a);
+      break;
+    case 'index':
+      yield* exprs(e.array);
+      yield* exprs(e.index);
       break;
     default:
       break;
@@ -273,8 +277,20 @@ function vPower(e: Expr, v: string): number {
   return 0;
 }
 
-function parseCond(e: Expr, v: string, lookup: (n: string) => Poly | null, line: number): Bound[] {
-  if (e.kind === 'logical' && e.op === '&&') return [...parseCond(e.left, v, lookup, line), ...parseCond(e.right, v, lookup, line)];
+/** A condition that reads array cells (`arr[i] <= arr[j]`): it depends on the DATA. */
+const readsData = (e: Expr) => [...exprs(e)].some((x) => x.kind === 'index');
+
+function parseCond(e: Expr, v: string, lookup: (n: string) => Poly | null, line: number, onData: (part: Expr) => void = () => undefined, inAnd = false): Bound[] {
+  if (e.kind === 'logical' && e.op === '&&') {
+    const all = [...parseCond(e.left, v, lookup, line, onData, true), ...parseCond(e.right, v, lookup, line, onData, true)];
+    if (all.length === 0) giveUp(line, `the loop's condition depends only on the array's values`);
+    return all;
+  }
+  // `&& arr[i] <= arr[j]`: an extra test on the data can only stop the loop EARLIER → upper bound
+  if (inAnd && readsData(e)) {
+    onData(e);
+    return [];
+  }
   if (e.kind !== 'binary' || !['<', '<=', '>', '>='].includes(e.op)) return giveUp(line, `the loop's condition \`${condText(e)}\` is not a simple bound on ${v}`);
   const lp = vPower(e.left, v);
   const rp = vPower(e.right, v);
@@ -519,7 +535,11 @@ function loopCost(s: Stmt & { kind: 'for' | 'while' | 'dowhile' }, ctx: Ctx): Cx
   if (!start) return giveUp(line, `can't tell what value \`${v}\` starts with`);
 
   // 3. the bound(s)
-  const bounds = parseCond(cond, v, lookup, line);
+  let dataStop = false;
+  const bounds = parseCond(cond, v, lookup, line, () => {
+    dataStop = true;
+  });
+  if (bounds.length === 0) giveUp(line, `the loop's condition depends only on the array's values`);
   const boundVars = new Set([...varsOf(cond)].filter((n) => n !== v));
   for (const w of writes(s.body, updateNode)) if (boundVars.has(w)) giveUp(line, `\`${w}\` (in the loop's condition) changes inside the loop`);
 
@@ -580,6 +600,10 @@ function loopCost(s: Stmt & { kind: 'for' | 'while' | 'dowhile' }, ctx: Ctx): Cx
   if (canStopEarly(s.body)) {
     ctx.upper = true;
     ctx.reasons.push(`Line ${line}: \`break\` / \`return\` can stop this loop early → the count below is an upper bound`);
+  }
+  if (dataStop) {
+    ctx.upper = true;
+    ctx.reasons.push(`Line ${line}: the condition also tests the array's values, which can stop this loop early → the count below is an upper bound (worst case)`);
   }
 
   // 4. the body, with the loop variable as a symbol
@@ -789,37 +813,90 @@ function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[],
 
 // ---------- space ----------
 
-/** Bytes of the variables alive at the busiest moment of a statement (like the interpreter). */
-function peakBytes(s: Stmt, names: string[]): number {
+/** Bytes of the variables alive at the busiest moment of a statement (like the interpreter), as a
+ * polynomial in the size letters (arrays: count × size, `int arr[N]` → 4N B). */
+type SizeOf = (e: Expr, line: number) => Poly;
+
+function declBytes(type: Stmt & { kind: 'decl' }, d: Declarator, names: string[], sizeOf: SizeOf): Poly {
+  const each = BYTES[type.type];
+  if (!d.dims) {
+    names.push(`${d.name} ${each} B`);
+    return constant(each);
+  }
+  let count: Poly = constant(1);
+  d.dims.forEach((x) => {
+    count = times(count, x ? sizeOf(x, d.line) : constant(d.list?.length ?? 0));
+  });
+  const bytes = scale(count, each);
+  names.push(`${d.name} ${bytesText(bytes)}`);
+  return bytes;
+}
+
+/** The bigger of two byte counts (when they can't be compared: their sum, the same Big-O). */
+function maxPoly(a: Poly, b: Poly): Poly {
+  const d = normalize(minus(a, b));
+  if (d.every((t) => t.c >= 0)) return a;
+  if (d.every((t) => t.c <= 0)) return b;
+  return plus(a, b);
+}
+
+function peakBytes(s: Stmt, names: string[], sizeOf: SizeOf): Poly {
   switch (s.kind) {
     case 'block': {
-      const own = s.body.filter((x): x is Stmt & { kind: 'decl' } => x.kind === 'decl').flatMap((d) => d.decls.map((x) => ({ type: d.type, name: x.name })));
-      for (const o of own) names.push(`${o.name} ${BYTES[o.type]} B`);
-      return own.reduce((sum, o) => sum + BYTES[o.type], 0) + Math.max(0, ...s.body.map((x) => (x.kind === 'decl' ? 0 : peakBytes(x, names))));
+      let own: Poly = [];
+      for (const x of s.body) if (x.kind === 'decl') for (const d of x.decls) own = plus(own, declBytes(x, d, names, sizeOf));
+      const inner = s.body.filter((x) => x.kind !== 'decl').map((x) => peakBytes(x, names, sizeOf));
+      return plus(own, inner.reduce(maxPoly, [] as Poly));
     }
     case 'for': {
-      const init = s.init?.kind === 'decl' ? s.init.decls.map((d) => ({ type: (s.init as Stmt & { kind: 'decl' }).type, name: d.name })) : [];
-      for (const o of init) names.push(`${o.name} ${BYTES[o.type]} B`);
-      return init.reduce((sum, o) => sum + BYTES[o.type], 0) + peakBytes(s.body, names);
+      let init: Poly = [];
+      if (s.init?.kind === 'decl') for (const d of s.init.decls) init = plus(init, declBytes(s.init, d, names, sizeOf));
+      return plus(init, peakBytes(s.body, names, sizeOf));
     }
     case 'while':
     case 'dowhile':
-      return peakBytes(s.body, names);
+      return peakBytes(s.body, names, sizeOf);
     case 'if':
-      return Math.max(peakBytes(s.then, names), s.else ? peakBytes(s.else, names) : 0);
-    case 'decl':
-      for (const d of s.decls) names.push(`${d.name} ${BYTES[s.type]} B`);
-      return s.decls.length * BYTES[s.type];
+      return maxPoly(peakBytes(s.then, names, sizeOf), s.else ? peakBytes(s.else, names, sizeOf) : []);
+    case 'decl': {
+      let all: Poly = [];
+      for (const d of s.decls) all = plus(all, declBytes(s, d, names, sizeOf));
+      return all;
+    }
     default:
-      return 0;
+      return [];
   }
+}
+
+/** "56 + 4N B" (constant first, like the notes add them up). */
+function bytesText(p: Poly): string {
+  const terms = normalize(p);
+  const konst = terms.filter((t) => Object.keys(t.pow).length === 0);
+  const rest = terms.filter((t) => Object.keys(t.pow).length > 0);
+  const parts = [...(konst.length ? [formatPoly(konst)] : []), ...(rest.length ? [formatPoly(rest)] : [])];
+  return `${parts.length ? parts.join(' + ').replace('+ −', '− ') : '0'} B`;
 }
 
 function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: string | null; why: string | null } {
   const names: string[] = [];
-  const locals = peakBytes(fn.body, names);
+  const params = new Set(fn.params.filter((p) => !p.dims).map((p) => p.name));
+  const sizeOf: SizeOf = (e, line) => {
+    const poly = polyOf(e, (n) => (params.has(n) ? variable(sizeLetter(n)) : null));
+    if (!poly) giveUp(line, `can't tell the size of an array (\`${e.kind === 'var' ? e.name : 'its size'}\`)`);
+    return poly as Poly;
+  };
+  let localsPoly: Poly;
+  try {
+    localsPoly = peakBytes(fn.body, names, sizeOf);
+  } catch (e) {
+    if (e instanceof GiveUp) return { cx: null, formula: null, why: e.message };
+    throw e;
+  }
+  const localsCx = magnitude(localsPoly) ?? ONE;
+  const arraysGrow = !isConstant(localsPoly);
+  const locals = constValue(localsPoly);
   const recursive = allExprs(fn.body).some((e) => e.kind === 'call' && e.name === fn.name);
-  const listed = names.length ? `${[...new Set(names)].join(' + ')}${names.length > 1 ? ` = ${locals} B` : ''}` : '0 B (no local variables)';
+  const listed = names.length ? `${[...new Set(names)].join(' + ')}${names.length > 1 || arraysGrow ? ` = ${bytesText(localsPoly)}` : ''}` : '0 B (no local variables)';
   // calls to recursive helpers bring their stack
   const helpers = allExprs(fn.body).filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name !== fn.name);
   const helperStacks: Cx[] = [];
@@ -835,16 +912,17 @@ function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: 
     }
   }
   if (!recursive) {
-    const cx = helperStacks.length ? add(ONE, ...helperStacks) : ONE;
+    const cx = add(arraysGrow ? localsCx : ONE, ...helperStacks);
     return { cx, formula: `${listed} → ${formatCx(cx)}`, why: null };
   }
+  if (arraysGrow) return { cx: null, formula: null, why: `Line ${fn.line}: a recursive function that creates arrays: not analysable statically` };
   try {
     const { depth } = recursion(program, fn, [], []);
-    const frame = fn.params.reduce((sum, p) => sum + BYTES[p.type], 0) + locals;
+    const frame = fn.params.reduce((sum, p) => sum + (p.dims ? 8 : BYTES[p.type]), 0) + locals;
     const depthText = formatCx(depth).slice(2, -1);
     return {
       cx: depth,
-      formula: `${frame} B per call (${[...fn.params.map((p) => `${p.name} ${BYTES[p.type]} B`), ...new Set(names)].join(' + ')}) × ${depthText} calls on the stack = ${frame}·${depthText} B → ${formatCx(depth)}`,
+      formula: `${frame} B per call (${[...fn.params.map((p) => `${p.name} ${p.dims ? 8 : BYTES[p.type]} B`), ...new Set(names)].join(' + ')}) × ${depthText} calls on the stack = ${frame}·${depthText} B → ${formatCx(depth)}`,
       why: null,
     };
   } catch (e) {

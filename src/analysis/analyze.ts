@@ -9,10 +9,10 @@
 // | not analysable    | inconclusive        | Can't determine exactly + the measurements                 |
 // | O(f) exact        | ≈ O(g), g ≠ f       | Can't determine exactly: both shown, logged as an analyzer bug |
 //
-// Upper bound + smaller measurement: the spec's table shows "O(f) worst case" for code whose work
-// depends on DATA (arrays, v2+). Every input here (v1) is a whole number, so a run at each size IS
-// that size's worst case: the measured growth is what the code does, and claiming O(f) would be
-// wrong (e.g. a loop that always breaks at i = 5 is O(1), not O(N)).
+// Upper bound + smaller measurement: for code whose work depends on DATA (arrays, a search key: v2)
+// the spec's table shows "O(f) worst case" ("on these inputs it behaved like O(g)"). For whole-number
+// inputs only (v1), a run at each size IS that size's worst case: the measured growth is what the
+// code does, and claiming O(f) would be wrong (a loop that always breaks at i = 5 is O(1), not O(N)).
 
 import { PlaygroundError } from '../playground/errors';
 import { defaultEntry } from '../playground/interpreter';
@@ -53,7 +53,7 @@ export const UNKNOWN_TEXT = "Can't determine exactly";
 
 const unknown = (detail: string, status: Status = 'unknown'): Part => ({ cx: null, text: UNKNOWN_TEXT, status, detail });
 
-export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | null, what: 'time' | 'space', onBug: (text: string) => void): Part {
+export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | null, what: 'time' | 'space', onBug: (text: string) => void, dataInputs = false): Part {
   const g = measured?.cx ?? null;
   if (staticCx && !upper) {
     const f = formatCx(staticCx);
@@ -64,6 +64,16 @@ export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | nul
   }
   if (staticCx && upper) {
     const f = formatCx(staticCx);
+    if (g && cxLeq(g, staticCx) && dataInputs) {
+      // the work depends on the DATA: the generated inputs may miss the worst case, so the bound wins
+      const same = cxEqual(g, staticCx);
+      return {
+        cx: staticCx,
+        text: `${f} worst case${same ? ' ✓' : ''}`,
+        status: same ? 'confirmed' : 'upper-bound',
+        detail: same ? 'the worst case from the code, confirmed by running the worst inputs' : `worst case from the code; on these inputs it behaved like ${formatCx(g)}`,
+      };
+    }
     if (g && cxLeq(g, staticCx)) {
       return { cx: g, text: `≈ ${formatCx(g)}`, status: 'measured', detail: `measured at every size; the code alone only shows at most ${f}, because a loop can stop early` };
     }
@@ -77,7 +87,7 @@ export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | nul
   return unknown('the code is outside the patterns the analysis knows, and the measurement was inconclusive');
 }
 
-export function analyzeSource(source: string, entry?: string, args: Record<string, string> = {}): Analysis {
+export function analyzeSource(source: string, entry?: string, args: Record<string, string> = {}, inputs: Record<string, string[]> = {}): Analysis {
   let program;
   try {
     program = parseProgram(source);
@@ -93,7 +103,9 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
     return { entry: null, time: none, space: none, reasons: [], why: null, spaceFormula: null, staticResult: null, measurement: null, error: null };
   }
   const st = analyzeStatic(program, name);
-  const m = measure(program, name, args);
+  const m = measure(program, name, args, inputs);
+  // inputs that are data (arrays, a search key): a run at a size is not automatically its worst case
+  const dataInputs = (program.functions.find((f) => f.name === name)?.params ?? []).some((p) => p.dims || p.name in inputs);
   const bugs: string[] = [];
   const onBug = (text: string) => {
     bugs.push(text);
@@ -111,7 +123,7 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
     const why = unknown(error.message);
     return { entry: name, time: why, space: why, reasons: st.reasons, why: st.why, spaceFormula: st.spaceFormula, staticResult: st, measurement: m, error };
   }
-  const time = verdict(st.time, st.upper, m.kind === 'ok' ? m.time : null, 'time', onBug);
+  const time = verdict(st.time, st.upper, m.kind === 'ok' ? m.time : null, 'time', onBug, dataInputs);
   const space = verdict(st.space, false, m.kind === 'ok' ? m.space : null, 'space', onBug);
   if (time.status === 'measured' && st.why) time.detail = `${time.detail} (${st.why})`;
   return { entry: name, time, space, reasons: st.reasons, why: st.why, spaceFormula: st.spaceFormula, staticResult: st, measurement: m, error };

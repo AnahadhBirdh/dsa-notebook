@@ -7,12 +7,17 @@
 //   candidates  1, log N, ∛N, √N, N, N log N, N√N, N², N² log N, N³, 2^N, 4^N, N!
 //   fit         work / f(N) on the 4 largest sizes; smallest coefficient of variation (CV) wins,
 //               accepted only if CV < 0.10 AND the runner-up's CV is at least 2× larger
+//   arrays      (v2) array parameters get N values from the `inputs` generators (random, sorted,
+//               reverse, equal; "missing" for a search key that is not in the array); every
+//               combination runs and the LARGEST work at each size is used: the measured worst case.
+//               A 2D parameter m[][100] gets N rows. Sizes stop growing at an error after the first
+//               size (e.g. "array too big", or an index past a fixed size), then fill in smaller sizes.
 //   several size parameters (N, M): each grows while the others stay fixed; then both grow together
 //               to tell "add" (independent loops: N + M) from "multiply" (nested: N × M)
 
 import type { Program } from '../playground/ast';
 import { PlaygroundError } from '../playground/errors';
-import { defaultArg, run } from '../playground/interpreter';
+import { defaultArg, run, type ArgInput } from '../playground/interpreter';
 import { add, evalCx, expOf, formatCx, logOf, mono, mul, ONE, power, type Cx } from './cx';
 
 export const STEP_CAP = 2_000_000;
@@ -21,6 +26,41 @@ export const ACCEPT_CV = 0.1;
 export const CLEAR_WINNER = 2;
 /** int parameters must stay below 2^31. */
 const MAX_N = 2 ** 30;
+/** With array inputs, N values are generated per run: keep them reasonable. */
+const MAX_ARRAY_N = 2 ** 17;
+
+/** Generators for a size-N input (docs/COMPLEXITY.md, "Inputs"). */
+export type Generator = 'random' | 'sorted' | 'reverse' | 'equal' | 'missing';
+
+/** Deterministic "random" values in [1, 1000] (the same every run, so the measurement repeats). */
+function randomValues(n: number, seed: number): number[] {
+  let x = (seed * 2654435761 + 12345) >>> 0;
+  const out: number[] = new Array(n);
+  for (let k = 0; k < n; k++) {
+    x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+    out[k] = 1 + (x % 1000);
+  }
+  return out;
+}
+
+export function generateArray(gen: string, n: number): number[] {
+  switch (gen) {
+    case 'sorted':
+      return Array.from({ length: n }, (_, k) => k + 1);
+    case 'reverse':
+      return Array.from({ length: n }, (_, k) => n - k);
+    case 'equal':
+      return new Array<number>(n).fill(7);
+    default:
+      return randomValues(n, n);
+  }
+}
+
+/** A single data value (a search key): "missing" is never in a generated array (they hold 1 … 1000 / 1 … N). */
+export function generateValue(gen: string, n: number): number {
+  if (gen === 'missing') return 0;
+  return randomValues(1, n + 7)[0] as number;
+}
 
 export interface Sample {
   n: number;
@@ -97,12 +137,26 @@ export function fit(samples: readonly Sample[], key: 'work' | 'bytes', v: string
 type Runner = (args: Record<string, string>, cap: number) => { work: number; bytes: number } | { error: PlaygroundError };
 
 /** Grows one parameter. Stops at the step cap, the recursion limit, or the int limit. */
-function grow(runOnce: Runner, base: Record<string, string>, param: string): { samples: Sample[]; small: boolean } | { error: PlaygroundError } {
+function grow(runOnce: Runner, base: Record<string, string>, param: string, maxN = MAX_N): { samples: Sample[]; small: boolean } | { error: PlaygroundError } {
   const at = (n: number) => runOnce({ ...base, [param]: String(n) }, STEP_CAP);
   const samples: Sample[] = [];
-  for (let n = 8; n <= MAX_N; n *= 2) {
+  for (let n = 8; n <= maxN; n *= 2) {
     const r = at(n);
     if ('error' in r) {
+      // an error at a bigger size (an array too big, an index past a fixed size like m[][100]):
+      // keep the sizes that worked and fill in between them
+      if (samples.length > 0 && r.error.kind === 'runtime') {
+        const top = (samples.at(-1) as Sample).n;
+        if (samples.length >= MIN_SIZES) break;
+        const step = Math.max(1, Math.floor(top / 16));
+        const filled: Sample[] = [];
+        for (let m = Math.max(1, top - step * 11); m <= top; m += step) {
+          const x = at(m);
+          if ('error' in x) return { error: x.error };
+          filled.push({ n: m, work: x.work, bytes: x.bytes });
+        }
+        return { samples: filled, small: false };
+      }
       if (r.error.kind === 'limit' || r.error.kind === 'recursion') {
         // Already too much work at N = 8: run once without the cap so an infinite loop is named.
         if (samples.length === 0 && r.error.kind === 'limit') {
@@ -129,38 +183,72 @@ function grow(runOnce: Runner, base: Record<string, string>, param: string): { s
   return { samples: small.length > samples.length ? small : samples, small: small.length > samples.length };
 }
 
-/** The whole-number parameters of the entry function: the sizes that can grow. */
-export function sizeParams(program: Program, entry: string): string[] {
+/** The whole-number parameters of the entry function: the sizes that can grow (not arrays, not data like a search key). */
+export function sizeParams(program: Program, entry: string, inputs: Record<string, string[]> = {}): string[] {
   const fn = program.functions.find((f) => f.name === entry);
-  return (fn?.params ?? []).filter((p) => p.type === 'int' || p.type === 'll').map((p) => p.name);
+  return (fn?.params ?? []).filter((p) => !p.dims && (p.type === 'int' || p.type === 'll') && !(p.name in inputs)).map((p) => p.name);
 }
 
-export function measure(program: Program, entry: string, args: Record<string, string> = {}): Measurement {
-  const fn = program.functions.find((f) => f.name === entry);
-  const base: Record<string, string> = Object.fromEntries((fn?.params ?? []).map((p) => [p.name, args[p.name] ?? String(defaultArg(p.name))]));
-  const runOnce: Runner = (a, cap) => {
-    const r = run(program, { entry, args: a, maxWork: cap });
-    return r.error ? { error: r.error } : { work: r.work, bytes: r.peakBytes };
-  };
+/** Every combination of the generators (e.g. arr: random/sorted × k: missing). */
+function combinations(lists: [string, string[]][]): Record<string, string>[] {
+  return lists.reduce<Record<string, string>[]>((acc, [name, gens]) => acc.flatMap((c) => gens.map((g) => ({ ...c, [name]: g }))), [{}]);
+}
 
-  const params: ParamMeasurement[] = [];
-  for (const param of sizeParams(program, entry)) {
-    const g = grow(runOnce, base, param);
-    if ('error' in g) return { kind: 'error', error: g.error, params };
+export function measure(program: Program, entry: string, args: Record<string, string> = {}, inputs: Record<string, string[]> = {}): Measurement {
+  const fn = program.functions.find((f) => f.name === entry);
+  const params = fn?.params ?? [];
+  const base: Record<string, string> = Object.fromEntries(params.filter((p) => !p.dims).map((p) => [p.name, args[p.name] ?? String(defaultArg(p.name))]));
+  const sizes = sizeParams(program, entry, inputs);
+  const arrays = params.filter((p) => p.dims);
+  // the array length follows N (or n, else the first size)
+  const lengthParam = sizes.find((x) => x === 'N' || x === 'n') ?? sizes[0] ?? null;
+  const dataScalars = params.filter((p) => !p.dims && p.name in inputs);
+  const combos = combinations([
+    ...arrays.map((p): [string, string[]] => [p.name, inputs[p.name]?.length ? (inputs[p.name] as string[]) : ['random']]),
+    ...dataScalars.map((p): [string, string[]] => [p.name, inputs[p.name] as string[]]),
+  ]);
+  const runOnce: Runner = (a, cap) => {
+    let work = 0;
+    let bytes = 0;
+    for (const combo of combos) {
+      const n = lengthParam ? Number(a[lengthParam] ?? 10) : 10;
+      const full: Record<string, ArgInput> = { ...a };
+      for (const p of arrays) {
+        const gen = combo[p.name] ?? 'random';
+        if ((p.dims?.length ?? 1) === 2) {
+          const second = p.dims?.[1];
+          const cols = second && second.kind === 'num' ? second.value : n;
+          full[p.name] = Array.from({ length: n }, (_, r) => generateArray(gen, cols).map((x) => x + r));
+        } else full[p.name] = generateArray(gen, n);
+      }
+      for (const p of dataScalars) full[p.name] = generateValue(combo[p.name] ?? 'random', n);
+      const r = run(program, { entry, args: full, maxWork: cap });
+      if (r.error) return { error: r.error };
+      work = Math.max(work, r.work);
+      bytes = Math.max(bytes, r.peakBytes);
+    }
+    return { work, bytes };
+  };
+  const maxN = arrays.length ? MAX_ARRAY_N : MAX_N;
+
+  const measured: ParamMeasurement[] = [];
+  for (const param of sizes) {
+    const g = grow(runOnce, base, param, maxN);
+    if ('error' in g) return { kind: 'error', error: g.error, params: measured };
     const letter = sizeLetter(param);
-    params.push({ param, letter, samples: g.samples, small: g.small, time: fit(g.samples, 'work', letter), space: fit(g.samples, 'bytes', letter) });
+    measured.push({ param, letter, samples: g.samples, small: g.small, time: fit(g.samples, 'work', letter), space: fit(g.samples, 'bytes', letter) });
   }
-  if (params.length === 0) {
+  if (measured.length === 0) {
     // No size parameter: the work can't grow. Run once.
     const r = runOnce(base, STEP_CAP);
-    if ('error' in r) return { kind: 'error', error: r.error, params };
-    return { kind: 'ok', params, time: { cx: ONE, ranking: [], constant: r.work }, space: { cx: ONE, ranking: [], constant: r.bytes }, joint: null };
+    if ('error' in r) return { kind: 'error', error: r.error, params: measured };
+    return { kind: 'ok', params: measured, time: { cx: ONE, ranking: [], constant: r.work }, space: { cx: ONE, ranking: [], constant: r.bytes }, joint: null };
   }
 
   const combineFits = (pick: (p: ParamMeasurement) => Fit, key: 'work' | 'bytes', joint: Sample[] | null): Fit => {
-    const fits = params.map(pick);
+    const fits = measured.map(pick);
     if (fits.some((f) => f.cx === null)) return { cx: null, ranking: [], constant: NaN };
-    const growing = params.filter((_, k) => (fits[k] as Fit).cx?.some((m) => Object.keys(m.pow).length + Object.keys(m.log).length + Object.keys(m.exp).length + m.fact.length > 0));
+    const growing = measured.filter((_, k) => (fits[k] as Fit).cx?.some((m) => Object.keys(m.pow).length + Object.keys(m.log).length + Object.keys(m.exp).length + m.fact.length > 0));
     if (growing.length <= 1) {
       const only = growing[0];
       return only ? pick(only) : { cx: ONE, ranking: [], constant: (fits[0] as Fit).constant };
@@ -189,15 +277,15 @@ export function measure(program: Program, entry: string, args: Record<string, st
 
   // Several growing sizes: one more series with all of them growing together.
   let joint: Sample[] | null = null;
-  if (params.length > 1) {
+  if (measured.length > 1) {
     const together = '__all';
-    const runTogether: Runner = (a, cap) => runOnce(Object.fromEntries(Object.entries({ ...base }).map(([k, v]) => [k, params.some((p) => p.param === k) ? (a[together] as string) : v])), cap);
+    const runTogether: Runner = (a, cap) => runOnce(Object.fromEntries(Object.entries({ ...base }).map(([k, v]) => [k, measured.some((p) => p.param === k) ? (a[together] as string) : v])), cap);
     const g = grow(runTogether, base, together);
     joint = 'error' in g ? null : g.samples;
   }
   return {
     kind: 'ok',
-    params,
+    params: measured,
     time: combineFits((p) => p.time, 'work', joint),
     space: combineFits((p) => p.space, 'bytes', joint),
     joint,

@@ -17,7 +17,7 @@
 // recursive call's parameters on the stack; the entry function's parameters are the input, so they
 // don't count) and, when asked, a trace of events for step-through (at most 2,000).
 
-import type { Expr, FunctionDecl, Program, Stmt, TypeName } from './ast';
+import type { Declarator, Expr, FunctionDecl, Param, Program, Stmt, TypeName } from './ast';
 import { PlaygroundError, at, unsupported } from './errors';
 import { formatValue, withCommas, type RuntimeType } from './format';
 import { parseProgram } from './parser';
@@ -34,6 +34,29 @@ const MAX_DEPTH_TEXT = withCommas(MAX_DEPTH);
 const RUNAWAY_TEXT = withCommas(RUNAWAY_ITERATIONS);
 const INT_MAX = 2147483647;
 const INT_MIN = -2147483648;
+/** v2-arrays: an array bigger than this stops the run (docs/PLAYGROUND.md). */
+export const MAX_ARRAY_ELEMENTS = 10_000_000;
+/** An array parameter is passed as a pointer: 8 bytes on the stack of a (recursive) call. */
+const POINTER_BYTES = 8;
+/** Cells kept in a trace snapshot: the first 32 of a 1D array, the first 8 × 8 of a 2D one. */
+const TRACE_CELLS = 32;
+const TRACE_GRID = 8;
+
+/** v2-arrays: an array value (passed by reference). `undefined` cells were never given a value. */
+export interface ArrayValue {
+  name: string;
+  type: RuntimeType;
+  dims: number[];
+  data: unknown[];
+}
+
+/** Named constants from <climits>. */
+const CONSTANTS: Record<string, { ty: RuntimeType; value: number | bigint }> = {
+  INT_MAX: { ty: 'int', value: INT_MAX },
+  INT_MIN: { ty: 'int', value: INT_MIN },
+  LLONG_MAX: { ty: 'll', value: 9223372036854775807n },
+  LLONG_MIN: { ty: 'll', value: -9223372036854775808n },
+};
 
 // ---------- results ----------
 
@@ -63,13 +86,28 @@ export interface LoopStat {
   runCount: number;
 }
 
+export interface TraceArray {
+  /** The array's sizes: [5] or [3, 4]. */
+  dims: number[];
+  /** The kept cells as text ("—" = no value yet): the first 32 of a 1D array, rows of the first 8 × 8 of a 2D one. */
+  cells: string[][];
+  /** Cells read / written by this event, as [row, column] ([0, k] for 1D). */
+  read: [number, number][];
+  write: [number, number][];
+  /** Loop variables used as an index of this array, and the cell they point at now (1D). */
+  pointers: { name: string; index: number }[];
+}
+
 export interface TraceVar {
   name: string;
   value: string;
+  /** v2-arrays: the cells, for the Variables panel. */
+  array?: TraceArray;
 }
 
 export type TraceDetail =
   | { kind: 'declare'; name: string; value: string; initialized: boolean }
+  | { kind: 'array'; name: string; size: string; initialized: boolean }
   | { kind: 'assign'; name: string; old: string; value: string }
   | { kind: 'condition'; context: 'loop' | 'if'; values: string | null; result: boolean }
   | { kind: 'print'; text: string }
@@ -90,7 +128,7 @@ export interface TraceEvent {
 export interface FunctionInfo {
   name: string;
   returnType: TypeName;
-  params: { name: string; type: TypeName }[];
+  params: { name: string; type: TypeName; dims?: number }[];
   line: number;
 }
 
@@ -117,8 +155,8 @@ export interface RunResult {
 export interface RunOptions {
   /** The function to run (default: the first one that isn't main; else main). */
   entry?: string;
-  /** Parameter values by name (default N = 10, M = 5, others 0). */
-  args?: Record<string, number | string | bigint>;
+  /** Parameter values by name (default N = 10, M = 5, others 0). Arrays: "7, 3, 9" or JSON "[[1, 2], [3, 4]]". */
+  args?: Record<string, ArgInput>;
   trace?: boolean;
   /** Stop with a "limit" error after this much work (used by the complexity estimator). */
   maxWork?: number;
@@ -126,8 +164,18 @@ export interface RunOptions {
   runawayAt?: number;
 }
 
+export type ArgInput = number | string | bigint | boolean | number[] | number[][];
+
+/** The default sample for an array parameter (10 values). */
+export const DEFAULT_ARRAY = '5, 2, 8, 1, 9, 3, 7, 4, 10, 6';
+
 export function listFunctions(program: Program): FunctionInfo[] {
-  return program.functions.map((f) => ({ name: f.name, returnType: f.returnType, params: f.params.map((p) => ({ ...p })), line: f.line }));
+  return program.functions.map((f) => ({
+    name: f.name,
+    returnType: f.returnType,
+    params: f.params.map((p) => (p.dims ? { name: p.name, type: p.type, dims: p.dims.length } : { name: p.name, type: p.type })),
+    line: f.line,
+  }));
 }
 
 export function defaultEntry(program: Program): string | null {
@@ -173,12 +221,14 @@ interface Runtime {
   /** Work added by library calls (cost model: sqrt, abs, min, max, pow cost 1). */
   libWork: number;
   runawayAt: number;
+  /** Array cells read / written since the last trace event. */
+  access: { arr: ArrayValue; flat: number; write: boolean }[];
 }
 
 let RT: Runtime;
 
 type Env = unknown[];
-type Ty = RuntimeType | 'void' | 'str' | 'stream' | 'endl';
+type Ty = RuntimeType | 'void' | 'str' | 'stream' | 'endl' | 'array';
 
 interface CExpr {
   ty: Ty;
@@ -186,6 +236,8 @@ interface CExpr {
   /** No side effects: safe to evaluate again for the trace's "4 < 10". */
   pure: boolean;
   node: Expr;
+  /** ty 'array': the array variable. */
+  arr?: VarInfo;
 }
 
 interface VarInfo {
@@ -193,6 +245,8 @@ interface VarInfo {
   type: RuntimeType;
   slot: number;
   global: boolean;
+  /** v2-arrays: 0 for a plain variable, 1 or 2 for an array. */
+  dims: number;
 }
 
 class Scope {
@@ -332,11 +386,11 @@ class Compiler {
 
   // ----- variables -----
 
-  private declare(scope: Scope, name: string, type: TypeName, line: number): VarInfo {
+  private declare(scope: Scope, name: string, type: TypeName, line: number, dims = 0): VarInfo {
     if (type === 'void') throw this.error('type', line, 'a variable cannot be void');
     if (scope.vars.has(name)) throw this.error('name', line, `\`${name}\` is declared twice here`);
     const global = this.fn === null;
-    const info: VarInfo = { name, type, slot: global ? this.globalSlots++ : (this.fn as FnCtx).nSlots++, global };
+    const info: VarInfo = { name, type, slot: global ? this.globalSlots++ : (this.fn as FnCtx).nSlots++, global, dims };
     scope.vars.set(name, info);
     scope.order.push(info);
     return info;
@@ -358,15 +412,36 @@ class Compiler {
         };
   }
 
+  /** Names used as an index of each array (`arr[i]` → i): drawn as pointers in the Variables panel. */
+  private readonly indexNames = new Map<VarInfo, Set<string>>();
+
   /** A trace snapshot of the variables visible in `scope`. */
   private snapshot(scope: Scope): (env: Env) => TraceVar[] {
     const visible = scope.visible();
-    const reads = visible.map((v) => ({ name: v.name, type: v.type, read: this.reader(v) }));
-    return (env) =>
-      reads.map((r) => {
+    const reads = visible.map((v) => ({ v, name: v.name, type: v.type, read: this.reader(v) }));
+    const names = this.indexNames;
+    return (env) => {
+      const out: TraceVar[] = reads.map((r) => {
         const value = r.read(env);
+        if (r.v.dims > 0) {
+          if (value === undefined) return { name: r.name, value: '—' };
+          return { name: r.name, value: arrayText(value as ArrayValue), array: traceArray(value as ArrayValue) };
+        }
         return { name: r.name, value: value === undefined ? '—' : formatValue(value, r.type) };
       });
+      // pointers: an index variable (in scope, a whole number) pointing inside a 1D array
+      reads.forEach((r, k) => {
+        const a = out[k]?.array;
+        const used = names.get(r.v);
+        if (!a || !used || a.dims.length !== 1) return;
+        for (const name of used) {
+          const ref = reads.find((x) => x.name === name && x.v.dims === 0);
+          const value = ref?.read(env);
+          if (typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < (a.dims[0] ?? 0)) a.pointers.push({ name, index: value });
+        }
+      });
+      return out;
+    };
   }
 
   private record(line: number, code: string, snap: (env: Env) => TraceVar[], env: Env, detail: TraceDetail): void {
@@ -374,9 +449,22 @@ class Compiler {
     if (!trace) return;
     if (trace.length >= TRACE_CAP) {
       RT.traceCut = true;
+      RT.access.length = 0;
       return;
     }
-    trace.push({ line, code, detail, vars: snap(env), output: RT.out.join('') });
+    const vars = snap(env);
+    if (RT.access.length) {
+      for (const acc of RT.access) {
+        const tv = vars.find((v) => v.array && v.name === acc.arr.name);
+        const target = tv?.array;
+        if (!target) continue;
+        const cols = acc.arr.dims[1] ?? 1;
+        const cell: [number, number] = acc.arr.dims.length === 2 ? [Math.floor(acc.flat / cols), acc.flat % cols] : [0, acc.flat];
+        (acc.write ? target.write : target.read).push(cell);
+      }
+      RT.access.length = 0;
+    }
+    trace.push({ line, code, detail, vars, output: RT.out.join('') });
   }
 
   // ----- program -----
@@ -385,7 +473,7 @@ class Compiler {
     // A function the student writes may reuse a built-in name (like pow): theirs wins (call() checks it first).
     // Signatures first, so functions can call each other (and themselves) in any order.
     for (const f of this.program.functions) {
-      const paramBytes = f.params.reduce((sum, p) => sum + TYPE_BYTES[p.type], 0);
+      const paramBytes = f.params.reduce((sum, p) => sum + (p.dims ? POINTER_BYTES : TYPE_BYTES[p.type]), 0);
       this.fns.set(f.name, { decl: f, nSlots: 0, paramSlots: [], paramBytes, body: () => NORMAL });
     }
     const top = this.program.topLevel.map((s) => this.stmt(s, this.globalScope));
@@ -406,7 +494,7 @@ class Compiler {
     const saved = this.fn;
     this.fn = ctx;
     const scope = new Scope(this.globalScope);
-    const paramSlots = f.params.map((p) => this.declare(scope, p.name, p.type, f.line).slot);
+    const paramSlots = f.params.map((p) => this.declare(scope, p.name, p.type, f.line, p.dims?.length ?? 0).slot);
     const body = this.block(f.body, scope);
     this.fn = saved;
     const compiled = this.fns.get(f.name) as CompiledFn;
@@ -430,7 +518,8 @@ class Compiler {
             }
             return NORMAL;
           };
-    return withMemory(this.fn === null ? 0 : scopeBytes(scope), run);
+    const arrays = this.fn === null ? [] : scope.order.filter((v) => v.dims > 0).map((v) => v.slot);
+    return withMemory(this.fn === null ? 0 : scopeBytes(scope), arrays.length ? releaseArrays(arrays, run) : run);
   }
 
   /** A statement used as a loop / if body gets its own scope. */
@@ -498,6 +587,7 @@ class Compiler {
 
   private decl(s: Stmt & { kind: 'decl' }, scope: Scope): (env: Env) => Signal {
     const parts = s.decls.map((d) => {
+      if (d.dims) return this.arrayDecl(s, d, scope);
       const init = d.init ? this.expr(d.init, scope) : null;
       if (init && !numeric(init.ty)) throw this.badValue(init, d.line);
       // declare AFTER compiling the initializer: `int x = x;` refers to an outer x
@@ -522,6 +612,56 @@ class Compiler {
     };
   }
 
+  /** `int a[N];`, `int a[5] = {1, 2};`, `int a[] = {4, 5};`, `long d[N][N];` */
+  private arrayDecl(s: Stmt & { kind: 'decl' }, d: Declarator, scope: Scope): (env: Env) => void {
+    const type = s.type as RuntimeType;
+    const line = d.line;
+    const sizes = (d.dims ?? []).map((x) => {
+      if (!x) return null;
+      const c = this.expr(x, scope);
+      const t = this.num(c);
+      if (t === 'double') throw this.error('type', line, `the size of \`${d.name}\` must be a whole number`);
+      const conv = converter(t, 'll', line);
+      const ev = c.ev;
+      return (env: Env) => Number(conv(ev(env)) as bigint);
+    });
+    const list = (d.list ?? []).map((x) => {
+      const c = this.expr(x, scope);
+      const conv = converter(this.num(c), type, line);
+      const ev = c.ev;
+      return (env: Env) => conv(ev(env));
+    });
+    const hasList = d.list !== undefined;
+    const global = this.fn === null;
+    const info = this.declare(scope, d.name, type, line, sizes.length);
+    const write = this.writer(info);
+    const snap = this.snapshot(scope);
+    const code = this.text(d);
+    const name = d.name;
+    return (env: Env) => {
+      const dims = sizes.map((f) => (f ? f(env) : list.length));
+      for (const n of dims) {
+        if (n < 0) throw new PlaygroundError('runtime', at(line, null, `the size of \`${name}\` is ${n}: a size can't be negative`), line);
+      }
+      const total = dims.reduce((a, b) => a * b, 1);
+      if (total > MAX_ARRAY_ELEMENTS) throw new PlaygroundError('runtime', at(line, null, `array too big for the playground (\`${name}\` would have ${withCommas(total)} elements; the limit is ${withCommas(MAX_ARRAY_ELEMENTS)})`), line);
+      if (list.length > total) throw new PlaygroundError('runtime', at(line, null, `\`${name}\` has ${total} elements but ${list.length} values are given`), line);
+      const data: unknown[] = new Array(total);
+      if (hasList || global) {
+        const zero = type === 'll' ? 0n : type === 'bool' ? false : 0;
+        data.fill(zero);
+        for (let k = 0; k < list.length; k++) data[k] = (list[k] as (env: Env) => unknown)(env);
+      }
+      const value: ArrayValue = { name, type, dims, data };
+      if (!global) {
+        RT.mem += total * TYPE_BYTES[type];
+        if (RT.mem > RT.peakMem) RT.peakMem = RT.mem;
+      }
+      write(env, value);
+      if (RT.trace) this.record(line, code, snap, env, { kind: 'array', name, size: dims.map((n) => withCommas(n)).join(' × '), initialized: hasList || global });
+    };
+  }
+
   private returnStmt(s: Stmt & { kind: 'return' }, scope: Scope): (env: Env) => Signal {
     const fn = this.fn;
     if (!fn) throw this.error('syntax', s.line, '`return` can only be used inside a function');
@@ -543,7 +683,7 @@ class Compiler {
     const code = this.text(s);
     return (env) => {
       RT.ret = convert(ev(env));
-      if (RT.trace) this.record(s.line, code, snap, env, { kind: 'return', value: formatValue(RT.ret, type), fn: fn.name });
+      if (RT.trace) this.record(s.line, code, snap, env, { kind: 'return', value: showResult(RT.ret, type as RuntimeType), fn: fn.name });
       return RETURN;
     };
   }
@@ -561,7 +701,13 @@ class Compiler {
     const snap = this.snapshot(scope);
     const code = this.text(e);
     const values = this.valuesText(e, scope);
-    return (env, result) => this.record(e.line, code, snap, env, { kind: 'condition', context, values: values ? values(env) : null, result });
+    return (env, result) => {
+      // re-reading the values for the text must not count as reading the cells again
+      const saved = RT.access.length;
+      const text = values ? values(env) : null;
+      RT.access.length = saved;
+      this.record(e.line, code, snap, env, { kind: 'condition', context, values: text, result });
+    };
   }
 
   private valuesText(e: Expr, scope: Scope): ((env: Env) => string) | null {
@@ -570,6 +716,13 @@ class Compiler {
     const right = this.expr(e.right, scope);
     if (!left.pure || !right.pure || !numeric(left.ty) || !numeric(right.ty)) return null;
     const show = (c: CExpr) => (env: Env) => formatValue(c.ev(env), c.ty as RuntimeType);
+    // arr[i] == k → "arr[2] = 9, 9 == 4"
+    const cells = [e.left, e.right].filter((x): x is Expr & { kind: 'index' } => x.kind === 'index').map((x) => this.cellText(x, scope));
+    if (cells.length) {
+      const l0 = show(left);
+      const r0 = show(right);
+      return (env) => `${cells.map((c) => c(env)).join(', ')}, ${l0(env)} ${e.op} ${r0(env)}`;
+    }
     const l = show(left);
     const r = show(right);
     if (e.left.kind === 'binary' && ['+', '-', '*', '/', '%'].includes(e.left.op)) {
@@ -665,6 +818,18 @@ class Compiler {
     });
   }
 
+  /** "arr[2] = 9" for the trace (the cell already read without error when this runs). */
+  private cellText(x: Expr & { kind: 'index' }, scope: Scope): (env: Env) => string {
+    const acc = this.access(x, scope);
+    return (env) => {
+      const saved = RT.access.length;
+      const arr = acc.array(env);
+      const flat = acc.locate(env, arr);
+      RT.access.length = saved;
+      return `${acc.label(env)} = ${formatValue(arr.data[flat], acc.v.type)}`;
+    };
+  }
+
   private loopVariable(s: Stmt & { kind: 'for' | 'while' | 'dowhile' }, scope: Scope): VarInfo | null {
     if (s.kind === 'for' && s.init) {
       if (s.init.kind === 'decl' && s.init.decls[0]) return scope.lookup(s.init.decls[0].name) ?? null;
@@ -680,6 +845,7 @@ class Compiler {
   private badValue(e: CExpr, line: number): PlaygroundError {
     if (e.ty === 'str' || e.ty === 'endl') return unsupported('strings (text can only be printed)', line);
     if (e.ty === 'void') return this.error('type', line, `\`${this.text(e.node)}\` doesn't give a value (it is void)`);
+    if (e.ty === 'array') return this.error('type', line, `\`${this.text(e.node)}\` is a whole array: use one element, like \`${this.text(e.node)}[i]\``);
     return this.error('type', line, `\`${this.text(e.node)}\` can't be used as a value`);
   }
 
@@ -714,9 +880,15 @@ class Compiler {
         if (e.name === 'cin') throw unsupported('input (cin)', e.line);
         const v = scope.lookup(e.name);
         if (!v) {
+          const constant = CONSTANTS[e.name];
+          if (constant) {
+            const value = constant.value;
+            return { ty: constant.ty, ev: () => value, pure: true, node: e };
+          }
           if (this.fns.has(e.name) || BUILTINS.has(e.name)) throw this.error('syntax', e.line, `\`${e.name}\` is a function: call it with ( )`);
           throw this.error('name', e.line, `\`${e.name}\` is used but never declared`);
         }
+        if (v.dims > 0) return { ty: 'array', ev: this.reader(v), pure: true, node: e, arr: v };
         return { ty: v.type, ev: this.reader(v), pure: true, node: e };
       }
       case 'unary':
@@ -758,7 +930,82 @@ class Compiler {
         return this.assign(e, scope);
       case 'call':
         return this.call(e, scope);
+      case 'index': {
+        const acc = this.access(e, scope);
+        const type = acc.v.type;
+        return {
+          ty: type,
+          ev: (env) => {
+            const arr = acc.array(env);
+            const flat = acc.locate(env, arr);
+            const value = arr.data[flat];
+            if (value === undefined) throw unsetError(acc.label(env), e.line);
+            if (RT.trace) RT.access.push({ arr, flat, write: false });
+            return value;
+          },
+          pure: acc.pure,
+          node: e,
+        };
+      }
     }
+  }
+
+  /** `a[i]` / `d[i][j]`: the array, its element type, and where the cell is (bounds checked). */
+  private access(e: Expr & { kind: 'index' }, scope: Scope) {
+    const indexes: Expr[] = [];
+    let base: Expr = e;
+    while (base.kind === 'index') {
+      indexes.unshift(base.index);
+      base = base.array;
+    }
+    if (base.kind !== 'var') throw this.error('syntax', e.line, `\`${this.text(base)}\` is not an array`);
+    const v = scope.lookup(base.name);
+    if (!v) throw this.error('name', e.line, `\`${base.name}\` is used but never declared`);
+    if (v.dims === 0) throw this.error('type', e.line, `\`${v.name}\` is not an array, so \`${this.text(e)}\` can't be used`);
+    if (indexes.length < v.dims) throw this.error('type', e.line, `\`${this.text(e)}\` is a whole row of the 2D array \`${v.name}\`: use one element, like \`${v.name}[i][j]\``);
+    if (indexes.length > v.dims) throw this.error('type', e.line, `\`${v.name}\` has ${v.dims === 1 ? '1 dimension' : `${v.dims} dimensions`}, so \`${this.text(e)}\` has too many [ ]`);
+    const idx = indexes.map((x) => {
+      const c = this.expr(x, scope);
+      const t = this.num(c);
+      if (t === 'double') throw this.error('type', e.line, `an array index must be a whole number: \`${this.text(x)}\``);
+      if (x.kind === 'var') {
+        const set = this.indexNames.get(v) ?? new Set<string>();
+        set.add(x.name);
+        this.indexNames.set(v, set);
+      }
+      const conv = t === 'll' ? (val: unknown) => Number(val as bigint) : t === 'bool' ? (val: unknown) => (val ? 1 : 0) : (val: unknown) => val as number;
+      const ev = c.ev;
+      return { ev: (env: Env) => conv(ev(env)), pure: c.pure };
+    });
+    const read = this.reader(v);
+    const name = v.name;
+    const line = e.line;
+    // the index values of the last locate (for labels like arr[2])
+    let last: number[] = [];
+    return {
+      v,
+      pure: idx.every((x) => x.pure),
+      array: (env: Env) => read(env) as ArrayValue,
+      locate: (env: Env, arr: ArrayValue): number => {
+        const at0 = (idx[0] as { ev: (env: Env) => number }).ev(env);
+        if (idx.length === 1) {
+          last = [at0];
+          const n = arr.dims[0] ?? 0;
+          if (at0 < 0 || at0 >= n) throw rangeError(name, last, arr.dims, line);
+          return at0;
+        }
+        const at1 = (idx[1] as { ev: (env: Env) => number }).ev(env);
+        last = [at0, at1];
+        const rows = arr.dims[0] ?? 0;
+        const cols = arr.dims[1] ?? 0;
+        if (at0 < 0 || at0 >= rows || at1 < 0 || at1 >= cols) throw rangeError(name, last, arr.dims, line);
+        return at0 * cols + at1;
+      },
+      label: (env: Env) => {
+        void env;
+        return `${name}${last.map((k) => `[${k}]`).join('')}`;
+      },
+    };
   }
 
   private unary(e: Expr & { kind: 'unary' }, scope: Scope): CExpr {
@@ -908,6 +1155,7 @@ class Compiler {
   }
 
   private assign(e: Expr & { kind: 'assign' }, scope: Scope): CExpr {
+    if (e.target.kind === 'index') return this.assignCell(e, e.target, scope);
     const v = this.target(e.target, scope);
     const value = this.expr(e.value, scope);
     const vt = this.num(value);
@@ -948,7 +1196,55 @@ class Compiler {
     };
   }
 
+  /** `a[i] = …`, `a[i] += …` */
+  private assignCell(e: Expr & { kind: 'assign' }, target: Expr & { kind: 'index' }, scope: Scope): CExpr {
+    const acc = this.access(target, scope);
+    const value = this.expr(e.value, scope);
+    const vt = this.num(value);
+    const type = acc.v.type;
+    const line = e.line;
+    const snap = this.snapshot(scope);
+    const code = this.text(e);
+    const ve = value.ev;
+    let compute: (old: unknown, env: Env) => unknown;
+    if (e.op === '=') {
+      const convert = converter(vt, type, line);
+      compute = (_old, env) => convert(ve(env));
+    } else {
+      const op = e.op.slice(0, 1);
+      let ty = common(type, vt);
+      if (op === '%' && ty === 'double') throw this.error('type', line, '% needs whole numbers');
+      if (ty === 'bool') ty = 'int';
+      const f = this.arith(op, ty, line);
+      const lc = converter(type, ty, line);
+      const rc = converter(vt, ty, line);
+      const back = converter(ty, type, line);
+      compute = (old, env) => back(f(lc(old), rc(ve(env))));
+    }
+    const compound = e.op !== '=';
+    return {
+      ty: type,
+      ev: (env) => {
+        const arr = acc.array(env);
+        const flat = acc.locate(env, arr);
+        const label = acc.label(env);
+        const old = arr.data[flat];
+        if (compound && old === undefined) throw unsetError(label, line);
+        const next = compute(old, env);
+        arr.data[flat] = next;
+        if (RT.trace) {
+          RT.access.push({ arr, flat, write: true });
+          this.record(line, code, snap, env, { kind: 'assign', name: label, old: old === undefined ? '—' : formatValue(old, type), value: formatValue(next, type) });
+        }
+        return next;
+      },
+      pure: false,
+      node: e,
+    };
+  }
+
   private incdec(e: Expr & { kind: 'incdec' }, scope: Scope): CExpr {
+    if (e.target.kind === 'index') return this.incdecCell(e, e.target, scope);
     const v = this.target(e.target, scope);
     const read = this.reader(v);
     const write = this.writer(v);
@@ -983,6 +1279,38 @@ class Compiler {
         const next = step(old);
         write(env, next);
         if (RT.trace) this.record(line, code, snap, env, { kind: 'assign', name: v.name, old: formatValue(old, type), value: formatValue(next, type) });
+        return prefix ? next : old;
+      },
+      pure: false,
+      node: e,
+    };
+  }
+
+  /** `a[i]++`, `--d[i][j]` */
+  private incdecCell(e: Expr & { kind: 'incdec' }, target: Expr & { kind: 'index' }, scope: Scope): CExpr {
+    const acc = this.access(target, scope);
+    const type = acc.v.type;
+    const line = e.line;
+    if (type === 'bool') throw this.error('type', line, `${e.op} can't be used on a bool`);
+    const one = converter('int', type, line)(1);
+    const f = this.arith(e.op === '++' ? '+' : '-', type, line);
+    const snap = this.snapshot(scope);
+    const code = this.text(e);
+    const prefix = e.prefix;
+    return {
+      ty: type,
+      ev: (env) => {
+        const arr = acc.array(env);
+        const flat = acc.locate(env, arr);
+        const label = acc.label(env);
+        const old = arr.data[flat];
+        if (old === undefined) throw unsetError(label, line);
+        const next = f(old, one);
+        arr.data[flat] = next;
+        if (RT.trace) {
+          RT.access.push({ arr, flat, write: true });
+          this.record(line, code, snap, env, { kind: 'assign', name: label, old: formatValue(old, type), value: formatValue(next, type) });
+        }
         return prefix ? next : old;
       },
       pure: false,
@@ -1090,8 +1418,17 @@ class Compiler {
       throw this.error('type', line, `\`${decl.name}\` needs ${decl.params.length} value${decl.params.length === 1 ? '' : 's'} but got ${args.length}`);
     }
     const prepared = args.map((a, k) => {
-      const p = decl.params[k] as { type: TypeName };
-      return { ev: a.ev, convert: converter(this.num(a), p.type as RuntimeType, line), type: p.type as RuntimeType };
+      const p = decl.params[k] as Param;
+      const wantDims = p.dims?.length ?? 0;
+      if (wantDims > 0) {
+        if (a.ty !== 'array' || (a.arr?.dims ?? 0) !== wantDims) {
+          throw this.error('type', line, `\`${decl.name}\` needs ${wantDims === 2 ? 'a 2D array' : 'an array'} for \`${p.name}\`, but got \`${this.text(a.node)}\``);
+        }
+        if (a.arr && a.arr.type !== p.type) throw this.error('type', line, `\`${p.name}\` is an array of ${typeName(p.type)}, but \`${a.arr.name}\` holds ${typeName(a.arr.type)}`);
+        // by reference: the same array
+        return { ev: a.ev, convert: (x: unknown) => x, type: p.type as RuntimeType, isArray: true };
+      }
+      return { ev: a.ev, convert: converter(this.num(a), p.type as RuntimeType, line), type: p.type as RuntimeType, isArray: false };
     });
     const snap = this.snapshot(scope);
     const name = decl.name;
@@ -1104,7 +1441,10 @@ class Compiler {
           const p = prepared[k] as (typeof prepared)[number];
           values[k] = p.convert(p.ev(env));
         }
-        if (RT.trace) this.record(line, `${name}(…)`, snap, env, { kind: 'call', call: `${name}(${values.map((v, k) => formatValue(v, (prepared[k] as { type: RuntimeType }).type)).join(', ')})` });
+        if (RT.trace) {
+          const shown = values.map((v, k) => ((prepared[k] as { isArray: boolean }).isArray ? (v as ArrayValue).name : formatValue(v, (prepared[k] as { type: RuntimeType }).type)));
+          this.record(line, `${name}(…)`, snap, env, { kind: 'call', call: `${name}(${shown.join(', ')})` });
+        }
         return invoke(fn, values, line);
       },
       pure: false,
@@ -1115,7 +1455,7 @@ class Compiler {
 
 /** Local variables of a scope, in bytes. */
 function scopeBytes(scope: Scope): number {
-  return scope.order.reduce((sum, v) => sum + TYPE_BYTES[v.type], 0);
+  return scope.order.reduce((sum, v) => sum + (v.dims > 0 ? 0 : TYPE_BYTES[v.type]), 0);
 }
 
 /** Counts `bytes` as in use while `run` runs (the variables of a block / loop). */
@@ -1128,6 +1468,66 @@ function withMemory(bytes: number, run: (env: Env) => Signal): (env: Env) => Sig
     RT.mem -= bytes;
     return sig;
   };
+}
+
+/** At the end of a block, its arrays stop using memory. */
+function releaseArrays(slots: number[], run: (env: Env) => Signal): (env: Env) => Signal {
+  return (env) => {
+    const sig = run(env);
+    for (const slot of slots) {
+      const a = env[slot] as ArrayValue | undefined;
+      if (a) {
+        RT.mem -= a.data.length * TYPE_BYTES[a.type];
+        env[slot] = undefined;
+      }
+    }
+    return sig;
+  };
+}
+
+function unsetError(label: string, line: number): PlaygroundError {
+  return new PlaygroundError('runtime', at(line, null, `\`${label}\` is read before it was given a value (in real C++ it would be a random garbage value).`), line);
+}
+
+function rangeError(name: string, idx: number[], dims: number[], line: number): PlaygroundError {
+  const label = `${name}${idx.map((k) => `[${k}]`).join('')}`;
+  const span = (n: number) => (n === 0 ? 'no indexes' : `indexes 0 … ${n - 1}`);
+  const has =
+    dims.length === 1
+      ? `${name} has ${withCommas(dims[0] ?? 0)} element${dims[0] === 1 ? '' : 's'} (${span(dims[0] ?? 0)})`
+      : `${name} has ${dims[0]} × ${dims[1]} elements (rows: ${span(dims[0] ?? 0)}; columns: ${span(dims[1] ?? 0)})`;
+  return new PlaygroundError('runtime', at(line, null, `\`${label}\` is out of range: ${has}.`), line);
+}
+
+/** "[7, 3, 9, 1, 5]" (first 12 values), "[[1, 2], [3, 4]]" for 2D (first rows). */
+function arrayText(a: ArrayValue): string {
+  const cell = (x: unknown) => (x === undefined ? '—' : formatValue(x, a.type));
+  if (a.dims.length === 1) {
+    const shown = a.data.slice(0, 12).map(cell);
+    return `[${shown.join(', ')}${a.data.length > 12 ? ', …' : ''}]`;
+  }
+  const cols = a.dims[1] ?? 0;
+  const rows = Math.min(a.dims[0] ?? 0, 4);
+  const out: string[] = [];
+  for (let r = 0; r < rows; r++) {
+    const row = a.data.slice(r * cols, r * cols + Math.min(cols, 6)).map(cell);
+    out.push(`[${row.join(', ')}${cols > 6 ? ', …' : ''}]`);
+  }
+  return `[${out.join(', ')}${(a.dims[0] ?? 0) > 4 ? ', …' : ''}]`;
+}
+
+function traceArray(a: ArrayValue): TraceArray {
+  const cell = (x: unknown) => (x === undefined ? '—' : formatValue(x, a.type));
+  if (a.dims.length === 1) return { dims: [...a.dims], cells: [a.data.slice(0, TRACE_CELLS).map(cell)], read: [], write: [], pointers: [] };
+  const cols = a.dims[1] ?? 0;
+  const cells: string[][] = [];
+  for (let r = 0; r < Math.min(a.dims[0] ?? 0, TRACE_GRID); r++) cells.push(a.data.slice(r * cols, r * cols + Math.min(cols, TRACE_GRID)).map(cell));
+  return { dims: [...a.dims], cells, read: [], write: [], pointers: [] };
+}
+
+/** A value as the playground shows a RESULT: a bool is true / false ("search(…) returned true"). */
+export function showResult(value: unknown, type: RuntimeType): string {
+  return type === 'bool' ? (value ? 'true' : 'false') : formatValue(value, type);
 }
 
 function invoke(fn: CompiledFn, values: unknown[], line: number, entry = false): unknown {
@@ -1195,7 +1595,7 @@ export function typeName(t: TypeName): string {
 }
 
 /** Turns a typed argument ("10", "1e18") into a value of the parameter's type. */
-function argValue(raw: number | string | bigint, type: TypeName, name: string): unknown {
+function argValue(raw: number | string | bigint | boolean, type: TypeName, name: string): unknown {
   const text = String(raw).trim();
   const bad = () => new PlaygroundError('type', `${name} must be ${type === 'double' ? 'a number' : 'a whole number'} (got "${text}")`, 0);
   switch (type) {
@@ -1223,13 +1623,49 @@ function argValue(raw: number | string | bigint, type: TypeName, name: string): 
   }
 }
 
+/** An array argument: "7, 3, 9", "[7, 3, 9]", a JSON 2D array, or a JS array. */
+function arrayArg(raw: ArgInput, p: Param, colsHint: number | null): ArrayValue {
+  const dims = p.dims?.length ?? 1;
+  const name = p.name;
+  let parsed: unknown = raw;
+  if (typeof raw === 'string') {
+    const text = raw.trim();
+    if (text.startsWith('[')) {
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        throw new PlaygroundError('type', `${name} must be values separated by commas, like 7, 3, 9 (got "${text}")`, 0);
+      }
+    } else parsed = text === '' ? [] : text.split(',').map((x) => x.trim());
+  } else if (!Array.isArray(raw)) parsed = [raw];
+  if (!Array.isArray(parsed)) throw new PlaygroundError('type', `${name} must be a list of values`, 0);
+  const one = (x: unknown) => argValue(typeof x === 'number' || typeof x === 'string' || typeof x === 'bigint' ? x : String(x), p.type, `each value of ${name}`);
+  if (dims === 1) {
+    if (parsed.some((x) => Array.isArray(x))) throw new PlaygroundError('type', `${name} is a 1D array: give values like 7, 3, 9`, 0);
+    if (parsed.length > MAX_ARRAY_ELEMENTS) throw new PlaygroundError('runtime', `array too big for the playground (${name})`, 0);
+    return { name, type: p.type as RuntimeType, dims: [parsed.length], data: parsed.map(one) };
+  }
+  const rows = parsed.map((r) => (Array.isArray(r) ? r : [r]));
+  const cols = colsHint ?? Math.max(0, ...rows.map((r) => r.length));
+  if (rows.some((r) => r.length > cols)) throw new PlaygroundError('type', `a row of ${name} has more than ${cols} values`, 0);
+  if (rows.length * cols > MAX_ARRAY_ELEMENTS) throw new PlaygroundError('runtime', `array too big for the playground (${name})`, 0);
+  const data: unknown[] = new Array(rows.length * cols);
+  rows.forEach((r, i) => r.forEach((x, j) => (data[i * cols + j] = one(x))));
+  return { name, type: p.type as RuntimeType, dims: [rows.length, cols], data };
+}
+
+/** A written size like `100` in `int m[][100]` (null when it isn't a plain number). */
+function literalSize(e: Expr | null | undefined): number | null {
+  return e && e.kind === 'num' && !e.isFloat ? e.value : null;
+}
+
 // ---------- running ----------
 
 /** Parses (if needed), compiles and runs. Never throws: errors come back in `error`. */
 export function run(source: string | Program, options: RunOptions = {}): RunResult {
   RT = {
     out: [], outLen: 0, outputCut: false, warnings: [], warned: new Set(), loopIters: [], totalIters: 0, calls: 0, depth: 0,
-    maxWork: options.maxWork ?? Infinity, globals: [], ret: undefined, trace: options.trace ? [] : null, traceCut: false, lastCallLine: 0, maxDepth: 0, mem: 0, peakMem: 0, libWork: 0, runawayAt: options.runawayAt ?? RUNAWAY_ITERATIONS,
+    maxWork: options.maxWork ?? Infinity, globals: [], ret: undefined, trace: options.trace ? [] : null, traceCut: false, lastCallLine: 0, maxDepth: 0, mem: 0, peakMem: 0, libWork: 0, runawayAt: options.runawayAt ?? RUNAWAY_ITERATIONS, access: [],
   };
   let compiler: Compiler | null = null;
   let entryCall: string | null = null;
@@ -1246,11 +1682,16 @@ export function run(source: string | Program, options: RunOptions = {}): RunResu
     if (entryName) {
       const fn = compiler.fns.get(entryName);
       if (!fn) throw new PlaygroundError('name', `There is no function called \`${entryName}\``, 0);
-      const values = fn.decl.params.map((p) => argValue(options.args?.[p.name] ?? defaultArg(p.name), p.type, p.name));
-      entryCall = `${fn.decl.name}(${values.map((v, k) => formatValue(v, (fn.decl.params[k] as { type: RuntimeType }).type)).join(', ')})`;
+      const values = fn.decl.params.map((p) => {
+        const given = options.args?.[p.name];
+        if (p.dims) return arrayArg(given ?? DEFAULT_ARRAY, p, literalSize(p.dims[1]));
+        if (Array.isArray(given)) throw new PlaygroundError('type', `${p.name} is a single value, not a list`, 0);
+        return argValue((given as number | string | bigint | boolean | undefined) ?? defaultArg(p.name), p.type, p.name);
+      });
+      entryCall = `${fn.decl.name}(${values.map((v, k) => (fn.decl.params[k]?.dims ? arrayText(v as ArrayValue) : formatValue(v, (fn.decl.params[k] as { type: RuntimeType }).type))).join(', ')})`;
       returnType = fn.decl.returnType;
       const r = invoke(fn, values, fn.decl.line, true);
-      if (fn.decl.returnType !== 'void' && r !== undefined) returnValue = formatValue(r, fn.decl.returnType as RuntimeType);
+      if (fn.decl.returnType !== 'void' && r !== undefined) returnValue = showResult(r, fn.decl.returnType as RuntimeType);
     }
   } catch (e) {
     if (e instanceof PlaygroundError) error = e;

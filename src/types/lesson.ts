@@ -81,7 +81,8 @@ export interface ComplexityTarget {
   basis?: string;
 }
 
-export type ArgValue = number | string;
+/** A sample input: a number, text, true / false, or an array (2D: an array of arrays). */
+export type ArgValue = number | string | boolean | number[] | number[][];
 
 export interface Problem {
   /** Reference code (default: this step's code). */
@@ -539,7 +540,49 @@ export type KnownDiagram =
   | PowerLadderDiagram
   | PairSumDiagram
   | LoopRunDiagram
-  | CodeRunDiagram;
+  | CodeRunDiagram
+  | GrowthChartDiagram
+  | OrderLadderDiagram
+  | TermShareDiagram;
+
+/** A curve of a growth chart: a formula in N (src/lib/mathExpr.ts). */
+export interface GrowthFunction {
+  label: string;
+  expr: string;
+  color?: 'green' | 'red' | 'blue' | 'purple';
+}
+
+/** Iteration counts plotted against N (Class 5, page 2). */
+export interface GrowthChartDiagram extends AnimatedBase {
+  type: 'growth-chart';
+  functions?: GrowthFunction[];
+  /** Tabs, each a set of functions (use either `functions` or `variants`). */
+  variants?: { name: string; functions: GrowthFunction[]; note?: string }[];
+  xMin?: number;
+  xMax: number;
+  scale?: 'linear' | 'log';
+  crossover?: boolean;
+  regions?: boolean;
+  probes?: number[];
+  interactive?: boolean;
+}
+
+/** "Higher order terms": each term's value at one N, as bars on a log scale. */
+export interface OrderLadderDiagram extends AnimatedBase {
+  type: 'order-ladder';
+  terms: { label: string; expr: string }[];
+  n: number;
+  expand?: { term: number; text: string }[];
+  interactive?: boolean;
+}
+
+/** How much of the total each term is, for growing N. */
+export interface TermShareDiagram extends AnimatedBase {
+  type: 'term-share';
+  terms: { label: string; expr: string }[];
+  ns: number[];
+  interactive?: boolean;
+}
 
 /** The notes' "# Outer loop / # Inner loop / # Total" slots, filled on the last frame. */
 export interface LoopSummary {
@@ -554,7 +597,10 @@ export interface LoopSummary {
 /** Runs the step's code with the playground interpreter and animates the real execution. */
 export interface CodeRunDiagram extends DiagramBase {
   type: 'code-run';
-  args: Record<string, number | string>;
+  /** Sample inputs (arrays as JSON arrays). Use either `args` or `scenarios`. */
+  args?: Record<string, ArgValue>;
+  /** Tabs like "Best case" / "Worst case": each runs the code with its own args. */
+  scenarios?: { label: string; args: Record<string, ArgValue>; say?: string }[];
   /** A runnable version when the notes' code is not valid C++ as written. */
   runAs?: string;
   runAsNote?: string;

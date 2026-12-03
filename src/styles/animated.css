@@ -2953,3 +2953,60 @@
 .lrun__slot-value {
   font-weight: 800;
 }
+
+/* v2-arrays in the Variables panel: cells with indexes under them, read (blue) / write (green) */
+.vars-arr {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.vars-arr__table {
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vars-arr__cell {
+  min-width: 2rem;
+  padding: 2px 6px;
+  border: 1.5px solid var(--ink-muted);
+  border-radius: 4px;
+  background: var(--paper-raised);
+  text-align: center;
+}
+
+.vars-arr__cell.is-unset {
+  color: var(--ink-muted);
+}
+
+.vars-arr__cell.is-read {
+  outline: 3px solid var(--ink-blue);
+  outline-offset: 1px;
+}
+
+.vars-arr__cell.is-write {
+  outline: 3px solid var(--ink-green);
+  outline-offset: 1px;
+  background: var(--highlighter);
+}
+
+.vars-arr__indexes td,
+.vars-arr__index {
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+  font-weight: 400;
+}
+
+.vars-arr__pointers td {
+  color: var(--ink-purple);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.vars-arr__more {
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+}

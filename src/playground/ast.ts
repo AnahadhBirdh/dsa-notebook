@@ -23,11 +23,17 @@ export type Expr =
   | (Pos & { kind: 'assign'; op: string; target: Expr; value: Expr })
   | (Pos & { kind: 'ternary'; cond: Expr; then: Expr; else: Expr })
   | (Pos & { kind: 'cast'; to: TypeName; arg: Expr })
-  | (Pos & { kind: 'call'; name: string; args: Expr[] });
+  | (Pos & { kind: 'call'; name: string; args: Expr[] })
+  /** v2-arrays: `a[i]` (2D: an index of an index, `d[i][j]`). */
+  | (Pos & { kind: 'index'; array: Expr; index: Expr });
 
 export interface Declarator extends Pos {
   name: string;
   init: Expr | null;
+  /** v2-arrays: `int a[N]` → [N]; `int a[]` → [null]; 2D → two sizes. Absent for plain variables. */
+  dims?: (Expr | null)[];
+  /** v2-arrays: `= {1, 2, 3}`. */
+  list?: Expr[];
 }
 
 export type Stmt =
@@ -46,6 +52,8 @@ export type Stmt =
 export interface Param {
   type: TypeName;
   name: string;
+  /** v2-arrays: `int arr[]` → [null]; `int m[][100]` → [null, 100]; `int arr[N]` → [N]. */
+  dims?: (Expr | null)[];
 }
 
 export interface FunctionDecl extends Pos {

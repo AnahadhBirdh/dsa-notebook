@@ -81,7 +81,8 @@ Animated types build a list of **frames** (from their props) and play them in or
 - Leaving the step stops the animation. Coming back restarts it.
 - Animated types: `factor-columns`, `card-sort`, `grouping`, `stack`, `derivation`, `factor-scan`,
   `factor-pairs`, `trace-table`, `time-compare`, `graph-fire`, `env-compare`, `power-ladder`,
-  `pair-sum`, `loop-run`, `code-run`. (`algo-race` has its own controls.)
+  `pair-sum`, `loop-run`, `code-run`, `growth-chart`, `order-ladder`, `term-share`. (`algo-race` has
+  its own controls.)
 
 ### Narration (every animated diagram explains itself)
 
@@ -102,7 +103,8 @@ happening and why**, frame by frame.
   same moment (e.g. "c goes from **2** to **3**" while the c counter flashes).
 - Where the narration text comes from:
   1. **Computed types** (`factor-columns`, `card-sort` sorted, `factor-scan`, `factor-pairs`,
-     `graph-fire`, `algo-race`, `power-ladder`, `pair-sum`, `loop-run`) build it from the templates in "Narration templates" below, using
+     `graph-fire`, `algo-race`, `power-ladder`, `pair-sum`, `loop-run`, `growth-chart`, `order-ladder`,
+     `term-share`) build it from the templates in "Narration templates" below, using
      the real values of that frame. Never hand-write these in components.
   2. **Data types** read it from the lesson file: a `say` string on the frame's item (a derivation
      line, a trace-table row, a grouping group, a time-compare row, a stack frame's `caption`). If an
@@ -333,7 +335,7 @@ The factor pairs (i, n/i) of n, computed by the renderer.
 ### `trace-table` (animated)
 A dry-run table, revealed one row per frame. Values are written in the file, exactly as in the notes.
 - `header?`: string above the table (e.g. "N = 15, c = 0")
-- `columns`: string[]
+- `columns`: string[] (`""` = a blank corner cell, as in the notes' tables; at least one heading)
 - `rows`: `{ cells: string[], status?: "ok" | "false" | "break" | "error", markCell?: number, say?: string }[]`
   - `say`: narration for the frame where this row appears
 - `fixSay`: narration for the `fix` frame (required when `fix` is set)
@@ -516,7 +518,12 @@ A frame that combines two events (e.g. check and update) fails the test.
 Runs the step's code with the **playground interpreter** (docs/PLAYGROUND.md) and animates the real
 execution. Use it whenever `loop-run` can't express the code (conditions on other variables,
 `pow`, arrays…). Needs the interpreter (Part 7).
-- `args`: `{ [param]: value }` sample inputs (e.g. `{ "N": 10 }`)
+- `args`: `{ [param]: value }` sample inputs (e.g. `{ "N": 10 }`). Array parameters take JSON arrays
+  (`{ "arr": [7, 3, 9, 1, 5], "N": 5, "k": 7 }`; needs interpreter v2-arrays, docs/PLAYGROUND.md).
+- `scenarios?`: `{ label: string, args: { [param]: value }, say?: string }[]`: instead of `args`
+  (use exactly one of the two): tabs such as "Best case" / "Worst case". Each tab runs the code with
+  its own args and plays its own frames; the last frame's narration adds `say` and the loop count
+  ("The loop ran **1** time."). Tab choice is not remembered.
 - `runAs?`: string: a **runnable version** of the code, used instead of `step.code` when the notes'
   code is not valid C++ as written (e.g. `2^N` meaning a power, an undeclared `k`). Shown in a
   collapsible "Runnable version (Extra)" panel with the changed parts highlighted and `runAsNote`
@@ -545,6 +552,79 @@ Two codes counting the factors of N side by side.
 - `maxExponent`: number: the reader can also pick N = 10^k for k up to this; then show numbers only:
   iterations (N vs √N) and time at 10^8 iterations/sec, using the same log bars as `time-compare`
 - Input: a number field (1 … `animateUpTo`) and a "10^k" slider. Both answers must agree (same c).
+
+### Math expressions (`expr`, used by `growth-chart`, `order-ladder`, `term-share`)
+A tiny formula language, parsed by our own parser in `src/lib/mathExpr.ts` (never `eval`):
+`N`, numbers (`1000`, `1e5`, `0.5`), `+ - * /`, `^` (power), parentheses, and the functions
+`log2()`, `log10()`, `sqrt()`, `fact()` (factorial). Examples: `100*log2(N)`, `N^2/10`, `fact(N)`.
+- `evaluate(expr, N)` returns a number (double).
+- `evaluateExact(expr, N)` returns a BigInt when the result is a whole number built only from whole
+  numbers, `*`, `+`, `^` and `fact` (so 2^64, 64! and 64^64 are exact); otherwise `null`.
+- `pretty(expr)` gives display text: `100*log2(N)` → "100 log₂N", `N^2/10` → "N²/10".
+- Number display (shared helper): whole numbers with thousands separators up to 15 digits
+  ("18,446,744,073,709,551,616" is 20 digits, so → "≈ 1.84 × 10¹⁹"); bigger → "≈ 1.27 × 10⁸⁹";
+  decimals: 1 place ("664.4"), or none if within 0.001 of a whole number.
+
+### `growth-chart` (animated, computed)
+Iteration counts plotted against N, like the graph on page 2 of Class 5. Computed from the formulas.
+- `functions`: `{ label: string, expr: string, color?: "green" | "red" | "blue" | "purple" }[]` (2 or 3)
+- `variants?`: `{ name: string, functions: Function[], note?: string }[]`: tabs above the chart; each
+  tab is a different set of functions (`note` is shown under the chart in the Extra style). Use either
+  `functions` or `variants`, not both. Switching tab restarts the animation.
+- `xMin?`: number (default 1), `xMax`: number, `scale?`: `"linear"` (default) | `"log"` (both axes
+  log₁₀; needed when values span powers of 10, e.g. 10⁴N vs N²/10)
+- `crossover?`: boolean (default true): find where two curves cross between xMin and xMax (sample
+  4,000 points evenly on the axis's scale, then bisect each sign change). Mark each crossing with a dot,
+  a dashed vertical line and "N ≈ 3,550" (nearest whole number when > 10, else 2 decimals).
+- `regions?`: boolean: shade each side of the crossing and label it "{lower label} faster".
+- `probes?`: number[]: values of N to inspect, one frame each: a vertical line, a dot on each curve
+  with its value, and the lower one ringed in green.
+- `interactive?`: boolean: after the animation, an N slider (on the chart's scale) shows the values
+  live, in the Extra style ("Try it").
+- Axes: N on x; "iterations" on y; y range = 0 (or the smallest value on log scale) to the largest
+  value of any curve in range, rounded up to a nice number. Curves are drawn as SVG paths from 400
+  samples. Colors follow the notes when given (DSort green, NSort red).
+- Frames: one per curve (it draws left → right), then one per crossing, one per probe, then regions.
+- Narration (computed):
+  - curve: "The {color} line is **{label}**: {pretty(expr)} iterations."
+  - crossing: "They cross at **N ≈ {x}**: there both do about {y} iterations."
+  - no crossing: "No crossing between N = {xMin} and {xMax}: **{label}** is always lower."
+  - probe: "At N = **{n}**: {A} = {va}, {B} = {vb} → **{winner}** does fewer iterations." When the two
+    are within 0.5% of each other: "… → **about the same**."
+  - regions: "Left of {x}: **{A}** is faster. Right of {x}: **{B}** is faster."
+- Validation: every `expr` parses; `xMax > xMin`; `xMin > 0` with log scale; probes in range.
+- Test: Class 5 "graph" step: crossing 3,550 (log10 tab) and 13,747 (log2 tab, nearest whole number
+  of 13,746.8); "issue1-con": exactly 100,000; "issue2": 1.29.
+
+### `order-ladder` (animated, computed)
+The "Higher Order Terms" list: each term's value at one N, as bars on a log scale.
+- `terms`: `{ label: string, expr: string }[]` in the claimed order, slowest-growing first
+- `n`: number: the sample N (the notes use 64)
+- `expand?`: `{ term: number (index), text: string }[]`: small line under that term
+  ("2 × 2 × … × 2 (64 times)")
+- `interactive?`: boolean: an N slider (1 … 100) in the Extra style. If at that N a term's value is
+  **less than** the one before it, mark the pair in red: "out of order at N = {n}".
+- Each row: label, value at N (exact via `evaluateExact` when possible, else 2 decimals; large values
+  as "≈ 1.27 × 10⁸⁹ (90 digits)"), and a bar whose length ∝ log₁₀(value + 1), with a "log scale" note.
+- Frames: one per term (row appears, bar grows), then a final frame with the whole chain
+  "6 < 8 < 64 < …".
+- Narration: first: "{label} at N = {n} is **{value}**." Next: "{label} = **{value}**: bigger than
+  {prev label} ({prev value})." (if not bigger: "… is **not** bigger than {prev}: the order holds only
+  for larger N.") Final: "Slowest to fastest: {label₁} < {label₂} < …"
+- Test: Class 5 at N = 64: 6, 8, 64, 384, 512, 4,096, 262,144, 2^64 exact, 64! (90 digits), 64^64
+  (116 digits); no red marks. N = 9: N³ (729) > 2^N (512) is marked.
+
+### `term-share` (animated, computed)
+How much of the total each term is, for growing N (Class 5, page 4).
+- `terms`: `{ label: string, expr: string }[]`: first = highest order term
+- `ns`: number[]: the sizes, one frame each
+- `interactive?`: boolean: an N slider over 10¹ … 10⁹ (powers of 10 and the steps between) in the
+  Extra style
+- Each frame: a 100% stacked bar, one segment per term, labelled with value and share (1 decimal; for
+  shares under 1%, 2 significant digits: "0.0999%").
+- Narration: "At N = **{n}**: {label₁} = {v₁}, {label₂} = {v₂}, total {t}. {label₂} is **{p}%** of the
+  total." Last frame adds: "As N grows, {lower labels} shrink toward 0%."
+- Test: N² + 10N gives 50%, 9.09%, 0.0999% at N = 10, 100, 10⁴.
 
 ## Practice
 
@@ -582,6 +662,12 @@ Answers are hidden behind a "Show answer" button.
   used; `codeSync` needs `step.code` and its lines must exist; a simulated loop (with the sample N)
   runs at most 1,000 iterations unless it is detected as infinite.
 - `notes` is empty if and only if `extraOnly` is true.
+- `growth-chart`: exactly one of `functions` / `variants`; 2–3 functions each; every `expr` parses;
+  `xMax > xMin`; `xMin > 0` when `scale` is "log"; every probe is within [xMin, xMax].
+- `order-ladder`: at least 2 terms; every `expr` parses; `expand[].term` is a valid index.
+- `term-share`: at least 2 terms; `ns` not empty; every `expr` parses.
+- `code-run`: exactly one of `args` / `scenarios`; every scenario's args are parameters of the entry
+  function.
 - `card-sort`: `order` has exactly the same strings as `cards`; `interactive` only with `jumbled`.
 - `stack`: at least one frame; `actionItem` is set whenever `action` is set.
 - `factor-scan`: `n` in 1…64; if `codeSync` is set, the step has `code` and every line number is within

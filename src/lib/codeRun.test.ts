@@ -10,7 +10,7 @@ const steps = lessons.flatMap((l) => l.sections.flatMap((s) => s.steps).map((ste
 function plan(step: Step) {
   const d = step.diagram as CodeRunDiagram;
   const trace = (d.view ?? 'iterations') === 'trace' || d.infinite === true;
-  const opts = { args: argStrings(d), trace, runawayAt: DIAGRAM_RUNAWAY };
+  const opts = { args: argStrings(d.args), trace, runawayAt: DIAGRAM_RUNAWAY };
   const notes = run(step.code?.content ?? '', opts);
   const runAs = d.runAs && notes.error && notes.error.kind !== 'runaway' ? run(d.runAs, opts) : null;
   return { d, p: buildCodeRun(d, notes, runAs) };

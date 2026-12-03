@@ -14,7 +14,7 @@ import { runnableCode } from '../src/lib/runnableCode';
 import type { Lesson } from '../src/types/lesson';
 
 /** Interpreter versions this build supports (docs/COMPLEXITY.md, "Growing with the course"). */
-const SUPPORTED = new Set(['v1']);
+const SUPPORTED = new Set(['v1', 'v2-arrays']);
 
 interface GoldenCase {
   id: string;
@@ -25,6 +25,8 @@ interface GoldenCase {
   requires?: string;
   allowUnknown?: boolean;
   why?: string;
+  /** Input generators for arrays / data parameters (docs/COMPLEXITY.md, "Inputs"). */
+  inputs?: Record<string, string[]>;
 }
 
 const golden = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'complexity-golden.json'), 'utf8')) as { cases: GoldenCase[] };
@@ -50,6 +52,7 @@ const lessonCases: GoldenCase[] = readdirSync(lessonDir)
                   code,
                   time: step.complexity.time.value,
                   auxSpace: step.complexity.space.value,
+                  ...(step.problem?.inputs ? { inputs: step.problem.inputs } : {}),
                   ...(r.kind === 'coming-soon' ? { requires: `later (${r.reason})` } : {}),
                 };
               })(),
@@ -82,7 +85,7 @@ describe('golden complexity suite', () => {
       results.push({ id: c.id, outcome: 'skipped', note: `needs ${c.requires}` });
       return;
     }
-    const analysis = analyzeSource(c.code, c.entry);
+    const analysis = analyzeSource(c.code, c.entry, {}, c.inputs ?? {});
     const time = judge(analysis.time, c.time);
     const space = judge(analysis.space, c.auxSpace);
     const outcome: Outcome = time === 'wrong' || space === 'wrong' ? 'wrong' : time === 'exact' && space === 'exact' ? 'exact' : 'unknown';
@@ -96,7 +99,7 @@ describe('golden complexity suite', () => {
 
   afterAll(() => {
     const count = (o: Outcome) => results.filter((r) => r.outcome === o).length;
-    const line = `Golden suite: ${count('exact')} exact, ${count('unknown')} unknown, ${count('wrong')} wrong, ${count('skipped')} skipped (needs v2+)`;
+    const line = `Golden suite: ${count('exact')} exact, ${count('unknown')} unknown, ${count('wrong')} wrong, ${count('skipped')} skipped (needs v3+)`;
     // straight to the terminal (Vitest hides console output of passing tests)
     const details = results.filter((x) => x.outcome === 'unknown' || x.outcome === 'wrong').map((r) => `  ${r.outcome.toUpperCase()} ${r.id}: ${r.note}`);
     process.stdout.write(`\n${line}\n${details.join('\n')}${details.length ? '\n' : ''}`);

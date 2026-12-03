@@ -168,11 +168,10 @@ describe('errors in plain words', () => {
     expect(error('void f(){\n  int z = 0;\n  int x = 5 / z;\n}')).toBe('Line 3: division by zero');
   });
   it('not supported yet', () => {
-    expect(error('void f(){ int a[5]; }')).toContain('Not supported in the playground yet: arrays');
+    expect(error('void f(){ int* p; }')).toContain('Not supported in the playground yet: pointers');
     expect(error('void f(){ vector<int> v; }')).toContain('Not supported in the playground yet: vectors');
     expect(error('void f(){ string s = "hi"; }')).toContain('Not supported in the playground yet: strings');
     expect(error('void f(){ int x; cin >> x; }')).toContain('Not supported in the playground yet: input (cin)');
-    expect(error('void f(){ int* p; }')).toContain('Not supported in the playground yet: pointers');
     expect(error('void f(){ sort(1, 2); }')).toContain('Not supported in the playground yet: the function `sort`');
   });
   it('recursion without a base case', () => {

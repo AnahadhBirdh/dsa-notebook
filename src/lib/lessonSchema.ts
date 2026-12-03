@@ -11,6 +11,7 @@ import { MAX_ITERATIONS, simulateLoops } from './loops';
 import { frameCount, ladderPowers } from './narration';
 import { parseProgram } from '../playground/parser';
 import { defaultEntry } from '../playground/interpreter';
+import { parseMath } from './mathExpr';
 
 // ---------- helpers ----------
 
@@ -396,7 +397,8 @@ const TraceTableDiagramSchema = z
     animation,
     narration,
     header: nonEmptyString.optional(),
-    columns: z.array(nonEmptyString).min(1),
+    // "" = a blank corner cell (as in the notes' tables); at least one real heading
+    columns: z.array(z.string()).min(1).refine((cs) => cs.some((c) => c.trim() !== ''), { message: 'at least one column needs a heading' }),
     rows: z
       .array(
         z.strictObject({
@@ -625,12 +627,84 @@ const loopSummary = z
   })
   .refine((x) => x.source !== 'notes' || x.page !== undefined, { message: 'a summary from the notes needs its `page`', path: ['page'] });
 
+// A sample input: a number, text, true / false, or an array (2D: an array of arrays).
+const argValue = z.union([z.number(), z.string(), z.boolean(), z.array(z.number()), z.array(z.array(z.number()))]);
+const argRecord = z.record(z.string(), argValue);
+
+// A formula in N (src/lib/mathExpr.ts): it must parse.
+const mathExpr = nonEmptyString.superRefine((text, ctx) => {
+  try {
+    parseMath(text);
+  } catch (e) {
+    ctx.addIssue({ code: 'custom', message: (e as Error).message });
+  }
+});
+const colorName = z.enum(['green', 'red', 'blue', 'purple']);
+const growthFunctions = z.array(z.strictObject({ label: nonEmptyString, expr: mathExpr, color: colorName.optional() })).min(2).max(3);
+const termList = z.array(z.strictObject({ label: nonEmptyString, expr: mathExpr })).min(2);
+
+const GrowthChartDiagramSchema = z
+  .strictObject({
+    type: z.literal('growth-chart'),
+    filledByExtra,
+    animation,
+    narration,
+    functions: growthFunctions.optional(),
+    variants: z.array(z.strictObject({ name: nonEmptyString, functions: growthFunctions, note: nonEmptyString.optional() })).min(1).optional(),
+    xMin: z.number().optional(),
+    xMax: z.number(),
+    scale: z.enum(['linear', 'log']).optional(),
+    crossover: z.boolean().optional(),
+    regions: z.boolean().optional(),
+    probes: z.array(z.number()).optional(),
+    interactive: z.boolean().optional(),
+  })
+  .superRefine((d, ctx) => {
+    if ((d.functions === undefined) === (d.variants === undefined)) {
+      ctx.addIssue({ code: 'custom', path: ['functions'], message: 'use exactly one of `functions` / `variants`' });
+    }
+    const xMin = d.xMin ?? 1;
+    if (!(d.xMax > xMin)) ctx.addIssue({ code: 'custom', path: ['xMax'], message: `xMax (${d.xMax}) must be bigger than xMin (${xMin})` });
+    if (d.scale === 'log' && !(xMin > 0)) ctx.addIssue({ code: 'custom', path: ['xMin'], message: 'a log scale needs xMin > 0' });
+    (d.probes ?? []).forEach((p, k) => {
+      if (p < xMin || p > d.xMax) ctx.addIssue({ code: 'custom', path: ['probes', k], message: `probe ${p} is outside [${xMin}, ${d.xMax}]` });
+    });
+  });
+
+const OrderLadderDiagramSchema = z
+  .strictObject({
+    type: z.literal('order-ladder'),
+    filledByExtra,
+    animation,
+    narration,
+    terms: termList,
+    n: z.number().int().positive(),
+    expand: z.array(z.strictObject({ term: z.number().int().nonnegative(), text: nonEmptyString })).optional(),
+    interactive: z.boolean().optional(),
+  })
+  .superRefine((d, ctx) => {
+    (d.expand ?? []).forEach((e, k) => {
+      if (e.term >= d.terms.length) ctx.addIssue({ code: 'custom', path: ['expand', k, 'term'], message: `there is no term ${e.term} (${d.terms.length} terms)` });
+    });
+  });
+
+const TermShareDiagramSchema = z.strictObject({
+  type: z.literal('term-share'),
+  filledByExtra,
+  animation,
+  narration,
+  terms: termList,
+  ns: z.array(z.number().positive()).min(1),
+  interactive: z.boolean().optional(),
+});
+
 // Runs the step's code with the playground interpreter (docs/LESSON_FORMAT.md, "code-run").
 const CodeRunDiagramSchema = z.strictObject({
   type: z.literal('code-run'),
   filledByExtra,
   animation,
-  args: z.record(z.string(), z.union([z.number(), z.string()])),
+  args: argRecord.optional(),
+  scenarios: z.array(z.strictObject({ label: nonEmptyString, args: argRecord, say: nonEmptyString.optional() })).min(1).optional(),
   runAs: nonEmptyString.optional(),
   runAsNote: nonEmptyString.optional(),
   view: z.enum(['iterations', 'trace']).optional(),
@@ -718,6 +792,9 @@ const KnownDiagramSchema = z.discriminatedUnion('type', [
   PairSumDiagramSchema,
   LoopRunDiagramSchema,
   CodeRunDiagramSchema,
+  GrowthChartDiagramSchema,
+  OrderLadderDiagramSchema,
+  TermShareDiagramSchema,
 ]);
 
 export const KNOWN_DIAGRAM_TYPES: readonly KnownDiagramType[] = [
@@ -743,6 +820,9 @@ export const KNOWN_DIAGRAM_TYPES: readonly KnownDiagramType[] = [
   'pair-sum',
   'loop-run',
   'code-run',
+  'growth-chart',
+  'order-ladder',
+  'term-share',
 ];
 
 function isKnownDiagramType(type: string): type is KnownDiagramType {
@@ -781,7 +861,7 @@ const ComplexityTargetSchema = z.strictObject({
   basis: nonEmptyString.optional(),
 });
 
-const ArgValueSchema = z.union([z.number(), z.string()]);
+const ArgValueSchema = argValue;
 
 // How to test a student's version of this step's code (docs/COMPLEXITY.md, "correctness").
 const ProblemSchema = z.strictObject({
@@ -863,6 +943,9 @@ const StepSchema = z
 
     // code-run: needs the step's code; the args are parameters of the code's entry function.
     if (diagram.type === 'code-run') {
+      if ((diagram.args === undefined) === (diagram.scenarios === undefined)) {
+        ctx.addIssue({ code: 'custom', path: ['diagram', 'args'], message: 'use exactly one of `args` / `scenarios`' });
+      }
       if (!step.code) {
         ctx.addIssue({ code: 'custom', path: ['diagram'], message: '`code-run` needs the step to have `code`' });
       } else {
@@ -871,9 +954,14 @@ const StepSchema = z
           const program = parseProgram(source);
           const entry = defaultEntry(program);
           const params = program.functions.find((f) => f.name === entry)?.params.map((p) => p.name) ?? [];
-          for (const name of Object.keys(diagram.args)) {
-            if (!params.includes(name)) {
-              ctx.addIssue({ code: 'custom', path: ['diagram', 'args', name], message: `"${name}" is not a parameter of \`${entry ?? '?'}\`` });
+          const sets: [(string | number)[], Record<string, unknown>][] = diagram.scenarios
+            ? diagram.scenarios.map((s, k) => [['diagram', 'scenarios', k, 'args'], s.args])
+            : [[['diagram', 'args'], diagram.args ?? {}]];
+          for (const [path, args] of sets) {
+            for (const name of Object.keys(args)) {
+              if (!params.includes(name)) {
+                ctx.addIssue({ code: 'custom', path: [...path, name], message: `"${name}" is not a parameter of \`${entry ?? '?'}\`` });
+              }
             }
           }
         } catch (e) {

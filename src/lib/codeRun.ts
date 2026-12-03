@@ -155,7 +155,17 @@ function iterationFrames(run: RunLike): CodeRunFrame[] {
   return frames.length ? frames : [{ kind: 'empty', say: 'The outer loop does not run at all.', line: null, rows: null, output: '', table: null }];
 }
 
-export function buildCodeRun(d: CodeRunDiagram, notesRun: RunLike, runAsRun: RunLike | null): CodeRunPlan {
+/** "The loop ran **1** time." (the first loop that is not inside another one). */
+export function loopCountText(run: RunLike): string | null {
+  const loop = run.loops.find((l) => l.parentLine === null);
+  if (!loop) return null;
+  return `The loop ran **${loop.total}** time${loop.total === 1 ? '' : 's'}.`;
+}
+
+/**
+ * @param scenario  a `scenarios` tab: its `say` and the loop count are added to the last frame.
+ */
+export function buildCodeRun(d: CodeRunDiagram, notesRun: RunLike, runAsRun: RunLike | null, scenario: { say?: string } | null = null): CodeRunPlan {
   const notesBroken = isCodeError(notesRun);
   const useRunAs = notesBroken && runAsRun !== null;
   const run = useRunAs ? (runAsRun as RunLike) : notesRun;
@@ -179,6 +189,12 @@ export function buildCodeRun(d: CodeRunDiagram, notesRun: RunLike, runAsRun: Run
       frames.push(...((d.view ?? 'iterations') === 'trace' || d.infinite ? traceFrames(run, d.infinite === true) : iterationFrames(run)));
     }
   }
+  const last = frames.at(-1);
+  if (scenario && last && last.kind !== 'error') {
+    const count = loopCountText(run);
+    const extra = [scenario.say, count].filter(Boolean).join(' ');
+    if (extra) frames[frames.length - 1] = { ...last, say: `${last.say}\n${extra}` };
+  }
   const runaway = run.error?.kind === 'runaway';
   return { source: useRunAs ? 'runAs' : 'notes', notesError: notesBroken ? (notesRun.error?.message ?? null) : null, frames, infiniteAgrees: runaway === (d.infinite === true) };
 }
@@ -195,4 +211,5 @@ export function changedLines(notes: string, runAs: string): Set<number> {
 }
 
 /** The diagram's sample inputs as the interpreter expects them. */
-export const argStrings = (d: CodeRunDiagram) => Object.fromEntries(Object.entries(d.args).map(([k, v]) => [k, String(v)]));
+export const argStrings = (args: CodeRunDiagram['args']) =>
+  Object.fromEntries(Object.entries(args ?? {}).map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v) : String(v)]));

@@ -22,6 +22,9 @@ import { GraphFireDiagram } from './GraphFireDiagram';
 import { GroupingDiagram } from './GroupingDiagram';
 import { LoopRunDiagram } from './LoopRunDiagram';
 import { CodeRunDiagram } from './CodeRunDiagram';
+import { GrowthChartDiagram } from './GrowthChartDiagram';
+import { OrderLadderDiagram } from './OrderLadderDiagram';
+import { TermShareDiagram } from './TermShareDiagram';
 import { ModuleMapDiagram } from './ModuleMapDiagram';
 import { NumberLineDiagram } from './NumberLineDiagram';
 import { PairSumDiagram } from './PairSumDiagram';
@@ -120,6 +123,13 @@ function DiagramForType({ lesson, step }: DiagramRendererProps) {
       return <LoopRunDiagram diagram={diagram} />;
     case 'code-run':
       return <CodeRunDiagram diagram={diagram} />;
+    // Computed from formulas in N (src/lib/growth.ts).
+    case 'growth-chart':
+      return <GrowthChartDiagram diagram={diagram} />;
+    case 'order-ladder':
+      return <OrderLadderDiagram diagram={diagram} />;
+    case 'term-share':
+      return <TermShareDiagram diagram={diagram} />;
     // A type the app does not know: visible placeholder naming it.
     case 'unsupported':
       return <DiagramPlaceholder diagram={diagram} />;
