@@ -19,7 +19,7 @@ import type { FunctionDecl, Program } from '../playground/ast';
 import { PlaygroundError } from '../playground/errors';
 import { defaultArg, run, type ArgInput } from '../playground/interpreter';
 import { add, cxEqual, evalCx, expOf, formatCx, logOf, mono, mul, ONE, power, type Cx } from './cx';
-import { allExprsIn, exprTree, sizeRoles, stmtsOf } from './roles';
+import { allExprsIn, exprTree, fixedArrayRisks, sizeRoles, stmtsOf } from './roles';
 
 export const STEP_CAP = 2_000_000;
 export const MIN_SIZES = 6;
@@ -169,10 +169,14 @@ export function fit(samples: readonly Sample[], key: 'work' | 'bytes', v: string
 type Runner = (args: Record<string, string>, cap: number) => { work: number; bytes: number } | { error: PlaygroundError };
 
 /** Grows one parameter. Stops at the step cap, the recursion limit, or the int limit. */
-function grow(runOnce: Runner, base: Record<string, string>, param: string, maxN = MAX_N): { samples: Sample[]; small: boolean } | { error: PlaygroundError } {
+function grow(runOnce: Runner, base: Record<string, string>, param: string, maxN = MAX_N, capped = false): { samples: Sample[]; small: boolean } | { error: PlaygroundError } {
   const at = (n: number) => runOnce({ ...base, [param]: String(n) }, STEP_CAP);
   const samples: Sample[] = [];
-  for (let n = 8; n <= maxN; n *= 2) {
+  // a fixed-size array's capacity: 8, 16, 32, 64, then the largest size that fits
+  const sizes: number[] = [];
+  for (let n = 8; n <= maxN; n *= 2) sizes.push(n);
+  if (capped && (sizes.at(-1) ?? 0) < maxN) sizes.push(maxN);
+  for (const n of sizes) {
     const r = at(n);
     if ('error' in r) {
       // an error at a bigger size (an array too big, an index past a fixed size like m[][100]):
@@ -201,7 +205,7 @@ function grow(runOnce: Runner, base: Record<string, string>, param: string, maxN
     }
     samples.push({ n, work: r.work, bytes: r.bytes });
   }
-  if (samples.length >= MIN_SIZES) return { samples, small: false };
+  if (samples.length >= MIN_SIZES || (capped && samples.length >= 4)) return { samples, small: false };
   // Fast-growing code: every N from 1 to 24.
   const small: Sample[] = [];
   for (let n = 1; n <= 24; n++) {
@@ -273,11 +277,16 @@ export function measure(program: Program, entry: string, args: Record<string, st
     }
     return { work, bytes };
   };
-  const maxN = arrays.length ? MAX_ARRAY_N : MAX_N;
+  // a fixed-size local array (int temp[100]) that a growing index fills: the code only works while
+  // all the values fit, so the sizes stop there (Σ sizes + 1 values ≤ its capacity)
+  const risks = fn ? fixedArrayRisks(program, entry) : [];
+  const capacity = risks.length ? Math.min(...risks.map((r) => r.size)) : null;
+  const maxN = capacity !== null ? Math.max(1, capacity - 1) : arrays.length ? MAX_ARRAY_N : MAX_N;
+  const capped = capacity !== null;
 
   const measured: ParamMeasurement[] = [];
   for (const param of sizes) {
-    const g = grow(runOnce, base, param, maxN);
+    const g = grow(runOnce, base, param, maxN, capped);
     if ('error' in g) return { kind: 'error', error: g.error, params: measured };
     const letter = roles?.letters.get(param) ?? sizeLetter(param);
     measured.push({ param, letter, samples: g.samples, small: g.small, time: fit(g.samples, 'work', letter), space: fit(g.samples, 'bytes', letter) });

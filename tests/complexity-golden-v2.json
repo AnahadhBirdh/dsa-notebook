@@ -1571,6 +1571,97 @@
         "main-driver"
       ],
       "requires": "v1"
+    },
+    {
+      "id": "merge-sort-guarded-fixed-temp",
+      "title": "Merge sort: recursion inside if(low < high), fixed temp[100], loops without braces",
+      "code": "#include <iostream>\nusing namespace std;\n\nvoid merge(int arr[], int low, int mid, int high) {\n    int temp[100];\n    int i = low, j = mid + 1, k = 0;\n\n    while (i <= mid && j <= high) {\n        if (arr[i] < arr[j])\n            temp[k++] = arr[i++];\n        else\n            temp[k++] = arr[j++];\n    }\n\n    while (i <= mid)\n        temp[k++] = arr[i++];\n\n    while (j <= high)\n        temp[k++] = arr[j++];\n\n    for (int x = 0; x < k; x++)\n        arr[low + x] = temp[x];\n}\n\nvoid mergeSort(int arr[], int low, int high) {\n    if (low < high) {\n        int mid = low + (high - low) / 2;\n\n        mergeSort(arr, low, mid);\n        mergeSort(arr, mid + 1, high);\n\n        merge(arr, low, mid, high);\n    }\n}\n\nint main() {\n    int arr[] = {38, 27, 43, 3, 9, 82, 10};\n    int n = 7;\n\n    mergeSort(arr, 0, n - 1);\n\n    for (int i = 0; i < n; i++)\n        cout << arr[i] << \" \";\n\n    return 0;\n}",
+      "focus": "mergeSort",
+      "size": "high",
+      "time": "O(N log N)",
+      "aux": "O(log N)",
+      "validUpTo": {
+        "N": 100
+      },
+      "warnings": [
+        "temp has a fixed size of 100: for more than 100 elements merge writes past the end of temp (out of range). Use int temp[high - low + 1]; then extra space is O(N)."
+      ],
+      "note": "A student's program. (1) The base case is implicit: the recursive calls are inside if (low < high), so when low >= high nothing happens. That IS a base case. (2) Loop and if/else bodies without braces. (3) temp[100] is a fixed 400 B per merge call; only one merge runs at a time, so extra space = 400 B + recursion stack of log2 N + 1 frames → O(log N), valid only for N <= 100. Measurement must stay within N <= 100 (the fixed array's capacity) and must not report 'inconclusive' when static analysis (T(N) = 2T(N/2) + N → O(N log N)) already answers.",
+      "measured": {
+        "N": [
+          8,
+          16,
+          32,
+          64,
+          100
+        ],
+        "work": [
+          70,
+          174,
+          414,
+          958,
+          1642
+        ],
+        "maxStackDepth": [
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "workPerNlogN": [
+          2.92,
+          2.72,
+          2.59,
+          2.49,
+          2.47
+        ]
+      },
+      "sampleOutput": "3 9 10 27 38 43 82",
+      "checkedWith": "g++ -O0 instrumented; with 300 elements AddressSanitizer reports stack-buffer-overflow on temp",
+      "tags": [
+        "recursion",
+        "implicit-base-case",
+        "no-braces",
+        "fixed-size-array",
+        "main-driver"
+      ],
+      "requires": "v2-arrays"
+    },
+    {
+      "id": "rec-guarded-print",
+      "title": "Recursion inside if (n > 0)",
+      "code": "void printN(int n) {\n    if (n > 0) {\n        printN(n - 1);\n        cout << n << \" \";\n    }\n}",
+      "focus": "printN",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(N)",
+      "note": "Implicit base case: nothing happens when n <= 0. Stack depth N + 1.",
+      "tags": [
+        "recursion",
+        "implicit-base-case"
+      ],
+      "requires": "v1",
+      "measured": {
+        "N": [
+          8,
+          16,
+          32,
+          64
+        ],
+        "work": [
+          9,
+          17,
+          33,
+          65
+        ],
+        "maxStackDepth": [
+          9,
+          17,
+          33,
+          65
+        ]
+      }
     }
   ]
 }

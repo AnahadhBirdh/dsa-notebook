@@ -145,7 +145,11 @@ function findRange(fn: FunctionDecl, ints: string[]): { lo: string; hi: string }
       if (found) return { lo, hi };
     }
   }
-  return null;
+  // named like a range and both used as loop bounds / indexes (merge(arr, low, mid, high))
+  const used = new Set(exprs.flatMap((e) => (e.kind === 'var' ? [e.name] : [])));
+  const lo = ints.find((p) => /^(lo|low|l|left|start|begin)$/.test(p) && used.has(p));
+  const hi = ints.find((p) => /^(hi|high|r|right|end)$/.test(p) && used.has(p));
+  return lo && hi && ints.indexOf(lo) < ints.indexOf(hi) ? { lo, hi } : null;
 }
 
 /** The loop variable a loop counts with (for(i…), or the var its condition tests that the body changes). */
@@ -351,4 +355,80 @@ export function chooseFocus(program: Program, picked?: string | null): Focus {
   const roots = fns.filter((f) => !calledByOthers.has(f.name));
   const pick = roots.find(withSize) ?? roots[0] ?? fns.find(withSize) ?? (fns[0] as FunctionDecl);
   return { focus: pick.name, others: [], mainNote: null, fixed: false };
+}
+
+// ---------- fixed-size arrays that a growing index can overflow ----------
+
+export interface FixedArrayRisk {
+  /** The function that declares it. */
+  fn: string;
+  name: string;
+  type: string;
+  size: number;
+  /** written (merge writes past the end) or only read */
+  writes: boolean;
+  /** "temp has a fixed size of 100: for more than 100 elements merge writes past the end of temp (out of range). …" */
+  warning: string;
+}
+
+/** The variables that grow with N in a function: variables of loops with a non-constant bound, and
+ * counters (k++) inside such loops. */
+function growingIndexVars(fn: FunctionDecl): Set<string> {
+  const out = new Set<string>();
+  for (const s of stmtsOf(fn.body)) {
+    if (!isLoop(s)) continue;
+    const cond = s.kind === 'for' ? s.cond : s.cond;
+    if (!cond) continue;
+    const constantBound = [...exprsOf(cond)].every((e) => e.kind !== 'var' || e.name === loopVarOf(s));
+    if (constantBound) continue;
+    const v = loopVarOf(s);
+    if (v) out.add(v);
+    for (const e of allExprsIn(s.body)) {
+      if (e.kind === 'incdec' && e.target.kind === 'var' && e.op === '++') out.add(e.target.name);
+      if (e.kind === 'assign' && e.target.kind === 'var' && e.op === '+=') out.add(e.target.name);
+    }
+  }
+  return out;
+}
+
+const TYPE_NAMES: Record<string, string> = { int: 'int', ll: 'long long', double: 'double', bool: 'bool' };
+
+/** Local arrays with a written size (`int temp[100]`) indexed by something that grows with N, in the
+ * focus function and every function it calls. */
+export function fixedArrayRisks(program: Program, focus: string): FixedArrayRisk[] {
+  const start = program.functions.find((f) => f.name === focus);
+  if (!start) return [];
+  const fns = [start, ...reachable(program, start)];
+  const out: FixedArrayRisk[] = [];
+  for (const fn of fns) {
+    const growing = growingIndexVars(fn);
+    const exprs = allExprsIn(fn.body);
+    for (const s of stmtsOf(fn.body)) {
+      if (s.kind !== 'decl') continue;
+      for (const d of s.decls) {
+        if (!d.dims || d.dims.length !== 1 || d.dims[0]?.kind !== 'num') continue;
+        const size = d.dims[0].value;
+        const indexes = exprs.filter((e): e is Expr & { kind: 'index' } => e.kind === 'index' && isVarE(e.array, d.name));
+        const grows = (e: Expr) => {
+          const x = e.kind === 'incdec' ? e.target : e.kind === 'binary' && (e.op === '+' || e.op === '-') && e.right.kind === 'num' ? e.left : e;
+          return x.kind === 'var' && growing.has(x.name);
+        };
+        const risky = indexes.filter((e) => grows(e.index));
+        if (risky.length === 0) continue;
+        const writes = exprs.some((e) => e.kind === 'assign' && e.target.kind === 'index' && isVarE(e.target.array, d.name) && grows(e.target.index));
+        const roles = sizeRoles(fn);
+        const sizeExpr = roles.range ? `${roles.range.hi} - ${roles.range.lo} + 1` : (roles.sizes[0] ?? 'n');
+        const type = TYPE_NAMES[s.type] ?? s.type;
+        out.push({
+          fn: fn.name,
+          name: d.name,
+          type,
+          size,
+          writes,
+          warning: `${d.name} has a fixed size of ${size}: for more than ${size} elements ${fn.name} ${writes ? 'writes' : 'reads'} past the end of ${d.name} (out of range). Use ${type} ${d.name}[${sizeExpr}]; then extra space is O(N).`,
+        });
+      }
+    }
+  }
+  return out;
 }

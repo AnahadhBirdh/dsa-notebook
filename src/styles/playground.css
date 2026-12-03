@@ -920,3 +920,19 @@
   outline: 2px solid var(--ink-purple);
   border-radius: 3px;
 }
+
+.pg-warnings {
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--ink-orange);
+  border-radius: var(--radius-sm);
+}
+
+.pg-warnings ul {
+  margin: var(--space-1) 0;
+  padding-left: var(--space-4);
+}
+
+.pg-warnings p {
+  margin: 0;
+}

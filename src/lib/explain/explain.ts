@@ -67,8 +67,9 @@ export function verdictText(part: AnalysisInfo['time'] | undefined): string | nu
   return part.text.replace(/\s*✓\s*$/, '').trim();
 }
 
-function runChecks(run: RunInfo, patterns: readonly FoundPattern[]): { text: string; links: string[] }[] {
+function runChecks(run: RunInfo, patterns: readonly FoundPattern[], analysis: AnalysisInfo | null): { text: string; links: string[] }[] {
   const out: { text: string; links: string[] }[] = patterns.filter((p) => p.warning).map((p) => ({ text: p.warning as string, links: p.info.links }));
+  for (const w of analysis?.warnings ?? []) out.push({ text: w, links: [] });
   const has = (id: string) => patterns.some((p) => p.id === id);
   const err = run.error;
   if (err?.kind === 'runaway' && !has('infinite-multiply-zero')) out.push({ text: `The run was stopped as an infinite loop (line ${err.line}): its condition never became false.`, links: [] });
@@ -113,7 +114,7 @@ export function buildExplanation(program: Program, entry: string, run: RunInfo, 
     picture,
     plan,
     summary: `${buildSummary(map, verdict).replace(/\.$/, '')}${sizeText}.`,
-    checks: runChecks(run, patterns),
+    checks: runChecks(run, patterns, analysis),
     run,
     analysis,
     cutNote: run.traceCut ? CUT_NOTE : null,

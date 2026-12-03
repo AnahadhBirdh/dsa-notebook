@@ -29,6 +29,9 @@ export interface AnalysisInfo {
   focus: string | null;
   sizeText: string[];
   mainNote: string | null;
+  /** Things to check the analysis is sure about, and the largest N the answer holds for. */
+  warnings: string[];
+  validUpTo: number | null;
   /** Other algorithm functions main calls: one card each. */
   others: { name: string; time: string; space: string; sizeText: string[] }[];
   time: Part;

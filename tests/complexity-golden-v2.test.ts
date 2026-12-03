@@ -26,6 +26,10 @@ interface V2Case {
   aux: string;
   inputs?: Record<string, string[]>;
   allowUnknownMeasurement?: boolean;
+  /** Things to check the analyzer must report (exactly these, no others). */
+  warnings?: string[];
+  /** The answer holds only up to this size (a fixed-size array's capacity). */
+  validUpTo?: Record<string, number>;
 }
 
 const golden = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'complexity-golden-v2.json'), 'utf8')) as { cases: V2Case[] };
@@ -66,6 +70,12 @@ describe('golden complexity suite v2 (realistic programs)', () => {
     if ((a.sizes[0] ?? null) !== (c.size ?? null)) problems.push(`size ${a.sizes.join(', ') || '—'} (want ${c.size ?? '—'})`);
     if (!same(a.time, c.time)) problems.push(`time ${a.time.cx ? formatCx(a.time.cx) : a.time.text} (want ${c.time})`);
     else if (a.time.status === 'measured') problems.push(`time only measured (${a.time.text}): the code's shape must be analysed`);
+    // warnings: exactly the expected ones (none where the case lists none)
+    if (JSON.stringify(a.warnings) !== JSON.stringify(c.warnings ?? [])) problems.push(`warnings ${JSON.stringify(a.warnings)} (want ${JSON.stringify(c.warnings ?? [])})`);
+    const cap = c.validUpTo ? Object.values(c.validUpTo)[0] : undefined;
+    if ((cap ?? null) !== a.validUpTo) problems.push(`valid up to ${a.validUpTo ?? '—'} (want ${cap ?? '—'})`);
+    // a capacity: the measurement must stay within it
+    if (cap !== undefined && a.measurement && 'params' in a.measurement && a.measurement.params.some((p) => p.samples.some((s) => s.n + 1 > cap))) problems.push(`measured past the capacity ${cap}`);
     const wantBound = TIME_BOUND[c.id];
     if (wantBound && a.time.bound !== wantBound) problems.push(`time bound ${a.time.bound ?? '—'} (want ${wantBound})`);
     if (a.time.cx && a.time.bound === null) problems.push('time has no bound label');

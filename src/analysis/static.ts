@@ -75,6 +75,8 @@ interface Ctx {
   /** Variables that only ever grow (i++, i += 2) after their declaration: their starting value is a floor. */
   floors: Map<string, Poly>;
   monotone: Set<string>;
+  /** Counters (k++ in loops): at most this much. Only for a later loop's BOUND (x < k), never a start. */
+  ceilings: Map<string, Poly>;
 }
 
 // ---------- helpers on the syntax tree ----------
@@ -417,11 +419,17 @@ function monotoneVars(fn: FunctionDecl): Set<string> {
 }
 
 function newCtx(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[], self: string | null, args: (Poly | null)[] | null = null): Ctx {
-  return { program, fn, env: paramEnv(fn, sizeRoles(fn), args), loops: [], reasons, upper: false, self, callStack: [...callStack, fn.name], floors: new Map(), monotone: monotoneVars(fn) };
+  return { program, fn, env: paramEnv(fn, sizeRoles(fn), args), loops: [], reasons, upper: false, self, callStack: [...callStack, fn.name], floors: new Map(), monotone: monotoneVars(fn), ceilings: new Map() };
 }
 
 function lookupIn(ctx: Ctx) {
   return (name: string): Poly | null => (ctx.env.has(name) ? (ctx.env.get(name) ?? null) : null);
+}
+
+/** For a loop's bound: the value, or a counter's ceiling (x < k with k ≤ 3N runs at most 3N rounds). */
+function boundLookupIn(ctx: Ctx) {
+  const look = lookupIn(ctx);
+  return (name: string): Poly | null => look(name) ?? ctx.ceilings.get(name) ?? null;
 }
 
 function exprCost(e: Expr, ctx: Ctx, line: number): Cx {
@@ -609,9 +617,12 @@ function countersAfter(s: LoopStmt, count: Cx, ctx: Ctx, before: Map<string, Pol
   for (const name of ctx.monotone) {
     const ups = shallow.filter((e) => moveOf(e, name) === 'up').length;
     if (ups === 0 || deep.filter((e) => moveOf(e, name) !== null).length !== ups) continue;
-    const old = before.get(name) ?? null;
+    // its exact value is unknown now (it may not move every round); it is at most old + rounds
+    const old = before.get(name) ?? ctx.ceilings.get(name) ?? null;
     const rounds = polyFromCx(count);
-    ctx.env.set(name, old && rounds ? plus(old, scale(rounds, ups)) : null);
+    ctx.env.set(name, null);
+    if (old && rounds) ctx.ceilings.set(name, plus(old, scale(rounds, ups)));
+    else ctx.ceilings.delete(name);
   }
 }
 
@@ -735,7 +746,7 @@ function specialLoop(s: LoopStmt, ctx: Ctx): Cx | null {
       continue;
     }
     if (c.kind !== 'binary' || (c.op !== '<' && c.op !== '<=') || c.left.kind !== 'var') return null;
-    const b = polyOf(c.right, lookup);
+    const b = polyOf(c.right, boundLookupIn(ctx));
     if (!b) return null;
     bounds.push({ v: c.left.name, bound: b, op: c.op });
   }
@@ -836,7 +847,7 @@ function loopCost(s: Stmt & { kind: 'for' | 'while' | 'dowhile' }, ctx: Ctx): Cx
 
   // 3. the bound(s)
   let dataStop = false;
-  const bounds = parseCond(cond, v, lookup, line, () => {
+  const bounds = parseCond(cond, v, boundLookupIn(ctx), line, () => {
     dataStop = true;
   });
   const breakBounds = breakAsBound(s, v, start, update, ctx);
@@ -1041,8 +1052,38 @@ function worstSelfCalls(s: Stmt, name: string): number {
   }
 }
 
+/**
+ * Self-calls on the CHEAPEST path. 0 means some way through the function makes no recursive call:
+ * a base case, written (`if (n == 0) return;`) or implicit (`if (low < high) { …calls… }`: when the
+ * guard is false nothing happens).
+ */
+function fewestSelfCalls(s: Stmt, name: string): number {
+  const inExpr = (e: Expr) => [...exprs(e)].filter((x) => x.kind === 'call' && x.name === name).length;
+  const seq = (list: readonly Stmt[]): number => {
+    if (list.length === 0) return 0;
+    const [first, ...rest] = list as [Stmt, ...Stmt[]];
+    if (first.kind === 'return') return first.value ? inExpr(first.value) : 0;
+    if (first.kind === 'if') {
+      const cond = inExpr(first.cond);
+      const branch = (b: Stmt | null) => (b === null ? seq(rest) : alwaysReturns(b) ? fewestSelfCalls(b, name) : fewestSelfCalls(b, name) + seq(rest));
+      return cond + Math.min(branch(first.then), branch(first.else));
+    }
+    if (first.kind === 'for' || first.kind === 'while') return seq(rest) + stmtExprs(first).reduce((sum, e) => sum + inExpr(e), 0); // the body may not run
+    if (first.kind === 'block') return alwaysReturns(first) ? fewestSelfCalls(first, name) : fewestSelfCalls(first, name) + seq(rest);
+    return fewestSelfCalls(first, name) + seq(rest);
+  };
+  switch (s.kind) {
+    case 'block':
+      return seq(s.body);
+    case 'if':
+      return inExpr(s.cond) + Math.min(fewestSelfCalls(s.then, name), s.else ? fewestSelfCalls(s.else, name) : 0);
+    default:
+      return stmtExprs(s).reduce((sum, e) => sum + inExpr(e), 0);
+  }
+}
+
 function hasBaseCase(fn: FunctionDecl): boolean {
-  return [...stmts(fn.body)].some((s) => s.kind === 'if' && [s.then, ...(s.else ? [s.else] : [])].some((b) => [...stmts(b)].some((x) => x.kind === 'return') && worstSelfCalls(b, fn.name) === 0));
+  return fewestSelfCalls(fn.body, fn.name) === 0;
 }
 
 function recursion(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[]): { time: Cx; depth: Cx } {
@@ -1088,7 +1129,8 @@ function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[],
     letter = roles.letters.get(range.hi) as string;
     const env = paramEnv(fn, roles);
     const lookup = (n: string) => (env.has(n) ? (env.get(n) ?? null) : null);
-    for (const s of fn.body.body) {
+    // locals in code order, also inside a guard (`if (low < high) { int mid = …; … }`)
+    for (const s of stmts(fn.body)) {
       if (s.kind === 'decl') for (const d of s.decls) env.set(d.name, d.init ? polyOf(d.init, lookup) : null);
       if (s.kind === 'expr' && s.expr.kind === 'assign' && s.expr.op === '=' && s.expr.target.kind === 'var') env.set(s.expr.target.name, polyOf(s.expr.value, lookup));
     }
@@ -1440,7 +1482,8 @@ function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: 
     const depthText = formatCx(depth).slice(2, -1);
     // the stack, plus the biggest helper frame alive at the deepest call (merge's tmp array)
     const cx = isConstant(helpers) ? depth : add(depth, helpersCx);
-    const helperText = isConstant(helpers) ? '' : ` + the biggest helper frame (${helperItems.map((x) => `${x.name} ${x.bytes}`).join(', ')})`;
+    // one helper runs at a time: its biggest frame (merge with temp[100]: a constant 4xx B) is added once
+    const helperText = helperItems.length ? ` + the biggest helper frame, alive once at a time (${helperItems.map((x) => `${x.name} ${x.bytes}`).join(', ')}${helperArrays(program, fn)})` : '';
     return {
       cx,
       formula: `${frame} B per call (${[...fn.params.map((p) => `${p.name} ${p.dims ? 8 : BYTES[p.type]} B`), ...uniqueAux.map((x) => `${x.name} ${x.bytes}`)].join(' + ')}) × ${depthText} calls on the stack = ${frame}·${depthText} B${helperText} → ${formatCx(cx)}`,
@@ -1451,4 +1494,18 @@ function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: 
     if (e instanceof GiveUp) return { cx: null, formula: null, why: e.message, breakdown: null };
     throw e;
   }
+}
+
+/** "; temp[100] = 400 B": the fixed-size arrays inside the helpers a function calls. */
+function helperArrays(program: Program, fn: FunctionDecl): string {
+  const out: string[] = [];
+  for (const call of allExprs(fn.body).filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name !== fn.name)) {
+    const callee = program.functions.find((f) => f.name === call.name);
+    if (!callee) continue;
+    for (const s of stmts(callee.body)) {
+      if (s.kind !== 'decl') continue;
+      for (const d of s.decls) if (d.dims && d.dims.every((x) => x?.kind === 'num')) out.push(`${d.name}[${d.dims.map((x) => (x as Expr & { kind: 'num' }).value).join('][')}] = ${d.dims.reduce((p, x) => p * (x as Expr & { kind: 'num' }).value, BYTES[s.type])} B`);
+    }
+  }
+  return out.length ? `: ${[...new Set(out)].join(', ')}` : '';
 }

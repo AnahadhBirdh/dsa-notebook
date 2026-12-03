@@ -70,6 +70,17 @@ export function AnalysisView({ a, targets, code }: { a: AnalysisInfo; targets: T
           {a.mainNote && <p className="pg-muted">{a.mainNote.replace(/`/g, '')}</p>}
         </div>
       )}
+      {a.warnings.length > 0 && (
+        <div className="pg-warnings" role="note">
+          <p className="pg-output__label">Things to check</p>
+          <ul>
+            {a.warnings.map((w) => (
+              <li key={w}>⚠ {w}</li>
+            ))}
+          </ul>
+          {a.validUpTo !== null && <p className="pg-muted">The answer below holds only while every value fits: N ≤ {a.validUpTo}.</p>}
+        </div>
+      )}
       {a.correctness && <CorrectnessLine c={a.correctness} />}
 
       {a.error && (

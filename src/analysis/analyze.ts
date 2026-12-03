@@ -19,7 +19,7 @@ import { run } from '../playground/interpreter';
 import { parseProgram } from '../playground/parser';
 import { cxEqual, cxLeq, formatCx, minParts, mono, ONE, vars, type Cx } from './cx';
 import { fit, measure, type Fit, type Measurement } from './measure';
-import { chooseFocus, FIXED_REASON, sizeRoles } from './roles';
+import { chooseFocus, FIXED_REASON, fixedArrayRisks, sizeRoles } from './roles';
 import { analyzeStatic, type StaticResult } from './static';
 
 export type Status = 'confirmed' | 'analysed' | 'upper-bound' | 'measured' | 'unknown' | 'mismatch' | 'infinite';
@@ -58,6 +58,10 @@ export interface Analysis {
   mainNote: string | null;
   /** Other algorithm functions main calls (one card each). */
   others: string[];
+  /** "Things to check" the analysis is sure about (a fixed-size array a growing index overflows). */
+  warnings: string[];
+  /** The answer only holds up to this N (a fixed-size array's capacity), or null. */
+  validUpTo: number | null;
   time: Part;
   space: Part;
   /** Static analysis' reasoning lines ("Line 2: i doubles each round → about log₂N rounds"). */
@@ -76,7 +80,7 @@ export const UNKNOWN_TEXT = "Can't determine exactly";
 
 const unknown = (detail: string, status: Status = 'unknown'): Part => ({ cx: null, text: UNKNOWN_TEXT, status, detail, bound: null });
 
-export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | null, what: 'time' | 'space', onBug: (text: string) => void, dataInputs = false, grows = true): Part {
+export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | null, what: 'time' | 'space', onBug: (text: string) => void, dataInputs = false, grows = true, cappedAt: number | null = null): Part {
   // nothing can grow: there is nothing to measure, so a measured "≈ O(1)" would be a guess
   if (!grows && !staticCx) return unknown("the input doesn't grow (no size parameter), and the code alone couldn't be analysed");
   const g = measured?.cx ?? null;
@@ -84,6 +88,8 @@ export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | nul
     const f = formatCx(staticCx);
     if (!g) return { cx: staticCx, text: f, status: 'analysed', detail: "analysed (couldn't confirm by running)", bound: 'exact' };
     if (cxEqual(g, staticCx)) return { cx: staticCx, text: `${f} ✓`, status: 'confirmed', detail: 'analysed and confirmed by running', bound: 'exact' };
+    // sizes capped by a fixed-size array (N ≤ 100): constants hide the growth, so running can't overrule the code
+    if (cappedAt !== null) return { cx: staticCx, text: f, status: 'analysed', detail: `analysed from the code (running it only up to N = ${cappedAt}, where constant sizes hide the growth, can't confirm it)`, bound: 'exact' };
     onBug(`${what}: static ${f} but measured ${formatCx(g)}`);
     return unknown(`the analysis says ${f} but running it looks like ${formatCx(g)}: please report this`, 'mismatch');
   }
@@ -129,7 +135,7 @@ function minAware(staticCx: Cx | null, m: Measurement & { kind: 'ok' }): Fit {
 }
 
 export function analyzeSource(source: string, entry?: string, args: Record<string, string> = {}, inputs: Record<string, string[]> = {}): Analysis {
-  const none = { focus: null, sizes: [] as string[], sizeText: [] as string[], mainNote: null, others: [] as string[] };
+  const none = { focus: null, sizes: [] as string[], sizeText: [] as string[], mainNote: null, others: [] as string[], warnings: [] as string[], validUpTo: null };
   let program;
   try {
     program = parseProgram(source);
@@ -162,7 +168,9 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
   const name = choice.focus as string;
   const fn = program.functions.find((f) => f.name === name);
   const roles = fn ? sizeRoles(fn) : null;
-  const focusInfo = { focus: name, sizes: roles?.sizes ?? [], sizeText: roles?.describe ?? [], mainNote: choice.mainNote, others: choice.others };
+  const risks = fixedArrayRisks(program, name);
+  const validUpTo = risks.length ? Math.min(...risks.map((r) => r.size)) : null;
+  const focusInfo = { focus: name, sizes: roles?.sizes ?? [], sizeText: roles?.describe ?? [], mainNote: choice.mainNote, others: choice.others, warnings: risks.map((r) => r.warning), validUpTo };
   // the student's inputs belong to the function they ran: only use them when that is the focus
   const ownArgs = entry === name ? args : {};
   const st = analyzeStatic(program, name);
@@ -188,8 +196,8 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
     const why = unknown(error.message);
     return { ...base, time: why, space: why, error };
   }
-  const time = verdict(st.time, st.upper, m.kind === 'ok' ? minAware(st.time, m) : null, 'time', onBug, dataInputs, grows);
-  const space = verdict(st.space, false, m.kind === 'ok' ? m.space : null, 'space', onBug, false, grows);
+  const time = verdict(st.time, st.upper, m.kind === 'ok' ? minAware(st.time, m) : null, 'time', onBug, dataInputs, grows, validUpTo);
+  const space = verdict(st.space, false, m.kind === 'ok' ? m.space : null, 'space', onBug, false, grows, validUpTo);
   if (time.status === 'measured' && st.why) time.detail = `${time.detail} (${st.why})`;
   return { ...base, time, space, error };
 }

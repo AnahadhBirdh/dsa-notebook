@@ -47,6 +47,8 @@ export function analysisInfo(job: AnalysisJob): AnalysisInfo {
     focus: a.focus,
     sizeText: a.sizeText,
     mainNote: a.mainNote,
+    warnings: a.warnings,
+    validUpTo: a.validUpTo,
     // one card per other algorithm function main calls (docs/COMPLEXITY.md)
     others: a.others.map((name) => {
       const o = analyzeSource(job.source, name, {}, {});
