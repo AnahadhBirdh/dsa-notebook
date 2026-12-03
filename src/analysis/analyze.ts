@@ -15,10 +15,11 @@
 // code does, and claiming O(f) would be wrong (a loop that always breaks at i = 5 is O(1), not O(N)).
 
 import { PlaygroundError } from '../playground/errors';
-import { defaultEntry } from '../playground/interpreter';
+import { run } from '../playground/interpreter';
 import { parseProgram } from '../playground/parser';
-import { cxEqual, cxLeq, formatCx, minParts, mono, vars, type Cx } from './cx';
+import { cxEqual, cxLeq, formatCx, minParts, mono, ONE, vars, type Cx } from './cx';
 import { fit, measure, type Fit, type Measurement } from './measure';
+import { chooseFocus, FIXED_REASON, sizeRoles } from './roles';
 import { analyzeStatic, type StaticResult } from './static';
 
 export type Status = 'confirmed' | 'analysed' | 'upper-bound' | 'measured' | 'unknown' | 'mismatch' | 'infinite';
@@ -34,7 +35,16 @@ export interface Part {
 }
 
 export interface Analysis {
+  /** The function the verdict is about (docs/COMPLEXITY.md "Which code is analysed"); null: only main, fixed data. */
   entry: string | null;
+  focus: string | null;
+  /** Its size inputs ("n") and what they mean ("N = n (the number of elements in arr)"). */
+  sizes: string[];
+  sizeText: string[];
+  /** "`main` only sets up fixed example data and calls `binarySearch`. …" */
+  mainNote: string | null;
+  /** Other algorithm functions main calls (one card each). */
+  others: string[];
   time: Part;
   space: Part;
   /** Static analysis' reasoning lines ("Line 2: i doubles each round → about log₂N rounds"). */
@@ -53,7 +63,9 @@ export const UNKNOWN_TEXT = "Can't determine exactly";
 
 const unknown = (detail: string, status: Status = 'unknown'): Part => ({ cx: null, text: UNKNOWN_TEXT, status, detail });
 
-export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | null, what: 'time' | 'space', onBug: (text: string) => void, dataInputs = false): Part {
+export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | null, what: 'time' | 'space', onBug: (text: string) => void, dataInputs = false, grows = true): Part {
+  // nothing can grow: there is nothing to measure, so a measured "≈ O(1)" would be a guess
+  if (!grows && !staticCx) return unknown("the input doesn't grow (no size parameter), and the code alone couldn't be analysed");
   const g = measured?.cx ?? null;
   if (staticCx && !upper) {
     const f = formatCx(staticCx);
@@ -81,7 +93,8 @@ export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | nul
       onBug(`${what}: upper bound ${f} but measured ${formatCx(g)}`);
       return unknown(`the code says at most ${f} but running it looks like ${formatCx(g)}: please report this`, 'mismatch');
     }
-    return unknown(`at most ${f} (a loop can stop early), and the measurement was inconclusive`);
+    // the worst case from the code (the exit never happens) is what Big O reports
+    return { cx: staticCx, text: `${f} worst case`, status: 'upper-bound', detail: "worst case from the code (an early exit can make it faster); running it couldn't confirm the exact curve" };
   }
   if (g) return { cx: g, text: `≈ ${formatCx(g)}`, status: 'measured', detail: 'measured, not proven' };
   return unknown('the code is outside the patterns the analysis knows, and the measurement was inconclusive');
@@ -105,43 +118,67 @@ function minAware(staticCx: Cx | null, m: Measurement & { kind: 'ok' }): Fit {
 }
 
 export function analyzeSource(source: string, entry?: string, args: Record<string, string> = {}, inputs: Record<string, string[]> = {}): Analysis {
+  const none = { focus: null, sizes: [] as string[], sizeText: [] as string[], mainNote: null, others: [] as string[] };
   let program;
   try {
     program = parseProgram(source);
   } catch (e) {
     if (e instanceof PlaygroundError) {
-      return { entry: null, time: unknown(e.message), space: unknown(e.message), reasons: [], why: null, spaceFormula: null, staticResult: null, measurement: null, error: e };
+      return { entry: null, ...none, time: unknown(e.message), space: unknown(e.message), reasons: [], why: null, spaceFormula: null, staticResult: null, measurement: null, error: e };
     }
     throw e;
   }
-  const name = entry ?? defaultEntry(program);
-  if (!name) {
-    const none = unknown('there is no function to analyse');
-    return { entry: null, time: none, space: none, reasons: [], why: null, spaceFormula: null, staticResult: null, measurement: null, error: null };
+  const choice = chooseFocus(program, entry);
+  if (choice.fixed) {
+    // only main, with fixed data: nothing grows. Run it once (an infinite loop is still named).
+    const name = program.functions.find((f) => f.name === 'main')?.name ?? program.functions[0]?.name ?? null;
+    if (!name) {
+      const no = unknown('there is no function to analyse');
+      return { entry: null, ...none, time: no, space: no, reasons: [], why: null, spaceFormula: null, staticResult: null, measurement: null, error: null };
+    }
+    const r = run(program, { entry: name, maxWork: 50_000_000 });
+    const st = analyzeStatic(program, name);
+    if (r.error && r.error.kind === 'runaway') {
+      return { entry: name, ...none, mainNote: choice.mainNote, time: { cx: null, text: 'Never ends (infinite loop)', status: 'infinite', detail: r.error.message }, space: unknown(r.error.message), reasons: st.reasons, why: null, spaceFormula: st.spaceFormula, staticResult: st, measurement: null, error: r.error };
+    }
+    if (r.error) {
+      const why = unknown(r.error.message);
+      return { entry: name, ...none, mainNote: choice.mainNote, time: why, space: why, reasons: st.reasons, why: null, spaceFormula: st.spaceFormula, staticResult: st, measurement: null, error: r.error };
+    }
+    const fixed: Part = { cx: ONE, text: 'O(1)', status: 'analysed', detail: FIXED_REASON };
+    return { entry: name, ...none, mainNote: choice.mainNote, time: fixed, space: { ...fixed }, reasons: [FIXED_REASON, ...st.reasons], why: null, spaceFormula: st.spaceFormula, staticResult: st, measurement: null, error: null };
   }
+  const name = choice.focus as string;
+  const fn = program.functions.find((f) => f.name === name);
+  const roles = fn ? sizeRoles(fn) : null;
+  const focusInfo = { focus: name, sizes: roles?.sizes ?? [], sizeText: roles?.describe ?? [], mainNote: choice.mainNote, others: choice.others };
+  // the student's inputs belong to the function they ran: only use them when that is the focus
+  const ownArgs = entry === name ? args : {};
   const st = analyzeStatic(program, name);
-  const m = measure(program, name, args, inputs);
+  const m = measure(program, name, ownArgs, inputs);
   // inputs that are data (arrays, a search key): a run at a size is not automatically its worst case
-  const dataInputs = (program.functions.find((f) => f.name === name)?.params ?? []).some((p) => p.dims || p.name in inputs);
+  const dataInputs = (fn?.params ?? []).some((p) => p.dims || p.name in inputs);
+  const grows = (roles?.sizes.length ?? 0) > 0;
   const bugs: string[] = [];
   const onBug = (text: string) => {
     bugs.push(text);
     console.warn(`[complexity analyzer] disagreement in ${name}: ${text}`);
   };
   const error = m.kind === 'error' ? m.error : null;
+  const base = { entry: name, ...focusInfo, reasons: st.reasons, why: st.why, spaceFormula: st.spaceFormula, staticResult: st, measurement: m };
   // An infinite loop: no time complexity ("never ends"), but its extra space is still known.
   if (error && error.kind === 'runaway') {
     const time: Part = { cx: null, text: 'Never ends (infinite loop)', status: 'infinite', detail: error.message };
     const space = verdict(st.space, false, null, 'space', onBug);
-    return { entry: name, time, space, reasons: st.reasons, why: st.why, spaceFormula: st.spaceFormula, staticResult: st, measurement: m, error };
+    return { ...base, time, space, error };
   }
   // The code doesn't finish otherwise (a runaway recursion, an error): no complexity to give.
   if (error && (error.kind === 'recursion' || error.kind === 'runtime' || error.kind === 'name' || error.kind === 'type' || error.kind === 'unsupported')) {
     const why = unknown(error.message);
-    return { entry: name, time: why, space: why, reasons: st.reasons, why: st.why, spaceFormula: st.spaceFormula, staticResult: st, measurement: m, error };
+    return { ...base, time: why, space: why, error };
   }
-  const time = verdict(st.time, st.upper, m.kind === 'ok' ? minAware(st.time, m) : null, 'time', onBug, dataInputs);
-  const space = verdict(st.space, false, m.kind === 'ok' ? m.space : null, 'space', onBug);
+  const time = verdict(st.time, st.upper, m.kind === 'ok' ? minAware(st.time, m) : null, 'time', onBug, dataInputs, grows);
+  const space = verdict(st.space, false, m.kind === 'ok' ? m.space : null, 'space', onBug, false, grows);
   if (time.status === 'measured' && st.why) time.detail = `${time.detail} (${st.why})`;
-  return { entry: name, time, space, reasons: st.reasons, why: st.why, spaceFormula: st.spaceFormula, staticResult: st, measurement: m, error };
+  return { ...base, time, space, error };
 }

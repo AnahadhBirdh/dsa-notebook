@@ -24,6 +24,7 @@ import { PlaygroundError } from '../playground/errors';
 import { DEFAULT_ARRAY, defaultArg, defaultEntry, listFunctions, typeName, type FunctionInfo } from '../playground/interpreter';
 import { ArrayParamField } from '../components/playground/ArrayParamField';
 import { parseProgram } from '../playground/parser';
+import { chooseFocus } from '../analysis/roles';
 import type { AnalysisInfo, RunInfo } from '../playground/protocol';
 import { explainPath } from '../lib/explain/share';
 import { originFor, type PlaygroundOrigin } from '../playground/origin';
@@ -49,7 +50,8 @@ const TABS: { id: Tab; label: string }[] = [
 function parse(code: string): { functions: FunctionInfo[]; entry: string | null; error: string | null } {
   try {
     const program = parseProgram(code);
-    return { functions: listFunctions(program), entry: defaultEntry(program), error: null };
+    // the analyzer's focus function (never main when an algorithm function exists)
+    return { functions: listFunctions(program), entry: chooseFocus(program).focus ?? defaultEntry(program), error: null };
   } catch (e) {
     if (e instanceof PlaygroundError) return { functions: [], entry: null, error: e.message };
     throw e;
@@ -401,7 +403,7 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
                   </>
                 )}
                 {trace && trace.result.trace && (
-                  <TraceView events={trace.result.trace} runId={trace.id} onLine={onLine} error={trace.result.error?.message ?? null} />
+                  <TraceView events={trace.result.trace} runId={trace.id} onLine={onLine} error={trace.result.error?.message ?? null} entryCall={trace.result.entryCall} />
                 )}
               </div>
             )}

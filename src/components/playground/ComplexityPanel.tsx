@@ -59,6 +59,17 @@ export function AnalysisView({ a, targets, code }: { a: AnalysisInfo; targets: T
   const wrong = a.correctness?.kind === 'different';
   return (
     <div className="pg-cx__result" aria-live="polite">
+      {(a.focus || a.mainNote) && (
+        <div className="pg-focus">
+          {a.focus && (
+            <p className="pg-focus__line">
+              Analysing <code>{a.focus}</code>
+              {a.sizeText.length > 0 && <> · {a.sizeText.join(' · ')}</>}
+            </p>
+          )}
+          {a.mainNote && <p className="pg-muted">{a.mainNote.replace(/`/g, '')}</p>}
+        </div>
+      )}
       {a.correctness && <CorrectnessLine c={a.correctness} />}
 
       {a.error && (
@@ -96,6 +107,20 @@ export function AnalysisView({ a, targets, code }: { a: AnalysisInfo; targets: T
       </dl>
 
       {targets && <TargetCard a={a} targets={targets} wrongAnswer={wrong} />}
+
+      {a.others.length > 0 && (
+        <div className="pg-others">
+          <p className="pg-output__label">Other functions main calls</p>
+          <ul>
+            {a.others.map((o) => (
+              <li key={o.name}>
+                <code>{o.name}</code>: time <strong>{o.time}</strong> · space <strong>{o.space}</strong>
+                {o.sizeText.length > 0 && <span className="pg-muted"> ({o.sizeText.join(' · ')})</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {(a.reasons.length > 0 || a.why) && (
         <div className="pg-why">

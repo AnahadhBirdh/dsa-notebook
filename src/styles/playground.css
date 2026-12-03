@@ -887,3 +887,36 @@
   margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
 }
+
+/* analyzer v2: which function the verdict is about, and what N is */
+.pg-focus {
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--ink-purple);
+  background: var(--paper-sunken);
+  border-radius: var(--radius-sm);
+}
+
+.pg-focus p {
+  margin: 0;
+}
+
+.pg-focus__line {
+  font-weight: 700;
+}
+
+.pg-others ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+}
+
+.pg-stack {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.pg-stack__top code {
+  font-weight: 800;
+  outline: 2px solid var(--ink-purple);
+  border-radius: 3px;
+}

@@ -39,10 +39,20 @@ describe('static analysis: reasons', () => {
   it("the notes' space example: 16 B", () => {
     expect(stat('void fun(int N){\n  int x = N;\n  int y = x * x;\n  long z = x + y;\n}').spaceFormula).toBe('x 4 B + y 4 B + z 8 B = 16 B → O(1)');
   });
-  it('break → an upper bound', () => {
+  it('a break on the loop variable is a bound (v2): if(i==5) break → exactly O(1)', () => {
     const r = stat('void f(int N){ for(int i=0;i<N;i++){ if(i==5) break; } }');
+    expect(r.upper).toBe(false);
+    expect(formatCx(r.time!)).toBe('O(1)');
+  });
+  it('a break that depends on the data → an upper bound (the worst case)', () => {
+    const r = stat('int f(int a[], int N, int k){ for(int i=0;i<N;i++){ if(a[i]==k) break; } return 0; }');
     expect(r.upper).toBe(true);
     expect(formatCx(r.time!)).toBe('O(N)');
+  });
+  it('break when j reaches the outer i: the inner loop runs i + 1 times → O(N²), exact', () => {
+    const r = stat('int f(int n){ int c=0; for(int i=0;i<n;i++){ for(int j=0;j<n;j++){ if(j==i){ break; } c++; } } return c; }');
+    expect(r.upper).toBe(false);
+    expect(formatCx(r.time!)).toBe('O(N²)');
   });
 });
 

@@ -1,0 +1,350 @@
+// Analyzer v2 (docs/COMPLEXITY.md, "Which code is analysed, and what N is"):
+//   focus   which function the verdict is about: never `main` when an algorithm function exists
+//   roles   which parameters are SIZES (by what they do, not by their name): array lengths, loop and
+//           index bounds, shrinking recursion arguments, the upper end of a range (lo, hi); which are
+//           only VALUES (a search key, the base of a power); which are bounded by a size (k ≤ n)
+
+import type { Expr, FunctionDecl, Program, Stmt } from '../playground/ast';
+
+// ---------- small walkers ----------
+
+function* exprsOf(e: Expr): Generator<Expr> {
+  yield e;
+  switch (e.kind) {
+    case 'unary':
+    case 'cast':
+      yield* exprsOf(e.arg);
+      break;
+    case 'incdec':
+      yield* exprsOf(e.target);
+      break;
+    case 'binary':
+    case 'logical':
+      yield* exprsOf(e.left);
+      yield* exprsOf(e.right);
+      break;
+    case 'assign':
+      yield* exprsOf(e.target);
+      yield* exprsOf(e.value);
+      break;
+    case 'ternary':
+      yield* exprsOf(e.cond);
+      yield* exprsOf(e.then);
+      yield* exprsOf(e.else);
+      break;
+    case 'call':
+      for (const a of e.args) yield* exprsOf(a);
+      break;
+    case 'index':
+      yield* exprsOf(e.array);
+      yield* exprsOf(e.index);
+      break;
+    default:
+      break;
+  }
+}
+
+export function* stmtsOf(s: Stmt): Generator<Stmt> {
+  yield s;
+  switch (s.kind) {
+    case 'block':
+      for (const x of s.body) yield* stmtsOf(x);
+      break;
+    case 'if':
+      yield* stmtsOf(s.then);
+      if (s.else) yield* stmtsOf(s.else);
+      break;
+    case 'for':
+      if (s.init) yield* stmtsOf(s.init);
+      yield* stmtsOf(s.body);
+      break;
+    case 'while':
+    case 'dowhile':
+      yield* stmtsOf(s.body);
+      break;
+    default:
+      break;
+  }
+}
+
+function ownExprs(s: Stmt): Expr[] {
+  switch (s.kind) {
+    case 'decl':
+      return s.decls.flatMap((d) => [...(d.init ? [d.init] : []), ...(d.list ?? []), ...(d.dims ?? []).filter((x): x is Expr => x !== null)]);
+    case 'expr':
+      return [s.expr];
+    case 'if':
+    case 'while':
+    case 'dowhile':
+      return [s.cond];
+    case 'for':
+      return [...(s.cond ? [s.cond] : []), ...(s.update ? [s.update] : [])];
+    case 'return':
+      return s.value ? [s.value] : [];
+    default:
+      return [];
+  }
+}
+
+/** An expression and every expression inside it. */
+export const exprTree = (e: Expr): Expr[] => [...exprsOf(e)];
+export const allExprsIn = (s: Stmt): Expr[] => [...stmtsOf(s)].flatMap((x) => ownExprs(x).flatMap((e) => [...exprsOf(e)]));
+const varNames = (e: Expr) => new Set([...exprsOf(e)].flatMap((x) => (x.kind === 'var' ? [x.name] : [])));
+const isVarE = (e: Expr | null | undefined, name?: string): e is Expr & { kind: 'var' } => e?.kind === 'var' && (name === undefined || e.name === name);
+
+type Loop = Stmt & { kind: 'for' | 'while' | 'dowhile' };
+const isLoop = (s: Stmt): s is Loop => s.kind === 'for' || s.kind === 'while' || s.kind === 'dowhile';
+
+/** Calls in a function, in code order. */
+export function callsIn(fn: FunctionDecl): (Expr & { kind: 'call' })[] {
+  return allExprsIn(fn.body)
+    .filter((e): e is Expr & { kind: 'call' } => e.kind === 'call')
+    .sort((a, b) => a.start - b.start);
+}
+
+// ---------- roles ----------
+
+export interface SizeRoles {
+  /** The size inputs (int parameters), in parameter order. */
+  sizes: string[];
+  /** The letter of each size input (N, M, …) and of each bounded parameter (its own, replaced at the end). */
+  letters: Map<string, string>;
+  /** Parameters that are at most a size (`k` in maxWindow: it bounds a loop over the array of length n). */
+  bounded: Map<string, string>;
+  /** A range of the input (`lo`, `hi`): its size is hi − lo + 1; lo is the fixed start. */
+  range: { lo: string; hi: string } | null;
+  /** Each array parameter's length (a size input). */
+  arrayLength: Map<string, string>;
+  /** Parameters that are only values (a search key, the base of a power). */
+  values: string[];
+  /** "N = n (the number of elements in arr)" for each size. */
+  describe: string[];
+}
+
+const LENGTH_NAMES = /^(n|N|size|len|length|sz|count|cnt)$/;
+const LETTERS = ['N', 'M', 'K', 'L', 'P', 'Q'];
+
+/** n → N, m → M; other names stay (used for functions without arrays: `f(int a, int b)` → a, b). */
+export function nameLetter(name: string): string {
+  return name === 'n' || name === 'm' ? name.toUpperCase() : name;
+}
+
+/** `lo`/`hi`-like pair: compared with each other, subtracted, or averaged for a middle. */
+function findRange(fn: FunctionDecl, ints: string[]): { lo: string; hi: string } | null {
+  const exprs = allExprsIn(fn.body);
+  for (let a = 0; a < ints.length; a++) {
+    for (let b = a + 1; b < ints.length; b++) {
+      const lo = ints[a] as string;
+      const hi = ints[b] as string;
+      const pair = (x: Expr, y: Expr) => (isVarE(x, lo) && isVarE(y, hi)) || (isVarE(x, hi) && isVarE(y, lo));
+      const found = exprs.some(
+        (e) =>
+          e.kind === 'binary' &&
+          ((['<', '<=', '>', '>='].includes(e.op) && pair(e.left, e.right)) || (e.op === '-' && isVarE(e.left, hi) && isVarE(e.right, lo)) || (e.op === '+' && pair(e.left, e.right))),
+      );
+      if (found) return { lo, hi };
+    }
+  }
+  return null;
+}
+
+/** The loop variable a loop counts with (for(i…), or the var its condition tests that the body changes). */
+function loopVarOf(s: Loop): string | null {
+  if (s.kind === 'for') {
+    if (s.init?.kind === 'decl' && s.init.decls[0]) return s.init.decls[0].name;
+    if (s.init?.kind === 'expr' && s.init.expr.kind === 'assign' && isVarE(s.init.expr.target)) return s.init.expr.target.name;
+  }
+  const c = s.kind === 'for' ? s.cond : s.cond;
+  if (!c) return null;
+  const left = c.kind === 'binary' ? c.left : c.kind === 'logical' && c.left.kind === 'binary' ? c.left.left : null;
+  return left && isVarE(left) ? left.name : null;
+}
+
+/** Comparisons `v < B` / `v <= B` (also through `&&`): the names in B. */
+function boundNames(cond: Expr | null, v: string): Set<string> {
+  const out = new Set<string>();
+  const walk = (e: Expr | null) => {
+    if (!e) return;
+    if (e.kind === 'logical' && e.op === '&&') {
+      walk(e.left);
+      walk(e.right);
+      return;
+    }
+    if (e.kind !== 'binary' || !['<', '<=', '>', '>='].includes(e.op)) return;
+    const side = varNames(e.left).has(v) ? e.right : varNames(e.right).has(v) ? e.left : null;
+    if (side && ![...exprsOf(side)].some((x) => x.kind === 'index')) for (const n of varNames(side)) out.add(n);
+  };
+  walk(cond);
+  return out;
+}
+
+export function sizeRoles(fn: FunctionDecl): SizeRoles {
+  const ints = fn.params.filter((p) => !p.dims && (p.type === 'int' || p.type === 'll')).map((p) => p.name);
+  const arrays = fn.params.filter((p) => p.dims).map((p) => p.name);
+  const range = findRange(fn, ints);
+  const loops = [...stmtsOf(fn.body)].filter(isLoop);
+
+  // values: compared with an array cell (a search key, a target sum)
+  const exprs = allExprsIn(fn.body);
+  const comparedWithData = new Set<string>();
+  for (const e of exprs) {
+    if (e.kind !== 'binary' || !['==', '!=', '<', '<=', '>', '>='].includes(e.op)) continue;
+    const reads = (x: Expr) => [...exprsOf(x)].some((y) => y.kind === 'index');
+    if (reads(e.left)) for (const n of varNames(e.right)) comparedWithData.add(n);
+    if (reads(e.right)) for (const n of varNames(e.left)) comparedWithData.add(n);
+  }
+
+  // locals that come from a parameter (high = n - 1): a loop bound on them is a bound on the parameter
+  const derived = new Map<string, Set<string>>();
+  for (const s of stmtsOf(fn.body)) {
+    if (s.kind !== 'decl') continue;
+    for (const d of s.decls) if (d.init) derived.set(d.name, new Set([...varNames(d.init)].filter((n) => ints.includes(n))));
+  }
+  const paramsIn = (names: Iterable<string>) => {
+    const out = new Set<string>();
+    for (const n of names) {
+      if (ints.includes(n)) out.add(n);
+      for (const p of derived.get(n) ?? []) out.add(p);
+    }
+    return out;
+  };
+
+  const candidates = new Set<string>();
+  for (const s of loops) {
+    const cond = s.kind === 'for' ? s.cond : s.cond;
+    if (!cond) continue;
+    for (const p of paramsIn(varNames(cond))) if (!comparedWithData.has(p)) candidates.add(p);
+  }
+  // the size of a local array (int arr[N], long d[N][N])
+  for (const s of stmtsOf(fn.body)) {
+    if (s.kind !== 'decl') continue;
+    for (const d of s.decls) for (const dim of d.dims ?? []) if (dim) for (const p of paramsIn(varNames(dim))) if (!comparedWithData.has(p)) candidates.add(p);
+  }
+  // recursion: an argument that shrinks (n - 1, n / 2)
+  for (const call of exprs.filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name === fn.name)) {
+    call.args.forEach((arg, k) => {
+      const p = fn.params[k];
+      if (!p || p.dims || !ints.includes(p.name)) return;
+      if (arg.kind === 'binary' && (arg.op === '-' || arg.op === '/') && isVarE(arg.left, p.name)) candidates.add(p.name);
+    });
+  }
+  if (range) {
+    candidates.delete(range.lo);
+    candidates.add(range.hi);
+  }
+
+  // each array's length: the bound of the loops whose variable indexes it
+  const arrayLength = new Map<string, string>();
+  const boundsArrayOf = new Map<string, Set<string>>(); // param → arrays it bounds a loop over
+  for (const a of arrays) {
+    const found: string[] = [];
+    for (const s of loops) {
+      const v = loopVarOf(s);
+      if (!v) continue;
+      const indexes = allExprsIn(s.body)
+        .concat(s.kind === 'for' && s.cond ? [...exprsOf(s.cond)] : s.kind !== 'for' ? [...exprsOf(s.cond)] : [])
+        .some((e) => e.kind === 'index' && varNames(e.index).has(v) && (isVarE(e.array, a) || (e.array.kind === 'index' && isVarE(e.array.array, a))));
+      if (!indexes) continue;
+      for (const p of paramsIn(boundNames(s.kind === 'for' ? s.cond : s.cond, v))) {
+        if (!candidates.has(p)) continue;
+        found.push(p);
+        boundsArrayOf.set(p, (boundsArrayOf.get(p) ?? new Set()).add(a));
+      }
+    }
+    const pick = (range && found.includes(range.hi) ? range.hi : null) ?? found.find((p) => LENGTH_NAMES.test(p)) ?? found[0] ?? (range ? range.hi : null) ?? [...candidates].find((p) => LENGTH_NAMES.test(p)) ?? (candidates.size === 1 ? [...candidates][0] : null);
+    if (pick) arrayLength.set(a, pick);
+  }
+
+  // a candidate that only bounds loops over arrays whose length is ANOTHER parameter is at most it
+  const bounded = new Map<string, string>();
+  const lengths = new Set(arrayLength.values());
+  for (const p of candidates) {
+    if (lengths.has(p) || (range && p === range.hi)) continue;
+    const over = boundsArrayOf.get(p);
+    if (!over || over.size === 0) continue;
+    const owner = arrayLength.get([...over][0] as string);
+    if (owner && owner !== p) bounded.set(p, owner);
+  }
+  const sizes = ints.filter((p) => candidates.has(p) && !bounded.has(p));
+
+  // letters: with arrays or a range, sizes are N, M, …; otherwise their names (n → N, m → M)
+  const letters = new Map<string, string>();
+  const used = new Set<string>();
+  const structured = arrays.length > 0 || range !== null;
+  for (const p of sizes) {
+    let l = nameLetter(p);
+    if (structured && !/^[NM]$/.test(l)) l = LETTERS.find((x) => !used.has(x) && !sizes.some((q) => q !== p && nameLetter(q) === x)) ?? l;
+    if (used.has(l)) l = LETTERS.find((x) => !used.has(x)) ?? l;
+    used.add(l);
+    letters.set(p, l);
+  }
+  for (const p of bounded.keys()) letters.set(p, `${p}__bounded`);
+
+  const describe = sizes.map((p) => {
+    const l = letters.get(p) as string;
+    if (range && p === range.hi) return `${l} = ${range.hi} − ${range.lo} + 1 (the size of the range)`;
+    const arrs = [...arrayLength.entries()].filter(([, q]) => q === p).map(([a]) => a);
+    return arrs.length ? `${l} = ${p} (the number of elements in ${arrs.join(' and ')})` : `${l} = ${p}`;
+  });
+  const values = ints.filter((p) => !sizes.includes(p) && !bounded.has(p) && !(range && p === range.lo));
+  return { sizes, letters, bounded, range, arrayLength, values, describe };
+}
+
+// ---------- focus ----------
+
+export interface Focus {
+  /** The function the verdict is about (null: only `main`, with fixed data). */
+  focus: string | null;
+  /** Other algorithm functions `main` calls (each gets its own card). */
+  others: string[];
+  /** "`main` only sets up fixed example data and calls `binarySearch`. …" */
+  mainNote: string | null;
+  /** The program is only `main` with fixed data: nothing grows. */
+  fixed: boolean;
+}
+
+export const FIXED_REASON = 'The input is fixed: nothing grows, so there is no N.';
+
+/** Functions reached from `start` (calls in code order, depth first), without `start`. */
+function reachable(program: Program, start: FunctionDecl): FunctionDecl[] {
+  const out: FunctionDecl[] = [];
+  const visit = (fn: FunctionDecl) => {
+    for (const c of callsIn(fn)) {
+      const callee = program.functions.find((f) => f.name === c.name);
+      if (!callee || callee === start || out.includes(callee)) continue;
+      out.push(callee);
+      visit(callee);
+    }
+  };
+  visit(start);
+  return out;
+}
+
+export function chooseFocus(program: Program, picked?: string | null): Focus {
+  const fns = program.functions.filter((f) => f.name !== 'main');
+  const main = program.functions.find((f) => f.name === 'main');
+  if (picked && picked !== 'main' && fns.some((f) => f.name === picked)) return { focus: picked, others: [], mainNote: null, fixed: false };
+  const withSize = (f: FunctionDecl) => sizeRoles(f).sizes.length > 0;
+  if (main) {
+    const called = reachable(program, main);
+    const algos = called.filter(withSize);
+    if (algos.length === 0) {
+      if (fns.length === 0 || called.length === 0) return { focus: null, others: [], mainNote: `\`main\` works on fixed data. ${FIXED_REASON}`, fixed: true };
+      return { focus: (called[0] as FunctionDecl).name, others: [], mainNote: null, fixed: false };
+    }
+    const focus = (algos[0] as FunctionDecl).name;
+    const direct = callsIn(main).map((c) => c.name).filter((n, k, all) => all.indexOf(n) === k && fns.some((f) => f.name === n));
+    return {
+      focus,
+      others: algos.slice(1).map((f) => f.name).filter((n) => direct.includes(n)),
+      mainNote: `\`main\` only sets up fixed example data and calls ${direct.map((n) => `\`${n}\``).join(', ') || `\`${focus}\``}. Its own time is constant; the complexity that matters is \`${focus}\`'s.`,
+      fixed: false,
+    };
+  }
+  if (fns.length === 0) return { focus: null, others: [], mainNote: null, fixed: true };
+  // no main: a function no other function calls (the top of the call graph), preferring one with a size
+  const calledByOthers = new Set(fns.flatMap((f) => callsIn(f).filter((c) => c.name !== f.name).map((c) => c.name)));
+  const roots = fns.filter((f) => !calledByOthers.has(f.name));
+  const pick = roots.find(withSize) ?? roots[0] ?? fns.find(withSize) ?? (fns[0] as FunctionDecl);
+  return { focus: pick.name, others: [], mainNote: null, fixed: false };
+}

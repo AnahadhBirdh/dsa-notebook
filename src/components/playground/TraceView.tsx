@@ -7,6 +7,7 @@
 import { useEffect, useMemo } from 'react';
 import type { TraceEvent } from '../../playground/interpreter';
 import { narrateEvent, traceRows } from '../../playground/narrate';
+import { stackLabels } from '../../lib/explain/frames';
 import { AnimationControls } from '../diagrams/animation/AnimationControls';
 import { useFrames } from '../diagrams/animation/useFrames';
 import { NarrationBox } from '../guide/NarrationBox';
@@ -19,13 +20,18 @@ interface TraceViewProps {
   onLine: (line: number | null) => void;
   /** An error that stopped the program after the last event. */
   error: string | null;
+  /** "main()": the first call, for the call stack. */
+  entryCall?: string | null;
 }
 
-export function TraceView({ events, runId, onLine, error }: TraceViewProps) {
+export function TraceView({ events, runId, onLine, error, entryCall = null }: TraceViewProps) {
   const frames = useFrames(events.length, { autoplay: false, intervalMs: 1800 }, { initialStepByStep: true, resetKey: String(runId) });
   const event = events[frames.frame] as TraceEvent;
   const prev = frames.frame > 0 ? (events[frames.frame - 1] ?? null) : null;
   const rows = useMemo(() => traceRows(event, prev), [event, prev]);
+  // the trace steps into called functions: show which calls are open
+  const stacks = useMemo(() => stackLabels(events, entryCall ?? 'the program'), [events, entryCall]);
+  const open = stacks[frames.frame] ?? [];
 
   useEffect(() => {
     onLine(event.line);
@@ -37,6 +43,16 @@ export function TraceView({ events, runId, onLine, error }: TraceViewProps) {
       <p className="pg-trace__count">
         Step {frames.frame + 1} of {events.length}
       </p>
+      {open.length > 1 && (
+        <p className="pg-stack" aria-label="Call stack">
+          <span className="pg-output__label">Call stack</span> {open.map((c, k) => (
+            <span key={k} className={k === open.length - 1 ? 'pg-stack__top' : undefined}>
+              {k > 0 && ' → '}
+              <code>{c}</code>
+            </span>
+          ))}
+        </p>
+      )}
       <NarrationBox text={narrateEvent(event)} flashKey={frames.frame} />
       <VariablesPanel rows={rows} />
       <p className="pg-output__label">Output so far</p>

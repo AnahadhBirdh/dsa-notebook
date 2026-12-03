@@ -25,6 +25,12 @@ export type RunInfo = Omit<RunResult, 'error'> & { error: ErrorInfo | null };
 /** The complexity analysis, ready to show (docs/COMPLEXITY.md). */
 export interface AnalysisInfo {
   entry: string | null;
+  /** The function the verdict is about (null: only main with fixed data), its sizes in words, main's note. */
+  focus: string | null;
+  sizeText: string[];
+  mainNote: string | null;
+  /** Other algorithm functions main calls: one card each. */
+  others: { name: string; time: string; space: string; sizeText: string[] }[];
   time: Part;
   space: Part;
   reasons: string[];

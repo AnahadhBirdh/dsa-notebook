@@ -4,7 +4,8 @@
 import { analyzeSource } from '../analysis/analyze';
 import { checkCorrectness } from '../analysis/correctness';
 import { cxEqual, evalCx, formatCx, vars, type Cx } from '../analysis/cx';
-import { sizeLetter } from '../analysis/measure';
+import { letterOf } from '../analysis/measure';
+import { parseProgram } from './parser';
 import { predictTimes } from '../analysis/predict';
 import { formatNumber } from '../lib/mathExpr';
 import { iterationsText, PER_SECOND, timeText, verdictOf } from '../lib/space';
@@ -42,7 +43,15 @@ export function analysisInfo(job: AnalysisJob): AnalysisInfo {
           totalBigO: a.staticResult.spaceBreakdown.totalCx ? formatCx(a.staticResult.spaceBreakdown.totalCx) : null,
         }
       : null,
-    tleLine: a.time.cx ? tleLine(a.time.cx, job.args) : null,
+    tleLine: a.time.cx && a.focus ? tleLine(a.time.cx, job.args, (k) => letterOfSafe(job.source, a.focus as string, k)) : null,
+    focus: a.focus,
+    sizeText: a.sizeText,
+    mainNote: a.mainNote,
+    // one card per other algorithm function main calls (docs/COMPLEXITY.md)
+    others: a.others.map((name) => {
+      const o = analyzeSource(job.source, name, {}, {});
+      return { name, time: o.time.text, space: o.space.text, sizeText: o.sizeText };
+    }),
     params,
     error: a.error ? errorInfo(a.error) : null,
     correctness: job.reference ? checkCorrectness(job.source, job.entry, job.reference, job.problem ?? undefined) : null,
@@ -51,11 +60,19 @@ export function analysisInfo(job: AnalysisJob): AnalysisInfo {
 }
 
 /** "N = 10⁵ → 10¹⁰ iterations ≈ 1.7 min → TLE" for the N the student typed (Class 6, page 3). */
-export function tleLine(cx: Cx, args: Record<string, string>): string | null {
+function letterOfSafe(source: string, fn: string, param: string): string {
+  try {
+    return letterOf(parseProgram(source), fn, param);
+  } catch {
+    return param;
+  }
+}
+
+export function tleLine(cx: Cx, args: Record<string, string>, letterFor: (param: string) => string): string | null {
   const letters = [...new Set(cx.flatMap(vars))];
   if (letters.length !== 1) return null;
   const letter = letters[0] as string;
-  const param = Object.keys(args).find((k) => sizeLetter(k) === letter);
+  const param = Object.keys(args).find((k) => letterFor(k) === letter);
   const n = param ? Number(args[param]) : NaN;
   if (!Number.isFinite(n) || n < 1) return null;
   const iterations = evalCx(cx, { [letter]: n });

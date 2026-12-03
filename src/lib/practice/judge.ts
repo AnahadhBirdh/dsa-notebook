@@ -13,8 +13,9 @@
 // check decides about speed.
 
 import { analyzeSource } from '../../analysis/analyze';
+import { parseProgram } from '../../playground/parser';
 import { cxEqual, cxLeq, evalCx, formatCx, minParts, parseCx, vars, type Cx } from '../../analysis/cx';
-import { sizeLetter } from '../../analysis/measure';
+import { letterOf, sizeLetter } from '../../analysis/measure';
 import { run, type ArgInput, type RunResult } from '../../playground/interpreter';
 import type { CodeSpec, PracticeValue } from '../../types/practice';
 import { iterationsText, PER_SECOND, timeText } from '../space';
@@ -100,8 +101,8 @@ export function randomInputs(spec: CodeSpec, count: number, seed: number): Recor
 }
 
 /** The sizes at the largest constraint, by letter (N = 10⁹). */
-function largest(spec: CodeSpec): Record<string, number> {
-  return Object.fromEntries(Object.entries(spec.constraints).map(([name, [, hi]]) => [sizeLetter(name), hi]));
+function largest(spec: CodeSpec, letter: (name: string) => string = sizeLetter): Record<string, number> {
+  return Object.fromEntries(Object.entries(spec.constraints).map(([name, [, hi]]) => [letter(name), hi]));
 }
 
 /** "N = 10⁹" (the sizes the complexity uses, at their largest). */
@@ -147,7 +148,15 @@ export function judge(student: string, spec: CodeSpec): Judgement {
   const target = parseCx(spec.target.time);
   const a = analyzeSource(student, spec.entry, {}, spec.inputs ?? {});
   const yours = a.time.cx;
-  const sizes = largest(spec);
+  // the letters the analyzer gave the sizes (by role: an array's length is N whatever its name)
+  let letter = sizeLetter;
+  try {
+    const program = parseProgram(student);
+    letter = (name: string) => letterOf(program, spec.entry, name);
+  } catch {
+    // already reported as a compile error above
+  }
+  const sizes = largest(spec, letter);
   if (yours && target) {
     const iterations = evalCx(yours, sizes);
     if (iterations > TLE_ITERATIONS) {

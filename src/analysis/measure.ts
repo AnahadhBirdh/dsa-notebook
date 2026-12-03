@@ -15,10 +15,11 @@
 //   several size parameters (N, M): each grows while the others stay fixed; then both grow together
 //               to tell "add" (independent loops: N + M) from "multiply" (nested: N × M)
 
-import type { Program } from '../playground/ast';
+import type { FunctionDecl, Program } from '../playground/ast';
 import { PlaygroundError } from '../playground/errors';
 import { defaultArg, run, type ArgInput } from '../playground/interpreter';
 import { add, cxEqual, evalCx, expOf, formatCx, logOf, mono, mul, ONE, power, type Cx } from './cx';
+import { allExprsIn, exprTree, sizeRoles, stmtsOf } from './roles';
 
 export const STEP_CAP = 2_000_000;
 export const MIN_SIZES = 6;
@@ -30,7 +31,7 @@ const MAX_N = 2 ** 30;
 const MAX_ARRAY_N = 2 ** 17;
 
 /** Generators for a size-N input (docs/COMPLEXITY.md, "Inputs"). */
-export type Generator = 'random' | 'sorted' | 'reverse' | 'equal' | 'missing';
+export type Generator = 'random' | 'sorted' | 'reverse' | 'equal' | 'distinct' | 'missing' | 'present';
 
 /** Deterministic "random" values in [1, 1000] (the same every run, so the measurement repeats). */
 function randomValues(n: number, seed: number): number[] {
@@ -51,14 +52,26 @@ export function generateArray(gen: string, n: number): number[] {
       return Array.from({ length: n }, (_, k) => n - k);
     case 'equal':
       return new Array<number>(n).fill(7);
+    case 'distinct': {
+      // 1 … n, shuffled the same way every run
+      const out = Array.from({ length: n }, (_, k) => k + 1);
+      const r = randomValues(n, n + 3);
+      for (let k = n - 1; k > 0; k--) {
+        const j = (r[k] as number) % (k + 1);
+        [out[k], out[j]] = [out[j] as number, out[k] as number];
+      }
+      return out;
+    }
     default:
       return randomValues(n, n);
   }
 }
 
-/** A single data value (a search key): "missing" is never in a generated array (they hold 1 … 1000 / 1 … N). */
-export function generateValue(gen: string, n: number): number {
+/** A single data value (a search key): "missing" is never in a generated array (they hold 1 … 1000 / 1 … N);
+ * "present" is the middle element of the first array. */
+export function generateValue(gen: string, n: number, array: readonly number[] | null = null): number {
   if (gen === 'missing') return 0;
+  if (gen === 'present' && array && array.length > 0) return array[Math.floor(array.length / 2)] as number;
   return randomValues(1, n + 7)[0] as number;
 }
 
@@ -91,9 +104,28 @@ export type Measurement =
   | { kind: 'ok'; params: ParamMeasurement[]; time: Fit; space: Fit; joint: Sample[] | null }
   | { kind: 'error'; error: PlaygroundError; params: ParamMeasurement[] };
 
-/** The letter shown for a size parameter: its name, with n → N and m → M. */
+/** The letter shown for a size parameter: its name, with n → N and m → M (functions without arrays). */
 export function sizeLetter(name: string): string {
   return name === 'n' || name === 'm' ? name.toUpperCase() : name;
+}
+
+/** The letter of a size parameter of a function, by its role (docs/COMPLEXITY.md: arrays → N, M). */
+export function letterOf(program: Program, entry: string, param: string): string {
+  const fn = program.functions.find((f) => f.name === entry);
+  return (fn && sizeRoles(fn).letters.get(param)) ?? sizeLetter(param);
+}
+
+/** Default generators by role: binary-search code gets sorted arrays; code that can stop early or tests
+ * the data gets every kind of array (the worst case is the largest work); a search key is missing or present. */
+function defaultGenerators(fn: FunctionDecl): { arrays: string[]; keys: string[] } {
+  const exprs = allExprsIn(fn.body);
+  const halves = exprs.some((e) => e.kind === 'binary' && ((e.op === '/' && e.right.kind === 'num' && e.right.value === 2) || (e.op === '>>' && e.right.kind === 'num' && e.right.value === 1)) && exprTree(e).filter((x) => x.kind === 'var').length >= 2);
+  const indexByMid = halves && exprs.some((e) => e.kind === 'index' && e.index.kind === 'var');
+  if (indexByMid && (sizeRoles(fn).range || [...stmtsOf(fn.body)].some((s) => s.kind === 'while'))) return { arrays: ['sorted'], keys: ['missing', 'present'] };
+  const loops = [...stmtsOf(fn.body)].filter((s) => s.kind === 'for' || s.kind === 'while' || s.kind === 'dowhile');
+  const early = loops.some((l) => [...stmtsOf(l)].some((x) => x !== l && (x.kind === 'break' || x.kind === 'return')));
+  const dataCond = loops.some((l) => (l.kind === 'for' ? (l.cond ? exprTree(l.cond) : []) : exprTree(l.cond)).some((e) => e.kind === 'index'));
+  return { arrays: early || dataCond ? ['random', 'sorted', 'reverse', 'equal', 'distinct'] : ['random'], keys: ['missing', 'present'] };
 }
 
 function candidates(v: string): { name: string; cx: Cx }[] {
@@ -183,10 +215,10 @@ function grow(runOnce: Runner, base: Record<string, string>, param: string, maxN
   return { samples: small.length > samples.length ? small : samples, small: small.length > samples.length };
 }
 
-/** The whole-number parameters of the entry function: the sizes that can grow (not arrays, not data like a search key). */
+/** The size inputs of the function, by role (docs/COMPLEXITY.md): array lengths, loop bounds, the end of a range. */
 export function sizeParams(program: Program, entry: string, inputs: Record<string, string[]> = {}): string[] {
   const fn = program.functions.find((f) => f.name === entry);
-  return (fn?.params ?? []).filter((p) => !p.dims && (p.type === 'int' || p.type === 'll') && !(p.name in inputs)).map((p) => p.name);
+  return fn ? sizeRoles(fn).sizes.filter((p) => !(p in inputs)) : [];
 }
 
 /** Every combination of the generators (e.g. arr: random/sorted × k: missing). */
@@ -197,31 +229,43 @@ function combinations(lists: [string, string[]][]): Record<string, string>[] {
 export function measure(program: Program, entry: string, args: Record<string, string> = {}, inputs: Record<string, string[]> = {}): Measurement {
   const fn = program.functions.find((f) => f.name === entry);
   const params = fn?.params ?? [];
+  const roles = fn ? sizeRoles(fn) : null;
   const base: Record<string, string> = Object.fromEntries(params.filter((p) => !p.dims).map((p) => [p.name, args[p.name] ?? String(defaultArg(p.name))]));
+  if (roles?.range) base[roles.range.lo] = '0';
   const sizes = sizeParams(program, entry, inputs);
   const arrays = params.filter((p) => p.dims);
-  // the array length follows N (or n, else the first size)
-  const lengthParam = sizes.find((x) => x === 'N' || x === 'n') ?? sizes[0] ?? null;
-  const dataScalars = params.filter((p) => !p.dims && p.name in inputs);
+  const gens = fn ? defaultGenerators(fn) : { arrays: ['random'], keys: ['missing'] };
+  // a search key (compared with the array's values): its generators; other values keep their value
+  const keyNames = new Set(roles ? roles.values.filter((v) => fn !== undefined && isKey(fn, v)) : []);
+  const dataScalars = params.filter((p) => !p.dims && (p.name in inputs || (arrays.length > 0 && keyNames.has(p.name))));
   const combos = combinations([
-    ...arrays.map((p): [string, string[]] => [p.name, inputs[p.name]?.length ? (inputs[p.name] as string[]) : ['random']]),
-    ...dataScalars.map((p): [string, string[]] => [p.name, inputs[p.name] as string[]]),
+    ...arrays.map((p): [string, string[]] => [p.name, inputs[p.name]?.length ? (inputs[p.name] as string[]) : gens.arrays]),
+    ...dataScalars.map((p): [string, string[]] => [p.name, inputs[p.name]?.length ? (inputs[p.name] as string[]) : gens.keys]),
   ]);
   const runOnce: Runner = (a, cap) => {
     let work = 0;
     let bytes = 0;
     for (const combo of combos) {
-      const n = lengthParam ? Number(a[lengthParam] ?? 10) : 10;
+      // every array holds as many values as all the sizes together (+1: a range's last index hi)
+      const total = sizes.reduce((sum, s) => sum + Number(a[s] ?? 0), 0);
+      const n = sizes.length ? total + 1 : 10;
       const full: Record<string, ArgInput> = { ...a };
+      // a parameter that is at most a size (k ≤ n): half of it
+      for (const [p, owner] of roles?.bounded ?? []) full[p] = String(Math.floor(Number(a[owner] ?? 0) / 2));
+      let first: number[] | null = null;
       for (const p of arrays) {
         const gen = combo[p.name] ?? 'random';
         if ((p.dims?.length ?? 1) === 2) {
           const second = p.dims?.[1];
           const cols = second && second.kind === 'num' ? second.value : n;
           full[p.name] = Array.from({ length: n }, (_, r) => generateArray(gen, cols).map((x) => x + r));
-        } else full[p.name] = generateArray(gen, n);
+        } else {
+          const values = generateArray(gen, n);
+          first ??= values;
+          full[p.name] = values;
+        }
       }
-      for (const p of dataScalars) full[p.name] = generateValue(combo[p.name] ?? 'random', n);
+      for (const p of dataScalars) full[p.name] = generateValue(combo[p.name] ?? 'random', n, first);
       const r = run(program, { entry, args: full, maxWork: cap });
       if (r.error) return { error: r.error };
       work = Math.max(work, r.work);
@@ -235,12 +279,14 @@ export function measure(program: Program, entry: string, args: Record<string, st
   for (const param of sizes) {
     const g = grow(runOnce, base, param, maxN);
     if ('error' in g) return { kind: 'error', error: g.error, params: measured };
-    const letter = sizeLetter(param);
+    const letter = roles?.letters.get(param) ?? sizeLetter(param);
     measured.push({ param, letter, samples: g.samples, small: g.small, time: fit(g.samples, 'work', letter), space: fit(g.samples, 'bytes', letter) });
   }
   if (measured.length === 0) {
-    // No size parameter: the work can't grow. Run once.
-    const r = runOnce(base, STEP_CAP);
+    // No size parameter: the work can't grow. Run once (too much work: once more without the cap,
+    // so an infinite loop is named as one).
+    let r = runOnce(base, STEP_CAP);
+    if ('error' in r && r.error.kind === 'limit') r = runOnce(base, Infinity);
     if ('error' in r) return { kind: 'error', error: r.error, params: measured };
     return { kind: 'ok', params: measured, time: { cx: ONE, ranking: [], constant: r.work }, space: { cx: ONE, ranking: [], constant: r.bytes }, joint: null };
   }
@@ -311,4 +357,15 @@ function renameVar(cx: Cx, from: string, to: string): Cx {
     out.fact = m.fact.map((v) => (v === from ? to : v));
     return out;
   });
+}
+
+/** A value compared with the array's cells (`arr[mid] == target`): a search key. */
+function isKey(fn: FunctionDecl, name: string): boolean {
+  return allExprsIn(fn.body).some(
+    (e) =>
+      e.kind === 'binary' &&
+      ['==', '!=', '<', '<=', '>', '>='].includes(e.op) &&
+      ((e.left.kind === 'var' && e.left.name === name && exprTree(e.right).some((x) => x.kind === 'index')) ||
+        (e.right.kind === 'var' && e.right.name === name && exprTree(e.left).some((x) => x.kind === 'index'))),
+  );
 }

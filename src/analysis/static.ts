@@ -18,7 +18,7 @@
 import type { Declarator, Expr, FunctionDecl, Program, Stmt } from '../playground/ast';
 import { TYPE_BYTES } from '../playground/interpreter';
 import { add, cxEqual, cxLeq, expOf, formatCx, logOf, mentions, minOf, minParts, mono, mul, ONE, power, raise, raiseLog, simplify, substitute, vars, type Cx, type Mono } from './cx';
-import { sizeLetter } from './measure';
+import { sizeRoles, type SizeRoles } from './roles';
 import { constant, constValue, divide, formatPoly, isConstant, magnitude, minus, normalize, plus, polyOf, scale, setMathPow, times, usesVar, variable, type Poly } from './poly';
 
 export interface StaticResult {
@@ -58,6 +58,8 @@ interface LoopFrame {
   amortized: Cx[];
   /** Known variable values when the loop started. */
   envAtEntry: Map<string, Poly | null>;
+  /** Where the loop variable starts. */
+  start: Poly | null;
 }
 
 interface Ctx {
@@ -70,6 +72,9 @@ interface Ctx {
   /** Computing the non-recursive work of this function: its self-calls cost 1. */
   self: string | null;
   callStack: string[];
+  /** Variables that only ever grow (i++, i += 2) after their declaration: their starting value is a floor. */
+  floors: Map<string, Poly>;
+  monotone: Set<string>;
 }
 
 // ---------- helpers on the syntax tree ----------
@@ -178,8 +183,9 @@ function writes(s: Stmt, skip: Expr | Stmt | null = null): Set<string> {
 const varsOf = (e: Expr) => new Set([...exprs(e)].filter((x): x is Expr & { kind: 'var' } => x.kind === 'var').map((x) => x.name));
 
 /** `break` or `return` that can end THIS loop early (not inside a nested loop). */
-function canStopEarly(body: Stmt): boolean {
+function canStopEarly(body: Stmt, ignore: ReadonlySet<Stmt> = new Set()): boolean {
   const walk = (s: Stmt): boolean => {
+    if (ignore.has(s)) return false;
     switch (s.kind) {
       case 'break':
       case 'return':
@@ -344,10 +350,22 @@ export function analyzeStatic(program: Program, entry: string): StaticResult {
   const space = spaceOf(program, fn);
   setMathPow(!program.functions.some((f) => f.name === 'pow'));
   try {
-    const { time, upper } = functionTime(program, fn, [], reasons);
-    const letters = new Set(fn.params.map((p) => sizeLetter(p.name)));
-    for (const m of time) for (const v of vars(m)) if (!letters.has(v) && !(minParts(v) ?? ['?']).every((x) => letters.has(x))) giveUp(fn.line, `the answer still depends on \`${v}\``);
-    return { time, upper, space: space.cx, spaceFormula: space.formula, spaceBreakdown: space.breakdown, reasons, why: space.why };
+    const roles = sizeRoles(fn);
+    const result = functionTime(program, fn, [], reasons);
+    const upper = result.upper;
+    let time = result.time;
+    // a parameter that is at most a size (k ≤ n): the worst case is k = n
+    for (const [p, owner] of roles.bounded) {
+      const from = roles.letters.get(p) as string;
+      const to = roles.letters.get(owner) as string;
+      if (mentions(time, from)) {
+        time = substitute(time, from, power(to));
+        reasons.push(`\`${p}\` is at most \`${owner}\` (it bounds a loop over the same array) → worst case ${p} = ${owner}`);
+      }
+    }
+    const letters = new Set(roles.sizes.map((p) => roles.letters.get(p) as string));
+    for (const m of time) for (const v of vars(m)) if (!letters.has(v) && !(minParts(v) ?? ['?']).every((x) => letters.has(x))) giveUp(fn.line, `the answer still depends on \`${v.replace(/__bounded$/, '')}\``);
+    return { time, upper, space: space.cx, spaceFormula: space.formula, spaceBreakdown: space.breakdown, reasons: [...new Set(reasons)], why: space.why };
   } catch (e) {
     if (e instanceof GiveUp) return { time: null, upper: false, space: space.cx, spaceFormula: space.formula, spaceBreakdown: space.breakdown, reasons, why: e.message };
     throw e;
@@ -368,10 +386,38 @@ function functionTime(program: Program, fn: FunctionDecl, callStack: string[], r
   return { time: add(ONE, time), upper: ctx.upper };
 }
 
-function newCtx(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[], self: string | null): Ctx {
+/** The value of each parameter at the start: sizes are their letter (N), the start of a range is 0,
+ * values (a search key) are unknown. With `args`: the caller's values (a called function). */
+export function paramEnv(fn: FunctionDecl, roles: SizeRoles = sizeRoles(fn), args: (Poly | null)[] | null = null): Map<string, Poly | null> {
   const env = new Map<string, Poly | null>();
-  for (const p of fn.params) env.set(p.name, p.type === 'int' || p.type === 'll' ? variable(sizeLetter(p.name)) : null);
-  return { program, fn, env, loops: [], reasons, upper: false, self, callStack: [...callStack, fn.name] };
+  fn.params.forEach((p, k) => {
+    if (args) env.set(p.name, p.dims ? null : (args[k] ?? null));
+    else if (p.dims || (p.type !== 'int' && p.type !== 'll')) env.set(p.name, null);
+    else if (roles.range && p.name === roles.range.lo) env.set(p.name, constant(0));
+    else if (roles.letters.has(p.name)) env.set(p.name, variable(roles.letters.get(p.name) as string));
+    else env.set(p.name, null);
+  });
+  return env;
+}
+
+/** Variables that are only ever made bigger after their declaration (++, += a positive constant). */
+function monotoneVars(fn: FunctionDecl): Set<string> {
+  const declared = new Set<string>();
+  const bad = new Set<string>();
+  const grown = new Set<string>();
+  for (const s of stmts(fn.body)) if (s.kind === 'decl') for (const d of s.decls) declared.add(d.name);
+  for (const e of allExprs(fn.body)) {
+    if (e.kind === 'incdec' && e.target.kind === 'var') (e.op === '++' ? grown : bad).add(e.target.name);
+    if (e.kind === 'assign' && e.target.kind === 'var') {
+      const ok = e.op === '+=' && e.value.kind === 'num' && e.value.value > 0;
+      (ok ? grown : bad).add(e.target.name);
+    }
+  }
+  return new Set([...grown].filter((v) => declared.has(v) && !bad.has(v)));
+}
+
+function newCtx(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[], self: string | null, args: (Poly | null)[] | null = null): Ctx {
+  return { program, fn, env: paramEnv(fn, sizeRoles(fn), args), loops: [], reasons, upper: false, self, callStack: [...callStack, fn.name], floors: new Map(), monotone: monotoneVars(fn) };
 }
 
 function lookupIn(ctx: Ctx) {
@@ -385,18 +431,34 @@ function exprCost(e: Expr, ctx: Ctx, line: number): Cx {
     if (x.name === ctx.self) continue; // counted by the recurrence
     const callee = ctx.program.functions.find((f) => f.name === x.name);
     if (!callee) continue; // print, sqrt, abs, min, max, pow: cost 1
-    const sub = functionTime(ctx.program, callee, ctx.callStack, ctx.reasons);
-    if (sub.upper) ctx.upper = true;
-    let cost = sub.time;
-    callee.params.forEach((p, k) => {
-      const letter = sizeLetter(p.name);
-      if (!mentions(cost, letter)) return;
-      const arg = x.args[k];
-      const poly = arg ? polyOf(arg, lookupIn(ctx)) : null;
-      const size = poly ? magnitude(poly) : null;
-      if (!poly) giveUp(line, `can't tell how big the input of \`${x.name}(…)\` is`);
-      cost = substitute(cost, letter, size ?? ONE);
-    });
+    if (ctx.callStack.includes(callee.name)) giveUp(line, `\`${callee.name}\` and another function call each other: not analysable statically`);
+    const lookup = lookupIn(ctx);
+    const argPolys = x.args.map((a) => polyOf(a, lookup));
+    let cost: Cx;
+    if (allExprs(callee.body).some((e) => e.kind === 'call' && e.name === callee.name)) {
+      // a recursive helper: its own solution, with its size letters replaced by the arguments
+      const sub = functionTime(ctx.program, callee, ctx.callStack, ctx.reasons);
+      if (sub.upper) ctx.upper = true;
+      cost = sub.time;
+      const roles = sizeRoles(callee);
+      callee.params.forEach((p, k) => {
+        const letter = roles.letters.get(p.name);
+        if (!letter || !mentions(cost, letter)) return;
+        let poly = argPolys[k] ?? null;
+        if (roles.range && p.name === roles.range.hi) {
+          const lo = callee.params.findIndex((q) => q.name === roles.range?.lo);
+          const loPoly = lo >= 0 ? (argPolys[lo] ?? null) : constant(0);
+          poly = poly && loPoly ? minus(poly, loPoly) : null;
+        }
+        if (!poly) giveUp(line, `can't tell how big the input of \`${x.name}(…)\` is`);
+        cost = substitute(cost, letter, magnitude(poly as Poly) ?? ONE);
+      });
+    } else {
+      // a helper: its work with the caller's values (isPrime(i) inside a loop over i costs √i per call)
+      const sub = newCtx(ctx.program, callee, ctx.callStack, ctx.reasons, null, argPolys);
+      cost = add(ONE, stmtCost(callee.body, sub));
+      if (sub.upper) ctx.upper = true;
+    }
     costs.push(cost);
   }
   return add(...costs);
@@ -442,6 +504,8 @@ function stmtCost(s: Stmt, ctx: Ctx): Cx {
           applyWrites(d.init, ctx);
         }
         ctx.env.set(d.name, d.init ? polyOf(d.init, lookupIn(ctx)) : null);
+        const start = ctx.env.get(d.name);
+        if (start && ctx.monotone.has(d.name)) ctx.floors.set(d.name, start);
       }
       return add(ONE, ...parts);
     }
@@ -476,7 +540,241 @@ function stmtCost(s: Stmt, ctx: Ctx): Cx {
   }
 }
 
+// ---------- more loop shapes (analyzer v2) ----------
+
+type LoopStmt = Stmt & { kind: 'for' | 'while' | 'dowhile' };
+
+/** Every way through `s` either ends the loop (return / break) or does something `ok` accepts. */
+function covers(s: Stmt, ok: (e: Expr) => boolean): boolean {
+  switch (s.kind) {
+    case 'return':
+    case 'break':
+      return true;
+    case 'block':
+      return s.body.some((x) => covers(x, ok));
+    case 'if':
+      return covers(s.then, ok) && s.else !== null && covers(s.else, ok);
+    case 'expr':
+      return [...exprs(s.expr)].some(ok);
+    case 'decl':
+      return s.decls.some((d) => d.init !== null && [...exprs(d.init)].some(ok));
+    default:
+      return false; // a nested loop may not run at all
+  }
+}
+
+/** Expressions of a loop body, without the loops inside it. */
+function bodyExprsShallow(body: Stmt): Expr[] {
+  const out: Expr[] = [];
+  const walk = (s: Stmt) => {
+    if (s.kind === 'for' || s.kind === 'while' || s.kind === 'dowhile') return;
+    out.push(...stmtExprs(s).flatMap((e) => [...exprs(e)]));
+    if (s.kind === 'block') s.body.forEach(walk);
+    if (s.kind === 'if') {
+      walk(s.then);
+      if (s.else) walk(s.else);
+    }
+  };
+  walk(body);
+  return out;
+}
+
+/** How `v` is changed in an expression: +1 / +c (up), −1 / −c (down), anything else. */
+function moveOf(e: Expr, v: string): 'up' | 'down' | 'other' | null {
+  if (e.kind === 'incdec' && e.target.kind === 'var' && e.target.name === v) return e.op === '++' ? 'up' : 'down';
+  if (e.kind === 'assign' && e.target.kind === 'var' && e.target.name === v) {
+    if ((e.op === '+=' || e.op === '-=') && e.value.kind === 'num' && e.value.value > 0) return e.op === '+=' ? 'up' : 'down';
+    return 'other';
+  }
+  return null;
+}
+
+const hasContinue = (body: Stmt) => [...stmts(body)].some((x) => x.kind === 'continue');
+
+/** A Big-O count as a polynomial with coefficient 1 (for counters like k in merge); null with logs. */
+function polyFromCx(cx: Cx): Poly | null {
+  const out: Poly = [];
+  for (const m of cx) {
+    if (Object.keys(m.log).length || Object.keys(m.exp).length || m.fact.length) return null;
+    out.push({ c: 1, pow: { ...m.pow } });
+  }
+  return out;
+}
+
+/** After a top-level loop: a counter (k++ in its body) has grown by at most the loop's rounds. */
+function countersAfter(s: LoopStmt, count: Cx, ctx: Ctx, before: Map<string, Poly | null>): void {
+  if (ctx.loops.length > 0) return;
+  const shallow = bodyExprsShallow(s.body);
+  const deep = allExprs(s.body);
+  for (const name of ctx.monotone) {
+    const ups = shallow.filter((e) => moveOf(e, name) === 'up').length;
+    if (ups === 0 || deep.filter((e) => moveOf(e, name) !== null).length !== ups) continue;
+    const old = before.get(name) ?? null;
+    const rounds = polyFromCx(count);
+    ctx.env.set(name, old && rounds ? plus(old, scale(rounds, ups)) : null);
+  }
+}
+
+/** `if (j == i) break;` at the top of a counting loop: the loop also stops when j reaches i. */
+function breakAsBound(s: LoopStmt, v: string, start: Poly, update: Update, ctx: Ctx): { bounds: Bound[]; handled: Set<Stmt> } {
+  const out = { bounds: [] as Bound[], handled: new Set<Stmt>() };
+  if (update.kind !== 'add' || !isConstant(update.step) || constValue(update.step) !== 1 || !isConstant(start)) return out;
+  const list = s.body.kind === 'block' ? s.body.body : [s.body];
+  const written = writes(s.body, null);
+  for (const x of list) {
+    if (x.kind !== 'if' || x.else) continue;
+    const then = x.then.kind === 'block' && x.then.body.length === 1 ? (x.then.body[0] as Stmt) : x.then;
+    if (then.kind !== 'break') continue;
+    const c = x.cond;
+    if (c.kind !== 'binary' || !['==', '>=', '>'].includes(c.op) || c.left.kind !== 'var' || c.left.name !== v) continue;
+    if (readsData(c.right) || [...varsOf(c.right)].some((n) => written.has(n))) continue;
+    const e = polyOf(c.right, lookupIn(ctx));
+    if (!e) continue;
+    if (c.op === '==') {
+      // j == E stops the loop only if j really reaches E: E at least where j starts
+      const s0 = constValue(start);
+      const outer = c.right.kind === 'var' ? ctx.loops.find((l) => l.v === (c.right as Expr & { kind: 'var' }).name) : undefined;
+      const reaches = isConstant(e) ? constValue(e) >= s0 : outer !== undefined && outer.kind === 'add' && outer.start !== null && isConstant(outer.start) && constValue(outer.start) >= s0;
+      if (!reaches) continue;
+    }
+    out.bounds.push({ op: c.op === '>' ? '<=' : '<', bound: e, root: 1 });
+    out.handled.add(x);
+    ctx.reasons.push(`Line ${x.line}: \`if (${v} ${c.op} …) break;\` also stops the loop when ${v} reaches ${formatPoly(e)} (a bound, not an early exit)`);
+  }
+  return out;
+}
+
+/** The loop's per-round cost with the given variables unknown (they change every round). */
+function bodyCost(s: LoopStmt, ctx: Ctx): Cx {
+  const written = writes(s.body, null);
+  for (const w of written) ctx.env.set(w, null);
+  const body = stmtCost(s.body, ctx);
+  for (const w of written) ctx.env.set(w, null);
+  return add(ONE, body);
+}
+
+function specialLoop(s: LoopStmt, ctx: Ctx): Cx | null {
+  const cond = s.kind === 'for' ? s.cond : s.cond;
+  if (!cond || hasContinue(s.body) || (s.kind === 'for' && (s.init !== null || s.update !== null))) return null;
+  const lookup = lookupIn(ctx);
+  const line = s.line;
+  const finish = (count: Cx, reason: string, upperWhy: string | null): Cx => {
+    if (canStopEarly(s.body)) {
+      ctx.upper = true;
+      ctx.reasons.push(`Line ${line}: \`return\` / \`break\` can stop this loop early → the count below is the worst case${upperWhy ? ` (${upperWhy})` : ''}`);
+    }
+    const before = new Map(ctx.env);
+    const per = bodyCost(s, ctx);
+    const total = mul(count, per);
+    ctx.reasons.push(`Line ${line}: ${reason}${cxEqual(per, ONE) ? '' : `, each round about ${formatCx(per).slice(2, -1)}`} → ${formatCx(total)}`);
+    countersAfter(s, count, ctx, before);
+    return total;
+  };
+  const deep = allExprs(s.body);
+
+  // (a) a shrinking range: while (lo <= hi) { mid = (lo+hi)/2; … lo = mid + 1 / hi = mid − 1 / return }
+  if (cond.kind === 'binary' && (cond.op === '<=' || cond.op === '<') && cond.left.kind === 'var' && cond.right.kind === 'var') {
+    const lo = cond.left.name;
+    const hi = cond.right.name;
+    const midDef = [...stmts(s.body)]
+      .flatMap((x) => (x.kind === 'decl' ? x.decls.filter((d) => d.init).map((d) => ({ name: d.name, value: d.init as Expr })) : x.kind === 'expr' && x.expr.kind === 'assign' && x.expr.op === '=' && x.expr.target.kind === 'var' ? [{ name: x.expr.target.name, value: x.expr.value }] : []))
+      .find((d) => {
+        const names = varsOf(d.value);
+        return names.has(lo) && names.has(hi) && [...exprs(d.value)].some((e) => e.kind === 'binary' && ((e.op === '/' && e.right.kind === 'num' && e.right.value === 2) || (e.op === '>>' && e.right.kind === 'num' && e.right.value === 1)));
+      });
+    if (midDef) {
+      const mid = midDef.name;
+      const isMid = (e: Expr, sign: 1 | -1) =>
+        (e.kind === 'var' && e.name === mid && cond.op === '<') ||
+        (e.kind === 'binary' && e.op === (sign === 1 ? '+' : '-') && e.left.kind === 'var' && e.left.name === mid && e.right.kind === 'num' && e.right.value >= 1);
+      const moves = deep.filter((e) => (e.kind === 'assign' || e.kind === 'incdec') && e.target.kind === 'var' && (e.target.name === lo || e.target.name === hi));
+      const allGood = moves.length > 0 && moves.every((e) => e.kind === 'assign' && e.op === '=' && ((e.target as Expr & { kind: 'var' }).name === lo ? isMid(e.value, 1) : isMid(e.value, -1)));
+      const midWrites = deep.filter((e) => e.kind === 'assign' && e.target.kind === 'var' && e.target.name === mid).length + [...stmts(s.body)].filter((x) => x.kind === 'decl' && x.decls.some((d) => d.name === mid)).length;
+      if (allGood && midWrites === 1 && covers(s.body, (e) => moves.includes(e))) {
+        const a = lookup(lo);
+        const b = lookup(hi);
+        if (!a || !b) giveUp(line, `can't tell where the range ${lo}…${hi} starts`);
+        const size = magnitude(minus(b as Poly, a as Poly)) ?? ONE;
+        const count = cxEqual(size, ONE) ? ONE : raiseLog(size, 1);
+        return finish(count, `the range ${lo}…${hi} halves each round (${mid} is its middle; ${lo} = ${mid} + 1 or ${hi} = ${mid} − 1) → about log₂${formatCx(size).slice(2, -1)} rounds`, 'the key is not found');
+      }
+    }
+  }
+
+  // (b) two pointers moving towards each other: while (i < j) { … i++ … j-- … }
+  if (cond.kind === 'binary' && (cond.op === '<' || cond.op === '<=') && cond.left.kind === 'var' && cond.right.kind === 'var' && cond.left.name !== cond.right.name) {
+    const i = cond.left.name;
+    const j = cond.right.name;
+    const movesI = deep.map((e) => moveOf(e, i)).filter((m) => m !== null);
+    const movesJ = deep.map((e) => moveOf(e, j)).filter((m) => m !== null);
+    const declared = [...stmts(s.body)].some((x) => x.kind === 'decl' && x.decls.some((d) => d.name === i || d.name === j));
+    if (!declared && movesI.length + movesJ.length > 0 && movesI.every((m) => m === 'up') && movesJ.every((m) => m === 'down') && covers(s.body, (e) => moveOf(e, i) === 'up' || moveOf(e, j) === 'down')) {
+      const a = lookup(i);
+      const b = lookup(j);
+      if (a && b) {
+        const size = magnitude(minus(b, a)) ?? ONE;
+        return finish(size, `\`${i}\` only goes up and \`${j}\` only goes down, at least one of them every round → together at most ${formatPoly(minus(b, a))} moves → about ${formatCx(size).slice(2, -1)} rounds`, null);
+      }
+    }
+  }
+
+  // (c) pointers that only move forward: while (i < n && j < m) { … i++ or j++ … }, and leftovers
+  const conjuncts: Expr[] = [];
+  const split = (e: Expr): void => {
+    if (e.kind === 'logical' && e.op === '&&') {
+      split(e.left);
+      split(e.right);
+    } else conjuncts.push(e);
+  };
+  split(cond);
+  const bounds: { v: string; bound: Poly; op: string }[] = [];
+  let dataStop = false;
+  for (const c of conjuncts) {
+    if (readsData(c)) {
+      dataStop = true;
+      continue;
+    }
+    if (c.kind !== 'binary' || (c.op !== '<' && c.op !== '<=') || c.left.kind !== 'var') return null;
+    const b = polyOf(c.right, lookup);
+    if (!b) return null;
+    bounds.push({ v: c.left.name, bound: b, op: c.op });
+  }
+  if (bounds.length === 0) return null;
+  const names = bounds.map((b) => b.v);
+  const written = writes(s.body, null);
+  if ([...new Set(conjuncts.flatMap((c) => [...varsOf(c)]))].some((n) => !names.includes(n) && written.has(n) && !readsData(cond))) return null;
+  for (const b of bounds) if ([...varsOf(conjuncts.find((c) => c.kind === 'binary' && c.left.kind === 'var' && c.left.name === b.v) as Expr)].some((n) => n !== b.v && written.has(n))) return null;
+  const allMoves = names.flatMap((n) => deep.map((e) => moveOf(e, n)).filter((m) => m !== null));
+  if (allMoves.length === 0 || allMoves.some((m) => m !== 'up')) return null;
+  // only take over loops the classic counting can't do: two or more pointers, or an update inside an expression / a branch
+  const simple = names.length === 1 && (s.body.kind === 'block' ? s.body.body : [s.body]).some((x) => x.kind === 'expr' && moveOf(x.expr, names[0] as string) === 'up') && allMoves.length === 1 && lookup(names[0] as string) !== null;
+  if (simple || !covers(s.body, (e) => names.some((n) => moveOf(e, n) === 'up'))) return null;
+  let sum: Poly = [];
+  let fromFloor = false;
+  for (const b of bounds) {
+    let start = lookup(b.v);
+    if (!start) {
+      // not reset inside an outer loop: the classic "sum, not product" reasoning handles it
+      if (ctx.loops.length > 0) return null;
+      start = ctx.floors.get(b.v) ?? null;
+      fromFloor = true;
+    }
+    if (!start) return null;
+    sum = plus(sum, b.op === '<=' ? plus(minus(b.bound, start), constant(1)) : minus(b.bound, start));
+  }
+  const count = magnitude(sum) ?? ONE;
+  if (dataStop) ctx.upper = true;
+  const who = names.map((n) => `\`${n}\``).join(' and ');
+  return finish(
+    count,
+    `${who} only move${names.length === 1 ? 's' : ''} forward (at least one step every round${fromFloor ? `, from where ${names.length === 1 ? 'it' : 'they'} stopped` : ''}) → at most ${formatPoly(sum)} rounds in total → about ${formatCx(count).slice(2, -1)}`,
+    dataStop ? 'the condition also tests the array' : null,
+  );
+}
+
 function loopCost(s: Stmt & { kind: 'for' | 'while' | 'dowhile' }, ctx: Ctx): Cx {
+  const special = specialLoop(s, ctx);
+  if (special) return special;
   const line = s.line;
   const lookup = lookupIn(ctx);
   // 1. the loop variable, its start and its update
@@ -541,6 +839,8 @@ function loopCost(s: Stmt & { kind: 'for' | 'while' | 'dowhile' }, ctx: Ctx): Cx
   const bounds = parseCond(cond, v, lookup, line, () => {
     dataStop = true;
   });
+  const breakBounds = breakAsBound(s, v, start, update, ctx);
+  bounds.push(...breakBounds.bounds);
   if (bounds.length === 0) giveUp(line, `the loop's condition depends only on the array's values`);
   const boundVars = new Set([...varsOf(cond)].filter((n) => n !== v));
   for (const w of writes(s.body, updateNode)) if (boundVars.has(w)) giveUp(line, `\`${w}\` (in the loop's condition) changes inside the loop`);
@@ -607,7 +907,7 @@ function loopCost(s: Stmt & { kind: 'for' | 'while' | 'dowhile' }, ctx: Ctx): Cx
     }
   }
 
-  if (canStopEarly(s.body)) {
+  if (canStopEarly(s.body, breakBounds.handled)) {
     ctx.upper = true;
     ctx.reasons.push(`Line ${line}: \`break\` / \`return\` can stop this loop early → the count below is an upper bound`);
   }
@@ -618,8 +918,9 @@ function loopCost(s: Stmt & { kind: 'for' | 'while' | 'dowhile' }, ctx: Ctx): Cx
 
   // 4. the body, with the loop variable as a symbol
   const frame: LoopFrame = {
-    v, kind: update.kind, top: chosen.top, topText: chosen.topText, fromConst: chosen.fromConst, count: chosen.count, line, node: s, amortized: [], envAtEntry: new Map(ctx.env),
+    v, kind: update.kind, top: chosen.top, topText: chosen.topText, fromConst: chosen.fromConst, count: chosen.count, line, node: s, amortized: [], envAtEntry: new Map(ctx.env), start,
   };
+  const envBefore = new Map(ctx.env);
   const writtenInBody = writes(s.body, null);
   for (const w of writtenInBody) if (w !== v) ctx.env.set(w, null);
   ctx.env.set(v, variable(v));
@@ -645,6 +946,7 @@ function loopCost(s: Stmt & { kind: 'for' | 'while' | 'dowhile' }, ctx: Ctx): Cx
 
   const perRound = add(ONE, body);
   const total = add(sumOver(perRound, frame), ...frame.amortized);
+  countersAfter(s, chosen.count, ctx, envBefore);
   const tail = mentions(body, v)
     ? `; ${sumText(body, frame, total)}`
     : !cxEqual(perRound, ONE)
@@ -703,12 +1005,35 @@ const subscript = (n: number) => String(n).split('').map((c) => SUB[c] ?? c).joi
 
 // ---------- recursion ----------
 
-/** Self-calls on the most expensive path (sequence: add; if / else: the bigger branch). */
+/** Does a statement always end the function (return on every path)? */
+function alwaysReturns(s: Stmt): boolean {
+  if (s.kind === 'return') return true;
+  if (s.kind === 'block') return s.body.some(alwaysReturns);
+  if (s.kind === 'if') return s.else !== null && alwaysReturns(s.then) && alwaysReturns(s.else);
+  return false;
+}
+
+/**
+ * Self-calls on the most expensive path. A sequence adds up, `if / else` takes the bigger branch,
+ * and a branch that returns ends the path: `if (…) return bs(…); return bs(…);` makes ONE call.
+ */
 function worstSelfCalls(s: Stmt, name: string): number {
   const inExpr = (e: Expr) => [...exprs(e)].filter((x) => x.kind === 'call' && x.name === name).length;
+  const seq = (list: readonly Stmt[]): number => {
+    if (list.length === 0) return 0;
+    const [first, ...rest] = list as [Stmt, ...Stmt[]];
+    if (first.kind === 'return') return first.value ? inExpr(first.value) : 0;
+    if (first.kind === 'if') {
+      const cond = inExpr(first.cond);
+      const branch = (b: Stmt | null) => (b === null ? seq(rest) : alwaysReturns(b) ? worstSelfCalls(b, name) : worstSelfCalls(b, name) + seq(rest));
+      return cond + Math.max(branch(first.then), branch(first.else));
+    }
+    if (first.kind === 'block') return alwaysReturns(first) ? worstSelfCalls(first, name) : worstSelfCalls(first, name) + seq(rest);
+    return worstSelfCalls(first, name) + seq(rest);
+  };
   switch (s.kind) {
     case 'block':
-      return s.body.reduce((sum, x) => sum + worstSelfCalls(x, name), 0);
+      return seq(s.body);
     case 'if':
       return inExpr(s.cond) + Math.max(worstSelfCalls(s.then, name), s.else ? worstSelfCalls(s.else, name) : 0);
     default:
@@ -748,40 +1073,84 @@ function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[],
   }
   if (!hasBaseCase(fn)) giveUp(line, `\`${fn.name}\` has no base case that stops the recursion`);
   const calls = allExprs(fn.body).filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name === fn.name);
+  const roles = sizeRoles(fn);
+  const exprText = (e: Expr) => program.source.slice(e.start, e.end).replace(/\s+/g, '');
   // which parameter shrinks, and how
   let sizeIndex = -1;
   let mode: 'dec' | 'div' | null = null;
   let amount = Infinity; // dec: smallest decrement; div: the divisor
   const shapes: string[] = [];
-  for (const call of calls) {
-    fn.params.forEach((p, k) => {
-      const arg = call.args[k];
-      if (!arg) return;
-      if (arg.kind === 'var' && arg.name === p.name) return;
-      const letter = sizeLetter(p.name);
-      const poly = polyOf(arg, (n) => (n === p.name ? variable(letter) : null));
-      if (!poly) giveUp(call.line, `can't tell how \`${p.name}\` changes in the call \`${fn.name}(…)\``);
-      if (sizeIndex !== -1 && sizeIndex !== k) giveUp(call.line, 'more than one parameter changes in the recursive calls');
-      sizeIndex = k;
-      const diff = minus(poly as Poly, variable(letter));
-      const ratio = divide(poly as Poly, variable(letter));
-      if (isConstant(diff) && constValue(diff) < 0) {
-        if (mode === 'div') giveUp(call.line, 'the calls shrink the input in different ways');
+  let letter = '';
+  const range = roles.range;
+  const rangeChanges = range !== null && calls.some((c) => fn.params.some((p, k) => (p.name === range.lo || p.name === range.hi) && !(c.args[k]?.kind === 'var' && (c.args[k] as Expr & { kind: 'var' }).name === p.name)));
+  if (range && rangeChanges) {
+    // a range (lo, hi): its size is hi − lo; with lo = 0 and hi = N, follow the locals (mid) into each call
+    letter = roles.letters.get(range.hi) as string;
+    const env = paramEnv(fn, roles);
+    const lookup = (n: string) => (env.has(n) ? (env.get(n) ?? null) : null);
+    for (const s of fn.body.body) {
+      if (s.kind === 'decl') for (const d of s.decls) env.set(d.name, d.init ? polyOf(d.init, lookup) : null);
+      if (s.kind === 'expr' && s.expr.kind === 'assign' && s.expr.op === '=' && s.expr.target.kind === 'var') env.set(s.expr.target.name, polyOf(s.expr.value, lookup));
+    }
+    const loK = fn.params.findIndex((p) => p.name === range.lo);
+    const hiK = fn.params.findIndex((p) => p.name === range.hi);
+    sizeIndex = hiK;
+    for (const call of calls) {
+      const lo = call.args[loK] ? polyOf(call.args[loK] as Expr, lookup) : null;
+      const hi = call.args[hiK] ? polyOf(call.args[hiK] as Expr, lookup) : null;
+      if (!lo || !hi) giveUp(call.line, `can't tell how the range ${range.lo}…${range.hi} changes in the call \`${fn.name}(…)\``);
+      const size = minus(hi as Poly, lo as Poly);
+      // the leading term against N: N/2 − 1 → half, N − 1 → one less
+      const lead = normalize(size).find((x) => (x.pow[letter] ?? 0) === 1 && Object.keys(x.pow).length === 1);
+      const rest = minus(size, lead ? [lead] : []);
+      if (!lead || !isConstant(rest)) giveUp(call.line, `the call \`${fn.name}(…)\` doesn't make the range smaller in a simple way`);
+      const c = (lead as Poly[number]).c;
+      if (Math.abs(c - 1) < 1e-9 && constValue(rest) < 0) {
+        if (mode === 'div') giveUp(call.line, 'the calls shrink the range in different ways');
         mode = 'dec';
-        amount = Math.min(amount, -constValue(diff));
-        shapes.push(`${letter} − ${-constValue(diff)}`);
-      } else if (ratio && isConstant(ratio) && constValue(ratio) > 0 && constValue(ratio) < 1) {
-        if (mode === 'dec') giveUp(call.line, 'the calls shrink the input in different ways');
-        const b = 1 / constValue(ratio);
-        if (mode === 'div' && Math.abs(b - amount) > 1e-9) giveUp(call.line, 'the calls divide the input by different numbers');
+        amount = Math.min(amount, -constValue(rest));
+        shapes.push(`a range ${-constValue(rest)} smaller`);
+      } else if (c > 0 && c < 1) {
+        const b = Math.round(1 / c);
+        if (mode === 'dec') giveUp(call.line, 'the calls shrink the range in different ways');
+        if (mode === 'div' && Math.abs(b - amount) > 1e-9) giveUp(call.line, 'the calls divide the range by different numbers');
         mode = 'div';
         amount = b;
-        shapes.push(`${letter}/${b}`);
-      } else giveUp(call.line, `the call \`${fn.name}(…)\` doesn't make the input smaller in a simple way`);
-    });
+        shapes.push(`half the range (${call.args[loK] ? exprText(call.args[loK] as Expr) : range.lo}…${call.args[hiK] ? exprText(call.args[hiK] as Expr) : range.hi})`);
+      } else giveUp(call.line, `the call \`${fn.name}(…)\` doesn't make the range smaller`);
+    }
+  } else {
+    for (const call of calls) {
+      fn.params.forEach((p, k) => {
+        const arg = call.args[k];
+        if (!arg) return;
+        if (arg.kind === 'var' && arg.name === p.name) return;
+        if (p.dims) return;
+        const l = roles.letters.get(p.name) ?? p.name;
+        const poly = polyOf(arg, (n) => (n === p.name ? variable(l) : null));
+        if (!poly) giveUp(call.line, `can't tell how \`${p.name}\` changes in the call \`${fn.name}(…)\``);
+        if (sizeIndex !== -1 && sizeIndex !== k) giveUp(call.line, 'more than one parameter changes in the recursive calls');
+        sizeIndex = k;
+        letter = l;
+        const diff = minus(poly as Poly, variable(l));
+        const ratio = divide(poly as Poly, variable(l));
+        if (isConstant(diff) && constValue(diff) < 0) {
+          if (mode === 'div') giveUp(call.line, 'the calls shrink the input in different ways');
+          mode = 'dec';
+          amount = Math.min(amount, -constValue(diff));
+          shapes.push(`${l} − ${-constValue(diff)}`);
+        } else if (ratio && isConstant(ratio) && constValue(ratio) > 0 && constValue(ratio) < 1) {
+          if (mode === 'dec') giveUp(call.line, 'the calls shrink the input in different ways');
+          const b = 1 / constValue(ratio);
+          if (mode === 'div' && Math.abs(b - amount) > 1e-9) giveUp(call.line, 'the calls divide the input by different numbers');
+          mode = 'div';
+          amount = b;
+          shapes.push(`${l}/${b}`);
+        } else giveUp(call.line, `the call \`${fn.name}(…)\` doesn't make the input smaller in a simple way`);
+      });
+    }
   }
   if (sizeIndex === -1 || !mode) return giveUp(line, `the calls to \`${fn.name}\` don't make the input smaller`);
-  const letter = sizeLetter((fn.params[sizeIndex] as { name: string }).name);
   const a = worstSelfCalls(fn.body, fn.name);
   // f(n): the work of one call without its recursive calls
   const ctx = newCtx(program, fn, callStack, reasons, fn.name);
@@ -907,73 +1276,138 @@ export function bytesText(p: Poly): string {
   return `${terms.map((t) => formatPoly([t])).join(' + ').replace(/\+ −/g, '− ').replace(/\+ -/g, '− ')} B`;
 }
 
-/** Local variables named in a `return` (the function's output). */
+/** The function's output: variables named in its LAST return (an early `return mid` inside a loop
+ * doesn't make mid the output; Class 6, page 6). */
 function returnedNames(fn: FunctionDecl): Set<string> {
   const params = new Set(fn.params.map((p) => p.name));
   const out = new Set<string>();
-  for (const s of stmts(fn.body)) {
-    if (s.kind !== 'return' || !s.value) continue;
-    for (const x of exprs(s.value)) if (x.kind === 'var' && !params.has(x.name)) out.add(x.name);
+  const last = [...fn.body.body].reverse().find((s): s is Stmt & { kind: 'return' } => s.kind === 'return');
+  if (!last?.value) return out;
+  for (const x of exprs(last.value)) if (x.kind === 'var' && !params.has(x.name)) out.add(x.name);
+  return out;
+}
+
+/** An array parameter whose first use (in code order) is a write: the caller's output (pf, out). */
+function outputArrays(fn: FunctionDecl): Set<string> {
+  const out = new Set<string>();
+  for (const p of fn.params.filter((q) => q.dims)) {
+    const uses: { at: number; write: boolean }[] = [];
+    for (const e of allExprs(fn.body)) {
+      if (e.kind === 'index') {
+        const base = e.array.kind === 'index' ? e.array.array : e.array;
+        if (base.kind === 'var' && base.name === p.name) uses.push({ at: e.start, write: false });
+      }
+      if (e.kind === 'assign' && e.target.kind === 'index') {
+        const base = e.target.array.kind === 'index' ? e.target.array.array : e.target.array;
+        if (base.kind === 'var' && base.name === p.name) uses.push({ at: e.target.start, write: e.op === '=' });
+      }
+    }
+    // a write is recorded twice (as an index and as the assignment's target): the target wins
+    uses.sort((a, b) => a.at - b.at || Number(b.write) - Number(a.write));
+    if (uses[0]?.write) out.add(p.name);
   }
   return out;
 }
 
-function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: string | null; why: string | null; breakdown: SpaceBreakdown | null } {
-  const items: SpaceItem[] = [];
-  const params = new Set(fn.params.filter((p) => !p.dims).map((p) => p.name));
+const isRecursive = (fn: FunctionDecl) => allExprs(fn.body).some((e) => e.kind === 'call' && e.name === fn.name);
+
+/** Locals of a function at its busiest moment, with the sizes the caller gives (or its own letters). */
+function localsPeak(fn: FunctionDecl, env: Map<string, Poly | null>, items: SpaceItem[], outputs: Set<string>): Poly {
   const sizeOf: SizeOf = (e, line) => {
-    const poly = polyOf(e, (n) => (params.has(n) ? variable(sizeLetter(n)) : null));
+    const poly = polyOf(e, (n) => (env.has(n) ? (env.get(n) ?? null) : null));
     if (!poly) giveUp(line, `can't tell the size of an array (\`${e.kind === 'var' ? e.name : 'its size'}\`)`);
     return poly as Poly;
   };
-  const recursive = allExprs(fn.body).some((e) => e.kind === 'call' && e.name === fn.name);
+  return peakBytes(fn.body, items, sizeOf, outputs);
+}
+
+/** The biggest frame of a helper the function calls (its parameters + locals), with the caller's values. */
+function calleePeak(program: Program, fn: FunctionDecl, env: Map<string, Poly | null>, items: SpaceItem[], seen: string[] = []): Poly {
+  let peak: Poly = [];
+  const lookup = (n: string) => (env.has(n) ? (env.get(n) ?? null) : null);
+  for (const call of allExprs(fn.body).filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name !== fn.name)) {
+    const callee = program.functions.find((f) => f.name === call.name);
+    if (!callee || isRecursive(callee) || seen.includes(callee.name)) continue;
+    const calleeEnv = paramEnv(callee, sizeRoles(callee), call.args.map((a) => polyOf(a, lookup)));
+    const own: SpaceItem[] = [];
+    const params = constant(callee.params.reduce((sum, p) => sum + (p.dims ? 8 : BYTES[p.type]), 0));
+    const locals = localsPeak(callee, calleeEnv, own, new Set());
+    const frame = plus(plus(params, locals), calleePeak(program, callee, calleeEnv, [], [...seen, fn.name]));
+    if (!items.some((x) => x.name === `${callee.name}(…)`)) items.push({ name: `${callee.name}(…)`, bytes: bytesText(frame), kind: 'aux' });
+    peak = maxPoly(peak, frame);
+  }
+  return peak;
+}
+
+function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: string | null; why: string | null; breakdown: SpaceBreakdown | null } {
+  const items: SpaceItem[] = [];
+  const roles = sizeRoles(fn);
+  const env = paramEnv(fn, roles);
+  const recursive = isRecursive(fn);
   // recursion: every call's frame holds all its locals (the returned one too)
   const outputs = recursive ? new Set<string>() : returnedNames(fn);
+  const outArrays = outputArrays(fn);
   let localsPoly: Poly;
+  let helpers: Poly;
+  const helperItems: SpaceItem[] = [];
   try {
-    localsPoly = peakBytes(fn.body, items, sizeOf, outputs);
+    localsPoly = localsPeak(fn, env, items, outputs);
+    // the helpers see the function's top-level locals too (mergeSort passes m = (l + r) / 2 to merge)
+    const withLocals = new Map(env);
+    const look = (n: string) => (withLocals.has(n) ? (withLocals.get(n) ?? null) : null);
+    for (const s of fn.body.body) if (s.kind === 'decl') for (const d of s.decls) if (!d.dims) withLocals.set(d.name, d.init ? polyOf(d.init, look) : null);
+    helpers = calleePeak(program, fn, withLocals, helperItems);
   } catch (e) {
     if (e instanceof GiveUp) return { cx: null, formula: null, why: e.message, breakdown: null };
     throw e;
   }
-  const localsCx = magnitude(localsPoly) ?? ONE;
   const arraysGrow = !isConstant(localsPoly);
   const locals = constValue(localsPoly);
   const auxItems = items.filter((x) => x.kind === 'aux');
   const uniqueAux = [...new Map(auxItems.map((x) => [`${x.name} ${x.bytes}`, x])).values()];
-  const listed = uniqueAux.length
-    ? `${uniqueAux.map((x) => `${x.name} ${x.bytes}`).join(' + ')}${uniqueAux.length > 1 || arraysGrow ? ` = ${bytesText(localsPoly)}` : ''}`
+  const auxPoly = plus(localsPoly, helpers);
+  const allAux = [...uniqueAux, ...helperItems];
+  const listed = allAux.length
+    ? `${allAux.map((x) => `${x.name} ${x.bytes}`).join(' + ')}${allAux.length > 1 || !isConstant(auxPoly) ? ` = ${bytesText(auxPoly)}` : ''}`
     : `0 B (no extra variables${outputs.size ? `; ${[...outputs].join(', ')} ${outputs.size > 1 ? 'are' : 'is'} the output` : ''})`;
 
   // total = input (parameters) + output + auxiliary (non-recursive code)
   const breakdown = (): SpaceBreakdown => {
-    const sizeParam = fn.params.find((p) => !p.dims && (p.name === 'N' || p.name === 'n')) ?? fn.params.find((p) => !p.dims && (p.type === 'int' || p.type === 'll'));
     const inputItems: SpaceItem[] = [];
+    const outputParamItems: SpaceItem[] = [];
     let input: Poly | null = [];
+    let outputBytes: Poly = [];
     for (const p of fn.params) {
       if (!p.dims) {
         inputItems.push({ name: p.name, bytes: `${BYTES[p.type]} B`, kind: 'input' });
         input = input && plus(input, constant(BYTES[p.type]));
         continue;
       }
-      if (!sizeParam) {
+      const lengthParam = roles.arrayLength.get(p.name);
+      const letter = lengthParam ? roles.letters.get(lengthParam) : undefined;
+      if (!letter) {
         input = null;
         continue;
       }
-      let count = variable(sizeLetter(sizeParam.name));
+      let count = variable(letter);
       const second = p.dims[1];
-      if (p.dims.length === 2) count = times(count, second && second.kind === 'num' ? constant(second.value) : variable(sizeLetter(sizeParam.name)));
+      if (p.dims.length === 2) count = times(count, second && second.kind === 'num' ? constant(second.value) : variable(letter));
       const bytes = scale(count, BYTES[p.type]);
-      inputItems.push({ name: p.name, bytes: bytesText(bytes), kind: 'input' });
-      input = input && plus(input, bytes);
+      if (outArrays.has(p.name)) {
+        outputParamItems.push({ name: p.name, bytes: bytesText(bytes), kind: 'output' });
+        outputBytes = plus(outputBytes, bytes);
+      } else {
+        inputItems.push({ name: p.name, bytes: bytesText(bytes), kind: 'input' });
+        input = input && plus(input, bytes);
+      }
     }
     const outputItems = items.filter((x) => x.kind === 'output');
-    const output = constant(outputItems.reduce((sum, x) => sum + Number.parseInt(x.bytes, 10), 0));
-    const total = input && !recursive ? plus(plus(input, output), localsPoly) : null;
+    const output = plus(outputBytes, constant(outputItems.reduce((sum, x) => sum + Number.parseInt(x.bytes, 10), 0)));
+    const total = input && !recursive ? plus(plus(input, output), auxPoly) : null;
     return {
-      items: [...inputItems, ...outputItems, ...uniqueAux],
-      aux: localsPoly,
-      auxText: bytesText(localsPoly),
+      items: [...inputItems, ...outputParamItems, ...outputItems, ...allAux],
+      aux: auxPoly,
+      auxText: bytesText(auxPoly),
       total,
       totalText: total ? bytesText(total) : null,
       totalCx: total ? (magnitude(total) ?? ONE) : null,
@@ -981,11 +1415,11 @@ function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: 
   };
 
   // calls to recursive helpers bring their stack
-  const helpers = allExprs(fn.body).filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name !== fn.name);
+  const recursiveHelpers = allExprs(fn.body).filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name !== fn.name);
   const helperStacks: Cx[] = [];
-  for (const h of helpers) {
+  for (const h of recursiveHelpers) {
     const callee = program.functions.find((f) => f.name === h.name);
-    if (!callee || !allExprs(callee.body).some((e) => e.kind === 'call' && e.name === callee.name)) continue;
+    if (!callee || !isRecursive(callee)) continue;
     try {
       const r = recursion(program, callee, [fn.name], []);
       helperStacks.push(r.depth);
@@ -994,8 +1428,9 @@ function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: 
       throw e;
     }
   }
+  const helpersCx = magnitude(helpers) ?? ONE;
   if (!recursive) {
-    const cx = add(arraysGrow ? localsCx : ONE, ...helperStacks);
+    const cx = add(arraysGrow ? (magnitude(localsPoly) ?? ONE) : ONE, isConstant(helpers) ? ONE : helpersCx, ...helperStacks);
     return { cx, formula: `${listed} → ${formatCx(cx)}`, why: null, breakdown: helperStacks.length ? null : breakdown() };
   }
   if (arraysGrow) return { cx: null, formula: null, why: `Line ${fn.line}: a recursive function that creates arrays: not analysable statically`, breakdown: null };
@@ -1003,9 +1438,12 @@ function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: 
     const { depth } = recursion(program, fn, [], []);
     const frame = fn.params.reduce((sum, p) => sum + (p.dims ? 8 : BYTES[p.type]), 0) + locals;
     const depthText = formatCx(depth).slice(2, -1);
+    // the stack, plus the biggest helper frame alive at the deepest call (merge's tmp array)
+    const cx = isConstant(helpers) ? depth : add(depth, helpersCx);
+    const helperText = isConstant(helpers) ? '' : ` + the biggest helper frame (${helperItems.map((x) => `${x.name} ${x.bytes}`).join(', ')})`;
     return {
-      cx: depth,
-      formula: `${frame} B per call (${[...fn.params.map((p) => `${p.name} ${p.dims ? 8 : BYTES[p.type]} B`), ...uniqueAux.map((x) => `${x.name} ${x.bytes}`)].join(' + ')}) × ${depthText} calls on the stack = ${frame}·${depthText} B → ${formatCx(depth)}`,
+      cx,
+      formula: `${frame} B per call (${[...fn.params.map((p) => `${p.name} ${p.dims ? 8 : BYTES[p.type]} B`), ...uniqueAux.map((x) => `${x.name} ${x.bytes}`)].join(' + ')}) × ${depthText} calls on the stack = ${frame}·${depthText} B${helperText} → ${formatCx(cx)}`,
       why: null,
       breakdown: null,
     };
