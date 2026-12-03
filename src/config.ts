@@ -50,6 +50,8 @@ export const STORAGE_KEYS = {
   practice: 'dsa-notebook:practice:v1',
   /** AI hints asked today, per question ({ day, counts }). */
   practiceAiHints: 'dsa-notebook:practice-ai-hints',
+  /** "Explain my code" history: the last 10 explained programs ({ version, items }). */
+  explainHistory: 'dsa-notebook:explain:v1',
   /** "1" once the reader has accepted the AI assistant's privacy notice. */
   assistantPrivacy: 'dsa-notebook:assistant-privacy',
   /** A student's own Gemini key + model ({ key, model }): sessionStorage, or localStorage if "Remember". */

@@ -1,0 +1,71 @@
+// "Explain my code", part 3: which picture to draw (docs/EXPLAIN_MY_CODE.md "Choosing the
+// picture"). Deterministic: per top-level part, the first rule that matches wins.
+
+import type { Expr, FunctionDecl, Program, Stmt } from '../../playground/ast';
+import { allExpressions, allStatements, expressionsIn, isLoop, isNum, isVar, loopShape, selfCalls, type LoopStmt } from './astTools';
+import type { CodePart } from './codeMap';
+
+export type Picture = 'call-stack' | 'iterations-table' | 'array-cells' | 'value-bar' | 'value-track' | 'step-list';
+
+export const PICTURE_NAMES: Record<Picture, string> = {
+  'call-stack': 'call stack',
+  'iterations-table': 'iteration table',
+  'array-cells': 'array cells',
+  'value-bar': 'value bar',
+  'value-track': 'value track',
+  'step-list': 'step list',
+};
+
+/** The loop statements that make up a part (a loop part: its loop; else the loops inside it). */
+function loopsOfPart(fn: FunctionDecl, part: CodePart): LoopStmt[] {
+  return allStatements(fn.body).filter((s): s is LoopStmt => isLoop(s) && s.line >= part.from && s.line <= part.to);
+}
+
+function indexesWithVar(loop: LoopStmt, v: string): boolean {
+  const exprs: Expr[] = [...expressionsIn(loop.body), ...(loop.cond ? allExpressions(loop.cond) : [])];
+  return exprs.some((e) => e.kind === 'index' && isVar(e.index, v));
+}
+
+/** The picture for one top-level part. */
+export function choosePicture(part: CodePart, program: Program, entry: string): Picture {
+  const fn = program.functions.find((f) => f.name === entry);
+  if (!fn) return 'step-list';
+  if (selfCalls(fn).length > 0) return 'call-stack';
+  const loops = loopsOfPart(fn, part);
+  const outer = loops[0];
+  if (!outer) return 'step-list';
+  if (loops.some((l) => allStatements(l.body).some(isLoop))) return 'iterations-table';
+  const body = fn.body.body;
+  const k = body.indexOf(outer as Stmt);
+  const shape = loopShape(outer, k >= 0 ? body.slice(0, k) : []);
+  const v = shape.variable;
+  if (v && indexesWithVar(outer, v)) return 'array-cells';
+  const u = shape.update?.kind;
+  // multiplied or divided, and the value really moves (0 × 2 stays 0: a value track shows that better)
+  const stuck = u === 'mul' && ((isNum(shape.start) && shape.start.value === 0) || (isNum(shape.start) && shape.start.value === 1 && isVar(shape.update?.amount ?? null, v ?? '')));
+  if ((u === 'mul' || u === 'div') && !stuck) return 'value-bar';
+  return 'value-track';
+}
+
+/**
+ * The picture for each top-level part. Parts without a loop (setup, return) show the picture of
+ * the nearest loop part before them (else after them), so the picture does not jump around.
+ */
+export function picturesFor(parts: readonly CodePart[], program: Program, entry: string): Picture[] {
+  const own = parts.map((p) => choosePicture(p, program, entry));
+  if (own.includes('call-stack')) return own.map(() => 'call-stack');
+  const hasLoop = own.map((pic) => pic !== 'step-list');
+  if (!hasLoop.some(Boolean)) return own;
+  return own.map((pic, k) => {
+    if (hasLoop[k]) return pic;
+    for (let j = k - 1; j >= 0; j--) if (hasLoop[j]) return own[j] as Picture;
+    for (let j = k + 1; j < own.length; j++) if (hasLoop[j]) return own[j] as Picture;
+    return pic;
+  });
+}
+
+/** The program's main picture (the one the fixtures name): recursion, else the first loop's. */
+export function mainPicture(parts: readonly CodePart[], program: Program, entry: string): Picture {
+  const all = picturesFor(parts, program, entry);
+  return all.find((p) => p !== 'step-list') ?? 'step-list';
+}

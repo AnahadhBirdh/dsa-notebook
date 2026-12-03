@@ -62,6 +62,23 @@ export interface JudgeInput {
   spec: CodeSpec;
 }
 
-export type WorkerRequest = (JobInput & { kind: 'run' | 'trace' }) | (AnalyzeInput & { kind: 'analyze' }) | (JudgeInput & { kind: 'judge' });
+/** "Explain my code" (docs/EXPLAIN_MY_CODE.md): a traced run + the analysis. */
+export interface ExplainInput {
+  source: string;
+  entry: string | null;
+  args: Record<string, string>;
+}
 
-export type WorkerResponse = { kind: 'run'; result: RunInfo } | { kind: 'analyze'; result: AnalysisInfo } | { kind: 'judge'; result: Judgement };
+export interface ExplainOutput {
+  run: RunInfo;
+  /** null when the code can't be analysed (syntax error, not supported yet). */
+  analysis: AnalysisInfo | null;
+}
+
+export type WorkerRequest = (JobInput & { kind: 'run' | 'trace' }) | (AnalyzeInput & { kind: 'analyze' }) | (JudgeInput & { kind: 'judge' }) | (ExplainInput & { kind: 'explain' });
+
+export type WorkerResponse =
+  | { kind: 'run'; result: RunInfo }
+  | { kind: 'analyze'; result: AnalysisInfo }
+  | { kind: 'judge'; result: Judgement }
+  | { kind: 'explain'; result: ExplainOutput };

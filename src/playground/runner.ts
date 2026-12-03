@@ -2,7 +2,7 @@
 // terminated, so even code that never stops cannot freeze the page.
 
 import type { Judgement } from '../lib/practice/judge';
-import type { AnalysisInfo, AnalyzeInput, JobInput, JudgeInput, RunInfo, WorkerResponse } from './protocol';
+import type { AnalysisInfo, AnalyzeInput, ExplainInput, ExplainOutput, JobInput, JudgeInput, RunInfo, WorkerResponse } from './protocol';
 
 export const RUN_TIMEOUT_MS = 3000;
 /** The analysis runs the code many times (growing sizes + the correctness check). */
@@ -59,4 +59,11 @@ export function judgeJob(input: JudgeInput) {
 
 export function analyzeJob(input: AnalyzeInput) {
   return job<AnalysisInfo>({ ...input, kind: 'analyze' }, ANALYZE_TIMEOUT_MS, (r) => (r.kind === 'analyze' ? r.result : null));
+}
+
+/** "Explain my code": one traced run + the analysis (which runs the code many times). */
+export const EXPLAIN_TIMEOUT_MS = 15000;
+
+export function explainJob(input: ExplainInput) {
+  return job<ExplainOutput>({ ...input, kind: 'explain' }, EXPLAIN_TIMEOUT_MS, (r) => (r.kind === 'explain' ? r.result : null));
 }

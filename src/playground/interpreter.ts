@@ -123,6 +123,8 @@ export interface TraceEvent {
   vars: TraceVar[];
   /** All output so far. */
   output: string;
+  /** How many calls are open (1 = the entry function; a `call` event is recorded in the caller). */
+  depth: number;
 }
 
 export interface FunctionInfo {
@@ -150,6 +152,8 @@ export interface RunResult {
   warnings: string[];
   trace: TraceEvent[] | null;
   traceCut: boolean;
+  /** The most calls open at one moment (1 = no recursion). */
+  maxDepth: number;
 }
 
 export interface RunOptions {
@@ -467,7 +471,7 @@ class Compiler {
       }
       RT.access.length = 0;
     }
-    trace.push({ line, code, detail, vars, output: RT.out.join('') });
+    trace.push({ line, code, detail, vars, output: RT.out.join(''), depth: RT.depth });
   }
 
   // ----- program -----
@@ -1744,5 +1748,6 @@ export function run(source: string | Program, options: RunOptions = {}): RunResu
     warnings: [...RT.warnings],
     trace: RT.trace,
     traceCut: RT.traceCut,
+    maxDepth: RT.maxDepth,
   };
 }
