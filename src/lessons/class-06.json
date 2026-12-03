@@ -166,8 +166,8 @@
           },
           "extra": [
             "O(1) does not mean \"1 iteration\" or \"fast\". It means the count does not grow with N: 10⁵ for N = 10 and still 10⁵ for N = 10⁸. On the chart, the green line is flat.",
-            "Careful in real C++: `10^5` is not \"10 to the power 5\". `^` is XOR, so 10^5 = 15 and this loop would run only 15 times. Write `100000` (or `1e5`). It is still O(1) either way.",
-            "The playground runs the code exactly as written, so it will show 15 iterations. Change `10^5` to `100000` to see 100,000."
+            "Careful in real C++: `^` is not \"to the power\", it is XOR (a bit operation, coming in the Bit Manipulation classes). Worse, C++ checks `<=` before `^`, so `i<=10^5` means `(i<=10)^5`, which is never 0: the loop never stops. Write `100000` (or `1e5`) instead.",
+            "The playground runs the code exactly as C++ would, so the notes' version stops with \"this looks like an infinite loop\". Change `10^5` to `100000` to see 100,000 iterations and O(1)."
           ],
           "diagram": {
             "type": "growth-chart",

@@ -98,6 +98,15 @@ describe('Class 6 (docs/PLAYGROUND.md tests)', () => {
     expect(r.warnings[0]).toBe('Line 1: `10^5` is XOR (a bit operation) in C++, not a power. For 10 to the power 5 use pow(10, 5) or write 100000.');
     expect(run('int f(int N){ return (6 & 3) | 8; }').returnValue).toBe('10');
   });
+  it('C++ precedence: ^ is below the comparisons, so i<=10^5 is (i<=10)^5 and never stops', () => {
+    expect(run('int f(int N){ int i = 11; return i<=10^5; }').returnValue).toBe('5'); // (0)^5
+    expect(run('int f(int N){ int i = 3; return i<=10^5; }').returnValue).toBe('4'); // (1)^5
+    expect(run('int f(int N){ return 1 + 2 ^ 3 & 1 | 4 == 4; }').returnValue).toBe('3'); // ((1+2) ^ (3&1)) | (4==4)
+    const r = run('void fun(int N){\n    for(int i=1; i<=10^5; i++){\n        print(i);\n    }\n}', { runawayAt: 1000 });
+    expect(r.error?.kind).toBe('runaway');
+    const r2 = run('void fun(int N){\n    for(int i=1; i<=2^N; i++){\n        print(i);\n    }\n}', { args: { N: 3 }, runawayAt: 1000 });
+    expect(r2.error?.kind).toBe('runaway'); // (i<=2)^3 is 2 or 3, never 0
+  });
   it('a name declared twice in one scope', () => {
     const r = run('void fun(int N){\n    int ar[10];\n    int x, y;\n    long z;\n    int ar[N];\n}');
     expect(r.error?.message).toBe('Line 5: `ar` is already declared on line 2');
