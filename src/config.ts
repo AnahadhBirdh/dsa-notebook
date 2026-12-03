@@ -46,6 +46,10 @@ export const STORAGE_KEYS = {
   pollsPrefix: 'dsa-notebook:polls:',
   /** + lesson id, e.g. "dsa-notebook:progress:class-00" → { seen: [step ids], completed } */
   progressPrefix: 'dsa-notebook:progress:',
+  /** Practice progress (docs/PRACTICE.md): statuses, attempts, hints, drafts, reviews, streak. */
+  practice: 'dsa-notebook:practice:v1',
+  /** AI hints asked today, per question ({ day, counts }). */
+  practiceAiHints: 'dsa-notebook:practice-ai-hints',
   /** "1" once the reader has accepted the AI assistant's privacy notice. */
   assistantPrivacy: 'dsa-notebook:assistant-privacy',
   /** A student's own Gemini key + model ({ key, model }): sessionStorage, or localStorage if "Remember". */

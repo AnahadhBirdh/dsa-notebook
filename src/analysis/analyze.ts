@@ -17,8 +17,8 @@
 import { PlaygroundError } from '../playground/errors';
 import { defaultEntry } from '../playground/interpreter';
 import { parseProgram } from '../playground/parser';
-import { cxEqual, cxLeq, formatCx, type Cx } from './cx';
-import { measure, type Fit, type Measurement } from './measure';
+import { cxEqual, cxLeq, formatCx, minParts, mono, vars, type Cx } from './cx';
+import { fit, measure, type Fit, type Measurement } from './measure';
 import { analyzeStatic, type StaticResult } from './static';
 
 export type Status = 'confirmed' | 'analysed' | 'upper-bound' | 'measured' | 'unknown' | 'mismatch' | 'infinite';
@@ -87,6 +87,23 @@ export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | nul
   return unknown('the code is outside the patterns the analysis knows, and the measurement was inconclusive');
 }
 
+/**
+ * A static answer with min(a, b) can't be seen by growing a or b alone (the other one caps it).
+ * Check it on the run where all sizes grow together: there min(t, t) = t.
+ */
+function minAware(staticCx: Cx | null, m: Measurement & { kind: 'ok' }): Fit {
+  const hasMin = staticCx?.some((x) => vars(x).some((v) => minParts(v)));
+  if (!staticCx || !hasMin || !m.joint) return m.time;
+  const together: Cx = staticCx.map((x) => {
+    const out = mono();
+    for (const p of Object.values(x.pow)) out.pow.__t = (out.pow.__t ?? 0) + p;
+    for (const [v, q] of Object.entries(x.log)) if (!minParts(v)) out.log.__t = (out.log.__t ?? 0) + q;
+    return out;
+  });
+  const f = fit(m.joint, 'work', '__t');
+  return f.cx && cxEqual(f.cx, together) ? { cx: staticCx, ranking: f.ranking, constant: f.constant } : { cx: null, ranking: f.ranking, constant: NaN };
+}
+
 export function analyzeSource(source: string, entry?: string, args: Record<string, string> = {}, inputs: Record<string, string[]> = {}): Analysis {
   let program;
   try {
@@ -123,7 +140,7 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
     const why = unknown(error.message);
     return { entry: name, time: why, space: why, reasons: st.reasons, why: st.why, spaceFormula: st.spaceFormula, staticResult: st, measurement: m, error };
   }
-  const time = verdict(st.time, st.upper, m.kind === 'ok' ? m.time : null, 'time', onBug, dataInputs);
+  const time = verdict(st.time, st.upper, m.kind === 'ok' ? minAware(st.time, m) : null, 'time', onBug, dataInputs);
   const space = verdict(st.space, false, m.kind === 'ok' ? m.space : null, 'space', onBug);
   if (time.status === 'measured' && st.why) time.detail = `${time.detail} (${st.why})`;
   return { entry: name, time, space, reasons: st.reasons, why: st.why, spaceFormula: st.spaceFormula, staticResult: st, measurement: m, error };

@@ -17,7 +17,7 @@
 
 import type { Declarator, Expr, FunctionDecl, Program, Stmt } from '../playground/ast';
 import { TYPE_BYTES } from '../playground/interpreter';
-import { add, cxEqual, cxLeq, expOf, formatCx, logOf, mentions, mono, mul, ONE, power, raise, raiseLog, simplify, substitute, vars, type Cx } from './cx';
+import { add, cxEqual, cxLeq, expOf, formatCx, logOf, mentions, minOf, minParts, mono, mul, ONE, power, raise, raiseLog, simplify, substitute, vars, type Cx, type Mono } from './cx';
 import { sizeLetter } from './measure';
 import { constant, constValue, divide, formatPoly, isConstant, magnitude, minus, normalize, plus, polyOf, scale, setMathPow, times, usesVar, variable, type Poly } from './poly';
 
@@ -346,7 +346,7 @@ export function analyzeStatic(program: Program, entry: string): StaticResult {
   try {
     const { time, upper } = functionTime(program, fn, [], reasons);
     const letters = new Set(fn.params.map((p) => sizeLetter(p.name)));
-    for (const m of time) for (const v of vars(m)) if (!letters.has(v)) giveUp(fn.line, `the answer still depends on \`${v}\``);
+    for (const m of time) for (const v of vars(m)) if (!letters.has(v) && !(minParts(v) ?? ['?']).every((x) => letters.has(x))) giveUp(fn.line, `the answer still depends on \`${v}\``);
     return { time, upper, space: space.cx, spaceFormula: space.formula, spaceBreakdown: space.breakdown, reasons, why: space.why };
   } catch (e) {
     if (e instanceof GiveUp) return { time: null, upper: false, space: space.cx, spaceFormula: space.formula, spaceBreakdown: space.breakdown, reasons, why: e.message };
@@ -596,7 +596,15 @@ function loopCost(s: Stmt & { kind: 'for' | 'while' | 'dowhile' }, ctx: Ctx): Cx
   let chosen = counts[0] as (typeof counts)[number];
   for (const c of counts.slice(1)) {
     if (smaller(c.count, chosen.count)) chosen = c;
-    else if (!smaller(chosen.count, c.count)) giveUp(line, `two bounds (${bounds.map((b) => formatPoly(b.bound)).join(' and ')}) that can't be compared`);
+    else if (!smaller(chosen.count, c.count)) {
+      // `i<=a && i<=b` with two different sizes: the loop runs min(a, b) times
+      const single = (x: Cx) => (x.length === 1 && vars(x[0] as Mono).length === 1 && Math.abs(((x[0] as Mono).pow[vars(x[0] as Mono)[0] as string] ?? 0) - 1) < 1e-9 ? (vars(x[0] as Mono)[0] as string) : null);
+      const va = single(chosen.count);
+      const vb = single(c.count);
+      if (!va || !vb || va === vb || minParts(va) || minParts(vb)) giveUp(line, `two bounds (${bounds.map((b) => formatPoly(b.bound)).join(' and ')}) that can't be compared`);
+      const both = power(minOf(va as string, vb as string));
+      chosen = { count: both, top: both, topText: `min(${va}, ${vb})`, fromConst: chosen.fromConst && c.fromConst, reason: `${chosen.reason.split(' → ')[0]}, and also ${c.reason.split(' → ')[0]}: it stops at the smaller one → about min(${va}, ${vb}) rounds` };
+    }
   }
 
   if (canStopEarly(s.body)) {

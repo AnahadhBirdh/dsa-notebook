@@ -28,6 +28,8 @@ import { ProgressBar } from '../components/lesson/ProgressBar';
 import { StepPanel } from '../components/lesson/StepPanel';
 import { StepList, StepPicker } from '../components/lesson/StepList';
 import { PracticeSection } from '../components/practice/PracticeSection';
+import { PracticeClassCard } from '../components/practice/PracticeClassCard';
+import { practiceFileFor, questionsForStep } from '../lib/practice/load';
 import { APP_NAME } from '../config';
 import { CodeHighlightContext, type CodeHighlight, type CodeLine } from '../lib/codeHighlight';
 import type { VariableRow } from '../lib/variables';
@@ -186,6 +188,9 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     return <Navigate to={stepPath(lesson.id, 1, search)} replace />;
   }
 
+  // Practice (docs/PRACTICE.md): the class card at the end, and "Practise this" on a step
+  const practiceFile = practiceFileFor(lesson.id);
+  const practiseCount = questionsForStep(lesson.id, flat.step.id).length;
   const stepPanel = (codeInStage: boolean) => (
     <StepPanel
       step={flat.step}
@@ -197,6 +202,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       tools={!mentorReview && key ? <StepTools stepKey={key} onOpenNotes={() => setNotesOpen(true)} /> : null}
       answerShown={predictState.answered}
       codeInStage={codeInStage}
+      practiseThis={practiseCount > 0 ? { lessonId: lesson.id, stepId: flat.step.id, count: practiseCount } : null}
     />
   );
   const stepList = (
@@ -263,7 +269,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       )}
       </CodeHighlightContext.Provider>
 
-      {isLast && lesson.practice && <PracticeSection practice={lesson.practice} />}
+      {isLast && (practiceFile ? <PracticeClassCard file={practiceFile} classNumber={lesson.classNumber} /> : lesson.practice && <PracticeSection practice={lesson.practice} />)}
 
       {/* Screen readers announce this whenever the step changes. */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">

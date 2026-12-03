@@ -10,7 +10,11 @@
 
 import type { AnswerLink, AskExtras, HistoryTurn } from './assistantContext.js';
 
-export interface AskRequestBody extends AskExtras {
+export interface AskRequestBody extends Omit<AskExtras, 'practice'> {
+  /** A hint on a practice question: the server looks the question up by its id. */
+  mode?: 'hint';
+  practiceId?: string;
+  verdict?: string;
   question: string;
   lessonId: string;
   stepNumber: number;

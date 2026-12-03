@@ -1,6 +1,8 @@
 // Messages between the playground page and its Web Worker (src/playground/worker.ts). Everything
 // is plain data (errors become ErrorInfo), so it can be posted between threads.
 
+import type { Judgement } from '../lib/practice/judge';
+import type { CodeSpec } from '../types/practice';
 import type { Part } from '../analysis/analyze';
 import type { Correctness } from '../analysis/correctness';
 import type { Fit, Sample } from '../analysis/measure';
@@ -54,6 +56,12 @@ export interface AnalyzeInput extends JobInput {
   problem: Problem | null;
 }
 
-export type WorkerRequest = (JobInput & { kind: 'run' | 'trace' }) | (AnalyzeInput & { kind: 'analyze' });
+/** Practice: judge a student's code against a code question (docs/PRACTICE.md). */
+export interface JudgeInput {
+  source: string;
+  spec: CodeSpec;
+}
 
-export type WorkerResponse = { kind: 'run'; result: RunInfo } | { kind: 'analyze'; result: AnalysisInfo };
+export type WorkerRequest = (JobInput & { kind: 'run' | 'trace' }) | (AnalyzeInput & { kind: 'analyze' }) | (JudgeInput & { kind: 'judge' });
+
+export type WorkerResponse = { kind: 'run'; result: RunInfo } | { kind: 'analyze'; result: AnalysisInfo } | { kind: 'judge'; result: Judgement };

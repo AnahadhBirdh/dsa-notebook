@@ -5,7 +5,7 @@
 // `askQuestion` is the one entry point the Ask panel uses: own key → Gemini; no key → /api/ask.
 
 import type { Lesson } from '../types/lesson';
-import { validateAskInput } from './assistantContext';
+import { validateAskInput, type FindPractice } from './assistantContext';
 import { askAssistant, type AskRequestBody, type AskResult } from './askClient';
 import { answerQuestion, isInvalidKeyError, isModelNotFoundError, isQuotaError, type GeminiModels } from './gemini';
 import type { OwnKey } from './ownKey';
@@ -29,8 +29,8 @@ export const loadGemini: ModelsFactory = async (apiKey) => {
 const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 
 /** Asks Gemini with the student's key. Same results as /api/ask, plus own-key errors. */
-export async function askWithOwnKey(body: AskRequestBody, own: OwnKey, lessons: readonly Lesson[], makeModels: ModelsFactory = loadGemini): Promise<AskResult> {
-  const checked = validateAskInput(body, lessons);
+export async function askWithOwnKey(body: AskRequestBody, own: OwnKey, lessons: readonly Lesson[], makeModels: ModelsFactory = loadGemini, findPractice?: FindPractice): Promise<AskResult> {
+  const checked = validateAskInput(body, lessons, findPractice);
   if ('error' in checked) return { kind: 'invalid', message: checked.error };
   if (isOffline()) return { kind: 'fallback', reason: 'unavailable' };
   try {
@@ -46,6 +46,8 @@ export async function askWithOwnKey(body: AskRequestBody, own: OwnKey, lessons: 
 
 export interface AskDeps {
   lessons: readonly Lesson[];
+  /** Practice questions (for hints). */
+  findPractice?: FindPractice;
   makeModels?: ModelsFactory;
   fetchImpl?: typeof fetch;
 }
@@ -55,12 +57,17 @@ export interface AskDeps {
  * /api/ask (the app's key). The request to /api/ask is built from `body` only, never from `own`.
  */
 export function askQuestion(body: AskRequestBody, own: OwnKey | null, deps: AskDeps): Promise<AskResult> {
-  if (own) return askWithOwnKey(body, own, deps.lessons, deps.makeModels);
+  if (own) return askWithOwnKey(body, own, deps.lessons, deps.makeModels, deps.findPractice);
   // Built field by field: only these go to /api/ask (never the student's key).
   const request: AskRequestBody = { question: body.question, lessonId: body.lessonId, stepNumber: body.stepNumber, history: body.history };
   if (body.selection) request.selection = { text: body.selection.text, source: body.selection.source };
   if (body.code !== undefined) request.code = body.code;
   if (body.error !== undefined) request.error = body.error;
+  if (body.mode === 'hint') {
+    request.mode = 'hint';
+    request.practiceId = body.practiceId;
+    if (body.verdict !== undefined) request.verdict = body.verdict;
+  }
   return askAssistant(request, deps.fetchImpl);
 }
 

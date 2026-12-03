@@ -13,7 +13,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GoogleGenAI } from '@google/genai';
-import { RateLimiter, validateAskInput } from '../src/lib/assistantContext.js';
+import { practiceFinder, RateLimiter, validateAskInput, type FindPractice } from '../src/lib/assistantContext.js';
 import { answerQuestion, errorStatus, isQuotaError, TimeoutError, type GeminiModels } from '../src/lib/gemini.js';
 import type { Lesson } from '../src/types/lesson.js';
 
@@ -49,6 +49,24 @@ export function loadServerLessons(): Lesson[] {
   return lessonCache;
 }
 
+let practiceCache: FindPractice | undefined;
+
+/** The practice question bank (for "Ask Satya Sir for a hint"): read once per function instance. */
+export function loadServerPractice(lessons: Lesson[]): FindPractice {
+  if (practiceCache) return practiceCache;
+  const dir = join(process.cwd(), 'src', 'practice');
+  let files: Parameters<typeof practiceFinder>[0];
+  try {
+    files = readdirSync(dir)
+      .filter((name) => name.endsWith('.json'))
+      .map((name) => JSON.parse(readFileSync(join(dir, name), 'utf8')) as Parameters<typeof practiceFinder>[0][number]);
+  } catch {
+    files = [];
+  }
+  practiceCache = practiceFinder(files, lessons);
+  return practiceCache;
+}
+
 // ---------- Handler ----------
 
 const limiter = new RateLimiter();
@@ -78,7 +96,7 @@ export default async function handler(req: AskRequest, res: AskResponse): Promis
   }
 
   const lessons = loadServerLessons();
-  const checked = validateAskInput(parseBody(req.body), lessons);
+  const checked = validateAskInput(parseBody(req.body), lessons, loadServerPractice(lessons));
   if ('error' in checked) {
     res.status(400).json({ error: checked.error });
     return;

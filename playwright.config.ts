@@ -1,4 +1,4 @@
-// End-to-end checks in a real browser (npm run test:e2e). Starts the dev server by itself.
+// End-to-end checks in a real browser (npm run test:e2e). Builds the site and serves it by itself.
 // Uses the installed Google Chrome (PW_CHANNEL=chromium to use Playwright's own browser in CI).
 import { defineConfig } from '@playwright/test';
 
@@ -15,10 +15,12 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     channel: process.env.PW_CHANNEL ?? 'chrome',
   },
+  // A production build (like the live site). The dev server reloads pages when it meets a new
+  // dependency (e.g. the code editor), which would break tests half-way.
   webServer: {
-    command: `npx vite --port ${PORT} --strictPort`,
+    command: `npx vite build --logLevel warn && npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: true,
-    timeout: 60_000,
+    reuseExistingServer: false,
+    timeout: 180_000,
   },
 });

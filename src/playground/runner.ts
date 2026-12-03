@@ -1,7 +1,8 @@
 // Runs a playground job in a fresh Web Worker with a hard time limit: after the limit the worker is
 // terminated, so even code that never stops cannot freeze the page.
 
-import type { AnalysisInfo, AnalyzeInput, JobInput, RunInfo, WorkerResponse } from './protocol';
+import type { Judgement } from '../lib/practice/judge';
+import type { AnalysisInfo, AnalyzeInput, JobInput, JudgeInput, RunInfo, WorkerResponse } from './protocol';
 
 export const RUN_TIMEOUT_MS = 3000;
 /** The analysis runs the code many times (growing sizes + the correctness check). */
@@ -47,6 +48,13 @@ function job<T>(request: object, timeoutMs: number, pick: (r: WorkerResponse) =>
 
 export function runJob(input: JobInput, trace: boolean) {
   return job<RunInfo>({ ...input, kind: trace ? 'trace' : 'run' }, RUN_TIMEOUT_MS, (r) => (r.kind === 'run' ? r.result : null));
+}
+
+/** The practice judge runs every test, then the complexity analysis. */
+export const JUDGE_TIMEOUT_MS = 20000;
+
+export function judgeJob(input: JudgeInput) {
+  return job<Judgement>({ ...input, kind: 'judge' }, JUDGE_TIMEOUT_MS, (r) => (r.kind === 'judge' ? r.result : null));
 }
 
 export function analyzeJob(input: AnalyzeInput) {

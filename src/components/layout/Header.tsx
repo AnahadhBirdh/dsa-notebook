@@ -17,6 +17,10 @@ export function Header() {
           <span aria-hidden="true">✏️</span>
           <span className="header-link__text">Playground</span>
         </Link>
+        <Link to="/practice" className="header-link" aria-label="Practice: questions and coding problems">
+          <span aria-hidden="true">🎯</span>
+          <span className="header-link__text">Practice</span>
+        </Link>
         <Link to={due > 0 ? '/my?tab=review' : '/my'} className="header-link is-notes" aria-label={`My Notes${due ? `: ${due} review${due === 1 ? '' : 's'} due today` : ''}`}>
           <span aria-hidden="true">📒</span>
           <span className="header-link__text">My Notes</span>

@@ -44,7 +44,7 @@ export function geminiRequest(input: AskInput, context: string, model: string): 
       { role: 'user', parts: [{ text: input.question }] },
     ],
     config: {
-      systemInstruction: systemPrompt(ASSISTANT_NAME),
+      systemInstruction: systemPrompt(ASSISTANT_NAME, input.practice ? 'hint' : undefined),
       temperature: TEMPERATURE,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
     },

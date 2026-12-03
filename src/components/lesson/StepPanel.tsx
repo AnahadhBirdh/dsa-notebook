@@ -13,6 +13,7 @@ import { ReviewFlag } from './ReviewFlag';
 import { SourceBadge } from './SourceBadge';
 import { TagChip } from './TagChip';
 import { VariablesPanel } from './VariablesPanel';
+import { PractiseThisChip } from '../practice/PracticeClassCard';
 
 interface StepPanelProps {
   step: Step;
@@ -28,13 +29,15 @@ interface StepPanelProps {
   answerShown?: boolean;
   /** The code (and Variables) are shown in the stage under the animation, not here. */
   codeInStage?: boolean;
+  /** Practice questions based on this step: "Practise this: 2 questions". */
+  practiseThis?: { lessonId: string; stepId: string; count: number } | null;
 }
 
 /**
  * The text side of a step: tag · title · notes · Extra · source · Back / Next.
  * Review mode: the source badge moves to the top and grows, the review flag (if any) is shown.
  */
-export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath, tools, answerShown = true, codeInStage = false }: StepPanelProps) {
+export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath, tools, answerShown = true, codeInStage = false, practiseThis = null }: StepPanelProps) {
   const review = useReviewMode();
   const { line: codeLine, variables } = useCodeHighlight();
   const extraOnly = step.extraOnly === true;
@@ -108,6 +111,7 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
         ))}
 
       {!review && <SourceBadge classNumber={classNumber} source={step.source} />}
+      {practiseThis && <PractiseThisChip {...practiseThis} />}
       <NavButtons prevPath={prevPath} nextPath={nextPath} homePath={homePath} />
     </section>
   );

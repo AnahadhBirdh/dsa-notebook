@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/ask.ts": {
-      "includeFiles": "src/lessons/**",
+      "includeFiles": "src/{lessons,practice}/**",
       "maxDuration": 30
     }
   }

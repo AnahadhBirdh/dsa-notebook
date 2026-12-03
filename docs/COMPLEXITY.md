@@ -63,6 +63,8 @@ Loops
 - **Variables not reset by the inner loop** (declared outside, like `l` in Class 3, or two pointers):
   the inner loop's total over the whole run is bounded by its range → **sum, not product**.
 - Sequential code: add, keep the biggest term. `if / else`: the more expensive branch.
+- Two bounds on different sizes (`i<=a && i<=b`): the loop runs **min(a, b)** times → O(min(a, b)).
+  Measurement checks it by growing a and b together (growing one alone is capped by the other).
 - `break` / early `return`: the static answer is an **upper bound**; mark it "upper bound" so the
   verdict logic can combine it with measurement.
 - Anything else (loop variable changed inside the body in other ways, conditions on data, calls in

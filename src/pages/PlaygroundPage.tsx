@@ -26,6 +26,8 @@ import { PlaygroundError } from '../playground/errors';
 import { DEFAULT_ARRAY, defaultArg, defaultEntry, listFunctions, typeName, type FunctionInfo } from '../playground/interpreter';
 import { ArrayParamField } from '../components/playground/ArrayParamField';
 import { parseProgram } from '../playground/parser';
+import { loadPractice } from '../lib/practice/load';
+import { findStep } from '../lib/practice/steps';
 import type { Problem } from '../types/lesson';
 import type { AnalysisInfo, RunInfo } from '../playground/protocol';
 import { analyzeJob, runJob } from '../playground/runner';
@@ -45,12 +47,37 @@ export interface PlaygroundOrigin {
   /** The code to compare answers with, and how to test (problem.reference or the notes' code). */
   reference: string;
   problem: Problem | null;
+  /** Opened from a practice question's solution ("Open in Playground"). */
+  practiceId?: string;
+}
+
+/** A practice question's reference solution, opened in the playground (written for this app). */
+function practiceOrigin(id: string): PlaygroundOrigin | null {
+  const q = loadPractice().byId.get(id);
+  if (!q || q.kind !== 'code') return null;
+  // the lesson step the question is based on first (for the Ask panel's context)
+  const anchor = q.topics.map((t) => findStep(`${t.lesson}/${t.step}`)).find(Boolean);
+  if (!anchor) return null;
+  const spec = q.code;
+  return {
+    lessonId: anchor.lesson.id,
+    classNumber: anchor.lesson.classNumber,
+    stepNumber: anchor.number,
+    stepTitle: `Practice: ${q.title}`,
+    code: spec.reference,
+    runnableVersion: false,
+    targets: { classNumber: anchor.lesson.classNumber, stepNumber: anchor.number, time: { value: spec.target.time, source: 'extra' }, space: { value: spec.target.space, source: 'extra' } },
+    reference: spec.reference,
+    problem: { constraints: spec.constraints, tests: spec.tests, ...(spec.inputs ? { inputs: spec.inputs } : {}) },
+    practiceId: q.id,
+  };
 }
 
 export default function PlaygroundPage() {
   const { lessonId, stepNumber } = useParams();
   const origin = useMemo<PlaygroundOrigin | null>(() => {
     if (!lessonId || !stepNumber) return null;
+    if (lessonId === 'practice') return practiceOrigin(stepNumber);
     const lesson = loadLessons().lessons.find((l) => l.id === lessonId);
     const flat = lesson ? flattenSteps(lesson)[Number(stepNumber) - 1] : undefined;
     if (!lesson || !flat?.step.code) return null;
@@ -71,7 +98,7 @@ export default function PlaygroundPage() {
       problem: step.problem ?? null,
     };
   }, [lessonId, stepNumber]);
-  const key = draftKey(origin?.lessonId ?? null, origin?.stepNumber ?? null);
+  const key = origin?.practiceId ? `${draftKey(null, null)}:practice:${origin.practiceId}` : draftKey(origin?.lessonId ?? null, origin?.stepNumber ?? null);
   return <PlaygroundView key={key} origin={origin} draft={key} missing={Boolean(lessonId) && origin === null} />;
 }
 

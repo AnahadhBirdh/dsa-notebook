@@ -46,8 +46,40 @@ If the student shares their own code or an error, explain the problem in simple 
 line, and suggest the smallest fix. Don't rewrite their whole program unless they ask. Their code is
 not the mentor's code; never say the notes contain it.`;
 
-export function systemPrompt(name: string): string {
-  return `${SYSTEM_PROMPT.replaceAll('{NAME}', name)}\n\n${SYSTEM_PROMPT_ADDITION}`;
+// "Ask Satya Sir for a hint" on a practice question (docs/PRACTICE.md "Satya Sir hints").
+const HINT_RULES = `The student is working on a practice question (written for this app, not from the notes) and asks
+for a hint. Give one hint that moves the student one step forward. Never give the full solution or
+full code. Point to the lesson step that helps (by its title). Keep it under 80 words.`;
+
+export function systemPrompt(name: string, mode?: 'hint'): string {
+  return `${SYSTEM_PROMPT.replaceAll('{NAME}', name)}\n\n${SYSTEM_PROMPT_ADDITION}${mode === 'hint' ? `\n\n${HINT_RULES}` : ''}`;
+}
+
+/** A practice question as the hint context needs it (never its solution or reference code). */
+export interface PracticeHintSource {
+  title: string;
+  prompt: string;
+  /** "Class 1 · step 12 · Count Factors Optimization" */
+  topics: string[];
+}
+
+export type FindPractice = (id: string) => PracticeHintSource | null;
+
+/** Looks practice questions up in the question bank files (server: from disk; browser: bundled). */
+export function practiceFinder(files: readonly { lesson: string; questions: readonly { id: string; title: string; prompt: string; topics: readonly { lesson: string; step: string }[] }[] }[], lessons: readonly Lesson[]): FindPractice {
+  return (id) => {
+    for (const f of files) {
+      const q = f.questions.find((x) => x.id === id);
+      if (!q) continue;
+      const topics = q.topics.flatMap((t) => {
+        const lesson = lessons.find((l) => l.id === t.lesson);
+        const flat = lesson ? flattenSteps(lesson).find((s) => s.step.id === t.step) : undefined;
+        return lesson && flat ? [`${stepRef(lesson.classNumber, flat.number)} · ${flat.step.title}`] : [];
+      });
+      return { title: q.title, prompt: q.prompt, topics };
+    }
+    return null;
+  };
 }
 
 // ---------- Request validation ----------
@@ -65,6 +97,8 @@ export interface AskSelection {
 
 /** The extra things a question can be about (all optional). */
 export interface AskExtras {
+  /** "Ask Satya Sir for a hint" on a practice question: resolved by the server from its id. */
+  practice?: PracticeHintSource & { id: string; verdict?: string };
   selection?: AskSelection;
   /** The student's playground code (written or edited by them: NOT from the notes). */
   code?: string;
@@ -90,8 +124,18 @@ export type ValidationResult = { ok: true; value: AskInput } | { ok: false; erro
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
 /** Checks a request body. Unknown lesson or step, a too long question or history → an error. */
-export function validateAskInput(body: unknown, lessons: readonly Lesson[]): ValidationResult {
+export function validateAskInput(body: unknown, lessons: readonly Lesson[], findPractice?: FindPractice): ValidationResult {
   if (!isRecord(body)) return { ok: false, error: 'The body must be a JSON object.' };
+  // a hint on a practice question: { mode: "hint", practiceId, verdict? } (the question text comes from our files)
+  let practice: AskExtras['practice'];
+  if (body.mode !== undefined) {
+    if (body.mode !== 'hint') return { ok: false, error: 'mode must be "hint".' };
+    if (typeof body.practiceId !== 'string' || body.practiceId.length > 40) return { ok: false, error: 'practiceId must be a short string.' };
+    const found = findPractice?.(body.practiceId) ?? null;
+    if (!found) return { ok: false, error: `Unknown practice question "${body.practiceId.slice(0, 40)}".` };
+    if (body.verdict !== undefined && (typeof body.verdict !== 'string' || body.verdict.length > ASK_LIMITS.errorChars)) return { ok: false, error: `verdict must be at most ${ASK_LIMITS.errorChars} characters.` };
+    practice = { id: body.practiceId, ...found, ...(typeof body.verdict === 'string' && body.verdict.trim() ? { verdict: body.verdict } : {}) };
+  }
   const { question, lessonId, stepNumber, history = [] } = body;
 
   if (typeof question !== 'string' || question.trim().length === 0) {
@@ -166,7 +210,7 @@ export function validateAskInput(body: unknown, lessons: readonly Lesson[]): Val
     turns.push({ role: turn.role, text: turn.text });
   }
 
-  return { ok: true, value: { question: question.trim(), lessonId, stepNumber: stepNumber as number, history: turns, ...extras } };
+  return { ok: true, value: { question: question.trim(), lessonId, stepNumber: stepNumber as number, history: turns, ...extras, ...(practice ? { practice } : {}) } };
 }
 
 // ---------- Context ----------
@@ -286,6 +330,9 @@ export function buildContext(lessons: readonly Lesson[], lessonId: string, stepN
       ? `SELECTED PART OF THE STUDENT'S CODE (the student selected this and asks about it):\n${fence(extras.selection.text)}`
       : null,
     extras.error !== undefined ? `ERROR MESSAGE (from the playground, for the student's code):\n${extras.error}` : null,
+    extras.practice
+      ? `PRACTICE QUESTION (written for this app, NOT from the notes; the student wants ONE hint, not the solution):\n${extras.practice.title}\n${extras.practice.prompt}\nBased on these lesson steps: ${extras.practice.topics.join('; ') || '(none)'}${extras.practice.verdict ? `\nLAST VERDICT on the student's code: ${extras.practice.verdict}` : ''}`
+      : null,
   ];
   const join = (parts: (string | null)[]) => parts.filter((p): p is string => p !== null).join('\n\n');
   const code = extras.code ?? null;

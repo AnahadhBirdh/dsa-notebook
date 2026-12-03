@@ -21,6 +21,7 @@ import {
 } from '../user/model';
 import { lessonOfKey, resolveStepKey } from '../user/stepRefs';
 import { useUndoDelete } from '../user/useUndoDelete';
+import { getPractice, mergePractice, parsePractice, updatePractice } from '../lib/practice/progress';
 
 type Tab = 'notes' | 'bookmarks' | 'review' | 'export';
 const TABS: { id: Tab; label: string }[] = [
@@ -334,14 +335,18 @@ function ExportTab() {
   const backup = () => {
     const at = new Date().toISOString();
     const next = { ...data, settings: { ...data.settings, lastBackupAt: at } };
-    download(`dsa-notebook-notes-${stamp}.json`, backupJson(next), 'application/json');
+    download(`dsa-notebook-notes-${stamp}.json`, backupJson(next, getPractice()), 'application/json');
     update(() => next);
     setMessage('Backup downloaded. Keep the file somewhere safe (Drive, email to yourself…).');
   };
 
   const importFile = async (f: File) => {
     try {
-      const parsed = parseUserData(JSON.parse(await f.text()));
+      const raw: unknown = JSON.parse(await f.text());
+      const parsed = parseUserData(raw);
+      // practice progress travels in the same backup file
+      const practice = typeof raw === 'object' && raw !== null && 'practice' in raw ? parsePractice((raw as { practice: unknown }).practice) : null;
+      if (practice) updatePractice((d) => mergePractice(d, practice));
       if (!parsed) {
         setMessage("That file isn't a DSA Notebook backup.");
         return;

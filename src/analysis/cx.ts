@@ -5,6 +5,12 @@
 // p may be a fraction: √N is N^(1/2), ∛N is N^(1/3). Different letters (N, M) never merge:
 // N + M stays N + M, N·M is "N × M".
 // Loop variables (i, j) can appear while analysing; they are summed away before the answer.
+// min(a, b) (a loop bounded by two sizes, `i<=a && i<=b`) is a size of its own, named "min(a,b)":
+// it is printed "min(a, b)", read back by parseCx, and evaluated as the smaller of a and b.
+
+/** The size "min(a,b)" (letters sorted), and its parts. */
+export const minOf = (...letters: string[]) => `min(${[...new Set(letters)].sort().join(',')})`;
+export const minParts = (v: string): string[] | null => (/^min\((.+)\)$/.exec(v)?.[1]?.split(',') ?? null);
 
 export interface Mono {
   /** variable → polynomial power (1 = N, 2 = N², 0.5 = √N; negative inside sums, e.g. N/i). */
@@ -172,7 +178,7 @@ function formatVar(m: Mono, v: string): string {
   if (same(p, 0.5)) parts.push(`√${v}`);
   else if (same(p, 1 / 3)) parts.push(`∛${v}`);
   else if (same(p, 1.5)) parts.push(`${v}√${v}`);
-  else if (same(p, 1)) parts.push(v);
+  else if (same(p, 1)) parts.push(minParts(v) ? `min(${(minParts(v) as string[]).join(', ')})` : v);
   else if (Number.isInteger(Math.round(p)) && same(p, Math.round(p)) && p > 1) parts.push(`${v}${sup(Math.round(p))}`);
   else if (!same(p, 0)) parts.push(`${v}^${Number(p.toFixed(3))}`);
   const q = m.log[v] ?? 0;
@@ -215,7 +221,10 @@ const SUP_DIGITS: Record<string, string> = Object.fromEntries(Object.entries(SUP
 export function parseCx(text: string): Cx | null {
   const m = /^\s*O\((.*)\)\s*$/.exec(text.trim());
   if (!m) return null;
-  const body = (m[1] as string).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (s) => `^${s.split('').map((c) => SUP_DIGITS[c]).join('')}`);
+  const body = (m[1] as string)
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (s) => `^${s.split('').map((c) => SUP_DIGITS[c]).join('')}`)
+    // min(a, b) → one size token
+    .replace(/min\(\s*([A-Za-z]\w*(?:\s*,\s*[A-Za-z]\w*)+)\s*\)/g, (_, list: string) => `⟨${minOf(...list.split(',').map((x) => x.trim()))}⟩`);
   const terms = body.split('+').map((t) => t.trim()).filter(Boolean);
   const out: Cx = [];
   for (const term of terms) {
@@ -226,6 +235,10 @@ export function parseCx(text: string): Cx | null {
       let t = raw;
       let f: RegExpExecArray | null;
       if (t === '1') continue;
+      if ((f = /^⟨(min\([\w,]+\))⟩$/.exec(t))) {
+        mm = mulMono(mm, mono({ pow: { [f[1] as string]: 1 } }));
+        continue;
+      }
       if ((f = /^log_(\w+)(?:\^(\d+))?$/.exec(t))) {
         mm = mulMono(mm, mono({ log: { [f[1] as string]: Number(f[2] ?? 1) } }));
         continue;
@@ -266,7 +279,8 @@ export function parseCx(text: string): Cx | null {
 export function evalMono(m: Mono, at: Record<string, number>): number {
   let x = 1;
   for (const v of vars(m)) {
-    const n = at[v] ?? 1;
+    const parts = minParts(v);
+    const n = parts ? Math.min(...parts.map((x) => at[x] ?? 1)) : (at[v] ?? 1);
     x *= n ** (m.pow[v] ?? 0);
     if (m.log[v]) x *= Math.max(1, Math.log2(n)) ** (m.log[v] as number);
     if (m.exp[v]) x *= (m.exp[v] as number) ** n;

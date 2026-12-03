@@ -69,8 +69,9 @@ export function notesToMarkdown(data: UserData, siteUrl: string, now = new Date(
   return `${out.join('\n').trim()}\n`;
 }
 
-export function backupJson(data: UserData): string {
-  return JSON.stringify(data, null, 2);
+/** The JSON backup: My Notes data, plus practice progress (docs/PRACTICE.md) under "practice". */
+export function backupJson(data: UserData, practice?: unknown): string {
+  return JSON.stringify(practice === undefined ? data : { ...data, practice }, null, 2);
 }
 
 /** Starts a download of a text file. */

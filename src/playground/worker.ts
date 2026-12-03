@@ -11,6 +11,7 @@ import { sizeLetter } from '../analysis/measure';
 import { formatNumber } from '../lib/mathExpr';
 import { iterationsText, PER_SECOND, timeText, verdictOf } from '../lib/space';
 import { predictTimes } from '../analysis/predict';
+import { judge } from '../lib/practice/judge';
 import { run } from './interpreter';
 import { errorInfo, type AnalysisInfo, type WorkerRequest, type WorkerResponse } from './protocol';
 
@@ -21,6 +22,10 @@ const scope = self as unknown as {
 
 scope.onmessage = (event) => {
   const job = event.data;
+  if (job.kind === 'judge') {
+    scope.postMessage({ kind: 'judge', result: judge(job.source, job.spec) });
+    return;
+  }
   if (job.kind === 'analyze') {
     const a = analyzeSource(job.source, job.entry ?? undefined, job.args, job.problem?.inputs ?? {});
     const m = a.measurement;

@@ -11,7 +11,8 @@
     "check:lessons": "tsx scripts/check-lessons.ts",
     "test": "vitest run",
     "check:complexity": "vitest run tests/complexity-golden.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:practice": "tsx scripts/check-practice.ts"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",

@@ -18,7 +18,7 @@
 import type { Program } from '../playground/ast';
 import { PlaygroundError } from '../playground/errors';
 import { defaultArg, run, type ArgInput } from '../playground/interpreter';
-import { add, evalCx, expOf, formatCx, logOf, mono, mul, ONE, power, type Cx } from './cx';
+import { add, cxEqual, evalCx, expOf, formatCx, logOf, mono, mul, ONE, power, type Cx } from './cx';
 
 export const STEP_CAP = 2_000_000;
 export const MIN_SIZES = 6;
@@ -251,6 +251,14 @@ export function measure(program: Program, entry: string, args: Record<string, st
     const growing = measured.filter((_, k) => (fits[k] as Fit).cx?.some((m) => Object.keys(m.pow).length + Object.keys(m.log).length + Object.keys(m.exp).length + m.fact.length > 0));
     if (growing.length <= 1) {
       const only = growing[0];
+      // Growing them together must tell the same story: when each size alone looks constant but
+      // together the work grows (a loop bounded by both, `i<=a && i<=b`, with the other one small),
+      // a single-size answer would be wrong: inconclusive instead.
+      if (joint && measured.length > 1) {
+        const together = fit(joint, key, '__t');
+        const expected = only ? asJointOne(pick(only).cx as Cx, only.letter) : ONE;
+        if (!together.cx || !cxEqual(together.cx, expected)) return { cx: null, ranking: together.ranking, constant: NaN };
+      }
       return only ? pick(only) : { cx: ONE, ranking: [], constant: (fits[0] as Fit).constant };
     }
     // Two or more growing sizes: does the work add up or multiply? Grow them together and see.
@@ -291,6 +299,8 @@ export function measure(program: Program, entry: string, args: Record<string, st
     joint,
   };
 }
+
+const asJointOne = (cx: Cx, letter: string) => renameVar(cx, letter, '__t');
 
 function renameVar(cx: Cx, from: string, to: string): Cx {
   return cx.map((m) => {
