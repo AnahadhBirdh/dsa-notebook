@@ -1,0 +1,2201 @@
+{
+  "schemaVersion": 1,
+  "id": "class-06-5",
+  "classNumber": 6.5,
+  "title": "Functions",
+  "source": {
+    "file": "Class 6.5 Functions  1.pdf",
+    "pages": 16,
+    "language": "c"
+  },
+  "conventions": {
+    "notes": "Mentor's text, lightly cleaned; meaning and order unchanged. Pages 4 (bottom: '#Goto Editor') and 6 point to the companion C file; steps from that file say 'Class 6.5 code file'.",
+    "extra": "Added explanation, NOT in the notes. Every program and output in this lesson was compiled and run with gcc (C11); compiler messages are gcc's.",
+    "companion": "Class 6.5 Function Codes (1).c: the mentor's code file (rules, fact, sum, max).",
+    "code": "Code exactly as in the notes. The quiz screenshots hide the #include lines (online editor); the runnable copies add them. print(...) in the notes is shorthand: the runnable copy uses printf."
+  },
+  "sections": [
+    {
+      "id": "agenda",
+      "title": "Today's Content",
+      "steps": [
+        {
+          "id": "agenda-1",
+          "title": "Today's content",
+          "intro": "Why we need functions, starting from factorial and nCr.",
+          "tag": "INTRO",
+          "source": {
+            "page": 1
+          },
+          "notes": [
+            "Todays Content",
+            "1. Functions Intro",
+            "2. Factorial",
+            "3. NCR",
+            "4. Function Intro"
+          ],
+          "extra": [
+            "Items 1 and 4 have the same name in the notes: the class starts with factorial and nCr (no functions yet), sees the same loop written three times, and then introduces functions to fix that."
+          ],
+          "reviewFlag": "Items 1 and 4 are both 'Functions Intro'. Is item 1 meant to be something else (e.g. 'Why functions')? The app shows both as written.",
+          "diagram": {
+            "type": "agenda",
+            "items": [
+              "Functions Intro",
+              "Factorial",
+              "NCR",
+              "Function Intro"
+            ],
+            "active": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "factorial",
+      "title": "Factorial",
+      "steps": [
+        {
+          "id": "fact-def",
+          "title": "What is N!",
+          "intro": "Multiply every number from 1 to N.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "Factorial ! :",
+            "Given N, print factorial of N",
+            "N! = 1 * 2 * 3 * .. N",
+            "#Note: 0! = 1",
+            "4! | 1*2*3*4 = 24",
+            "3! | 6",
+            "Q 5! | 1*2*3*4*5 = 120"
+          ],
+          "extra": [
+            "0! = 1 is a definition (an empty product is 1). It keeps formulas like nCr working when R = 0 or R = N."
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "columns": [
+              "Factorial",
+              ""
+            ],
+            "rows": [
+              {
+                "cells": [
+                  "4!",
+                  "1*2*3*4 = 24"
+                ],
+                "say": "4! multiplies 1, 2, 3 and 4: **24**."
+              },
+              {
+                "cells": [
+                  "3!",
+                  "6"
+                ],
+                "say": "3! = 1 × 2 × 3 = **6**."
+              },
+              {
+                "cells": [
+                  "5!",
+                  "1*2*3*4*5 = 120"
+                ],
+                "say": "5! = 4! × 5 = 24 × 5 = **120**."
+              }
+            ],
+            "footer": "#Note: 0! = 1",
+            "footerSay": "Special case from the notes: **0! = 1**.",
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "fact-main",
+          "title": "Factorial inside main",
+          "intro": "Read N, multiply f by every i from 1 to N, print f.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 2
+          },
+          "notes": [
+            "#N=4 f=1;",
+            "i | i<=N",
+            "1 | 1<=4 | f=f*i # f=1*1=1",
+            "2 | 2<=4 | f=f*i # f=1*2=2",
+            "3 | 3<=4 | f=f*i # f=2*3=6",
+            "4 | 4<=4 | f=f*i # f=6*4=24",
+            "5 | 5<=4 (false)",
+            "print(f) #24."
+          ],
+          "code": {
+            "language": "c",
+            "content": "int main(){\n    int N;\n    scanf(\"%d\", &N);\n    int f=1;\n    for(int i=1; i<=N; i++){\n        f=f*i;\n    }\n    printf(\"%d\", f);\n}",
+            "source": "Class 6.5, page 2"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "stdin": "4",
+            "expectOutput": "24"
+          },
+          "extra": [
+            "f starts at 1, not 0: anything × 0 is 0.",
+            "When i = 5 the check 5 <= 4 is false, so the loop stops and the program goes to printf (the red arrow in the notes).",
+            "N iterations → O(N) time; only N, f and i → O(1) space."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "stdin": "4",
+            "expectOutput": "24",
+            "runAs": "#include <stdio.h>\nint main(){\n    int N;\n    scanf(\"%d\", &N);\n    int f=1;\n    for(int i=1; i<=N; i++){\n        f=f*i;\n    }\n    printf(\"%d\", f);\n}",
+            "runAsNote": "Adds #include <stdio.h> (needed for scanf and printf).",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        },
+        {
+          "id": "fact-try",
+          "title": "Try it: how big can N be?",
+          "intro": "int can hold only up to about 2×10⁹; 13! is bigger.",
+          "tag": "TRY IT",
+          "source": {
+            "page": 2
+          },
+          "notes": [],
+          "extraOnly": true,
+          "code": {
+            "language": "c",
+            "content": "int main(){\n    int N;\n    scanf(\"%d\", &N);\n    int f=1;\n    for(int i=1; i<=N; i++){\n        f=f*i;\n    }\n    printf(\"%d\", f);\n}",
+            "source": "Extra: the same program with N = 13"
+          },
+          "extra": [
+            "12! = 479,001,600 fits in an int. 13! = 6,227,020,800 does not (int max is 2,147,483,647), so gcc prints 1932053504: wrong, with no error.",
+            "The playground shows the overflow warning on `f=f*i;`. Use `long long` (and `%lld`) to go up to 20!.",
+            "Same idea as Class 6: use the constraints to choose the data type."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "stdin": "13",
+            "expectOutput": "1932053504",
+            "expectWarning": {
+              "line": 6,
+              "text": "int overflow"
+            },
+            "runAs": "#include <stdio.h>\nint main(){\n    int N;\n    scanf(\"%d\", &N);\n    int f=1;\n    for(int i=1; i<=N; i++){\n        f=f*i;\n    }\n    printf(\"%d\", f);\n}",
+            "runAsNote": "Adds #include <stdio.h>.",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ncr",
+      "title": "nCr",
+      "steps": [
+        {
+          "id": "ncr-def",
+          "title": "What is nCr",
+          "intro": "nCr = N! / ((N−R)! × R!).",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "NCR: Given N and R where N>=R calculate NCR",
+            "NCR = N! / ((N-R)! * R!)",
+            "5 2 | 5C2 | 5!/(3!)*(2)! = 120/6*2 = 120/12 = 10",
+            "4 3 | 4C3 | 4!/(1!)*(3)! = 24/1*6 = 24/6 = 4",
+            "Q 6 2 | 6C2 | 6!/(4!)*(2)! = (1*2*3*4*5*6)/(1*2*3*4*1*2) = 15"
+          ],
+          "extra": [
+            "nCr counts the ways to choose R things out of N (order does not matter): 5C2 = 10 ways to pick 2 of 5 friends. More in Class 40 (Permutations).",
+            "For 6C2 the notes cancel 1*2*3*4 on top and bottom: 5*6 / 2 = 15. Cancelling first keeps the numbers small."
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "columns": [
+              "N",
+              "R",
+              "NCR",
+              "Output"
+            ],
+            "rows": [
+              {
+                "cells": [
+                  "5",
+                  "2",
+                  "5C2",
+                  "10"
+                ],
+                "say": "5! = 120, 3! = 6, 2! = 2 → 120 / (6 × 2) = 120 / 12 = **10**."
+              },
+              {
+                "cells": [
+                  "4",
+                  "3",
+                  "4C3",
+                  "4"
+                ],
+                "say": "4! = 24, 1! = 1, 3! = 6 → 24 / (1 × 6) = **4**."
+              },
+              {
+                "cells": [
+                  "6",
+                  "2",
+                  "6C2",
+                  "15"
+                ],
+                "say": "6! / (4! × 2!): cancel 1·2·3·4 → (5 × 6) / 2 = **15**."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2400
+            }
+          }
+        },
+        {
+          "id": "ncr-main",
+          "title": "nCr inside main: three loops",
+          "intro": "Three loops compute N!, (N−R)! and R!, then divide.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "int main(){ … three for loops: Nf, NRf, Rf … }",
+            "int ans = [Nf/(NRf)*(Rf)];",
+            "print(\"%d\", ans);"
+          ],
+          "code": {
+            "language": "c",
+            "content": "int main(){\n    int N, R;\n    scanf(\"%d %d\", &N, &R);\n    int Nf=1, Rf=1, NRf=1;\n    for(int i=1; i<=N; i++){\n        Nf=Nf*i;\n    }\n    for(int i=1; i<=(N-R); i++){\n        NRf=NRf*i;\n    }\n    for(int i=1; i<=R; i++){\n        Rf=Rf*i;\n    }\n    int ans = Nf/(NRf)*(Rf);\n    printf(\"%d\", ans);\n}",
+            "source": "Class 6.5, page 3"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "stdin": "5 2",
+            "expectOutput": "10"
+          },
+          "extra": [
+            "Careful with the brackets on the ans line. In C, `/` and `*` are done left to right, so `Nf/(NRf)*(Rf)` means `(Nf/NRf)*Rf` = (120/6)*2 = **40**, not 10. The notes' square brackets show the intent: divide by the product. Write `Nf/(NRf*Rf)`.",
+            "The animation runs the fixed line (shown in 'Runnable version'). Try the notes' line in the playground: 5 2 gives 40, 4 3 gives 144, 6 2 gives 60.",
+            "Loops: N + (N−R) + R = 2N iterations → O(N). Space: a few ints → O(1)."
+          ],
+          "reviewFlag": "ans line: as C, `Nf/(NRf)*(Rf)` = (Nf/NRf)*Rf → 40 for 5 2. The worked table on the same page also writes 5!/(3!)*(2)!. The app keeps the notes' text and runs `Nf/(NRf*Rf)` with an Extra note. OK?",
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "stdin": "5 2",
+            "expectOutput": "10",
+            "runAs": "#include <stdio.h>\nint main(){\n    int N, R;\n    scanf(\"%d %d\", &N, &R);\n    int Nf=1, Rf=1, NRf=1;\n    for(int i=1; i<=N; i++){\n        Nf=Nf*i;\n    }\n    for(int i=1; i<=(N-R); i++){\n        NRf=NRf*i;\n    }\n    for(int i=1; i<=R; i++){\n        Rf=Rf*i;\n    }\n    int ans = Nf/(NRf*Rf);\n    printf(\"%d\", ans);\n}",
+            "runAsNote": "Adds #include <stdio.h>. ans line: `Nf/(NRf)*(Rf)` → `Nf/(NRf*Rf)` so the division is by the product (N−R)! × R!.",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        },
+        {
+          "id": "ncr-repeat",
+          "title": "Same logic, three times",
+          "intro": "The three loops are the same factorial loop: that is why functions exist.",
+          "tag": "OBSERVATION",
+          "source": {
+            "page": 3
+          },
+          "notes": [
+            "# We need same functionality / logic again & again, to write it in a better way we use functions"
+          ],
+          "extra": [
+            "Compare the loops: only the variable (Nf, NRf, Rf) and the limit (N, N−R, R) change. Write the loop once as fact(n) and call it three times: fact(N) / (fact(N-R) * fact(R))."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "for(i=1; i<=N; i++)      Nf  = Nf*i",
+                "say": "Loop 1 multiplies 1 … **N** into Nf."
+              },
+              {
+                "text": "for(i=1; i<=(N-R); i++)  NRf = NRf*i",
+                "say": "Loop 2 is the same, only the limit is **N−R** and the variable is NRf."
+              },
+              {
+                "text": "for(i=1; i<=R; i++)      Rf  = Rf*i",
+                "say": "Loop 3: same again with limit **R**."
+              },
+              {
+                "text": "Same logic again & again → write it once: a function",
+                "say": "The notes' conclusion: write the logic **once** and reuse it. That block is a **function**.",
+                "highlight": "green"
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fn-intro",
+      "title": "Function intro",
+      "steps": [
+        {
+          "id": "fn-screw",
+          "title": "The screwdriver analogy",
+          "intro": "Buy the tool once, use it every time.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "#Screw Analogy:",
+            "# 1st Buy ScrewDriver & Use it to fix screw",
+            "# 2nd Use it to fix screw",
+            "# 3rd Use it to fix screw",
+            "#Intro: logic block we create 1st time & re-use it again & again."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "1st: Buy screwdriver & use it to fix screw",
+                "say": "The first time you **buy** the screwdriver, then use it."
+              },
+              {
+                "text": "2nd: Use it to fix screw",
+                "say": "The second time you don't buy it again: you just **use** it."
+              },
+              {
+                "text": "3rd: Use it to fix screw",
+                "say": "Same the third time."
+              },
+              {
+                "text": "Function: a logic block we create the 1st time & re-use again & again",
+                "say": "A function works the same way: **write** the logic once (buy), then **call** it as many times as you need (use).",
+                "highlight": "green"
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "fn-box",
+          "title": "A function: input → logic → output",
+          "intro": "The factorial box takes N and gives N!.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 4
+          },
+          "notes": [
+            "function: Name factorial",
+            "Input: N=4, N=5, N=6",
+            "int f=1; for(int i=1; i<=N; i++){ f=f*i; } print(f);",
+            "Output: 24, 120, 720"
+          ],
+          "extra": [
+            "The same box (the same code) works for every input: only N changes."
+          ],
+          "diagram": {
+            "type": "io-box",
+            "left": "Input: N = 4, 5, 6",
+            "title": "function: factorial",
+            "middle": [
+              "int f=1;",
+              "for(int i=1; i<=N; i++){ f=f*i; }",
+              "print(f);"
+            ],
+            "right": "Output: 24, 120, 720"
+          }
+        },
+        {
+          "id": "fn-syntax",
+          "title": "Syntax of a function",
+          "intro": "Return type, name, inputs, logic, return.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 4,
+            "note": "Also typed in the Class 6.5 code file."
+          },
+          "notes": [
+            "Syntax:",
+            "return_type fname(datatype inp1, datatype inp2, ...){",
+            "    # Some logic",
+            "    return output;",
+            "}"
+          ],
+          "code": {
+            "language": "c",
+            "content": "out_type    fname(datatype inp1, datatype inp2, ...){\n    -------\n    -------\n    -------\n    return output;\n}",
+            "source": "Class 6.5 code file"
+          },
+          "extra": [
+            "This is a template, not runnable code. `out_type` (or return_type) is the data type of the output, e.g. int.",
+            "The first line is also called the function header (or signature); the part in { } is the body."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "return_type",
+                "say": "The type of the **output** the function gives back, e.g. `int`. `void` if it gives nothing back (rule 6).",
+                "highlight": "blue"
+              },
+              {
+                "text": "fname",
+                "say": "The function's **name**. You call it by this name (rule 2)."
+              },
+              {
+                "text": "(datatype inp1, datatype inp2, ...)",
+                "say": "The **inputs** (parameters), each with its own type, separated by commas.",
+                "highlight": "green"
+              },
+              {
+                "text": "{ … some logic … }",
+                "say": "The **logic**: any code, e.g. the factorial loop."
+              },
+              {
+                "text": "return output;",
+                "say": "**return** sends the output back to whoever called the function.",
+                "highlight": "green"
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "editor",
+      "title": "In the editor: the 7 rules",
+      "steps": [
+        {
+          "id": "fn-rules",
+          "title": "Rules of functions",
+          "intro": "The seven rules from the code file; the next steps show each one running.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 6,
+            "note": "Screenshot of the Class 6.5 code file."
+          },
+          "notes": [
+            "Rules of functions",
+            "1. We cannot create function inside another function and create it on top of main? Why on top ?",
+            "2. You can call a function using its name from inside another function",
+            "3. When function returns, function call becomes that return value.",
+            "4. When we call function : input values are copied to input parameters",
+            "5. If we dont store return value or print it we will not get any error",
+            "6. When we return nothing, nothing type is void",
+            "7. We cannot store or print function call with value nothing {void}"
+          ],
+          "code": {
+            "language": "c",
+            "content": "/*\n    Rules of functinos\n        1. We cannot create function inside another function and create it\n        on top of main? Why on top ?\n        2. You can call a function using its name from inside nother function\n        3. When function returns, fucntion call beocmes that return value.\n        4. When we call fuccntion : input values are coppied to input parameters\n        5. If we dont store return value or print it we will not get any error\n        6. When we return nothing, nothing type is void\n        7. We cannot store or print fucntion call with vlaue nothing {void}\n*/",
+            "source": "Class 6.5 code file (spelling as typed)"
+          },
+          "extra": [
+            "The notes on this page show the comment with its typos (functinos, beocmes…); the lines above are spelled out."
+          ],
+          "diagram": {
+            "type": "card-sort",
+            "state": "sorted",
+            "cards": [
+              "1. Not inside another function; on top of main",
+              "2. Call it by its name",
+              "3. The call becomes the return value",
+              "4. Inputs are copied into the parameters",
+              "5. Ignoring the return value is OK",
+              "6. Returning nothing → void",
+              "7. Can't store/print a void call"
+            ],
+            "order": [
+              "1. Not inside another function; on top of main",
+              "2. Call it by its name",
+              "3. The call becomes the return value",
+              "4. Inputs are copied into the parameters",
+              "5. Ignoring the return value is OK",
+              "6. Returning nothing → void",
+              "7. Can't store/print a void call"
+            ],
+            "reasons": [
+              "Where to write it.",
+              "How to use it.",
+              "What the call turns into.",
+              "How inputs get in.",
+              "What if you don't use the output.",
+              "Type of 'nothing'.",
+              "What you can't do with nothing."
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        },
+        {
+          "id": "fn-rule1",
+          "title": "Rule 1: why on top of main?",
+          "intro": "C reads the file from top to bottom.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 6
+          },
+          "notes": [
+            "1. We cannot create function inside another function and create it on top of main? Why on top ?"
+          ],
+          "answer": [
+            "The compiler reads the file **top to bottom**. When it reaches `fact(4)` inside main, it must already know fact: its name, input types and output type.",
+            "If fact is written below main, a C compiler (gcc) warns 'implicit declaration of function'; C++ stops with an error ('was not declared in this scope'). Writing it on top avoids both.",
+            "Inside another function: standard C and C++ do not allow a function definition inside another function (gcc's C allows it only as a GNU extension, which you should not use)."
+          ],
+          "extra": [
+            "Later you will see a prototype: `int fact(int n);` on top lets you write the body below main."
+          ],
+          "interaction": {
+            "type": "predict",
+            "question": "Why must fact be written above main?",
+            "options": [
+              "main must be the last function",
+              "The compiler reads top to bottom, so it must know fact before main calls it",
+              "Functions below main never run"
+            ],
+            "correct": 1,
+            "why": "When the compiler reaches the call, it must already know the function."
+          },
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "Compiler reads line 1, 2, 3 …",
+                "say": "The compiler reads your file **from top to bottom**, once."
+              },
+              {
+                "text": "int fact(int n){…}  → now it knows fact",
+                "say": "It meets fact first and remembers: name **fact**, input int, output int."
+              },
+              {
+                "text": "int main(){ … fact(4) … }  → OK",
+                "say": "Inside main it meets `fact(4)` and already knows what fact is: **OK**.",
+                "highlight": "green"
+              },
+              {
+                "text": "fact below main → C: warning, C++: error",
+                "say": "If fact came **after** main, the call would be unknown at that point: gcc warns 'implicit declaration', g++ gives an **error**.",
+                "highlight": "red"
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "fn-call",
+          "title": "Rules 2 and 3: calling fact()",
+          "intro": "Call fact by name; the call is replaced by its return value.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 6,
+            "note": "Class 6.5 code file, part 2."
+          },
+          "notes": [
+            "2. You can call a function using its name from inside another function",
+            "3. When function returns, function call becomes that return value."
+          ],
+          "code": {
+            "language": "c",
+            "content": "#include <stdio.h>\n\nint fact(int n){ // Creation of function --> Function definition.\n    int f=1;\n    for(int i=1;i<=n;i++){\n        f = f*i;\n    }\n    return f; // 24\n}\n\nint main() {\n    int a = fact(4); // 24 --> inside a.\n    printf(\"%d\\n\",a);\n\n    int b = fact(5); // 120\n    printf(\"%d\\n\",b);\n\n    printf(\"%d\\n\",fact(6)); // fact(6) -- >becomes 720\n}",
+            "source": "Class 6.5 code file"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(n)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "expectOutput": "24\n120\n720\n"
+          },
+          "extra": [
+            "`int a = fact(4);`: main stops, fact runs with n = 4, returns 24, and the call `fact(4)` becomes 24 → a = 24 (rule 3).",
+            "`printf(\"%d\\n\", fact(6))`: the call becomes 720 and that is printed directly, no variable needed.",
+            "Writing the function is the **definition**; using it is a **call**. One definition, three calls (the screwdriver)."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "expectOutput": "24\n120\n720\n",
+            "callStack": "boxes",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        },
+        {
+          "id": "fn-sum",
+          "title": "Rules 4 and 5: sum(a, b)",
+          "intro": "Inputs are copied into a and b; an unused return value is not an error.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 6,
+            "note": "Class 6.5 code file, part 3."
+          },
+          "notes": [
+            "4. When we call function : input values are copied to input parameters",
+            "5. If we dont store return value or print it we will not get any error"
+          ],
+          "code": {
+            "language": "c",
+            "content": "#include <stdio.h>\n\n// a = 10, b=20;\nint sum(int a,int b){\n    int c = a+b; // c = 30\n    return c; // return 30\n}\n\nint main() {\n    int x = sum(10,20);\n    printf(\"sum = %d\\n\",x);\n    sum(30,40);\n}",
+            "source": "Class 6.5 code file"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "expectOutput": "sum = 30\n"
+          },
+          "extra": [
+            "`sum(10,20)`: 10 is copied into a, 20 into b (left to right). c = 30 is returned → x = 30.",
+            "`sum(30,40);`: sum runs and returns 70, but nobody stores or prints it, so 70 is simply thrown away. No error (rule 5), and nothing is printed."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "expectOutput": "sum = 30\n",
+            "callStack": "boxes",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        },
+        {
+          "id": "fn-void",
+          "title": "Rules 6 and 7: void max()",
+          "intro": "A function that only prints returns nothing: void.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 6,
+            "note": "Class 6.5 code file, part 4."
+          },
+          "notes": [
+            "6. When we return nothing, nothing type is void",
+            "7. We cannot store or print function call with value nothing {void}"
+          ],
+          "code": {
+            "language": "c",
+            "content": "#include <stdio.h>\n\n// a = 50, b = 40;\nvoid max(int a, int b){\n    if(a>b){\n        printf(\"max = %d\\n\",a);\n    }\n    else{\n        printf(\"max %d\\n\",b);\n    }\n}\n\nint main() {\n    max(10,20);\n    // int y = max(50,40);\n    printf(\"%d\", max(50,40));\n}",
+            "source": "Class 6.5 code file"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "extra": [
+            "The last line is a deliberate mistake: max returns nothing (void), so `printf(\"%d\", max(50,40))` has nothing to print. gcc stops with 'invalid use of void expression' (rule 7). `int y = max(50,40);` (commented out) fails the same way.",
+            "The animation first shows the compile error, then runs the fixed copy (`max(50,40);` alone) → prints 'max 20' and 'max = 50'.",
+            "The two printf lines differ: 'max = %d' and 'max %d'. That is how the file is typed."
+          ],
+          "reviewFlag": "In the code file the else branch prints \"max %d\" (no '='), the if branch \"max = %d\". Keep as typed?",
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "expectError": {
+              "line": 16,
+              "text": "invalid use of void expression"
+            },
+            "runAs": "#include <stdio.h>\n\n// a = 50, b = 40;\nvoid max(int a, int b){\n    if(a>b){\n        printf(\"max = %d\\n\",a);\n    }\n    else{\n        printf(\"max %d\\n\",b);\n    }\n}\n\nint main() {\n    max(10,20);\n    // int y = max(50,40);\n    max(50,40);\n}",
+            "runAsNote": "Rule 7 fix: call max(50,40) on its own line instead of printing it.",
+            "expectOutput": "max 20\nmax = 50\n",
+            "callStack": "boxes",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sum-even",
+      "title": "Sum of even numbers",
+      "steps": [
+        {
+          "id": "se-q",
+          "title": "The question",
+          "intro": "Return 2 + 4 + 6 + … up to N.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "#Given N, return sum of all even numbers till N?",
+            "for N=10 : 2+4+6+8+10 : return 30",
+            "N=5 : 2+4 : return 6",
+            "#Only function & talk about main"
+          ],
+          "extra": [
+            "'Only function': from now on we write just the function; main (reading N, printing) is assumed. That's also how LeetCode works (later in this class)."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "N = 10: 2+4+6+8+10",
+                "say": "Even numbers up to 10: 2, 4, 6, 8, 10."
+              },
+              {
+                "text": "return 30",
+                "say": "Their sum is **30**.",
+                "highlight": "green"
+              },
+              {
+                "text": "N = 5: 2+4",
+                "say": "Up to 5 only 2 and 4 are even (6 > 5)."
+              },
+              {
+                "text": "return 6",
+                "say": "Sum **6**.",
+                "highlight": "green"
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "se-jump",
+          "title": "Way 1: jump by 2",
+          "intro": "Start at 2 and add 2 each time: only even numbers are visited.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "#iteration = N/2 → O(N)  SC: O(1)",
+            "int s=0; → 4B"
+          ],
+          "code": {
+            "language": "c",
+            "content": "int sum(int N){\n    int s=0;\n    for(int i=2; i<=N; i+=2){\n        s=s+i;\n    }\n    return s;\n}",
+            "source": "Class 6.5, page 5 (left)"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "notes",
+              "page": 5,
+              "basis": "#iteration = N/2 → O(N)"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "notes",
+              "page": 5,
+              "basis": "SC: O(1)"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                1,
+                100000
+              ]
+            },
+            "tests": [
+              {
+                "args": {
+                  "N": 10
+                },
+                "expect": 30
+              },
+              {
+                "args": {
+                  "N": 5
+                },
+                "expect": 6
+              }
+            ]
+          },
+          "extra": [
+            "i = 2, 4, 6, … so the loop runs N/2 times (5 times for N = 10, 2 times for N = 5). N/2: drop the constant ½ → O(N).",
+            "Space: the notes count s (4 B); constant either way → O(1). (Class 6 rule: a returned variable is output, so only i is auxiliary. Still O(1).)"
+          ],
+          "reviewFlag": "Here s (returned) is counted as 4B; Class 6 page 6 treats the returned max as output, not auxiliary. Both give O(1); the app says so in Extra. OK?",
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "scenarios": [
+              {
+                "label": "N = 10",
+                "args": {
+                  "N": 10
+                },
+                "say": "Returned **30**."
+              },
+              {
+                "label": "N = 5",
+                "args": {
+                  "N": 5
+                },
+                "say": "Returned **6**."
+              }
+            ],
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        },
+        {
+          "id": "se-check",
+          "title": "Way 2: check every number",
+          "intro": "Visit 1 … N and add i only when i % 2 == 0.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "#iteration = N → O(N)  SC: O(1)"
+          ],
+          "code": {
+            "language": "c",
+            "content": "int sum(int N){\n    int s=0;\n    for(int i=1; i<=N; i++){\n        if(i%2==0){ # i is even\n            s=s+i;\n        }\n    }\n    return s;\n}",
+            "source": "Class 6.5, page 5 (right)"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "notes",
+              "page": 5,
+              "basis": "#iteration = N → O(N)"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "notes",
+              "page": 5,
+              "basis": "SC: O(1)"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                1,
+                100000
+              ]
+            },
+            "tests": [
+              {
+                "args": {
+                  "N": 10
+                },
+                "expect": 30
+              },
+              {
+                "args": {
+                  "N": 5
+                },
+                "expect": 6
+              }
+            ]
+          },
+          "extra": [
+            "`# i is even` is the mentor's note, not C. The runnable copy uses `//`.",
+            "N iterations (twice Way 1), but both are O(N): Big O hides the factor 2. Way 1 is still the faster one in practice."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "args": {
+              "N": 10
+            },
+            "runAs": "int sum(int N){\n    int s=0;\n    for(int i=1; i<=N; i++){\n        if(i%2==0){ // i is even\n            s=s+i;\n        }\n    }\n    return s;\n}",
+            "runAsNote": "`# i is even` → `// i is even` (a C comment).",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        },
+        {
+          "id": "se-compare",
+          "title": "N/2 vs N iterations",
+          "intro": "Different counts, same Big O.",
+          "tag": "CONCLUSION",
+          "source": {
+            "page": 5
+          },
+          "notes": [
+            "#iteration = N/2 → O(N)",
+            "#iteration = N → O(N)"
+          ],
+          "diagram": {
+            "type": "growth-chart",
+            "functions": [
+              {
+                "label": "Way 1: N/2",
+                "expr": "N/2",
+                "color": "green"
+              },
+              {
+                "label": "Way 2: N",
+                "expr": "N",
+                "color": "red"
+              }
+            ],
+            "xMin": 1,
+            "xMax": 100,
+            "scale": "linear",
+            "crossover": false,
+            "probes": [
+              10,
+              100
+            ],
+            "interactive": true,
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          },
+          "extra": [
+            "Both lines are straight: doubling N doubles the work. That is what O(N) means; the slope (½ or 1) is the constant Big O drops."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "more-rules",
+      "title": "Few more function rules",
+      "steps": [
+        {
+          "id": "mr-end",
+          "title": "When does a function end, and then what?",
+          "intro": "At a return, or after its last line; then execution goes back to the call.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 7
+          },
+          "notes": [
+            "• When will a function end?",
+            "# When we execute any return statement in function.",
+            "# When we execute till last line in function.",
+            "• What will happen when a function end?",
+            "# Execution goes to line where function call has been made."
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              {
+                "text": "Ends at any return …",
+                "say": "A function ends as soon as **any return** runs, even in the middle (the lines after it are skipped)."
+              },
+              {
+                "text": "… or after its last line",
+                "say": "If no return runs, it ends after its **last line** (normal for void functions)."
+              },
+              {
+                "text": "Then: back to the line of the call",
+                "say": "Execution jumps **back to the line where it was called** and continues from there.",
+                "highlight": "green"
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2200
+            }
+          }
+        },
+        {
+          "id": "mr-void-return",
+          "title": "return; in a void function",
+          "intro": "A void function may use return; to stop early.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 7
+          },
+          "notes": [
+            "• In void return type: We can write a return;",
+            "# Writing return; in void type is optional.",
+            "# Type of nothing is void."
+          ],
+          "code": {
+            "language": "c",
+            "content": "void fun(int N){\n    if(N%2==0){\n        print(\"Even\");\n        return; # return nothing\n    }\n}",
+            "source": "Class 6.5, page 7"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(1)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "extra": [
+            "`return;` (no value) = return nothing. Here it is the last line of the if, so it changes nothing: optional. It matters when lines come after it (Q11 below)."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "scenarios": [
+              {
+                "label": "N = 4",
+                "args": {
+                  "N": 4
+                },
+                "say": "Even: printed and returned."
+              },
+              {
+                "label": "N = 5",
+                "args": {
+                  "N": 5
+                },
+                "say": "Odd: nothing printed; the function ended after its last line."
+              }
+            ],
+            "runAs": "void fun(int N){\n    if(N%2==0){\n        printf(\"Even\");\n        return; // return nothing\n    }\n}",
+            "runAsNote": "print → printf; `# return nothing` → `//` comment.",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        },
+        {
+          "id": "mr-memory",
+          "title": "Each function has its own memory block",
+          "intro": "Variables with the same name in two functions are different variables.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 7
+          },
+          "notes": [
+            "• Each function will have it's own memory block",
+            "# It will contain it's own copy of variables."
+          ],
+          "extra": [
+            "This is the 'call stack': each call gets a box (frame) for its own variables; it is removed when the call ends. The quizzes Q12–Q15 draw these boxes."
+          ],
+          "diagram": {
+            "type": "stack",
+            "frames": [
+              {
+                "items": [
+                  "main: a=10 b=5 x=100 y=200"
+                ],
+                "caption": "main starts: its box holds **a, b, x, y**."
+              },
+              {
+                "items": [
+                  "main: a=10 b=5 x=100 y=200",
+                  "sum: a=100 b=200"
+                ],
+                "action": "push",
+                "actionItem": "sum: a=100 b=200",
+                "caption": "Calling sum(x,y) makes a **new box** for sum. Its a and b are **copies** of 100 and 200, not main's a and b."
+              },
+              {
+                "items": [
+                  "main: a=10 b=5 x=100 y=200"
+                ],
+                "action": "pop",
+                "actionItem": "sum: a=100 b=200",
+                "caption": "sum returns: its box is **removed**. main's a = 10 and b = 5 never changed."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quizzes",
+      "title": "Quizzes",
+      "steps": [
+        {
+          "id": "q8",
+          "title": "Q8: what is the output?",
+          "intro": "Guess the output first, then watch it run.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 8
+          },
+          "notes": [
+            "#Q8",
+            "#Output: 1. Hi Welcome Home ✓   2. Home Hi Welcome   3. Welcome Home Hi"
+          ],
+          "code": {
+            "language": "c",
+            "content": "void test1(){\n    printf(\"Hi\\n\");\n    printf(\"Welcome\\n\");\n\n}\n\nint main() {\n    // your code goes here\n    test1();\n    printf(\"Home\\n\");\n}",
+            "source": "Class 6.5, page 8"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What does this print?",
+            "options": [
+              "Hi Welcome Home",
+              "Home Hi Welcome",
+              "Welcome Home Hi"
+            ],
+            "correct": 0,
+            "why": "main calls test1 first (Hi, Welcome), then comes back and prints Home."
+          },
+          "answer": [
+            "main runs test1(): Hi, Welcome. test1 ends after its last line, execution goes back to the call line, then Home."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "callStack": "boxes",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            },
+            "expectOutput": "Hi\nWelcome\nHome\n",
+            "runAs": "#include <stdio.h>\n\nvoid test1(){\n    printf(\"Hi\\n\");\n    printf(\"Welcome\\n\");\n\n}\n\nint main() {\n    // your code goes here\n    test1();\n    printf(\"Home\\n\");\n}",
+            "runAsNote": "The screenshot hides the #include lines; the runnable copy adds them."
+          }
+        },
+        {
+          "id": "q9",
+          "title": "Q9: what is the output?",
+          "intro": "Guess the output first, then watch it run.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 8
+          },
+          "notes": [
+            "#Q9",
+            "return; # return nothing",
+            "Output: 1. Hi Hello ✓   2. Hello Hi   3. Error"
+          ],
+          "code": {
+            "language": "c",
+            "content": "void test2(){\n    printf(\"Hi \");\n    return;\n}\n\nint main() {\n    // your code goes here\n    test2();\n    printf(\"Hello\");\n}",
+            "source": "Class 6.5, page 8"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What does this print?",
+            "options": [
+              "Hi Hello",
+              "Hello Hi",
+              "Error"
+            ],
+            "correct": 0,
+            "why": "return; in a void function just ends it; no error."
+          },
+          "answer": [
+            "`return;` returns nothing, which is allowed in a void function. test2 prints 'Hi ', ends, main prints 'Hello'."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "callStack": "boxes",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            },
+            "expectOutput": "Hi Hello",
+            "runAs": "#include <stdio.h>\n\nvoid test2(){\n    printf(\"Hi \");\n    return;\n}\n\nint main() {\n    // your code goes here\n    test2();\n    printf(\"Hello\");\n}",
+            "runAsNote": "The screenshot hides the #include lines; the runnable copy adds them."
+          }
+        },
+        {
+          "id": "q10",
+          "title": "Q10: what is the output?",
+          "intro": "Guess the output first, then watch it run.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 9
+          },
+          "notes": [
+            "#Q10  N=60",
+            "#Output: 1 Hello ✓   0 Hello   Hello 1"
+          ],
+          "code": {
+            "language": "c",
+            "content": "bool isEven(int N){\n    if(N%2==0){\n        return true;\n    }\n    else{\n        return false;\n    }\n}\nint main() {\n    // your code goes here\n    printf(\"%d \",isEven(60));\n    printf(\"Hello\");\n\n}",
+            "source": "Class 6.5, page 9"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What does this print?",
+            "options": [
+              "1 Hello",
+              "0 Hello",
+              "Hello 1"
+            ],
+            "correct": 0,
+            "why": "isEven(60) returns true, which %d prints as 1."
+          },
+          "answer": [
+            "60 % 2 == 0 → return true. In C, true is the number 1, so `%d` prints 1, then 'Hello'.",
+            "In C, bool/true/false need `#include <stdbool.h>` (before C23). Without it gcc says 'unknown type name bool'."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "callStack": "boxes",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            },
+            "expectOutput": "1 Hello",
+            "runAs": "#include <stdio.h>\n#include <stdbool.h>\n\nbool isEven(int N){\n    if(N%2==0){\n        return true;\n    }\n    else{\n        return false;\n    }\n}\nint main() {\n    // your code goes here\n    printf(\"%d \",isEven(60));\n    printf(\"Hello\");\n\n}",
+            "runAsNote": "The screenshot hides the #include lines; the runnable copy adds them."
+          }
+        },
+        {
+          "id": "q11",
+          "title": "Q11: what is the output?",
+          "intro": "Guess the output first, then watch it run.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 9
+          },
+          "notes": [
+            "#Q11  N=10",
+            "#options: 1. Even Odd Hello  2. Even Hello ✓  3. Even Odd  4. Hello Even Odd"
+          ],
+          "code": {
+            "language": "c",
+            "content": "#include <stdio.h>\n\nvoid EvenOdd(int N){\n    if(N%2==0){\n        printf(\"Even \");\n        return;\n    }\n    printf(\"Odd \");\n}\nint main() {\n    EvenOdd(10);\n    printf(\"Hello \");\n}",
+            "source": "Class 6.5, page 9"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What does this print?",
+            "options": [
+              "Even Odd Hello",
+              "Even Hello",
+              "Even Odd",
+              "Hello Even Odd"
+            ],
+            "correct": 1,
+            "why": "return; ends EvenOdd before printf(\"Odd \")."
+          },
+          "answer": [
+            "10 is even: print 'Even ', then `return;` ends the function at once, so `printf(\"Odd \")` is skipped. Back in main: 'Hello '.",
+            "Here `return;` in a void function is not optional: without it the output would be 'Even Odd Hello'."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "callStack": "boxes",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            },
+            "expectOutput": "Even Hello "
+          }
+        },
+        {
+          "id": "q12",
+          "title": "Q12: what is the output?",
+          "intro": "Guess the output first, then watch it run.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 10
+          },
+          "notes": [
+            "#Q12",
+            "sum: a=100 b=200",
+            "main: a=10, b=5   x=100, y=200",
+            "→ 300"
+          ],
+          "code": {
+            "language": "c",
+            "content": "int sum(int a, int b){\n    return a+b;\n\n}\n\nint main() {\n    // your code goes here\n    int a = 10, b = 5;\n    int x = 100, y = 200;\n    printf(\"%d\",sum(x,y));\n\n}",
+            "source": "Class 6.5, page 10"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What does this print?",
+            "options": [
+              "300",
+              "15",
+              "Error"
+            ],
+            "correct": 0,
+            "why": "x and y (100, 200) are copied into sum's a and b."
+          },
+          "answer": [
+            "sum(x,y) copies x = 100 into sum's a and y = 200 into sum's b (rule 4). sum's a and b are not main's a and b (own memory block), so the answer is 100 + 200 = 300, not 10 + 5."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "callStack": "boxes",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            },
+            "expectOutput": "300",
+            "runAs": "#include <stdio.h>\n\nint sum(int a, int b){\n    return a+b;\n\n}\n\nint main() {\n    // your code goes here\n    int a = 10, b = 5;\n    int x = 100, y = 200;\n    printf(\"%d\",sum(x,y));\n\n}",
+            "runAsNote": "The screenshot hides the #include lines; the runnable copy adds them."
+          }
+        },
+        {
+          "id": "q13",
+          "title": "Q13: what is the output?",
+          "intro": "Guess the output first, then watch it run.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 10
+          },
+          "notes": [
+            "#Q13  a=100 b=200",
+            "sum: a=100 b=200   x=20 y=30",
+            "main: a=10, b=5   x=100, y=200",
+            "→ 300"
+          ],
+          "code": {
+            "language": "c",
+            "content": "int sum(int a, int b){\n    int x = 20, y = 30;\n    return a+b;\n}\n\nint main() {\n    // your code goes here\n    int a = 10, b = 5;\n    int x = 100, y = 200;\n    printf(\"%d\",sum(x,y));\n\n}",
+            "source": "Class 6.5, page 10"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What does this print?",
+            "options": [
+              "300",
+              "50",
+              "Error"
+            ],
+            "correct": 0,
+            "why": "sum's own x and y are never used in a+b."
+          },
+          "answer": [
+            "sum makes its own x = 20, y = 30 (different from main's x, y), but returns a + b = 100 + 200 = 300."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "callStack": "boxes",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            },
+            "expectOutput": "300",
+            "runAs": "#include <stdio.h>\n\nint sum(int a, int b){\n    int x = 20, y = 30;\n    return a+b;\n}\n\nint main() {\n    // your code goes here\n    int a = 10, b = 5;\n    int x = 100, y = 200;\n    printf(\"%d\",sum(x,y));\n\n}",
+            "runAsNote": "The screenshot hides the #include lines; the runnable copy adds them."
+          }
+        },
+        {
+          "id": "q14",
+          "title": "Q14: what is the output?",
+          "intro": "Guess the output first, then watch it run.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 11
+          },
+          "notes": [
+            "#Q14",
+            "sum: a = 100 → 20, b = 200 → 30",
+            "main: a=10 b=5   x=100 y=200",
+            "→ 50"
+          ],
+          "code": {
+            "language": "c",
+            "content": "int sum2(int a, int b){\n    a = 20; b = 30;\n    return a+b;\n}\n\nint main() {\n    // your code goes here\n    int a = 10, b = 5;\n    int x = 100, y = 200;\n    printf(\"%d\",sum2(x,y));\n\n}",
+            "source": "Class 6.5, page 11"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What does this print?",
+            "options": [
+              "300",
+              "50",
+              "Error"
+            ],
+            "correct": 1,
+            "why": "a and b are overwritten with 20 and 30 before the return."
+          },
+          "answer": [
+            "a = 20; b = 30; changes sum's copies (no `int`, so no new variables). a + b = 50. main's x and y are still 100 and 200: only the copies changed."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "callStack": "boxes",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            },
+            "expectOutput": "50",
+            "runAs": "#include <stdio.h>\n\nint sum2(int a, int b){\n    a = 20; b = 30;\n    return a+b;\n}\n\nint main() {\n    // your code goes here\n    int a = 10, b = 5;\n    int x = 100, y = 200;\n    printf(\"%d\",sum2(x,y));\n\n}",
+            "runAsNote": "The screenshot hides the #include lines; the runnable copy adds them."
+          }
+        },
+        {
+          "id": "q15",
+          "title": "Q15: what is the output?",
+          "intro": "Guess the output first, then watch it run.",
+          "tag": "EXERCISE",
+          "source": {
+            "page": 11
+          },
+          "notes": [
+            "#Q15",
+            "Error: In same block, variable with same name declared twice, hence error.",
+            "sum2: a=100 b=200 / a=20 b=30"
+          ],
+          "code": {
+            "language": "c",
+            "content": "int sum2(int a, int b){\n    int a = 20, b = 30;\n    return a+b;\n}\n\nint main() {\n    // your code goes here\n    int a = 10, b = 5;\n    int x = 100, y = 200;\n    printf(\"%d\",sum2(x,y));\n\n}",
+            "source": "Class 6.5, page 11"
+          },
+          "interaction": {
+            "type": "predict",
+            "question": "What does this print?",
+            "options": [
+              "300",
+              "50",
+              "Error"
+            ],
+            "correct": 2,
+            "why": "a and b already exist in sum (the parameters); declaring them again is an error."
+          },
+          "answer": [
+            "The parameters a and b are already sum2's variables. `int a = 20, b = 30;` declares them a second time in the same block → compile error. gcc (C): \"'a' redeclared as different kind of symbol\"; g++: \"declaration of 'int a' shadows a parameter\".",
+            "Compare Q14: without `int`, it is just an assignment, which is fine."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "callStack": "boxes",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            },
+            "expectError": {
+              "line": 2,
+              "text": "redeclared"
+            },
+            "runAs": "#include <stdio.h>\n\nint sum2(int a, int b){\n    int a = 20, b = 30;\n    return a+b;\n}\n\nint main() {\n    // your code goes here\n    int a = 10, b = 5;\n    int x = 100, y = 200;\n    printf(\"%d\",sum2(x,y));\n\n}",
+            "runAsNote": "The screenshot hides the #include lines; the runnable copy adds them."
+          }
+        }
+      ]
+    },
+    {
+      "id": "leetcode",
+      "title": "Functions on LeetCode",
+      "steps": [
+        {
+          "id": "lc",
+          "title": "Why we must not change the name, return type or parameters",
+          "intro": "The judge's own main calls your function.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 12
+          },
+          "notes": [
+            "#Goto Leetcode: Solve 1/2 questions explain main &",
+            "# Why we shouldn't change name ✓",
+            "# Return type ✓",
+            "# Parameters ✓"
+          ],
+          "answer": [
+            "On LeetCode you write only the function. The website has its own hidden main that reads the test input and calls your function by its **name**, passing the **parameters** in a fixed order and types, and checks the **return value**.",
+            "Rename it → their main can't find it (compile error). Change the return type → their main can't use your answer (e.g. it expects an int to compare). Change the parameters → their call doesn't match.",
+            "So: keep the header exactly as given, write only the body, and return the answer instead of printing it."
+          ],
+          "interaction": {
+            "type": "predict",
+            "question": "You rename LeetCode's function `isPerfectSquare` to `check`. What happens?",
+            "options": [
+              "It still works",
+              "Compile error: the judge's main calls isPerfectSquare",
+              "Only the output changes"
+            ],
+            "correct": 1,
+            "why": "Their main calls the function by its original name."
+          },
+          "diagram": {
+            "type": "io-box",
+            "left": "Judge's main: test input",
+            "title": "your function (same name, params, return type)",
+            "middle": [
+              "you write only the body",
+              "return the answer"
+            ],
+            "right": "Judge compares the return value"
+          },
+          "reviewFlag": "Which 1–2 LeetCode questions were solved in class? The app explains the idea without naming them; we can link them in Practice."
+        }
+      ]
+    },
+    {
+      "id": "confusing",
+      "title": "Confusing rules",
+      "steps": [
+        {
+          "id": "cf-void",
+          "title": "void return type: still returning a value",
+          "intro": "A void function must not return a value.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 13
+          },
+          "notes": [
+            "#Confusing rules:",
+            "1. Void return type: Still return value"
+          ],
+          "code": {
+            "language": "c",
+            "content": "#include <stdio.h>\n\nvoid show(int N){\n    printf(\"%d\\n\", N);\n    return N;\n}\n\nint main(){\n    show(5);\n}",
+            "source": "Extra: example for this rule"
+          },
+          "extra": [
+            "`return N;` in a void function: gcc (C) only warns \"'return' with a value, in function returning void\"; g++ (C++) stops with an error. Either way it is a mistake: void means nothing comes back.",
+            "Fix: `return;` or remove the line."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "expectWarning": {
+              "line": 5,
+              "text": "'return' with a value, in function returning void"
+            },
+            "expectOutput": "5\n",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        },
+        {
+          "id": "cf-nonvoid",
+          "title": "Non-void return type: return on every path",
+          "intro": "If some path reaches the end without a return, the result is garbage.",
+          "tag": "CONCEPT",
+          "source": {
+            "page": 13
+          },
+          "notes": [
+            "2. Non void return type: Should return in all values."
+          ],
+          "code": {
+            "language": "c",
+            "content": "#include <stdio.h>\n\nint half(int N){\n    if(N%2==0){\n        return N/2;\n    }\n}\n\nint main(){\n    printf(\"%d\\n\", half(10));\n    printf(\"%d\\n\", half(7));\n}",
+            "source": "Extra: example for this rule"
+          },
+          "extra": [
+            "half(10) returns 5. half(7) skips the if and reaches the end of the function with no return: in C and C++ the value is **undefined** (garbage, any number). gcc warns 'control reaches end of non-void function'.",
+            "The playground stops at that point: \"half ended without returning a value (line 7)\". Fix: add `return -1;` (or whatever the question wants) after the if."
+          ],
+          "reviewFlag": "Reading 'Should return in all values' as 'should return a value on all paths'. OK?",
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "main",
+            "expectError": {
+              "line": 7,
+              "text": "ended without returning a value"
+            },
+            "outputBefore": "5\n",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "loops",
+      "title": "Basic loops as functions",
+      "steps": [
+        {
+          "id": "lp-inc",
+          "title": "printInc: 1 … N",
+          "intro": "Increasing loop: the check uses the upper limit.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 14
+          },
+          "notes": [
+            "#Implement below functions",
+            "void printInc(int N){ # Print all numbers from 1..N",
+            "i++ → Inc → upper limit: i <= upperlimit"
+          ],
+          "code": {
+            "language": "c",
+            "content": "void printInc(int N){\n    for(int i=1; i<=N; i++){\n        print(\"%d \", i);\n    }\n}",
+            "source": "Class 6.5, page 14"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                1,
+                1000
+              ]
+            },
+            "tests": [
+              {
+                "args": {
+                  "N": 5
+                },
+                "expectOutput": "1 2 3 4 5 "
+              }
+            ]
+          },
+          "extra": [
+            "Rule from the notes: when i goes **up** (i++), the condition compares with the **upper** limit: i <= N."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "args": {
+              "N": 5
+            },
+            "runAs": "void printInc(int N){\n    for(int i=1; i<=N; i++){\n        printf(\"%d \", i);\n    }\n}",
+            "runAsNote": "print → printf.",
+            "expectOutput": "1 2 3 4 5 ",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        },
+        {
+          "id": "lp-dec",
+          "title": "printDec: N … 1",
+          "intro": "Decreasing loop: the check uses the lower limit.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 14
+          },
+          "notes": [
+            "void printDec(int N){ # Print all numbers from N..1",
+            "i-- → Dec → lower limit: i >= lowerlimit"
+          ],
+          "code": {
+            "language": "c",
+            "content": "void printDec(int N){\n    for(int i=N; i>=1; i--){\n        print(\" %d\", i);\n    }\n}",
+            "source": "Class 6.5, page 14"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                1,
+                1000
+              ]
+            },
+            "tests": [
+              {
+                "args": {
+                  "N": 5
+                },
+                "expectOutput": " 5 4 3 2 1"
+              }
+            ]
+          },
+          "extra": [
+            "When i goes **down** (i--), compare with the **lower** limit: i >= 1. Writing i <= N here would never be false → infinite loop (Class 3 & 4)."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "args": {
+              "N": 5
+            },
+            "runAs": "void printDec(int N){\n    for(int i=N; i>=1; i--){\n        printf(\" %d\", i);\n    }\n}",
+            "runAsNote": "print → printf.",
+            "expectOutput": " 5 4 3 2 1",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        },
+        {
+          "id": "lp-even",
+          "title": "printEven: even numbers from N to 1",
+          "intro": "Go down and print only when i % 2 == 0.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 14
+          },
+          "notes": [
+            "void printEven(int N){ # Print all even numbers from N to 1"
+          ],
+          "code": {
+            "language": "c",
+            "content": "void printEven(int N){\n    for(int i=N; i>=1; i--){\n        if(i%2==0){\n            print(i);\n        }\n    }\n}",
+            "source": "Class 6.5, page 14"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(N)",
+              "source": "extra"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                1,
+                1000
+              ]
+            },
+            "tests": [
+              {
+                "args": {
+                  "N": 10
+                },
+                "expectOutput": "10 8 6 4 2 "
+              }
+            ]
+          },
+          "extra": [
+            "N iterations, printing about N/2 of them → O(N). Faster idea (Way 1 of 'sum of evens'): start at the largest even ≤ N and do i -= 2."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "args": {
+              "N": 10
+            },
+            "runAs": "void printEven(int N){\n    for(int i=N; i>=1; i--){\n        if(i%2==0){\n            printf(\"%d \", i);\n        }\n    }\n}",
+            "runAsNote": "print(i) → printf(\"%d \", i).",
+            "expectOutput": "10 8 6 4 2 ",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "perfect",
+      "title": "Perfect square",
+      "steps": [
+        {
+          "id": "ps-q",
+          "title": "Is N a perfect square?",
+          "intro": "N = i × i for some positive integer i.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 15
+          },
+          "notes": [
+            "Perfect Square",
+            "Given N, check if it's a perfect square or Not?",
+            "Note: N is a perfect square, if it can be written as product of 2 equal +ve Integers",
+            "25 → return true",
+            "36 → return true",
+            "42 → return false",
+            "30 → return false",
+            "1 → return true"
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "columns": [
+              "N",
+              "isPerfect()"
+            ],
+            "rows": [
+              {
+                "cells": [
+                  "25",
+                  "return true"
+                ],
+                "status": "ok",
+                "say": "25 = 5 × 5 → **true**."
+              },
+              {
+                "cells": [
+                  "36",
+                  "return true"
+                ],
+                "status": "ok",
+                "say": "36 = 6 × 6 → **true**."
+              },
+              {
+                "cells": [
+                  "42",
+                  "return false"
+                ],
+                "status": "error",
+                "say": "6 × 6 = 36 < 42 < 49 = 7 × 7 → **false**."
+              },
+              {
+                "cells": [
+                  "30",
+                  "return false"
+                ],
+                "status": "error",
+                "say": "25 < 30 < 36 → **false**."
+              },
+              {
+                "cells": [
+                  "1",
+                  "return true"
+                ],
+                "status": "ok",
+                "say": "1 = 1 × 1 → **true**."
+              }
+            ],
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        },
+        {
+          "id": "ps-approach",
+          "title": "Approach: try i = 1, 2, 3 …",
+          "intro": "Stop when i × i equals N (true) or becomes bigger than N (false).",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 15
+          },
+          "notes": [
+            "#Approach N=36: i | i*i==N",
+            "1 1*1==36 No … 5 5*5==36 No",
+            "6 6*6==36 Yes True",
+            "#Approach N=24: 1 … 4 No",
+            "5 5*5==24 No, 5*5 > 24 #False."
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "columns": [
+              "i",
+              "i*i",
+              "N = 24"
+            ],
+            "rows": [
+              {
+                "cells": [
+                  "1",
+                  "1",
+                  "No"
+                ],
+                "say": "1 × 1 = 1 ≠ 24."
+              },
+              {
+                "cells": [
+                  "2",
+                  "4",
+                  "No"
+                ],
+                "say": "2 × 2 = 4 ≠ 24."
+              },
+              {
+                "cells": [
+                  "3",
+                  "9",
+                  "No"
+                ],
+                "say": "3 × 3 = 9 ≠ 24."
+              },
+              {
+                "cells": [
+                  "4",
+                  "16",
+                  "No"
+                ],
+                "say": "4 × 4 = 16 ≠ 24."
+              },
+              {
+                "cells": [
+                  "5",
+                  "25",
+                  "25 > 24 → False"
+                ],
+                "status": "error",
+                "markCell": 2,
+                "say": "5 × 5 = **25 > 24**: every larger i is bigger too, so stop: **false**."
+              }
+            ],
+            "footer": "N = 36: i = 6 → 6*6 == 36 → True",
+            "footerSay": "For N = 36 the same scan hits **6 × 6 = 36** → **true**.",
+            "animation": {
+              "autoplay": true,
+              "intervalMs": 2000
+            }
+          }
+        },
+        {
+          "id": "ps-bug",
+          "title": "A wrong first attempt: else return false",
+          "intro": "Returning false in the else ends the loop after i = 1.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 16
+          },
+          "notes": [
+            "bool isPerfect(int N){ for(int i=1; i*i<=N; i++){ if(i*i==N){ return true; } else{ return false; } } }",
+            "# N=9: i=1  1*1==9 → return false"
+          ],
+          "code": {
+            "language": "c",
+            "content": "bool isPerfect(int N){\n    for(int i=1; i*i<=N; i++){\n        if(i*i==N){\n            return true;\n        }\n        else{\n            return false;\n        }\n    }\n}",
+            "source": "Class 6.5, page 16 (top)"
+          },
+          "extra": [
+            "A return ends the function at once (rule from page 7). At i = 1, 1 ≠ 9 → the else returns false, so i = 2 and i = 3 are never tried. Answer for 9: false (wrong).",
+            "It only works for N = 1. Rule of thumb: return 'false' only after the loop has tried everything.",
+            "The notes' function has no return after the loop; the runnable copy adds `return false;` (see 'Confusing rules')."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "args": {
+              "N": 9
+            },
+            "runAs": "#include <stdbool.h>\n\nbool isPerfect(int N){\n    for(int i=1; i*i<=N; i++){\n        if(i*i==N){\n            return true;\n        }\n        else{\n            return false;\n        }\n    }\n    return false;\n}",
+            "runAsNote": "Adds #include <stdbool.h> and a final return false; so every path returns.",
+            "expectReturn": false,
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        },
+        {
+          "id": "ps-ok",
+          "title": "The correct isPerfect: O(√N)",
+          "intro": "Return false only after the loop; the loop runs about √N times.",
+          "tag": "EXAMPLE",
+          "source": {
+            "page": 16
+          },
+          "notes": [
+            "bool isPerfect(int N){ for(int i=1; i*i<=N; i++){ if(i*i==N){ return true; } } return false; }",
+            "# i=1; i²<=N ⇒ i<=√N; i++ → √N"
+          ],
+          "code": {
+            "language": "c",
+            "content": "bool isPerfect(int N){\n    for(int i=1; i*i<=N; i++){\n        if(i*i==N){\n            return true;\n        }\n    }\n    return false;\n}",
+            "source": "Class 6.5, page 16 (bottom)"
+          },
+          "complexity": {
+            "time": {
+              "value": "O(√N)",
+              "source": "notes",
+              "page": 16,
+              "basis": "i² <= N ⇒ i <= √N ; i++ → √N"
+            },
+            "space": {
+              "value": "O(1)",
+              "source": "extra"
+            }
+          },
+          "problem": {
+            "constraints": {
+              "N": [
+                1,
+                1000000
+              ]
+            },
+            "tests": [
+              {
+                "args": {
+                  "N": 25
+                },
+                "expect": true
+              },
+              {
+                "args": {
+                  "N": 36
+                },
+                "expect": true
+              },
+              {
+                "args": {
+                  "N": 42
+                },
+                "expect": false
+              },
+              {
+                "args": {
+                  "N": 30
+                },
+                "expect": false
+              },
+              {
+                "args": {
+                  "N": 1
+                },
+                "expect": true
+              },
+              {
+                "args": {
+                  "N": 24
+                },
+                "expect": false
+              }
+            ]
+          },
+          "extra": [
+            "The loop continues while i² ≤ N, i.e. i ≤ √N, so at most √N iterations (worst case: N not a square). N = 10⁶ → 1,000 iterations. Same √N idea as factors in Class 2.",
+            "Careful with very big N (near 2×10⁹): i*i can overflow int before the loop stops. Use `(long long)i*i <= N` or `i <= N/i`."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "scenarios": [
+              {
+                "label": "N = 36",
+                "args": {
+                  "N": 36
+                },
+                "say": "6 × 6 = 36 → **true** after 6 iterations."
+              },
+              {
+                "label": "N = 24",
+                "args": {
+                  "N": 24
+                },
+                "say": "25 > 24 → loop ends after 4 iterations → **false**."
+              }
+            ],
+            "runAs": "#include <stdbool.h>\n\nbool isPerfect(int N){\n    for(int i=1; i*i<=N; i++){\n        if(i*i==N){\n            return true;\n        }\n    }\n    return false;\n}",
+            "runAsNote": "Adds #include <stdbool.h> (needed for bool in C).",
+            "animation": {
+              "autoplay": false,
+              "intervalMs": 1600
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "label": "Extra",
+    "note": "Practice questions written for this lesson (not from the notes).",
+    "questions": [
+      {
+        "level": "easy",
+        "q": "Write the header of a function that takes two ints and returns their product.",
+        "answer": "int product(int a, int b)  — return type int, name, two int parameters."
+      },
+      {
+        "level": "easy",
+        "q": "What does `printf(\"%d\", sq(4));` print if `int sq(int x){ return x*x; }`?",
+        "answer": "16. The call sq(4) becomes its return value 16 (rule 3)."
+      },
+      {
+        "level": "medium",
+        "q": "void f(int a){ a = a + 5; }  int main(){ int a = 1; f(a); printf(\"%d\", a); }  Output?",
+        "answer": "1. f changes its own copy of a (rule 4, own memory block); main's a is untouched."
+      },
+      {
+        "level": "medium",
+        "q": "Write long long fact(int n) and use it to compute nCr for N = 20, R = 10.",
+        "answer": "fact(20) = 2,432,902,008,176,640,000 fits in long long; 20C10 = 184756. Divide by the product: fact(N) / (fact(N-R) * fact(R))."
+      },
+      {
+        "level": "hard",
+        "q": "isPerfect without overflow for N up to 2×10⁹: what loop condition?",
+        "answer": "`i <= N / i` (or `(long long)i*i <= N`). i*i itself would overflow int when i reaches 46341."
+      },
+      {
+        "level": "thinking",
+        "q": "Why does LeetCode ask you to return the answer instead of printing it?",
+        "answer": "Its own main calls your function and compares the returned value with the expected answer; printing goes to the screen, which the judge does not compare."
+      }
+    ]
+  }
+}

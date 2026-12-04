@@ -33,13 +33,13 @@ This document is the source of truth. `src/types/lesson.ts` and `src/lib/lessonS
 |---|---|---|
 | `id` | string, unique in the lesson | Used by interactions to refer to steps |
 | `title` | string | Step heading. Also shown as the step's name in the step list |
-| `intro?` | string | One sentence: what this step is about ("Worked example: finding gcd(10, 20) by listing factors."). Shown right under the title in a softer "Guide" style. It is added content: outlined in Review mode |
+| `intro?` | string | One sentence: what this step is about ("Worked example: finding gcd(10, 20) by listing factors."). Shown right under the title in a softer "Guide" style. It is added content: hidden in Notes only mode, outlined in Review mode |
 | `tag` | string | Small chip: `INTRO`, `CONCEPT`, `THINK`, `PREREQUISITE`, `EXAMPLE`, `OBSERVATION`, `PROOF`, `CONCLUSION`, `OVERVIEW` (more may be added; render any string) |
 | `source` | `{ page: number, note?: string }` | Page in the original PDF. `note` explains anything special |
 | `notes` | string[] (at least 1, unless `extraOnly`) | **Mentor's content.** One string per line. Render verbatim |
 | `extra?` | string[] | **Added content, not in the notes.** Always render inside the labeled Extra box |
 | `answer?` | string[] | Added explanation that **gives away the answer** of a question or homework step (Extra). Hidden behind the step's `predict` interaction until the student answers, or until they press "Show answer". Same style as `extra` |
-| `extraOnly?` | boolean | The whole step is added content (e.g. an interactive "Try it" step). `notes` is `[]`. The app labels the whole step "Extra — not from class notes" |
+| `extraOnly?` | boolean | The whole step is added content (e.g. an interactive "Try it" step). `notes` is `[]`. The app labels the whole step "Extra — not from class notes" and hides it in Notes only mode |
 | `reviewFlag?` | string | Question for the mentor. Visible only in Review mode |
 | `interaction?` | Interaction | See below |
 | `code?` | `{ language: string, content: string, source?: string }` | Code from the notes. `content` uses `\n` for new lines. Shown with line numbers in the step panel; a diagram with `codeSync` highlights its lines |
@@ -115,8 +115,8 @@ happening and why**, frame by frame.
 - Pace: with narration, default `intervalMs` is at least 1800 ms, so there is time to read. Speed
   buttons still apply. A "Step by step" toggle (default ON for steps that have `code`) turns
   autoplay off so the reader presses ▶| for each frame.
-- Narration is part of the guide, not the mentor's notes: it is shown in the guide style and
-  outlined in Review mode.
+- Narration is part of the guide, not the mentor's notes: it is shown in the guide style, hidden in
+  Notes only mode (the picture still animates), and outlined in Review mode.
 - Screen readers: the narration box is the `aria-live` region.
 
 ### Variables panel (code steps)
@@ -272,7 +272,7 @@ Steps of a task on cards: first jumbled, then in the right order.
 Things start in one messy pile, then fly into their groups.
 - `pileLabel?`: string (label of the pile)
 - `groups`: `{ name: string, items: string[], say?: string }[]` (`say`: narration when that group fills)
-- `columns?`: number: grid columns for the groups (default 2; at most 2, compact, on phones)
+- `columns?`: number: grid columns for the groups (default 2; 1 on phones)
 - `startGrouped?`: boolean: skip the pile and start with items already in their groups
 - `legend?`: `{ from: string, to: string, say: string }[]`: an analogy key shown beside the grid
   ("House → Memory"); frames reveal one legend row at a time, each with its `say`. With `startGrouped`,
@@ -298,9 +298,8 @@ Lines of reasoning or math that appear one at a time, each joined to the next by
   - `highlight`: a highlighter mark behind that line, in that color (green = the result)
   - `note`: small grey text to the right (e.g. "Extra example")
 - Frames: one per line. Write math as plain text with Unicode (², √, ≤, ×, ÷, →).
-  Text like `10^8` is rendered with a superscript (`10⁸`): only for `^` followed by digits, by a
-  bracketed group like `^(m−n)`, or by a single letter like `a^m` (display only; the same rule
-  applies to step titles, `notes`, `extra` and diagram text).
+  Text like `10^8` is rendered with a superscript (`10⁸`): only for `^` followed by digits, or by a
+  bracketed group like `^(m−n)`.
 
 ### `factor-scan` (animated, computed)
 A strip of the numbers 1…n with a pointer `i` moving along it, a counter `c`, and an iteration counter.
@@ -335,7 +334,7 @@ The factor pairs (i, n/i) of n, computed by the renderer.
 ### `trace-table` (animated)
 A dry-run table, revealed one row per frame. Values are written in the file, exactly as in the notes.
 - `header?`: string above the table (e.g. "N = 15, c = 0")
-- `columns`: string[] (`""` = a blank corner cell, as in the notes' tables; at least one heading)
+- `columns`: string[]
 - `rows`: `{ cells: string[], status?: "ok" | "false" | "break" | "error", markCell?: number, say?: string }[]`
   - `say`: narration for the frame where this row appears
 - `fixSay`: narration for the `fix` frame (required when `fix` is set)
@@ -727,3 +726,44 @@ Answers are hidden behind a "Show answer" button.
   every key of `labels` are node ids; the graph is connected.
 - `syllabus`: `dataset` names an existing entry in `lesson.datasets`; `focusModule` (if set) is one of
   its module names; every `lessonLinks[].class` is one of its class names.
+
+## Whole programs, input, expected results and call-stack boxes (Class 6.5)
+
+Class 6.5 is the first lesson in **C** (`source.language: "c"`) and the first whose code is often a
+whole program with `main`, `scanf` and several functions. New optional fields:
+
+### Lesson `conventions.companion?`
+Text only (ignored by the app): names a code file the mentor used in class.
+
+### `code-run`, new optional fields
+| Field | Type | Meaning |
+|---|---|---|
+| `entry?` | string | Function to run. `"main"` runs the whole program (no `args`/`scenarios` needed: main has no parameters). Default: the first non-main function, as before |
+| `stdin?` | string | Text for the program's Input box (`scanf`), e.g. `"5 2"` |
+| `callStack?` | `"boxes"` | Show the call stack as the notes draw it: one box per call, labelled with the function name (`main`, `sum`…), newest on top, each listing its own variables (`a = 100  b = 200`). A box appears on the call frame and disappears on the return frame. Two functions' variables with the same name are in different boxes, never merged |
+| `expectOutput?` | string | Exact text the run must print (with `\n`). `check:lessons` runs the interpreter and fails if the output differs. When `runAs` is set, the expectation is for `runAs` |
+| `expectError?` | `{ line: number, text: string }` | The **step's code** (not `runAs`) must stop with an error on this line (line numbers of `step.code`) whose message contains `text` (compile errors use gcc's words). The diagram shows the error first (narration: "Line 16: …"), then, if `runAs` is set, runs `runAs` |
+| `outputBefore?` | string | With `expectError` for a **runtime** error: what is printed before the stop |
+| `expectWarning?` | `{ line, text }` | The run shows this warning (e.g. int overflow, "'return' with a value, in function returning void") on this line of `step.code`, and still runs |
+| `expectReturn?` | number \| boolean | The entry function's return value for `args` |
+
+Rule for the three expectations: `check:lessons` runs them all (with the C front end for C lessons),
+so a lesson can never claim an output the interpreter does not produce. Every value in the Class 6.5
+lesson was produced by gcc 13 (C11) first.
+
+`runAs` in C lessons is also used when the notes' screenshot hides the `#include` lines (the online
+editor shows only the code below them): the runnable copy adds `#include <stdio.h>` /
+`<stdbool.h>`; `runAsNote` says so. Line numbers in `expect*` always refer to `step.code`, so the
+app maps `runAs` lines back (added header lines are not counted).
+
+### `problem`, new optional fields
+- `stdin?`, `expectOutput?`: for whole programs (`main`): the Input box text and the exact output.
+- `tests[].expectOutput?`: for void functions that print: the exact printed text for those args.
+
+### Validation (added)
+- `entry: "main"` needs `step.code` (or `runAs`) to contain `main`; then `args`/`scenarios` must be
+  absent.
+- `expectError` and `expectOutput` together only when `runAs` is set (error for the notes' code,
+  output for the runnable copy) or with `outputBefore`.
+- `callStack` only with `view: "trace"`.
+- `classNumber` may be a decimal (3.5, 6.5); the id is `class-06-5` (dot → dash).

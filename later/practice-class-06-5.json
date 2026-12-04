@@ -1,0 +1,583 @@
+{
+ "schemaVersion": 1,
+ "lesson": "class-06-5",
+ "label": "Extra",
+ "note": "Practice written for this app, not from the class notes. Each question links to the steps it is based on.",
+ "questions": [
+  {
+   "id": "c065-q1",
+   "title": "The call becomes its value",
+   "level": "easy",
+   "kind": "mcq",
+   "prompt": "`int sq(int x){ return x*x; }`\n\nWhat does `printf(\"%d\", sq(4));` print?",
+   "topics": [
+    {
+     "lesson": "class-06-5",
+     "step": "fn-call"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "fn-rules"
+    }
+   ],
+   "skills": [
+    "functions",
+    "return"
+   ],
+   "hints": [],
+   "solution": [
+    "sq(4) returns 16 and the call **becomes** 16 (rule 3), so printf prints **16**."
+   ],
+   "options": [
+    "16",
+    "4",
+    "sq(4)",
+    "Error: you must store it in a variable first"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "c065-q2",
+   "title": "A copy, not the original",
+   "level": "easy",
+   "kind": "output",
+   "prompt": "What does this print?",
+   "code": "#include <stdio.h>\n\nvoid f(int a){\n    a = a + 5;\n}\n\nint main(){\n    int a = 1;\n    f(a);\n    printf(\"%d\", a);\n}",
+   "args": {},
+   "answer": "1",
+   "topics": [
+    {
+     "lesson": "class-06-5",
+     "step": "fn-sum"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "mr-memory"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "q14"
+    }
+   ],
+   "skills": [
+    "functions",
+    "parameters",
+    "memory"
+   ],
+   "hints": [
+    "Which a does f change?"
+   ],
+   "solution": [
+    "f gets a **copy** of a (rule 4) in its own memory block. It changes its copy to 6; main's a stays **1**."
+   ]
+  },
+  {
+   "id": "c065-q3",
+   "title": "return; in the middle",
+   "level": "medium",
+   "kind": "output",
+   "prompt": "What does this print?",
+   "code": "#include <stdio.h>\n\nvoid g(int N){\n    if(N>5){\n        printf(\"Big \");\n        return;\n    }\n    printf(\"Small \");\n}\n\nint main(){\n    g(7);\n    g(3);\n}",
+   "args": {},
+   "answer": "Big Small ",
+   "topics": [
+    {
+     "lesson": "class-06-5",
+     "step": "mr-end"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "mr-void-return"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "q11"
+    }
+   ],
+   "skills": [
+    "functions",
+    "void",
+    "return"
+   ],
+   "hints": [
+    "What happens to the lines after `return;`?"
+   ],
+   "solution": [
+    "g(7): 7 > 5 → prints 'Big ', then `return;` ends g at once ('Small ' is skipped).",
+    "g(3): the if is false → prints 'Small '. Output: **Big Small **."
+   ]
+  },
+  {
+   "id": "c065-q4",
+   "title": "Which line does not compile?",
+   "level": "medium",
+   "kind": "mcq",
+   "prompt": "`void show(int x){ printf(\"%d\", x); }`\n\nWhich line in main is a compile error?",
+   "topics": [
+    {
+     "lesson": "class-06-5",
+     "step": "fn-void"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "fn-rules"
+    }
+   ],
+   "skills": [
+    "functions",
+    "void"
+   ],
+   "hints": [
+    "Rule 7."
+   ],
+   "solution": [
+    "show returns nothing (void). Storing a void call in a variable is not allowed: **`int y = show(5);`** fails with 'void value not ignored as it ought to be'.",
+    "`show(5);` on its own is fine."
+   ],
+   "options": [
+    "int y = show(5);",
+    "show(5);",
+    "show(5); show(6);",
+    "int y = 5; show(y);"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "c065-q5",
+   "title": "Brackets in nCr",
+   "level": "medium",
+   "kind": "numeric",
+   "prompt": "With Nf = 120, NRf = 6, Rf = 2 (N = 5, R = 2), what does C compute for `Nf/(NRf)*(Rf)`?",
+   "answer": 40,
+   "topics": [
+    {
+     "lesson": "class-06-5",
+     "step": "ncr-main"
+    }
+   ],
+   "skills": [
+    "operators",
+    "precedence"
+   ],
+   "hints": [
+    "/ and * have the same precedence and go left to right."
+   ],
+   "solution": [
+    "(120 / 6) × 2 = **40**. To divide by the product, write `Nf/(NRf*Rf)` = 120 / 12 = 10."
+   ]
+  },
+  {
+   "id": "c065-q6",
+   "title": "Code: fact(n)",
+   "level": "easy",
+   "kind": "code",
+   "prompt": "Write `fact(n)` that returns n! for 0 <= n <= 20. 20! is about 2.4×10¹⁸, so pick the type carefully.",
+   "topics": [
+    {
+     "lesson": "class-06-5",
+     "step": "fact-def"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "fact-main"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "fact-try"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "fn-call"
+    }
+   ],
+   "skills": [
+    "functions",
+    "loops",
+    "data-types"
+   ],
+   "hints": [
+    "0! = 1.",
+    "13! is already bigger than an int can hold."
+   ],
+   "solution": [
+    "Start f at 1 and multiply by 1 … n. Use `long long` for f and the return type: 20! = 2,432,902,008,176,640,000 fits (max ≈ 9.2×10¹⁸)."
+   ],
+   "code": {
+    "entry": "fact",
+    "params": [
+     {
+      "name": "n",
+      "type": "int"
+     }
+    ],
+    "returns": "long long",
+    "starter": "long long fact(int n){\n    // your code\n    return 0;\n}",
+    "reference": "long long fact(int n){\n    long long f=1;\n    for(int i=1; i<=n; i++){\n        f=f*i;\n    }\n    return f;\n}",
+    "tests": [
+     {
+      "args": {
+       "n": 0
+      },
+      "expect": 1
+     },
+     {
+      "args": {
+       "n": 4
+      },
+      "expect": 24
+     },
+     {
+      "args": {
+       "n": 5
+      },
+      "expect": 120
+     },
+     {
+      "args": {
+       "n": 13
+      },
+      "expect": 6227020800
+     },
+     {
+      "args": {
+       "n": 20
+      },
+      "expect": 2432902008176640000
+     }
+    ],
+    "constraints": {
+     "n": [
+      0,
+      20
+     ]
+    },
+    "target": {
+     "time": "O(N)",
+     "space": "O(1)"
+    },
+    "randomTests": 15
+   }
+  },
+  {
+   "id": "c065-q7",
+   "title": "Code: nCr with a function",
+   "level": "medium",
+   "kind": "code",
+   "prompt": "Write `nCr(N, R)` (0 <= R <= N <= 20). Write a helper `fact` above it and call it three times.",
+   "topics": [
+    {
+     "lesson": "class-06-5",
+     "step": "ncr-def"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "ncr-main"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "ncr-repeat"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "fn-rule1"
+    }
+   ],
+   "skills": [
+    "functions",
+    "reuse"
+   ],
+   "hints": [
+    "fact(N) / (fact(N-R) * fact(R)). Mind the brackets.",
+    "fact must be written above nCr (rule 1)."
+   ],
+   "solution": [
+    "`return fact(N) / (fact(N-R) * fact(R));` with `long long fact(int n)` above. One definition, three calls."
+   ],
+   "code": {
+    "entry": "nCr",
+    "params": [
+     {
+      "name": "N",
+      "type": "int"
+     },
+     {
+      "name": "R",
+      "type": "int"
+     }
+    ],
+    "returns": "long long",
+    "starter": "long long fact(int n){\n    // your code\n    return 1;\n}\n\nlong long nCr(int N, int R){\n    // your code\n    return 0;\n}",
+    "reference": "long long fact(int n){\n    long long f=1;\n    for(int i=1; i<=n; i++){\n        f=f*i;\n    }\n    return f;\n}\n\nlong long nCr(int N, int R){\n    return fact(N)/(fact(N-R)*fact(R));\n}",
+    "tests": [
+     {
+      "args": {
+       "N": 5,
+       "R": 2
+      },
+      "expect": 10
+     },
+     {
+      "args": {
+       "N": 4,
+       "R": 3
+      },
+      "expect": 4
+     },
+     {
+      "args": {
+       "N": 6,
+       "R": 2
+      },
+      "expect": 15
+     },
+     {
+      "args": {
+       "N": 10,
+       "R": 0
+      },
+      "expect": 1
+     },
+     {
+      "args": {
+       "N": 20,
+       "R": 10
+      },
+      "expect": 184756
+     }
+    ],
+    "constraints": {
+     "N": [
+      0,
+      20
+     ]
+    },
+    "target": {
+     "time": "O(N)",
+     "space": "O(1)"
+    },
+    "randomTests": 15
+   }
+  },
+  {
+   "id": "c065-q8",
+   "title": "Code: sum of even numbers",
+   "level": "medium",
+   "kind": "code",
+   "prompt": "Write `sumEven(N)` returning 2 + 4 + … up to N (1 <= N <= 10⁵). Check the largest answer before choosing the type.",
+   "topics": [
+    {
+     "lesson": "class-06-5",
+     "step": "se-q"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "se-jump"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "se-check"
+    }
+   ],
+   "skills": [
+    "functions",
+    "loops",
+    "constraints"
+   ],
+   "hints": [
+    "Jump by 2 (Way 1) visits only N/2 numbers.",
+    "For N = 10⁵ the sum is 2,500,050,000: more than int."
+   ],
+   "solution": [
+    "Way 1: `for(int i=2; i<=N; i+=2) s=s+i;` with `long long s`. O(N) time, O(1) space.",
+    "Max sum = 2 + 4 + … + 100000 = 2,500,050,000 > 2,147,483,647, so int would overflow."
+   ],
+   "code": {
+    "entry": "sumEven",
+    "params": [
+     {
+      "name": "N",
+      "type": "int"
+     }
+    ],
+    "returns": "long long",
+    "starter": "long long sumEven(int N){\n    // your code\n    return 0;\n}",
+    "reference": "long long sumEven(int N){\n    long long s=0;\n    for(int i=2; i<=N; i+=2){\n        s=s+i;\n    }\n    return s;\n}",
+    "tests": [
+     {
+      "args": {
+       "N": 10
+      },
+      "expect": 30
+     },
+     {
+      "args": {
+       "N": 5
+      },
+      "expect": 6
+     },
+     {
+      "args": {
+       "N": 1
+      },
+      "expect": 0
+     },
+     {
+      "args": {
+       "N": 2
+      },
+      "expect": 2
+     },
+     {
+      "args": {
+       "N": 100000
+      },
+      "expect": 2500050000
+     }
+    ],
+    "constraints": {
+     "N": [
+      1,
+      100000
+     ]
+    },
+    "target": {
+     "time": "O(N)",
+     "space": "O(1)"
+    },
+    "randomTests": 30
+   }
+  },
+  {
+   "id": "c065-q9",
+   "title": "Code: isPerfect in O(√N)",
+   "level": "medium",
+   "kind": "code",
+   "prompt": "Write `isPerfect(N)` (1 <= N <= 10⁹): true if N = i × i for some positive integer i.",
+   "topics": [
+    {
+     "lesson": "class-06-5",
+     "step": "ps-q"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "ps-approach"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "ps-bug"
+    },
+    {
+     "lesson": "class-06-5",
+     "step": "ps-ok"
+    }
+   ],
+   "skills": [
+    "functions",
+    "sqrt-loop",
+    "return"
+   ],
+   "hints": [
+    "Loop while i*i <= N.",
+    "Return false only after the loop."
+   ],
+   "solution": [
+    "`for(int i=1; i*i<=N; i++) if(i*i==N) return true;` then `return false;`. At most √N ≈ 31,623 iterations for 10⁹ → O(√N).",
+    "Putting `else return false;` inside the loop stops after i = 1 (the wrong version on page 16)."
+   ],
+   "code": {
+    "entry": "isPerfect",
+    "params": [
+     {
+      "name": "N",
+      "type": "int"
+     }
+    ],
+    "returns": "bool",
+    "starter": "bool isPerfect(int N){\n    // your code\n    return false;\n}",
+    "reference": "bool isPerfect(int N){\n    for(int i=1; i*i<=N; i++){\n        if(i*i==N){\n            return true;\n        }\n    }\n    return false;\n}",
+    "tests": [
+     {
+      "args": {
+       "N": 25
+      },
+      "expect": true
+     },
+     {
+      "args": {
+       "N": 36
+      },
+      "expect": true
+     },
+     {
+      "args": {
+       "N": 42
+      },
+      "expect": false
+     },
+     {
+      "args": {
+       "N": 30
+      },
+      "expect": false
+     },
+     {
+      "args": {
+       "N": 1
+      },
+      "expect": true
+     },
+     {
+      "args": {
+       "N": 9
+      },
+      "expect": true
+     },
+     {
+      "args": {
+       "N": 999950884
+      },
+      "expect": true
+     },
+     {
+      "args": {
+       "N": 1000000000
+      },
+      "expect": false
+     }
+    ],
+    "constraints": {
+     "N": [
+      1,
+      1000000000
+     ]
+    },
+    "target": {
+     "time": "O(√N)",
+     "space": "O(1)"
+    },
+    "randomTests": 30
+   }
+  },
+  {
+   "id": "c065-q10",
+   "title": "Return, don't print",
+   "level": "thinking",
+   "kind": "think",
+   "prompt": "On LeetCode, why must you keep the function's name, parameters and return type, and return the answer instead of printing it?",
+   "topics": [
+    {
+     "lesson": "class-06-5",
+     "step": "lc"
+    }
+   ],
+   "skills": [
+    "functions",
+    "judges"
+   ],
+   "hints": [],
+   "solution": [
+    "The judge's own main calls your function **by name** with its parameters and compares the **returned** value with the expected answer. A different name or parameter list does not compile with their main; a printed answer is never compared."
+   ]
+  }
+ ]
+}

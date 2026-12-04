@@ -40,11 +40,9 @@ Supported:
   (use BigInt). When an overflow happens, show a warning with the line: "Line 3: int overflow:
   46341 * 46341 doesn't fit in int. Use long long." (This teaches the `i*i` overflow from Class 1.)
 
-Not supported yet (clear message "Not supported in the playground yet: strings"): strings,
-structs, pointers, stack / queue / priority_queue, other headers' functions. They come in later
-versions (v3-strings, v5-pointers, v6), when the course reaches them. Arrays are **v2-arrays**
-(below). **v4-stl** (vector, pair, map / set, unordered_map / unordered_set, range-for, `auto`, the
-algorithm / numeric functions and LeetCode-style `class Solution`) is specified in docs/STL_V4.md.
+Not supported yet (clear message "Not supported in the playground yet: strings"): vectors,
+strings, structs, pointers, input (`cin`), other headers' functions. They come in later versions
+(v3-strings, v4-stl, v5-pointers), when the course reaches them. Arrays are **v2-arrays** (below).
 
 Names: a variable the code declares **hides** a built-in with the same name, as in real C++
 (`int max = INT_MIN;` then `max = arr[i];` works; Class 5 `max4`).
@@ -148,3 +146,36 @@ times); Class 6 `Sum4` with [5, 2, 7, 1, 9, 3] → 15, `maxarr` with [3, 8, 2, 5
 with three values of 10⁹ prints 3000000000 (long) and, with `int s`, wraps to -1294967296 with an
 overflow warning; `10^5` evaluates to 15 (XOR, as in C++), and operator precedence follows C++ exactly, so `i<=10^5` is `(i<=10)^5` (never 0 → runaway stop) and `i<=2^N` is `(i<=2)^N`; reading an unset element and `arr[5]` on a 5-element array give the errors above; a local
 `int max` hides the built-in `max`; changes to an array parameter are seen by the caller.
+
+## Functions (Class 6.5): rules the interpreter must follow
+
+Checked against gcc 13 (C11) and g++ 13; the exact words below are what the student sees. Each
+message names the line and, where it matches, the rule number from the Class 6.5 notes.
+
+| Situation | C (gcc) | C++ (g++) | Playground message |
+|---|---|---|---|
+| Print or store a void call: `printf("%d", max(50,40))`, `int y = max(50,40);` | error: invalid use of void expression / void value not ignored as it ought to be | error | "Line 16: max(50,40) returns nothing (void), so there is nothing to print. Rule 7: you cannot store or print a call to a void function." |
+| Re-declare a parameter in the function body: `int sum2(int a,int b){ int a = 20; …` | error: 'a' redeclared as different kind of symbol | error: declaration of 'int a' shadows a parameter | "Line 2: a is already a variable of sum2 (a parameter). Declaring it again in the same block is an error. To change it, write `a = 20;` without `int`." |
+| `return 5;` in a void function | warning: 'return' with a value, in function returning void (runs) | error | C: warning + run, value ignored. C++: error |
+| Non-void function reaches its closing `}` without a return | warning: control reaches end of non-void function; the value is garbage (undefined) | same | Run stops when it happens: "Line 7: half ended without returning a value. In C/C++ the caller gets a garbage value. Add a return for this case." (Only when that path actually runs: half(10) is fine, half(7) stops.) |
+| Function called before it is defined (written below main, no prototype) | warning: implicit declaration of function 'sq' (runs) | error: 'sq' was not declared in this scope | C: warning "Line 2: sq is used before it is defined. Write it above main (rule 1)." and run. C++: that text as an error |
+| Function defined inside another function | error: ISO C forbids nested functions (with -pedantic; plain gcc accepts it as a GNU extension) | error: a function-definition is not allowed here | Error in both: "Line 2: a function cannot be created inside another function (rule 1)." |
+| `bool` without `<stdbool.h>` in C | error: unknown type name 'bool' | fine | (already in LANGUAGES.md) |
+| Return value not used: `sum(30,40);` | fine | fine | No message (rule 5); the trace narration says "the returned 70 is not stored or printed, so it is dropped." |
+
+Calls: arguments are **copied** into the parameters left to right (rule 4); each call gets its own
+frame (own memory block); the call expression becomes the returned value (rule 3); a `return`
+anywhere ends the function and execution goes back to the call line (page 7). Trace narration:
+- call: "Line 12: call `fact(4)`: 4 is copied into n. fact gets its own box."
+- return: "Line 8: return **24**. fact's box is removed; back on line 12, `fact(4)` becomes **24**."
+- void end: "Line 11: max ends (last line). Back to line 14."
+- early return in void: "Line 6: `return;` ends EvenOdd now; the lines after it are skipped."
+
+Tests (all values from gcc): the Class 6.5 code file (fact/sum/max) → "24\n120\n720\nsum = 30\n"
+then the rule-7 error on line 92 of the original file (`printf("%d", max(50,40));`); with that line
+replaced by `max(50,40);` the full output is "24\n120\n720\nsum = 30\nmax 20\nmax = 50\n". Quizzes:
+Q8 "Hi\nWelcome\nHome\n", Q9 "Hi Hello", Q10 "1 Hello", Q11 "Even Hello ", Q12 300, Q13 300,
+Q14 50, Q15 compile error on line 2. Factorial with stdin 4 → 24, with 13 → 1932053504 plus the
+overflow warning. nCr with stdin "5 2": notes' line `Nf/(NRf)*(Rf)` → 40, fixed `Nf/(NRf*Rf)` → 10.
+isPerfect: the "else return false" version returns false for 9; the correct one returns true for
+36 after 6 iterations and false for 24 after 4.
