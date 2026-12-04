@@ -662,7 +662,8 @@ iterations per second, 1 second limit).
 - `interactive?`: boolean: an N picker (10¹ … 10¹⁸, powers of 10) in the Extra style
 - Each row: label, iterations at N, time (iterations / 10⁸ s, shown as "0.001 sec", "1.7 min",
   "317 years"), and a verdict chip: **works** (< 5×10⁷, green), **might fail or pass** (5×10⁷ …
-  2×10⁸, orange), **TLE** (> 2×10⁸, red). The band is labelled Extra; the notes' words are used for
+  10⁸, orange), **TLE** (> 10⁸, red). Same rule as the `machine` scene (docs/LEARN_MODE.md), so
+  a verdict never differs between the two. The band is labelled Extra; the notes' words are used for
   the verdicts.
 - Frames: one per row. Narration: "{label} with N = {n}: about **{iterations}** iterations ≈ {time}
   → **{verdict}**."
@@ -768,3 +769,10 @@ app maps `runAs` lines back (added header lines are not counted).
   output for the runnable copy) or with `outputBefore`.
 - `callStack` only with `view: "trace"`.
 - `classNumber` may be a decimal (3.5, 6.5); the id is `class-06-5` (dot → dash).
+
+## Learn mode (Part 20)
+
+Concept scenes, the dialog bubble, checkpoints and theory pages are specified in
+**docs/LEARN_MODE.md**. Lesson files do not change: the learn layer lives in
+`src/learn/<lessonId>.json` and `src/concepts/<id>.md`. The `<Bubble>` replaces the narration box
+for every animated type in this file (anchors listed in LEARN_MODE.md).

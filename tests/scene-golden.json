@@ -1,0 +1,1613 @@
+{
+ "class-03/cmp-4": [
+  {
+   "beat": 0,
+   "do": "focus",
+   "at": "track",
+   "say": "This is the loop `for(int i=1; i<=N; i++)` drawn as a machine. Here **N = 5**. The token on the track is **i**.",
+   "state": {
+    "var": "i",
+    "value": null,
+    "rounds": 0,
+    "phase": "start",
+    "checkResult": null,
+    "check": "",
+    "bound": 5,
+    "n": 5
+   }
+  },
+  {
+   "beat": 1,
+   "do": "init",
+   "at": "token",
+   "say": "Start: `int i=1` puts the token at **1**. This happens only **once**.",
+   "state": {
+    "var": "i",
+    "value": 1,
+    "rounds": 0,
+    "phase": "init",
+    "checkResult": null,
+    "check": "",
+    "bound": 5,
+    "n": 5
+   }
+  },
+  {
+   "beat": 2,
+   "do": "check",
+   "at": "gate",
+   "say": "The gate checks the condition: **1 <= 5**? → **yes**, so the token may go in.",
+   "state": {
+    "var": "i",
+    "value": 1,
+    "rounds": 0,
+    "phase": "check",
+    "checkResult": true,
+    "check": "1 <= 5",
+    "bound": 5,
+    "n": 5
+   }
+  },
+  {
+   "beat": 3,
+   "do": "body",
+   "at": "body",
+   "say": "The body runs: `s = s + i`. One full trip through the body is **one iteration**. Counter: **1**.",
+   "state": {
+    "var": "i",
+    "value": 1,
+    "rounds": 1,
+    "phase": "body",
+    "checkResult": true,
+    "check": "1 <= 5",
+    "bound": 5,
+    "n": 5
+   }
+  },
+  {
+   "beat": 4,
+   "do": "update",
+   "at": "update",
+   "say": "`i++` moves the token one step: i is now **2**. Back to the gate.",
+   "state": {
+    "var": "i",
+    "value": 2,
+    "rounds": 1,
+    "phase": "update",
+    "checkResult": true,
+    "check": "1 <= 5",
+    "bound": 5,
+    "n": 5
+   }
+  },
+  {
+   "beat": 5,
+   "do": "pause",
+   "at": "gate",
+   "say": "",
+   "state": {
+    "var": "i",
+    "value": 2,
+    "rounds": 1,
+    "phase": "update",
+    "checkResult": true,
+    "check": "1 <= 5",
+    "bound": 5,
+    "n": 5
+   }
+  },
+  {
+   "beat": 6,
+   "do": "round",
+   "at": "counter",
+   "say": "Check **2 <= 5** → yes, body, `i++`. Iterations: **2**.",
+   "state": {
+    "var": "i",
+    "value": 3,
+    "rounds": 2,
+    "phase": "update",
+    "checkResult": true,
+    "check": "2 <= 5",
+    "bound": 5,
+    "n": 5
+   }
+  },
+  {
+   "beat": 7,
+   "do": "runToEnd",
+   "at": "counter",
+   "say": "Rounds 3, 4, 5 go the same way. Now the gate checks **6 <= 5** → **no**: the loop stops.",
+   "state": {
+    "var": "i",
+    "value": 6,
+    "rounds": 5,
+    "phase": "done",
+    "checkResult": false,
+    "check": "6 <= 5",
+    "bound": 5,
+    "n": 5
+   }
+  },
+  {
+   "beat": 8,
+   "do": "focus",
+   "at": "counter",
+   "say": "The body ran **5** times: i = 1, 2, 3, 4, 5. The last check (6 <= 5) is not an iteration: it only ends the loop. So this loop has **N** iterations.",
+   "state": {
+    "var": "i",
+    "value": 6,
+    "rounds": 5,
+    "phase": "done",
+    "checkResult": false,
+    "check": "6 <= 5",
+    "bound": 5,
+    "n": 5
+   }
+  },
+  {
+   "beat": 9,
+   "do": "pause",
+   "at": "counter",
+   "say": "",
+   "state": {
+    "var": "i",
+    "value": 6,
+    "rounds": 5,
+    "phase": "done",
+    "checkResult": false,
+    "check": "6 <= 5",
+    "bound": 5,
+    "n": 5
+   }
+  },
+  {
+   "beat": 10,
+   "do": "setN",
+   "at": "track",
+   "say": "Now N = **8**. The machine resets: same code, bigger N.",
+   "state": {
+    "var": "i",
+    "value": null,
+    "rounds": 0,
+    "phase": "start",
+    "checkResult": false,
+    "check": "6 <= 5",
+    "bound": 8,
+    "n": 8
+   }
+  },
+  {
+   "beat": 11,
+   "do": "runToEnd",
+   "at": "counter",
+   "say": "It stops at **9 <= 8** → no, after **8** iterations. Change N, and the count changes with it: N iterations.",
+   "state": {
+    "var": "i",
+    "value": 9,
+    "rounds": 8,
+    "phase": "done",
+    "checkResult": false,
+    "check": "9 <= 8",
+    "bound": 8,
+    "n": 8
+   }
+  }
+ ],
+ "class-03/it-4": [
+  {
+   "beat": 0,
+   "do": "init",
+   "at": "token",
+   "say": "Start at **0** this time, and the gate uses **<** instead of <=. N = **6**.",
+   "state": {
+    "var": "i",
+    "value": 0,
+    "rounds": 0,
+    "phase": "init",
+    "checkResult": null,
+    "check": "",
+    "bound": 6,
+    "n": 6
+   }
+  },
+  {
+   "beat": 1,
+   "do": "round",
+   "at": "counter",
+   "say": "Check **0 < 6** → yes. Body runs. Iterations: **1**.",
+   "state": {
+    "var": "i",
+    "value": 1,
+    "rounds": 1,
+    "phase": "update",
+    "checkResult": true,
+    "check": "0 < 6",
+    "bound": 6,
+    "n": 6
+   }
+  },
+  {
+   "beat": 2,
+   "do": "runToEnd",
+   "at": "gate",
+   "say": "… until the gate checks **6 < 6** → **no**. 6 itself never gets in: with `<`, the last value inside is N − 1 = 5.",
+   "state": {
+    "var": "i",
+    "value": 6,
+    "rounds": 6,
+    "phase": "done",
+    "checkResult": false,
+    "check": "6 < 6",
+    "bound": 6,
+    "n": 6
+   }
+  },
+  {
+   "beat": 3,
+   "do": "focus",
+   "at": "counter",
+   "say": "Values 0, 1, 2, 3, 4, 5: **6** iterations. Formula: (N − 1) − 0 + 1 = N.",
+   "state": {
+    "var": "i",
+    "value": 6,
+    "rounds": 6,
+    "phase": "done",
+    "checkResult": false,
+    "check": "6 < 6",
+    "bound": 6,
+    "n": 6
+   }
+  },
+  {
+   "beat": 4,
+   "do": "pause",
+   "at": "gate",
+   "say": "",
+   "state": {
+    "var": "i",
+    "value": 6,
+    "rounds": 6,
+    "phase": "done",
+    "checkResult": false,
+    "check": "6 < 6",
+    "bound": 6,
+    "n": 6
+   }
+  }
+ ],
+ "class-06/sum4": [
+  {
+   "beat": 0,
+   "do": "setN",
+   "at": "dial",
+   "say": "Two loops race. Top: Sum4's loop `i < 4`. Bottom: a loop to N. Start with N = **6**.",
+   "state": {
+    "n": 6,
+    "count:0": 4,
+    "count:1": 6,
+    "label:0": "Sum4: i < 4",
+    "label:1": "Loop to N: i < N",
+    "ratio": 2
+   }
+  },
+  {
+   "beat": 1,
+   "do": "run",
+   "at": "lane:0",
+   "say": "Sum4 stops after **4** iterations. The loop to N runs **6**.",
+   "state": {
+    "n": 6,
+    "count:0": 4,
+    "count:1": 6,
+    "label:0": "Sum4: i < 4",
+    "label:1": "Loop to N: i < N",
+    "ratio": 2
+   }
+  },
+  {
+   "beat": 2,
+   "do": "setN",
+   "at": "dial",
+   "say": "Make the array much bigger: N = **100**.",
+   "state": {
+    "n": 100,
+    "count:0": 4,
+    "count:1": 100,
+    "label:0": "Sum4: i < 4",
+    "label:1": "Loop to N: i < N",
+    "ratio": 25
+   }
+  },
+  {
+   "beat": 3,
+   "do": "run",
+   "at": "lane:1",
+   "say": "The loop to N now runs **100** times. Sum4? Still **4**.",
+   "state": {
+    "n": 100,
+    "count:0": 4,
+    "count:1": 100,
+    "label:0": "Sum4: i < 4",
+    "label:1": "Loop to N: i < N",
+    "ratio": 25
+   }
+  },
+  {
+   "beat": 4,
+   "do": "pause",
+   "at": "lane:0",
+   "say": "",
+   "state": {
+    "n": 100,
+    "count:0": 4,
+    "count:1": 100,
+    "label:0": "Sum4: i < 4",
+    "label:1": "Loop to N: i < N",
+    "ratio": 25
+   }
+  },
+  {
+   "beat": 5,
+   "do": "setN",
+   "at": "lane:0",
+   "say": "N = **10⁵**: Sum4 still does **4**, the other loop **10⁵** (25,000× more). Work that does not grow with N is **constant: O(1)**.",
+   "state": {
+    "n": 100000,
+    "count:0": 4,
+    "count:1": 100000,
+    "label:0": "Sum4: i < 4",
+    "label:1": "Loop to N: i < N",
+    "ratio": 25000
+   }
+  }
+ ],
+ "class-06/loop-1e5": [
+  {
+   "beat": 0,
+   "do": "setN",
+   "at": "dial",
+   "say": "N = **10**. The fixed loop does **10⁵** iterations, a lot more than the loop to N (10).",
+   "state": {
+    "n": 10,
+    "count:0": 100000,
+    "count:1": 10,
+    "label:0": "Loop to 10⁵ (fixed)",
+    "label:1": "Loop to N",
+    "ratio": 0
+   }
+  },
+  {
+   "beat": 1,
+   "do": "setN",
+   "at": "dial",
+   "say": "N = **10⁶**: the loop to N grows to **10⁶**. The fixed loop: still **10⁵**.",
+   "state": {
+    "n": 1000000,
+    "count:0": 100000,
+    "count:1": 1000000,
+    "label:0": "Loop to 10⁵ (fixed)",
+    "label:1": "Loop to N",
+    "ratio": 10
+   }
+  },
+  {
+   "beat": 2,
+   "do": "setN",
+   "at": "lane:0",
+   "say": "N = **10⁸**: still **10⁵**. Big, but it **never grows** → O(1). O(1) means constant, not small.",
+   "state": {
+    "n": 100000000,
+    "count:0": 100000,
+    "count:1": 100000000,
+    "label:0": "Loop to 10⁵ (fixed)",
+    "label:1": "Loop to N",
+    "ratio": 1000
+   }
+  },
+  {
+   "beat": 3,
+   "do": "pause",
+   "at": "lane:0",
+   "say": "",
+   "state": {
+    "n": 100000000,
+    "count:0": 100000,
+    "count:1": 100000000,
+    "label:0": "Loop to 10⁵ (fixed)",
+    "label:1": "Loop to N",
+    "ratio": 1000
+   }
+  }
+ ],
+ "class-06/tle-power": [
+  {
+   "beat": 0,
+   "do": "focus",
+   "at": "cpu",
+   "say": "Your code is judged on this server's CPU. Its clock ticks **10⁹** times every second: 1 GHz.",
+   "state": {
+    "ticks": 0,
+    "iters": 0,
+    "seconds": 0.0,
+    "chipsLit": 0,
+    "insPerIter": 10,
+    "verdict": null,
+    "iterations": null,
+    "n": null,
+    "label": null,
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 1,
+   "do": "focus",
+   "at": "cpu",
+   "say": "The notes assume one **instruction** per tick: create a variable, one `+`, one `%`, one `<=`, `i++`, a function call.",
+   "state": {
+    "ticks": 0,
+    "iters": 0,
+    "seconds": 0.0,
+    "chipsLit": 0,
+    "insPerIter": 10,
+    "verdict": null,
+    "iterations": null,
+    "n": null,
+    "label": null,
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 2,
+   "do": "runFor",
+   "at": "counter",
+   "say": "Watch one second go by: **10⁹** ticks = **10⁹** instructions.",
+   "state": {
+    "ticks": 1000000000,
+    "iters": 100000000,
+    "seconds": 1.0,
+    "chipsLit": 0,
+    "insPerIter": 10,
+    "verdict": null,
+    "iterations": null,
+    "n": null,
+    "label": null,
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 3,
+   "do": "pause",
+   "at": "counter",
+   "say": "",
+   "state": {
+    "ticks": 1000000000,
+    "iters": 100000000,
+    "seconds": 1.0,
+    "chipsLit": 0,
+    "insPerIter": 10,
+    "verdict": null,
+    "iterations": null,
+    "n": null,
+    "label": null,
+    "perSecond": 100000000
+   }
+  }
+ ],
+ "class-06/tle-count": [
+  {
+   "beat": 0,
+   "do": "focus",
+   "at": "iteration",
+   "say": "One round of countfactor's loop. Count the instructions it does…",
+   "state": {
+    "ticks": 0,
+    "iters": 0,
+    "seconds": 0.0,
+    "chipsLit": 0,
+    "insPerIter": 5,
+    "verdict": null,
+    "iterations": null,
+    "n": null,
+    "label": null,
+    "perSecond": 200000000
+   }
+  },
+  {
+   "beat": 1,
+   "do": "buildIteration",
+   "at": "iteration",
+   "say": "`i<=N`, `i++`, `N%i`, `==0`, `c++`: **5** instructions per iteration (the notes' count).",
+   "state": {
+    "ticks": 5,
+    "iters": 1,
+    "seconds": 0.0,
+    "chipsLit": 5,
+    "insPerIter": 5,
+    "verdict": null,
+    "iterations": null,
+    "n": null,
+    "label": null,
+    "perSecond": 200000000
+   }
+  },
+  {
+   "beat": 2,
+   "do": "runCode",
+   "at": "counter",
+   "say": "With N = **10** the loop runs **10** times: 10 × 5 = **50** instructions. Plus 3 that run once (`int c=0`, `int i=1`, `return c`) → 5N + 3 = 53.",
+   "state": {
+    "ticks": 50,
+    "iters": 10,
+    "seconds": 5e-08,
+    "chipsLit": 5,
+    "insPerIter": 5,
+    "verdict": null,
+    "iterations": 10,
+    "n": 10,
+    "label": "countfactor",
+    "perSecond": 200000000
+   }
+  },
+  {
+   "beat": 3,
+   "do": "pause",
+   "at": "counter",
+   "say": "",
+   "state": {
+    "ticks": 50,
+    "iters": 10,
+    "seconds": 5e-08,
+    "chipsLit": 5,
+    "insPerIter": 5,
+    "verdict": null,
+    "iterations": 10,
+    "n": 10,
+    "label": "countfactor",
+    "perSecond": 200000000
+   }
+  }
+ ],
+ "class-06/tle-assume": [
+  {
+   "beat": 0,
+   "do": "focus",
+   "at": "cpu",
+   "say": "This CPU does **10⁹** instructions per second (last step).",
+   "state": {
+    "ticks": 0,
+    "iters": 0,
+    "seconds": 0.0,
+    "chipsLit": 0,
+    "insPerIter": 10,
+    "verdict": null,
+    "iterations": null,
+    "n": null,
+    "label": null,
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 1,
+   "do": "buildIteration",
+   "at": "iteration",
+   "say": "Real loops also load values and jump, so the notes assume **10 instructions = 1 iteration**. Watch one iteration being built: 10 ticks.",
+   "state": {
+    "ticks": 10,
+    "iters": 1,
+    "seconds": 0.0,
+    "chipsLit": 10,
+    "insPerIter": 10,
+    "verdict": null,
+    "iterations": null,
+    "n": null,
+    "label": null,
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 2,
+   "do": "runFor",
+   "at": "timer",
+   "say": "Now let 1 second run: **10⁹** instructions ÷ 10 = **10⁸** iterations.",
+   "state": {
+    "ticks": 1000000000,
+    "iters": 100000000,
+    "seconds": 1.0,
+    "chipsLit": 10,
+    "insPerIter": 10,
+    "verdict": null,
+    "iterations": null,
+    "n": null,
+    "label": null,
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 3,
+   "do": "pause",
+   "at": "timer",
+   "say": "",
+   "state": {
+    "ticks": 1000000000,
+    "iters": 100000000,
+    "seconds": 1.0,
+    "chipsLit": 10,
+    "insPerIter": 10,
+    "verdict": null,
+    "iterations": null,
+    "n": null,
+    "label": null,
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 4,
+   "do": "focus",
+   "at": "timer",
+   "say": "The judge's time limit is **1 second**, so your code can do about **10⁸** iterations. Remember this number.",
+   "state": {
+    "ticks": 1000000000,
+    "iters": 100000000,
+    "seconds": 1.0,
+    "chipsLit": 10,
+    "insPerIter": 10,
+    "verdict": null,
+    "iterations": null,
+    "n": null,
+    "label": null,
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 5,
+   "do": "tryIt",
+   "at": "controls",
+   "say": "Pick N and a complexity, then press Run. If the bar passes the red line, it is TLE.",
+   "state": {
+    "ticks": 1000000000,
+    "iters": 100000000,
+    "seconds": 1.0,
+    "chipsLit": 10,
+    "insPerIter": 10,
+    "verdict": null,
+    "iterations": null,
+    "n": null,
+    "label": null,
+    "perSecond": 100000000
+   }
+  }
+ ],
+ "class-06/tle-rule": [
+  {
+   "beat": 0,
+   "do": "runCode",
+   "at": "timer",
+   "say": "O(N) with N = **10⁵**: **10⁵** iterations → **0.001 s**.",
+   "state": {
+    "ticks": 1000000,
+    "iters": 100000,
+    "seconds": 0.001,
+    "chipsLit": 0,
+    "insPerIter": 10,
+    "verdict": null,
+    "iterations": 100000,
+    "n": 100000,
+    "label": "O(N)",
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 1,
+   "do": "verdict",
+   "at": "verdict",
+   "say": "Far below 10⁸ iterations: **works**.",
+   "state": {
+    "ticks": 1000000,
+    "iters": 100000,
+    "seconds": 0.001,
+    "chipsLit": 0,
+    "insPerIter": 10,
+    "verdict": "works",
+    "iterations": 100000,
+    "n": 100000,
+    "label": "O(N)",
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 2,
+   "do": "runCode",
+   "at": "timer",
+   "say": "Same N, but O(N²): **10¹⁰** iterations → **100 s**. The bar shoots past the 1 s line.",
+   "state": {
+    "ticks": 100000000000,
+    "iters": 10000000000,
+    "seconds": 100.0,
+    "chipsLit": 0,
+    "insPerIter": 10,
+    "verdict": null,
+    "iterations": 10000000000,
+    "n": 100000,
+    "label": "O(N²)",
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 3,
+   "do": "verdict",
+   "at": "verdict",
+   "say": "More than 10⁸ → **TLE**.",
+   "state": {
+    "ticks": 100000000000,
+    "iters": 10000000000,
+    "seconds": 100.0,
+    "chipsLit": 0,
+    "insPerIter": 10,
+    "verdict": "TLE",
+    "iterations": 10000000000,
+    "n": 100000,
+    "label": "O(N²)",
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 4,
+   "do": "pause",
+   "at": "verdict",
+   "say": "",
+   "state": {
+    "ticks": 100000000000,
+    "iters": 10000000000,
+    "seconds": 100.0,
+    "chipsLit": 0,
+    "insPerIter": 10,
+    "verdict": "TLE",
+    "iterations": 10000000000,
+    "n": 100000,
+    "label": "O(N²)",
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 5,
+   "do": "runCode",
+   "at": "timer",
+   "say": "**10⁸** iterations → **1 s**: right on the line.",
+   "state": {
+    "ticks": 1000000000,
+    "iters": 100000000,
+    "seconds": 1.0,
+    "chipsLit": 0,
+    "insPerIter": 10,
+    "verdict": null,
+    "iterations": 100000000,
+    "n": 100000000,
+    "label": "about 10⁸",
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 6,
+   "do": "verdict",
+   "at": "verdict",
+   "say": "**might fail or pass**: depends on how heavy each iteration is.",
+   "state": {
+    "ticks": 1000000000,
+    "iters": 100000000,
+    "seconds": 1.0,
+    "chipsLit": 0,
+    "insPerIter": 10,
+    "verdict": "might fail or pass",
+    "iterations": 100000000,
+    "n": 100000000,
+    "label": "about 10⁸",
+    "perSecond": 100000000
+   }
+  },
+  {
+   "beat": 7,
+   "do": "setInsPerIter",
+   "at": "iteration",
+   "say": "Now each iteration does **20** instructions (the notes' example), so only **5 × 10⁷** iterations fit in a second.",
+   "state": {
+    "ticks": 1000000000,
+    "iters": 100000000,
+    "seconds": 1.0,
+    "chipsLit": 20,
+    "insPerIter": 20,
+    "verdict": "might fail or pass",
+    "iterations": 100000000,
+    "n": 100000000,
+    "label": "about 10⁸",
+    "perSecond": 50000000
+   }
+  },
+  {
+   "beat": 8,
+   "do": "runCode",
+   "at": "timer",
+   "say": "10⁸ × 20 = **2 × 10⁹** instructions → **2 s**.",
+   "state": {
+    "ticks": 2000000000,
+    "iters": 100000000,
+    "seconds": 2.0,
+    "chipsLit": 20,
+    "insPerIter": 20,
+    "verdict": null,
+    "iterations": 100000000,
+    "n": 100000000,
+    "label": "about 10⁸",
+    "perSecond": 50000000
+   }
+  },
+  {
+   "beat": 9,
+   "do": "verdict",
+   "at": "verdict",
+   "say": "2 × 10⁹ ≫ 10⁹ → **TLE**. That is why \"≈ 10⁸\" is risky.",
+   "state": {
+    "ticks": 2000000000,
+    "iters": 100000000,
+    "seconds": 2.0,
+    "chipsLit": 20,
+    "insPerIter": 20,
+    "verdict": "TLE",
+    "iterations": 100000000,
+    "n": 100000000,
+    "label": "about 10⁸",
+    "perSecond": 50000000
+   }
+  }
+ ],
+ "class-06/con-q": [
+  {
+   "beat": 0,
+   "do": "focus",
+   "at": "array",
+   "say": "The constraints promise: 1 ≤ N ≤ 10⁵ and 1 ≤ ar[i] ≤ 10⁹. The judge **will** test the extremes.",
+   "state": {
+    "arrayLen": 0,
+    "fill": null,
+    "sum": null,
+    "min": null,
+    "max": null,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": null,
+    "odometer": 0,
+    "trueSum": 0,
+    "added": 0,
+    "type": null
+   }
+  },
+  {
+   "beat": 1,
+   "do": "smallest",
+   "at": "sum",
+   "say": "Shortest array (1 element), smallest value (1) → sum = **1**.",
+   "state": {
+    "arrayLen": 1,
+    "fill": 1,
+    "sum": 1,
+    "min": 1,
+    "max": null,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": null,
+    "odometer": 0,
+    "trueSum": 0,
+    "added": 0,
+    "type": null
+   }
+  },
+  {
+   "beat": 2,
+   "do": "largest",
+   "at": "array",
+   "say": "Longest array (10⁵ elements), every value 10⁹ → sum = **10¹⁴**.",
+   "state": {
+    "arrayLen": 100000,
+    "fill": 1000000000,
+    "sum": 100000000000000,
+    "min": 1,
+    "max": 100000000000000,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": null,
+    "odometer": 0,
+    "trueSum": 0,
+    "added": 0,
+    "type": null
+   }
+  },
+  {
+   "beat": 3,
+   "do": "pause",
+   "at": "int",
+   "say": "",
+   "state": {
+    "arrayLen": 100000,
+    "fill": 1000000000,
+    "sum": 100000000000000,
+    "min": 1,
+    "max": 100000000000000,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": null,
+    "odometer": 0,
+    "trueSum": 0,
+    "added": 0,
+    "type": null
+   }
+  },
+  {
+   "beat": 4,
+   "do": "tryType",
+   "at": "int",
+   "say": "Put **10¹⁴** into an int (max 2,147,483,647): it **does not fit**. It spills out.",
+   "state": {
+    "arrayLen": 100000,
+    "fill": 1000000000,
+    "sum": 100000000000000,
+    "min": 1,
+    "max": 100000000000000,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": "does not fit",
+    "odometer": 0,
+    "trueSum": 0,
+    "added": 0,
+    "type": "int"
+   }
+  },
+  {
+   "beat": 5,
+   "do": "tryType",
+   "at": "long",
+   "say": "Into a long long (max 9.2 × 10¹⁸): it **fits**. Use long long for this sum.",
+   "state": {
+    "arrayLen": 100000,
+    "fill": 1000000000,
+    "sum": 100000000000000,
+    "min": 1,
+    "max": 100000000000000,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": "fits",
+    "odometer": 0,
+    "trueSum": 0,
+    "added": 0,
+    "type": "long"
+   }
+  }
+ ],
+ "class-06/con-try": [
+  {
+   "beat": 0,
+   "do": "focus",
+   "at": "odometer",
+   "say": "An int is like an odometer with a fixed size: it can only show values up to **2,147,483,647**.",
+   "state": {
+    "arrayLen": 0,
+    "fill": null,
+    "sum": null,
+    "min": null,
+    "max": null,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": null,
+    "odometer": 0,
+    "trueSum": 0,
+    "added": 0,
+    "type": null
+   }
+  },
+  {
+   "beat": 1,
+   "do": "addValue",
+   "at": "odometer",
+   "say": "s = 0 + 10⁹ → **10⁹**. Fine.",
+   "state": {
+    "arrayLen": 0,
+    "fill": null,
+    "sum": 1000000000,
+    "min": null,
+    "max": null,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": null,
+    "odometer": 1000000000,
+    "trueSum": 1000000000,
+    "added": 1,
+    "type": null
+   }
+  },
+  {
+   "beat": 2,
+   "do": "addValue",
+   "at": "odometer",
+   "say": "s = **2 × 10⁹**. Still below the limit.",
+   "state": {
+    "arrayLen": 0,
+    "fill": null,
+    "sum": 2000000000,
+    "min": null,
+    "max": null,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": null,
+    "odometer": 2000000000,
+    "trueSum": 2000000000,
+    "added": 2,
+    "type": null
+   }
+  },
+  {
+   "beat": 3,
+   "do": "pause",
+   "at": "odometer",
+   "say": "",
+   "state": {
+    "arrayLen": 0,
+    "fill": null,
+    "sum": 2000000000,
+    "min": null,
+    "max": null,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": null,
+    "odometer": 2000000000,
+    "trueSum": 2000000000,
+    "added": 2,
+    "type": null
+   }
+  },
+  {
+   "beat": 4,
+   "do": "addValue",
+   "at": "odometer",
+   "say": "The true sum is **3 × 10⁹**, but the int rolls past 2,147,483,647 and shows **−1,294,967,296**. No error, just a wrong answer.",
+   "state": {
+    "arrayLen": 0,
+    "fill": null,
+    "sum": 3000000000,
+    "min": null,
+    "max": null,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": null,
+    "odometer": -1294967296,
+    "trueSum": 3000000000,
+    "added": 3,
+    "type": null
+   }
+  },
+  {
+   "beat": 5,
+   "do": "tryType",
+   "at": "long",
+   "say": "A long long holds 3 × 10⁹ easily: it **fits**. That is why the notes change int to long.",
+   "state": {
+    "arrayLen": 0,
+    "fill": null,
+    "sum": 3000000000,
+    "min": null,
+    "max": null,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": "fits",
+    "odometer": -1294967296,
+    "trueSum": 3000000000,
+    "added": 3,
+    "type": "long"
+   }
+  }
+ ],
+ "class-06/con-q2": [
+  {
+   "beat": 0,
+   "do": "smallest",
+   "at": "sum",
+   "say": "Values can be negative now. Smallest sum: the **longest** array (10⁵ elements), all −10⁹ → **−10¹⁴**.",
+   "state": {
+    "arrayLen": 100000,
+    "fill": -1000000000,
+    "sum": -100000000000000,
+    "min": -100000000000000,
+    "max": null,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": null,
+    "odometer": 0,
+    "trueSum": 0,
+    "added": 0,
+    "type": null
+   }
+  },
+  {
+   "beat": 1,
+   "do": "largest",
+   "at": "sum",
+   "say": "Largest: 10⁵ elements, all 10⁹ → **10¹⁴**.",
+   "state": {
+    "arrayLen": 100000,
+    "fill": 1000000000,
+    "sum": 100000000000000,
+    "min": -100000000000000,
+    "max": 100000000000000,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": null,
+    "odometer": 0,
+    "trueSum": 0,
+    "added": 0,
+    "type": null
+   }
+  },
+  {
+   "beat": 2,
+   "do": "tryType",
+   "at": "long",
+   "say": "Both ends are far outside int; in a long long the range **fits**.",
+   "state": {
+    "arrayLen": 100000,
+    "fill": 1000000000,
+    "sum": 100000000000000,
+    "min": -100000000000000,
+    "max": 100000000000000,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": "fits",
+    "odometer": 0,
+    "trueSum": 0,
+    "added": 0,
+    "type": "long"
+   }
+  },
+  {
+   "beat": 3,
+   "do": "pause",
+   "at": "sum",
+   "say": "",
+   "state": {
+    "arrayLen": 100000,
+    "fill": 1000000000,
+    "sum": 100000000000000,
+    "min": -100000000000000,
+    "max": 100000000000000,
+    "intMax": 2147483647,
+    "longMax": "9223372036854775807",
+    "fits": "fits",
+    "odometer": 0,
+    "trueSum": 0,
+    "added": 0,
+    "type": "long"
+   }
+  }
+ ],
+ "class-06/sc-1": [
+  {
+   "beat": 0,
+   "do": "alloc",
+   "at": "input",
+   "say": "Memory is a row of cells of 4 bytes. N arrives as **input** (4 B, red): we did not create it.",
+   "state": {
+    "n": 10,
+    "allocated": [
+     "N"
+    ],
+    "input": 4,
+    "output": 0,
+    "aux": 0,
+    "total": 4,
+    "auxBigO": "O(1)",
+    "bytes:N": 4,
+    "bytes:x": 4,
+    "bytes:y": 4,
+    "bytes:z": 8
+   }
+  },
+  {
+   "beat": 1,
+   "do": "alloc",
+   "at": "item:x",
+   "say": "`int x` takes **4 B** of extra (blue) memory.",
+   "state": {
+    "n": 10,
+    "allocated": [
+     "N",
+     "x"
+    ],
+    "input": 4,
+    "output": 0,
+    "aux": 4,
+    "total": 8,
+    "auxBigO": "O(1)",
+    "bytes:N": 4,
+    "bytes:x": 4,
+    "bytes:y": 4,
+    "bytes:z": 8
+   }
+  },
+  {
+   "beat": 2,
+   "do": "alloc",
+   "at": "item:y",
+   "say": "`int y`: another **4 B**. Extra so far: 8 B.",
+   "state": {
+    "n": 10,
+    "allocated": [
+     "N",
+     "x",
+     "y"
+    ],
+    "input": 4,
+    "output": 0,
+    "aux": 8,
+    "total": 12,
+    "auxBigO": "O(1)",
+    "bytes:N": 4,
+    "bytes:x": 4,
+    "bytes:y": 4,
+    "bytes:z": 8
+   }
+  },
+  {
+   "beat": 3,
+   "do": "alloc",
+   "at": "item:z",
+   "say": "`long z` is bigger: **8 B** (2 cells). Extra: **16 B**.",
+   "state": {
+    "n": 10,
+    "allocated": [
+     "N",
+     "x",
+     "y",
+     "z"
+    ],
+    "input": 4,
+    "output": 0,
+    "aux": 16,
+    "total": 20,
+    "auxBigO": "O(1)",
+    "bytes:N": 4,
+    "bytes:x": 4,
+    "bytes:y": 4,
+    "bytes:z": 8
+   }
+  },
+  {
+   "beat": 4,
+   "do": "pause",
+   "at": "aux",
+   "say": "",
+   "state": {
+    "n": 10,
+    "allocated": [
+     "N",
+     "x",
+     "y",
+     "z"
+    ],
+    "input": 4,
+    "output": 0,
+    "aux": 16,
+    "total": 20,
+    "auxBigO": "O(1)",
+    "bytes:N": 4,
+    "bytes:x": 4,
+    "bytes:y": 4,
+    "bytes:z": 8
+   }
+  },
+  {
+   "beat": 5,
+   "do": "setN",
+   "at": "dial",
+   "say": "N = **10⁶**: the extra memory is still **16 B** → **O(1)**.",
+   "state": {
+    "n": 1000000,
+    "allocated": [
+     "N",
+     "x",
+     "y",
+     "z"
+    ],
+    "input": 4,
+    "output": 0,
+    "aux": 16,
+    "total": 20,
+    "auxBigO": "O(1)",
+    "bytes:N": 4,
+    "bytes:x": 4,
+    "bytes:y": 4,
+    "bytes:z": 8
+   }
+  }
+ ],
+ "class-06/sc-2": [
+  {
+   "beat": 0,
+   "do": "alloc",
+   "at": "item:ar10",
+   "say": "`int ar[10]`: 10 cells = **40 B**, whatever N is.",
+   "state": {
+    "n": 10,
+    "allocated": [
+     "ar10"
+    ],
+    "input": 0,
+    "output": 0,
+    "aux": 40,
+    "total": 40,
+    "auxBigO": "O(N)",
+    "bytes:N": 4,
+    "bytes:ar10": 40,
+    "bytes:xy": 8,
+    "bytes:z": 8,
+    "bytes:arN": 40
+   }
+  },
+  {
+   "beat": 1,
+   "do": "alloc",
+   "at": "item:xy",
+   "say": "x and y: **8 B**.",
+   "state": {
+    "n": 10,
+    "allocated": [
+     "ar10",
+     "xy"
+    ],
+    "input": 0,
+    "output": 0,
+    "aux": 48,
+    "total": 48,
+    "auxBigO": "O(N)",
+    "bytes:N": 4,
+    "bytes:ar10": 40,
+    "bytes:xy": 8,
+    "bytes:z": 8,
+    "bytes:arN": 40
+   }
+  },
+  {
+   "beat": 2,
+   "do": "alloc",
+   "at": "item:z",
+   "say": "z: **8 B**. Fixed part so far: **56 B**.",
+   "state": {
+    "n": 10,
+    "allocated": [
+     "ar10",
+     "xy",
+     "z"
+    ],
+    "input": 0,
+    "output": 0,
+    "aux": 56,
+    "total": 56,
+    "auxBigO": "O(N)",
+    "bytes:N": 4,
+    "bytes:ar10": 40,
+    "bytes:xy": 8,
+    "bytes:z": 8,
+    "bytes:arN": 40
+   }
+  },
+  {
+   "beat": 3,
+   "do": "alloc",
+   "at": "item:arN",
+   "say": "`int ar[N]` with N = 10: N cells = **40 B**. Extra total: **96 B** (56 + 4N).",
+   "state": {
+    "n": 10,
+    "allocated": [
+     "ar10",
+     "xy",
+     "z",
+     "arN"
+    ],
+    "input": 0,
+    "output": 0,
+    "aux": 96,
+    "total": 96,
+    "auxBigO": "O(N)",
+    "bytes:N": 4,
+    "bytes:ar10": 40,
+    "bytes:xy": 8,
+    "bytes:z": 8,
+    "bytes:arN": 40
+   }
+  },
+  {
+   "beat": 4,
+   "do": "pause",
+   "at": "dial",
+   "say": "",
+   "state": {
+    "n": 10,
+    "allocated": [
+     "ar10",
+     "xy",
+     "z",
+     "arN"
+    ],
+    "input": 0,
+    "output": 0,
+    "aux": 96,
+    "total": 96,
+    "auxBigO": "O(N)",
+    "bytes:N": 4,
+    "bytes:ar10": 40,
+    "bytes:xy": 8,
+    "bytes:z": 8,
+    "bytes:arN": 40
+   }
+  },
+  {
+   "beat": 5,
+   "do": "setN",
+   "at": "item:arN",
+   "say": "N = **10³**: ar[N] is now **4,000 B**; total extra **4,056 B**. The 4N part decides it → **O(N)**.",
+   "state": {
+    "n": 1000,
+    "allocated": [
+     "ar10",
+     "xy",
+     "z",
+     "arN"
+    ],
+    "input": 0,
+    "output": 0,
+    "aux": 4056,
+    "total": 4056,
+    "auxBigO": "O(N)",
+    "bytes:N": 4,
+    "bytes:ar10": 40,
+    "bytes:xy": 8,
+    "bytes:z": 8,
+    "bytes:arN": 4000
+   }
+  }
+ ],
+ "class-06/sc-maxarr": [
+  {
+   "beat": 0,
+   "do": "alloc",
+   "at": "input",
+   "say": "The array was **given** to us: 24 B of **input** (N = 6). Not extra.",
+   "state": {
+    "n": 6,
+    "allocated": [
+     "ar"
+    ],
+    "input": 24,
+    "output": 0,
+    "aux": 0,
+    "total": 24,
+    "auxBigO": "O(1)",
+    "bytes:ar": 24,
+    "bytes:N": 4,
+    "bytes:max": 4,
+    "bytes:i": 4
+   }
+  },
+  {
+   "beat": 1,
+   "do": "alloc",
+   "at": "input",
+   "say": "N is input too: 4 B. Input total: **28 B**.",
+   "state": {
+    "n": 6,
+    "allocated": [
+     "ar",
+     "N"
+    ],
+    "input": 28,
+    "output": 0,
+    "aux": 0,
+    "total": 28,
+    "auxBigO": "O(1)",
+    "bytes:ar": 24,
+    "bytes:N": 4,
+    "bytes:max": 4,
+    "bytes:i": 4
+   }
+  },
+  {
+   "beat": 2,
+   "do": "alloc",
+   "at": "output",
+   "say": "`max` is **returned**: it is the **output** (4 B), not extra.",
+   "state": {
+    "n": 6,
+    "allocated": [
+     "ar",
+     "N",
+     "max"
+    ],
+    "input": 28,
+    "output": 4,
+    "aux": 0,
+    "total": 32,
+    "auxBigO": "O(1)",
+    "bytes:ar": 24,
+    "bytes:N": 4,
+    "bytes:max": 4,
+    "bytes:i": 4
+   }
+  },
+  {
+   "beat": 3,
+   "do": "pause",
+   "at": "aux",
+   "say": "",
+   "state": {
+    "n": 6,
+    "allocated": [
+     "ar",
+     "N",
+     "max"
+    ],
+    "input": 28,
+    "output": 4,
+    "aux": 0,
+    "total": 32,
+    "auxBigO": "O(1)",
+    "bytes:ar": 24,
+    "bytes:N": 4,
+    "bytes:max": 4,
+    "bytes:i": 4
+   }
+  },
+  {
+   "beat": 4,
+   "do": "alloc",
+   "at": "aux",
+   "say": "The loop variable `i`: **4 B** of extra memory → **O(1)** auxiliary.",
+   "state": {
+    "n": 6,
+    "allocated": [
+     "ar",
+     "N",
+     "max",
+     "i"
+    ],
+    "input": 28,
+    "output": 4,
+    "aux": 4,
+    "total": 36,
+    "auxBigO": "O(1)",
+    "bytes:ar": 24,
+    "bytes:N": 4,
+    "bytes:max": 4,
+    "bytes:i": 4
+   }
+  },
+  {
+   "beat": 5,
+   "do": "sum",
+   "at": "total",
+   "say": "Counting everything: 28 + 4 + 4 = **36 B** (4N + 12 with N = 6) → O(N) total, but **O(1) auxiliary**.",
+   "state": {
+    "n": 6,
+    "allocated": [
+     "ar",
+     "N",
+     "max",
+     "i"
+    ],
+    "input": 28,
+    "output": 4,
+    "aux": 4,
+    "total": 36,
+    "auxBigO": "O(1)",
+    "bytes:ar": 24,
+    "bytes:N": 4,
+    "bytes:max": 4,
+    "bytes:i": 4
+   }
+  }
+ ]
+}

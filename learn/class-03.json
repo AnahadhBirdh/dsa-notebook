@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "lesson": "class-03",
+  "steps": {
+    "cmp-4": {
+      "concepts": [
+        "iteration"
+      ],
+      "scene": {
+        "kind": "loop-machine",
+        "params": {
+          "var": "i",
+          "start": 1,
+          "cond": "<=",
+          "bound": "N",
+          "update": "++",
+          "n": 5,
+          "body": "s = s + i",
+          "track": [
+            0,
+            7
+          ]
+        },
+        "beats": [
+          {
+            "do": "focus",
+            "at": "track",
+            "who": "The loop",
+            "say": "This is the loop `for(int i=1; i<=N; i++)` drawn as a machine. Here **N = {n}**. The token on the track is **i**."
+          },
+          {
+            "do": "init",
+            "at": "token",
+            "who": "Start",
+            "say": "Start: `int i=1` puts the token at **{value}**. This happens only **once**."
+          },
+          {
+            "do": "check",
+            "at": "gate",
+            "who": "The gate",
+            "say": "The gate checks the condition: **{check}**? → **{checkResult}**, so the token may go in."
+          },
+          {
+            "do": "body",
+            "at": "body",
+            "who": "The body",
+            "say": "The body runs: `s = s + i`. One full trip through the body is **one iteration**. Counter: **{rounds}**."
+          },
+          {
+            "do": "update",
+            "at": "update",
+            "who": "Update",
+            "say": "`i++` moves the token one step: i is now **{value}**. Back to the gate."
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "What does the gate check next?",
+              "options": [
+                "2 <= 5 → yes",
+                "2 <= 5 → no",
+                "i stays 1"
+              ],
+              "correct": 0,
+              "why": "i is 2 now and 2 <= 5 is true, so the body runs again.",
+              "replayFrom": 2
+            },
+            "at": "gate"
+          },
+          {
+            "do": "round",
+            "at": "counter",
+            "who": "Round 2",
+            "say": "Check **{check}** → yes, body, `i++`. Iterations: **{rounds}**."
+          },
+          {
+            "do": "runToEnd",
+            "at": "counter",
+            "who": "And so on",
+            "say": "Rounds 3, 4, 5 go the same way. Now the gate checks **{check}** → **{checkResult}**: the loop stops."
+          },
+          {
+            "do": "focus",
+            "at": "counter",
+            "who": "Count",
+            "say": "The body ran **{rounds}** times: i = 1, 2, 3, 4, 5. The last check (6 <= 5) is not an iteration: it only ends the loop. So this loop has **N** iterations."
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "On a faster computer, how many iterations would this loop have for N = 5?",
+              "options": [
+                "Still 5",
+                "Fewer, maybe 3",
+                "More, maybe 10",
+                "It depends on the language"
+              ],
+              "correct": 0,
+              "why": "The count belongs to the code, not the computer. Faster computers do the same 5 rounds in less time.",
+              "replayFrom": 8
+            },
+            "at": "counter"
+          },
+          {
+            "do": "setN",
+            "at": "track",
+            "who": "Bigger N",
+            "say": "Now N = **{n}**. The machine resets: same code, bigger N.",
+            "args": {
+              "n": 8
+            }
+          },
+          {
+            "do": "runToEnd",
+            "at": "counter",
+            "who": "Count",
+            "say": "It stops at **{check}** → no, after **{rounds}** iterations. Change N, and the count changes with it: N iterations.",
+            "args": {}
+          }
+        ]
+      }
+    },
+    "it-4": {
+      "concepts": [
+        "iteration"
+      ],
+      "scene": {
+        "kind": "loop-machine",
+        "params": {
+          "var": "i",
+          "start": 0,
+          "cond": "<",
+          "bound": "N",
+          "update": "++",
+          "n": 6,
+          "body": "s = s + i",
+          "track": [
+            0,
+            7
+          ]
+        },
+        "beats": [
+          {
+            "do": "init",
+            "at": "token",
+            "who": "Start",
+            "say": "Start at **{value}** this time, and the gate uses **<** instead of <=. N = **{n}**."
+          },
+          {
+            "do": "round",
+            "at": "counter",
+            "who": "Round 1",
+            "say": "Check **{check}** → yes. Body runs. Iterations: **{rounds}**."
+          },
+          {
+            "do": "runToEnd",
+            "at": "gate",
+            "who": "The gate",
+            "say": "… until the gate checks **{check}** → **{checkResult}**. 6 itself never gets in: with `<`, the last value inside is N − 1 = 5."
+          },
+          {
+            "do": "focus",
+            "at": "counter",
+            "who": "Count",
+            "say": "Values 0, 1, 2, 3, 4, 5: **{rounds}** iterations. Formula: (N − 1) − 0 + 1 = N."
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "`for(int i=0; i<=N; i++)` with N = 6: how many iterations?",
+              "options": [
+                "7",
+                "6",
+                "5",
+                "8"
+              ],
+              "correct": 0,
+              "why": "With <=, 6 also gets in: 0 … 6 is 6 − 0 + 1 = 7.",
+              "replayFrom": 2
+            },
+            "at": "gate"
+          }
+        ]
+      }
+    },
+    "it-1": {
+      "concepts": [
+        "iteration",
+        "constant-time"
+      ]
+    },
+    "it-2": {
+      "concepts": [
+        "iteration"
+      ]
+    },
+    "it-3": {
+      "concepts": [
+        "iteration"
+      ]
+    },
+    "range-1": {
+      "concepts": [
+        "iteration"
+      ]
+    }
+  }
+}
