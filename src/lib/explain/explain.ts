@@ -8,6 +8,7 @@ import { defaultEntry } from '../../playground/interpreter';
 import { parseSource, type LangId } from '../../lang';
 import type { AnalysisInfo, RunInfo } from '../../playground/protocol';
 import { chooseFocus } from '../../analysis/roles';
+import { detectUnsupported, estimateFromReading, unsupportedText, type Estimate } from '../../analysis/estimate';
 import { buildCodeMap, buildCodeMaps, flattenParts, type CodeMap, type CodePart } from './codeMap';
 import { buildFrames, CUT_NOTE, type ExplainPlan } from './frames';
 import { detectPatterns, type FoundPattern } from './patterns';
@@ -19,7 +20,7 @@ export const EXPLAIN_LABEL = 'Explain my code: your code, explained by the app (
 
 export type Parsed =
   | { kind: 'ok'; program: Program; entry: string }
-  | { kind: 'unsupported'; message: string; rough: CodePart[] }
+  | { kind: 'unsupported'; message: string; rough: CodePart[]; estimate: Estimate | null }
   | { kind: 'error'; message: string };
 
 /** Parse first (on the page): a syntax error or a feature the playground can't run is shown at once. */
@@ -32,7 +33,11 @@ export function parseForExplain(source: string, entry: string | null, lang: Lang
     if (!name) return { kind: 'error', message: 'Write a function to explain, e.g. `int fun(int N){ … }`.' };
     return { kind: 'ok', program, entry: name };
   } catch (e) {
-    if (e instanceof PlaygroundError && e.kind === 'unsupported') return { kind: 'unsupported', message: unsupportedMessage(e.message), rough: roughCodeMap(source) };
+    // a feature the playground can't run yet (named up front, never a parser message), with an
+    // estimate from reading the code
+    const feature = e instanceof PlaygroundError ? detectUnsupported(source) : null;
+    if (feature) return { kind: 'unsupported', message: unsupportedText(feature), rough: roughCodeMap(source), estimate: estimateFromReading(source) };
+    if (e instanceof PlaygroundError && e.kind === 'unsupported') return { kind: 'unsupported', message: unsupportedMessage(e.message), rough: roughCodeMap(source), estimate: estimateFromReading(source) };
     if (e instanceof PlaygroundError) return { kind: 'error', message: e.message };
     throw e;
   }

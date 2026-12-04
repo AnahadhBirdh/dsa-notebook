@@ -26,6 +26,7 @@ export const EXAMPLE_NAMES: Record<string, string> = {
   'ex-infinite': 'A loop that never ends',
   'ex-xor': 'A loop up to 2^N (XOR!)',
   'ex-overflow': 'A sum that overflows int',
+  'ex-unordered-set': 'Find duplicates (unordered_set: not runnable yet)',
 };
 
 const argText = (v: unknown): string => (Array.isArray(v) ? v.join(', ') : String(v));

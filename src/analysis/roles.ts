@@ -132,6 +132,9 @@ export function nameLetter(name: string): string {
 /** `lo`/`hi`-like pair: compared with each other, subtracted, or averaged for a middle. */
 function findRange(fn: FunctionDecl, ints: string[]): { lo: string; hi: string } | null {
   const exprs = allExprsIn(fn.body);
+  // a recursion that walks an index up to n (`if (i == n) …; f(i + 1, …)`): the range i … n
+  const recursive = exprs.some((e) => e.kind === 'call' && e.name === fn.name);
+  const cmpOps = recursive ? ['<', '<=', '>', '>=', '==', '!='] : ['<', '<=', '>', '>='];
   for (let a = 0; a < ints.length; a++) {
     for (let b = a + 1; b < ints.length; b++) {
       const lo = ints[a] as string;
@@ -140,15 +143,24 @@ function findRange(fn: FunctionDecl, ints: string[]): { lo: string; hi: string }
       const found = exprs.some(
         (e) =>
           e.kind === 'binary' &&
-          ((['<', '<=', '>', '>='].includes(e.op) && pair(e.left, e.right)) || (e.op === '-' && isVarE(e.left, hi) && isVarE(e.right, lo)) || (e.op === '+' && pair(e.left, e.right))),
+          ((cmpOps.includes(e.op) && pair(e.left, e.right)) || (e.op === '-' && isVarE(e.left, hi) && isVarE(e.right, lo)) || (e.op === '+' && pair(e.left, e.right))),
       );
       if (found) return { lo, hi };
     }
   }
   // named like a range and both used as loop bounds / indexes (merge(arr, low, mid, high))
+  // the upper end must bound a loop (merge: j <= high), not just be an index (rangeSum: pf[r])
   const used = new Set(exprs.flatMap((e) => (e.kind === 'var' ? [e.name] : [])));
+  const inLoopConds = new Set(
+    [...stmtsOf(fn.body)]
+      .filter(isLoop)
+      .flatMap((s) => {
+        const c = s.kind === 'for' ? s.cond : s.cond;
+        return c ? [...varNames(c)] : [];
+      }),
+  );
   const lo = ints.find((p) => /^(lo|low|l|left|start|begin)$/.test(p) && used.has(p));
-  const hi = ints.find((p) => /^(hi|high|r|right|end)$/.test(p) && used.has(p));
+  const hi = ints.find((p) => /^(hi|high|r|right|end)$/.test(p) && inLoopConds.has(p));
   return lo && hi && ints.indexOf(lo) < ints.indexOf(hi) ? { lo, hi } : null;
 }
 
@@ -182,7 +194,29 @@ function boundNames(cond: Expr | null, v: string): Set<string> {
   return out;
 }
 
+/** Each parsed function's program (so a function's roles can look at the helpers it calls). */
+const programOf = new WeakMap<FunctionDecl, Program>();
+export function registerProgram(program: Program): void {
+  for (const f of program.functions) programOf.set(f, program);
+}
+
+const rolesCache = new WeakMap<FunctionDecl, SizeRoles>();
+const inProgress = new WeakSet<FunctionDecl>();
+
 export function sizeRoles(fn: FunctionDecl): SizeRoles {
+  const cached = rolesCache.get(fn);
+  if (cached) return cached;
+  inProgress.add(fn);
+  try {
+    const r = computeRoles(fn);
+    rolesCache.set(fn, r);
+    return r;
+  } finally {
+    inProgress.delete(fn);
+  }
+}
+
+function computeRoles(fn: FunctionDecl): SizeRoles {
   const ints = fn.params.filter((p) => !p.dims && (p.type === 'int' || p.type === 'll')).map((p) => p.name);
   const arrays = fn.params.filter((p) => p.dims).map((p) => p.name);
   const range = findRange(fn, ints);
@@ -200,9 +234,14 @@ export function sizeRoles(fn: FunctionDecl): SizeRoles {
 
   // locals that come from a parameter (high = n - 1): a loop bound on them is a bound on the parameter
   const derived = new Map<string, Set<string>>();
+  const derive = (name: string, from: Expr) => {
+    const ps = [...varNames(from)].filter((n) => ints.includes(n) && n !== name);
+    if (ps.length) derived.set(name, new Set([...(derived.get(name) ?? []), ...ps]));
+  };
   for (const s of stmtsOf(fn.body)) {
-    if (s.kind !== 'decl') continue;
-    for (const d of s.decls) if (d.init) derived.set(d.name, new Set([...varNames(d.init)].filter((n) => ints.includes(n))));
+    if (s.kind === 'decl') for (const d of s.decls) if (d.init) derive(d.name, d.init);
+    // also `i = n - 1;` (a loop variable declared earlier, or set in for(…))
+    if (s.kind === 'expr' && s.expr.kind === 'assign' && s.expr.op === '=' && isVarE(s.expr.target) && !ints.includes(s.expr.target.name)) derive(s.expr.target.name, s.expr.value);
   }
   const paramsIn = (names: Iterable<string>) => {
     const out = new Set<string>();
@@ -230,11 +269,35 @@ export function sizeRoles(fn: FunctionDecl): SizeRoles {
       const p = fn.params[k];
       if (!p || p.dims || !ints.includes(p.name)) return;
       if (arg.kind === 'binary' && (arg.op === '-' || arg.op === '/') && isVarE(arg.left, p.name)) candidates.add(p.name);
+      // Euclid: gcd(b, a % b): the remainder argument shrinks
+      if (arg.kind === 'binary' && arg.op === '%' && isVarE(arg.right, p.name)) candidates.add(p.name);
     });
+  }
+  // a parameter passed where a helper expects a size (reverseRange(a, 0, n - 1): n is a range end there)
+  const program = programOf.get(fn);
+  if (program) {
+    for (const call of exprs.filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name !== fn.name)) {
+      const callee = program.functions.find((f) => f.name === call.name);
+      if (!callee || inProgress.has(callee)) continue;
+      const cr = sizeRoles(callee);
+      call.args.forEach((arg, k) => {
+        const cp = callee.params[k];
+        if (!cp || cp.dims) return;
+        if (!(cr.sizes.includes(cp.name) || cr.range?.lo === cp.name || cr.bounded.has(cp.name))) return;
+        for (const p of paramsIn(varNames(arg))) if (!comparedWithData.has(p)) candidates.add(p);
+      });
+    }
   }
   if (range) {
     candidates.delete(range.lo);
     candidates.add(range.hi);
+  }
+  // `k = k % n`: k is at most n (rotate by k)
+  const modBounded = new Map<string, string>();
+  for (const e of exprs) {
+    if (e.kind !== 'assign' || e.op !== '=' || !isVarE(e.target) || !ints.includes(e.target.name)) continue;
+    const v = e.value;
+    if (v.kind === 'binary' && v.op === '%' && isVarE(v.right) && ints.includes(v.right.name) && v.right.name !== e.target.name) modBounded.set(e.target.name, v.right.name);
   }
 
   // each array's length: the bound of the loops whose variable indexes it
@@ -269,16 +332,24 @@ export function sizeRoles(fn: FunctionDecl): SizeRoles {
     const owner = arrayLength.get([...over][0] as string);
     if (owner && owner !== p) bounded.set(p, owner);
   }
+  for (const [p, owner] of modBounded) if (candidates.has(owner) || lengths.has(owner)) bounded.set(p, owner);
   const sizes = ints.filter((p) => candidates.has(p) && !bounded.has(p));
 
-  // letters: with arrays or a range, sizes are N, M, …; otherwise their names (n → N, m → M)
+  // letters: sizes are N, M, K, … whatever they are called (n → N, m → M when free), so a
+  // renamed variable gives the same answer (docs/ROBUSTNESS.md, style variants)
   const letters = new Map<string, string>();
   const used = new Set<string>();
-  const structured = arrays.length > 0 || range !== null;
+  const preferred = (p: string) => (/^[nN]$/.test(p) ? 'N' : /^[mM]$/.test(p) ? 'M' : null);
   for (const p of sizes) {
-    let l = nameLetter(p);
-    if (structured && !/^[NM]$/.test(l)) l = LETTERS.find((x) => !used.has(x) && !sizes.some((q) => q !== p && nameLetter(q) === x)) ?? l;
-    if (used.has(l)) l = LETTERS.find((x) => !used.has(x)) ?? l;
+    const want = preferred(p);
+    if (want && !used.has(want)) {
+      used.add(want);
+      letters.set(p, want);
+    }
+  }
+  for (const p of sizes) {
+    if (letters.has(p)) continue;
+    const l = LETTERS.find((x) => !used.has(x) && !sizes.some((q) => q !== p && preferred(q) === x)) ?? LETTERS.find((x) => !used.has(x)) ?? p;
     used.add(l);
     letters.set(p, l);
   }

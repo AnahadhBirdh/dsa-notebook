@@ -78,7 +78,7 @@ describe('golden complexity suite v2 (realistic programs)', () => {
     if (cap !== undefined && a.measurement && 'params' in a.measurement && a.measurement.params.some((p) => p.samples.some((s) => s.n + 1 > cap))) problems.push(`measured past the capacity ${cap}`);
     const wantBound = TIME_BOUND[c.id];
     if (wantBound && a.time.bound !== wantBound) problems.push(`time bound ${a.time.bound ?? '—'} (want ${wantBound})`);
-    if (a.time.cx && a.time.bound === null) problems.push('time has no bound label');
+    if (a.time.cx && a.time.bound === 'cannot-determine') problems.push('time has an answer but no kind');
     if (a.time.bound === 'upper-bound' && !/, upper bound$/.test(a.time.text)) problems.push(`an upper bound must say so: "${a.time.text}"`);
     if (a.time.bound === 'worst-case' && !/worst case/.test(a.time.text)) problems.push(`a worst case must say so: "${a.time.text}"`);
     if (a.time.bound === 'exact' && /worst case|upper bound/.test(a.time.text)) problems.push(`an exact answer must not say worst case / upper bound: "${a.time.text}"`);

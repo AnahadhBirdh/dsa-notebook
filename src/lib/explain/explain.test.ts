@@ -32,7 +32,9 @@ type Fixture = (typeof fixtures.fixtures)[number] & {
   loopRuns?: Record<string, number>;
   infinite?: boolean;
 };
-const all = fixtures.fixtures as Fixture[];
+const everything = fixtures.fixtures as (Fixture & { unsupported?: string; message?: string; estimate?: { time: string; space: string } })[];
+/** Runnable fixtures; the ones with `unsupported` are checked on their own below. */
+const all = everything.filter((f) => !f.unsupported) as Fixture[];
 const argsOf = (f: Fixture) => Object.fromEntries(Object.entries(f.args).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v)]));
 
 describe('lesson links', () => {
@@ -45,7 +47,7 @@ describe('lesson links', () => {
 const fixtureResults = new Map<string, boolean>();
 afterAll(() => {
   const wrong = [...fixtureResults].filter(([, ok]) => !ok).map(([id]) => id);
-  process.stdout.write(`\nExplain fixtures: ${fixtureResults.size - wrong.length} exact, ${wrong.length} wrong · ${all.length} programs${wrong.length ? ` (${wrong.join(', ')})` : ''}\n`);
+  process.stdout.write(`\nExplain fixtures: ${fixtureResults.size - wrong.length} exact, ${wrong.length} wrong · ${all.length} programs + ${everything.length - all.length} not runnable yet (message + estimate checked)${wrong.length ? ` (${wrong.join(', ')})` : ''}\n`);
 });
 
 describe.each(all.map((f) => [f.id, f] as const))('fixture %s', (_id, f) => {
@@ -186,7 +188,7 @@ describe('compression and limits', () => {
     const p = parseForExplain(code, null);
     expect(p.kind).toBe('unsupported');
     if (p.kind !== 'unsupported') return;
-    expect(p.message).toBe("I can't animate this yet: vectors come in a later version of the playground.");
+    expect(p.message).toBe("`vector` isn't supported in the playground yet: it comes with v4 (STL). I can't run or animate this code, but here is what I can tell from reading it.");
     expect(p.rough.map((x) => x.text)).toEqual(['Lines 3-5: loop `for(int i=0; i<v.size(); i++)`', 'Line 6: returns `s`']);
     expect(unsupportedMessage('Line 1, col 7: Not supported in the playground yet: strings')).toBe("I can't animate this yet: strings come in a later version of the playground.");
     expect(roughCodeMap('while(x>0)\n  x--;\nreturn x;').map((x) => x.text)).toEqual(['Lines 1-2: loop `while(x>0)`', 'Line 3: returns `x`']);
@@ -238,7 +240,7 @@ describe('code map, summary, inputs, share', () => {
       expect(back).toEqual({ code: ex.code, entry: ex.entry, args: ex.args });
     }
     expect(decodeShare('not-a-link')).toBeNull();
-    expect(EXAMPLES).toHaveLength(14);
+    expect(EXAMPLES).toHaveLength(15);
   });
 });
 
@@ -313,5 +315,19 @@ describe('a recursive binary search', () => {
     expect(e?.plan.chapters.map((c) => c.picture)).toEqual(['range-cells', 'range-cells']);
     expect(e?.patterns.map((x) => x.id)).toContain('binary-search');
     expect(out.run.returnValue).toBe('2');
+  });
+});
+
+describe('a program the playground cannot run yet (unordered_set)', () => {
+  const f = everything.find((x) => x.unsupported === 'unordered_set') as (typeof everything)[number];
+  it('names the feature up front, gives a code map and the reading-only estimate, no animation', () => {
+    const p = parseForExplain(f.code, null);
+    expect(p.kind).toBe('unsupported');
+    if (p.kind !== 'unsupported') return;
+    expect(p.message).toBe(f.message);
+    expect(p.estimate?.time).toBe(f.estimate?.time);
+    expect(p.estimate?.space).toBe(f.estimate?.space);
+    expect(p.estimate?.label).toBe('from reading the code only, not run');
+    expect(p.rough.map((x) => x.text)).toContain('Lines 7-13: loop `for (int i = 0; i < n; i++)`');
   });
 });

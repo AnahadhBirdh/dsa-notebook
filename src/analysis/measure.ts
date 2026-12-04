@@ -4,7 +4,7 @@
 //
 //   sizes       N = 8, 16, 32, … doubling while a run stays under 2,000,000 counted steps
 //               (at least 6 sizes; otherwise N = 1 … 24, for fast-growing code)
-//   candidates  1, log N, ∛N, √N, N, N log N, N√N, N², N² log N, N³, 2^N, 4^N, N!
+//   candidates  1, log N, (log N)², ∛N, √N, N, N log N, N√N, N², N² log N, N³, 2^N, 4^N, N!
 //   fit         work / f(N) on the 4 largest sizes; smallest coefficient of variation (CV) wins,
 //               accepted only if CV < 0.10 AND the runner-up's CV is at least 2× larger
 //   arrays      (v2) array parameters get N values from the `inputs` generators (random, sorted,
@@ -132,6 +132,7 @@ function candidates(v: string): { name: string; cx: Cx }[] {
   const list: Cx[] = [
     ONE,
     logOf(v),
+    logOf(v, 2),
     power(v, 1 / 3),
     power(v, 0.5),
     power(v),
@@ -234,7 +235,8 @@ export function measure(program: Program, entry: string, args: Record<string, st
   const fn = program.functions.find((f) => f.name === entry);
   const params = fn?.params ?? [];
   const roles = fn ? sizeRoles(fn) : null;
-  const base: Record<string, string> = Object.fromEntries(params.filter((p) => !p.dims).map((p) => [p.name, args[p.name] ?? String(defaultArg(p.name))]));
+  // sizes start at 10 whatever they are called (a renamed n_v too), values at their usual default
+  const base: Record<string, string> = Object.fromEntries(params.filter((p) => !p.dims).map((p) => [p.name, args[p.name] ?? String(roles?.sizes.includes(p.name) ? 10 : defaultArg(p.name))]));
   if (roles?.range) base[roles.range.lo] = '0';
   const sizes = sizeParams(program, entry, inputs);
   const arrays = params.filter((p) => p.dims);

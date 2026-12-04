@@ -9,6 +9,7 @@ import type { Fit, Sample } from '../analysis/measure';
 import type { Prediction } from '../analysis/predict';
 import type { Problem } from '../types/lesson';
 import type { LangId } from '../lang';
+import type { Estimate } from '../analysis/estimate';
 import type { PlaygroundError, PlaygroundErrorKind } from './errors';
 import type { RunResult } from './interpreter';
 
@@ -35,6 +36,10 @@ export interface AnalysisInfo {
   /** Things to check the analysis is sure about, and the largest N the answer holds for. */
   warnings: string[];
   validUpTo: number | null;
+  validUpToWhy: string | null;
+  /** Code the playground can't run yet: the message and an estimate from reading it. */
+  unsupported: string | null;
+  estimate: Estimate | null;
   /** Other algorithm functions main calls: one card each. */
   others: { name: string; time: string; space: string; sizeText: string[] }[];
   time: Part;

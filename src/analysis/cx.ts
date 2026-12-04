@@ -230,7 +230,14 @@ export function parseCx(text: string): Cx | null {
   for (const term of terms) {
     let mm = mono();
     // factors separated by spaces / × / ·, but "log N" belongs together
-    const tokens = term.replace(/[×·*]/g, ' ').replace(/log\s+/g, 'log_').replace(/\(log_(\w+)\)\^(\d+)/g, 'log_$1^$2').split(/\s+/).filter(Boolean);
+    const tokens = term
+      .replace(/[×·*]/g, ' ')
+      // log² N (another way to write (log N)²)
+      .replace(/log\^(\d+)\s*(\w+)/g, 'log_$2^$1')
+      .replace(/log\s+/g, 'log_')
+      .replace(/\(log_(\w+)\)\^(\d+)/g, 'log_$1^$2')
+      .split(/\s+/)
+      .filter(Boolean);
     for (const raw of tokens) {
       let t = raw;
       let f: RegExpExecArray | null;
@@ -298,4 +305,20 @@ function factorialApprox(n: number): number {
   let f = 1;
   for (let k = 2; k <= n; k++) f *= k;
   return f;
+}
+
+/** The same complexity with its size letters renamed (min(a, b) → min(N, M) too). */
+export function renameVars(cx: Cx, rename: (v: string) => string): Cx {
+  const f = (v: string) => {
+    const parts = minParts(v);
+    return parts ? minOf(...parts.map(rename)) : rename(v);
+  };
+  return cx.map((m) => {
+    const out = mono();
+    for (const [v, p] of Object.entries(m.pow)) out.pow[f(v)] = (out.pow[f(v)] ?? 0) + p;
+    for (const [v, q] of Object.entries(m.log)) out.log[f(v)] = (out.log[f(v)] ?? 0) + q;
+    for (const [v, b] of Object.entries(m.exp)) out.exp[f(v)] = (out.exp[f(v)] ?? 1) * b;
+    out.fact = m.fact.map(f);
+    return out;
+  });
 }

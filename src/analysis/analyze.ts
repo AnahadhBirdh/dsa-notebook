@@ -20,6 +20,7 @@ import { parseSource, type LangId } from '../lang';
 import { cxEqual, cxLeq, formatCx, minParts, mono, ONE, vars, type Cx } from './cx';
 import { fit, measure, type Fit, type Measurement } from './measure';
 import { chooseFocus, FIXED_REASON, fixedArrayRisks, sizeRoles } from './roles';
+import { detectUnsupported, estimateFromReading, unsupportedText, type Estimate } from './estimate';
 import { analyzeStatic, type StaticResult } from './static';
 
 export type Status = 'confirmed' | 'analysed' | 'upper-bound' | 'measured' | 'unknown' | 'mismatch' | 'infinite';
@@ -40,12 +41,24 @@ export interface Part {
    *   upper-bound  the code can't need more, but no input was seen reaching it: early exits can
    *                make it faster on most inputs (countPrimes with isPrime's early return)
    */
-  bound: Bound | null;
+  bound: Bound;
+  /** worst case: which inputs reach it ("already sorted input"), and the average when known ("O(N log N)"). */
+  worstInput?: string | null;
+  average?: string | null;
 }
 
-export type Bound = 'exact' | 'worst-case' | 'upper-bound';
+/** The verdict kind (docs/ROBUSTNESS.md "Verdict kinds"). */
+export type Bound = 'exact' | 'worst-case' | 'upper-bound' | 'cannot-determine';
 
-export const UPPER_BOUND_NOTE = 'upper bound: early exits can make it faster on most inputs';
+export const UPPER_BOUND_NOTE = 'early exits make it faster on most inputs';
+
+/** The label shown with an answer: "O(N²) worst case (already sorted input); average O(N log N)". */
+export function verdictLabel(p: Part): string {
+  const base = p.text.replace(/\s*✓$/, '');
+  if (p.bound === 'upper-bound') return `${base}: ${UPPER_BOUND_NOTE}`;
+  if (p.bound === 'worst-case') return `${base}${p.worstInput ? ` (${p.worstInput})` : ''}${p.average ? `; average ${p.average}` : ''}`;
+  return base;
+}
 
 export interface Analysis {
   /** The function the verdict is about (docs/COMPLEXITY.md "Which code is analysed"); null: only main, fixed data. */
@@ -60,8 +73,12 @@ export interface Analysis {
   others: string[];
   /** "Things to check" the analysis is sure about (a fixed-size array a growing index overflows). */
   warnings: string[];
-  /** The answer only holds up to this N (a fixed-size array's capacity), or null. */
+  /** The answer only holds up to this N (a fixed-size array's capacity), or null; and why ("temp"). */
   validUpTo: number | null;
+  validUpToWhy: string | null;
+  /** Code the playground can't run yet: what is missing, and an estimate from reading it. */
+  unsupported: string | null;
+  estimate: Estimate | null;
   time: Part;
   space: Part;
   /** Static analysis' reasoning lines ("Line 2: i doubles each round → about log₂N rounds"). */
@@ -78,26 +95,58 @@ export interface Analysis {
 
 export const UNKNOWN_TEXT = "Can't determine exactly";
 
-const unknown = (detail: string, status: Status = 'unknown'): Part => ({ cx: null, text: UNKNOWN_TEXT, status, detail, bound: null });
+const unknown = (detail: string, status: Status = 'unknown'): Part => ({ cx: null, text: UNKNOWN_TEXT, status, detail, bound: 'cannot-determine' });
 
-export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | null, what: 'time' | 'space', onBug: (text: string) => void, dataInputs = false, grows = true, cappedAt: number | null = null): Part {
+/** How the code alone limits the answer: its exact growth, a worst case that some input reaches, or only an upper bound. */
+export type StaticKind = 'exact' | 'worst-case' | 'upper';
+
+/** The safety net (docs/ROBUSTNESS.md): reading the code and running it point to different classes. */
+function disagree(f: string, g: string): Part {
+  return { cx: null, text: DISAGREE_TEXT, status: 'mismatch', detail: `reading the code says ${f}, running it looks like ${g}. This is a bug in the analyzer: please report it.`, bound: 'cannot-determine' };
+}
+
+export const DISAGREE_TEXT = "Can't determine: my two checks disagree";
+
+export function verdict(
+  staticCx: Cx | null,
+  upper: boolean | StaticKind,
+  measured: Fit | null,
+  what: 'time' | 'space',
+  onBug: (text: string) => void,
+  dataInputs = false,
+  grows = true,
+  cappedAt: number | null = null,
+  extra: { worstInput?: string | null; average?: string | null } = {},
+): Part {
+  const kind: StaticKind = upper === true ? 'upper' : upper === false ? 'exact' : upper;
   // nothing can grow: there is nothing to measure, so a measured "≈ O(1)" would be a guess
   if (!grows && !staticCx) return unknown("the input doesn't grow (no size parameter), and the code alone couldn't be analysed");
   const g = measured?.cx ?? null;
-  if (staticCx && !upper) {
+  const notes = { worstInput: extra.worstInput ?? null, average: extra.average ?? null };
+  if (staticCx && kind === 'exact') {
     const f = formatCx(staticCx);
     if (!g) return { cx: staticCx, text: f, status: 'analysed', detail: "analysed (couldn't confirm by running)", bound: 'exact' };
     if (cxEqual(g, staticCx)) return { cx: staticCx, text: `${f} ✓`, status: 'confirmed', detail: 'analysed and confirmed by running', bound: 'exact' };
     // sizes capped by a fixed-size array (N ≤ 100): constants hide the growth, so running can't overrule the code
     if (cappedAt !== null) return { cx: staticCx, text: f, status: 'analysed', detail: `analysed from the code (running it only up to N = ${cappedAt}, where constant sizes hide the growth, can't confirm it)`, bound: 'exact' };
     onBug(`${what}: static ${f} but measured ${formatCx(g)}`);
-    return unknown(`the analysis says ${f} but running it looks like ${formatCx(g)}: please report this`, 'mismatch');
+    return disagree(f, formatCx(g));
   }
-  if (staticCx && upper) {
+  if (staticCx && kind === 'worst-case') {
+    // a worst-case input of every size exists (from the code's shape): running easier inputs may be faster
+    const f = formatCx(staticCx);
+    if (g && cxEqual(g, staticCx)) return { cx: staticCx, text: `${f} worst case ✓`, status: 'confirmed', detail: `the worst case from the code, confirmed by running ${notes.worstInput ?? 'the worst inputs'}`, bound: 'worst-case', ...notes };
+    if (g && !cxLeq(g, staticCx)) {
+      onBug(`${what}: worst case ${f} but measured ${formatCx(g)}`);
+      return disagree(`at most ${f}`, formatCx(g));
+    }
+    return { cx: staticCx, text: `${f} worst case`, status: 'analysed', detail: `the worst case from the code${notes.worstInput ? ` (${notes.worstInput})` : ''}${g ? `; on the measured inputs it behaved like ${formatCx(g)}` : ''}`, bound: 'worst-case', ...notes };
+  }
+  if (staticCx && kind === 'upper') {
     const f = formatCx(staticCx);
     // a worst-case input really reaches the code's growth (the largest work over the generated inputs)
     if (g && cxEqual(g, staticCx)) {
-      return { cx: staticCx, text: `${f} worst case ✓`, status: 'confirmed', detail: 'the worst case from the code, confirmed by running the worst inputs', bound: 'worst-case' };
+      return { cx: staticCx, text: `${f} worst case ✓`, status: 'confirmed', detail: 'the worst case from the code, confirmed by running the worst inputs', bound: 'worst-case', ...notes };
     }
     if (g && cxLeq(g, staticCx) && dataInputs) {
       // the work depends on the DATA, and no generated input reached the code's growth: only an upper bound
@@ -108,7 +157,7 @@ export function verdict(staticCx: Cx | null, upper: boolean, measured: Fit | nul
     }
     if (g) {
       onBug(`${what}: upper bound ${f} but measured ${formatCx(g)}`);
-      return unknown(`the code says at most ${f} but running it looks like ${formatCx(g)}: please report this`, 'mismatch');
+      return disagree(`at most ${f}`, formatCx(g));
     }
     // the worst case from the code (the exit never happens) is what Big O reports
     return { cx: staticCx, text: `${f}, upper bound`, status: 'upper-bound', detail: `${UPPER_BOUND_NOTE} (running it couldn't confirm the exact curve)`, bound: 'upper-bound' };
@@ -135,12 +184,19 @@ function minAware(staticCx: Cx | null, m: Measurement & { kind: 'ok' }): Fit {
 }
 
 export function analyzeSource(source: string, entry?: string, args: Record<string, string> = {}, inputs: Record<string, string[]> = {}, lang: LangId = 'cpp'): Analysis {
-  const none = { focus: null, sizes: [] as string[], sizeText: [] as string[], mainNote: null, others: [] as string[], warnings: [] as string[], validUpTo: null };
+  const none = { focus: null, sizes: [] as string[], sizeText: [] as string[], mainNote: null, others: [] as string[], warnings: [] as string[], validUpTo: null, validUpToWhy: null, unsupported: null as string | null, estimate: null as Estimate | null };
   let program;
   try {
     program = parseSource(source, lang);
   } catch (e) {
     if (e instanceof PlaygroundError) {
+      // a feature the playground can't run yet: say which, and estimate from reading the code
+      const feature = detectUnsupported(source);
+      if (feature) {
+        const text = unsupportedText(feature);
+        const estimate = estimateFromReading(source);
+        return { entry: null, ...none, unsupported: text, estimate, time: unknown(text), space: unknown(text), reasons: estimate?.reasons ?? [], why: null, spaceFormula: null, staticResult: null, measurement: null, error: e };
+      }
       return { entry: null, ...none, time: unknown(e.message), space: unknown(e.message), reasons: [], why: null, spaceFormula: null, staticResult: null, measurement: null, error: e };
     }
     throw e;
@@ -156,7 +212,7 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
     const r = run(program, { entry: name, maxWork: 50_000_000 });
     const st = analyzeStatic(program, name);
     if (r.error && r.error.kind === 'runaway') {
-      return { entry: name, ...none, mainNote: choice.mainNote, time: { cx: null, text: 'Never ends (infinite loop)', status: 'infinite', detail: r.error.message, bound: null }, space: unknown(r.error.message), reasons: st.reasons, why: null, spaceFormula: st.spaceFormula, staticResult: st, measurement: null, error: r.error };
+      return { entry: name, ...none, mainNote: choice.mainNote, time: { cx: null, text: 'Never ends (infinite loop)', status: 'infinite', detail: r.error.message, bound: 'cannot-determine' }, space: unknown(r.error.message), reasons: st.reasons, why: null, spaceFormula: st.spaceFormula, staticResult: st, measurement: null, error: r.error };
     }
     if (r.error) {
       const why = unknown(r.error.message);
@@ -170,7 +226,8 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
   const roles = fn ? sizeRoles(fn) : null;
   const risks = fixedArrayRisks(program, name);
   const validUpTo = risks.length ? Math.min(...risks.map((r) => r.size)) : null;
-  const focusInfo = { focus: name, sizes: roles?.sizes ?? [], sizeText: roles?.describe ?? [], mainNote: choice.mainNote, others: choice.others, warnings: risks.map((r) => r.warning), validUpTo };
+  const validUpToWhy = risks.length ? (risks.find((r) => r.size === validUpTo)?.name ?? null) : null;
+  const focusInfo = { focus: name, sizes: roles?.sizes ?? [], sizeText: roles?.describe ?? [], mainNote: choice.mainNote, others: choice.others, warnings: risks.map((r) => r.warning), validUpTo, validUpToWhy, unsupported: null, estimate: null };
   // the student's inputs belong to the function they ran: only use them when that is the focus
   const ownArgs = entry === name ? args : {};
   const st = analyzeStatic(program, name);
@@ -187,7 +244,7 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
   const base = { entry: name, ...focusInfo, reasons: st.reasons, why: st.why, spaceFormula: st.spaceFormula, staticResult: st, measurement: m };
   // An infinite loop: no time complexity ("never ends"), but its extra space is still known.
   if (error && error.kind === 'runaway') {
-    const time: Part = { cx: null, text: 'Never ends (infinite loop)', status: 'infinite', detail: error.message, bound: null };
+    const time: Part = { cx: null, text: 'Never ends (infinite loop)', status: 'infinite', detail: error.message, bound: 'cannot-determine' };
     const space = verdict(st.space, false, null, 'space', onBug);
     return { ...base, time, space, error };
   }
@@ -196,8 +253,10 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
     const why = unknown(error.message);
     return { ...base, time: why, space: why, error };
   }
-  const time = verdict(st.time, st.upper, m.kind === 'ok' ? minAware(st.time, m) : null, 'time', onBug, dataInputs, grows, validUpTo);
-  const space = verdict(st.space, false, m.kind === 'ok' ? m.space : null, 'space', onBug, false, grows, validUpTo);
+  const time = verdict(st.time, st.kind ?? (st.upper ? 'upper' : 'exact'), m.kind === 'ok' ? minAware(st.time, m) : null, 'time', onBug, dataInputs, grows, validUpTo, { worstInput: st.worstInput ?? null, average: st.average ?? null });
+  // a growing stack in a worst-case shape (Euclid's recursion, quick sort on sorted input) is a worst case too
+  const spaceKind = st.kind === 'worst-case' && st.space && st.space.some((x) => vars(x).length > 0) ? 'worst-case' : 'exact';
+  const space = verdict(st.space, spaceKind, m.kind === 'ok' ? m.space : null, 'space', onBug, false, grows, validUpTo, { worstInput: st.worstInput ?? null });
   if (time.status === 'measured' && st.why) time.detail = `${time.detail} (${st.why})`;
   return { ...base, time, space, error };
 }

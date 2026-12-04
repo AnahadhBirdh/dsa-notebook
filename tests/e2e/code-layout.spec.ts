@@ -188,7 +188,8 @@ interface ExplainFixture {
   entry: string;
   args: Record<string, number | number[]>;
 }
-const explainFixtures = (JSON.parse(readFileSync(join(process.cwd(), 'tests', 'explain-fixtures.json'), 'utf8')) as { fixtures: ExplainFixture[] }).fixtures;
+// fixtures the playground can't run yet (unordered_set) have no animation to lay out
+const explainFixtures = (JSON.parse(readFileSync(join(process.cwd(), 'tests', 'explain-fixtures.json'), 'utf8')) as { fixtures: (ExplainFixture & { unsupported?: string })[] }).fixtures.filter((f) => !f.unsupported);
 const explainUrl = (f: ExplainFixture) =>
   `/#/explain?c=${compressToEncodedURIComponent(JSON.stringify({ c: f.code, e: f.entry, a: Object.fromEntries(Object.entries(f.args).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v)])) }))}`;
 

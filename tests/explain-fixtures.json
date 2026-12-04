@@ -13,7 +13,7 @@
         "nested-triangle"
       ],
       "visual": "iterations-table",
-      "time": "O(N\u00b2)",
+      "time": "O(N²)",
       "loopRuns": {
         "2": 4,
         "4": 10
@@ -32,7 +32,7 @@
         "nested-square"
       ],
       "visual": "iterations-table",
-      "time": "O(N\u00b2)",
+      "time": "O(N²)",
       "loopRuns": {
         "2": 3,
         "3": 9
@@ -86,7 +86,7 @@
         "factor-pairs"
       ],
       "visual": "value-track",
-      "time": "O(\u221aN)",
+      "time": "O(√N)",
       "loopRuns": {
         "3": 6
       },
@@ -278,6 +278,22 @@
       },
       "printedLines": 1,
       "printed": "-1294967296"
+    },
+    {
+      "id": "ex-unordered-set",
+      "code": "#include <iostream>\n#include <unordered_set>\nusing namespace std;\n\nvoid findDuplicates(int arr[], int n) {\n    unordered_set<int> seen;\n    for (int i = 0; i < n; i++) {\n        if (seen.count(arr[i])) {\n            cout << arr[i] << \" \";\n        } else {\n            seen.insert(arr[i]);\n        }\n    }\n}\n\nint main() {\n    int arr[] = {4, 2, 7, 2, 4, 9};\n    findDuplicates(arr, 6);\n    return 0;\n}",
+      "entry": "findDuplicates",
+      "args": {},
+      "unsupported": "unordered_set",
+      "message": "`unordered_set` isn't supported in the playground yet: it comes with v4 (STL). I can't run or animate this code, but here is what I can tell from reading it.",
+      "estimate": {
+        "time": "O(N) average (O(N²) worst case with many hash collisions)",
+        "space": "O(N): seen can hold all N values"
+      },
+      "patterns": [],
+      "visual": null,
+      "time": "O(N)",
+      "note": "Not runnable yet (unordered_set comes with v4): the code map, the up-front message and the reading-only estimate, no animation and no parser message."
     }
   ]
 }

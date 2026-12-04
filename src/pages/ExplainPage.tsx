@@ -22,6 +22,8 @@ import { defaultInputs, INPUT_TIP } from '../lib/explain/inputs';
 import { addToHistory, clearHistory, decodeShare, encodeShare, loadHistory, SHARE_MAX_CODE, type HistoryItem } from '../lib/explain/share';
 import type { Program } from '../playground/ast';
 import { CodeEditor } from '../playground/CodeEditor';
+import { EstimateBox } from '../components/playground/ComplexityPanel';
+import type { Estimate } from '../analysis/estimate';
 import type { LangId } from '../lang';
 import { readsInput, useLangPref } from '../lib/langPref';
 import { InputBox, LanguageHint, LanguagePicker } from '../components/lang/LanguagePicker';
@@ -31,7 +33,7 @@ import { explainJob } from '../playground/runner';
 
 type Result =
   | { kind: 'ok'; explanation: Explanation; program: Program; entry: string; code: string; key: string }
-  | { kind: 'unsupported'; message: string; rough: CodePart[]; code: string }
+  | { kind: 'unsupported'; message: string; rough: CodePart[]; code: string; estimate: Estimate | null }
   | { kind: 'error'; message: string };
 
 const START = EXAMPLES.find((e) => e.id === 'ex-sqrt') ?? EXAMPLES[0];
@@ -82,7 +84,7 @@ export default function ExplainPage() {
     cancel.current?.();
     setFailure(null);
     const p = parseForExplain(src, entryName, language);
-    if (p.kind === 'unsupported') return setResult({ kind: 'unsupported', message: p.message, rough: p.rough, code: src });
+    if (p.kind === 'unsupported') return setResult({ kind: 'unsupported', message: p.message, rough: p.rough, code: src, estimate: p.estimate });
     if (p.kind === 'error') return setResult({ kind: 'error', message: p.message });
     const fnInfo = listFunctions(p.program).find((f) => f.name === p.entry);
     const d = defaultInputs(p.program, p.entry);
@@ -218,7 +220,16 @@ export default function ExplainPage() {
             </details>
           )}
         </div>
-        <CodeEditor value={code} onChange={(v) => setCode(v)} label="Code to explain" />
+        <CodeEditor
+          value={code}
+          onChange={(v) => {
+            setCode(v);
+            // a changed program: the old explanation, card and banner would be about other code
+            setResult(null);
+            setFailure(null);
+          }}
+          label="Code to explain"
+        />
         <LanguageHint code={code} lang={lang} onSwitch={pickLang} />
         {parsed.kind === 'error' && <p className="pg-syntax">{parsed.message}</p>}
         {readsInput(code) && <InputBox value={stdin} onChange={setStdin} />}
@@ -281,8 +292,14 @@ export default function ExplainPage() {
         <div className="ex-result">
           <p className="ex-honest guide" role="status">
             <GuideIcon />
-            <span>{result.message} Here is what can be read from the code itself.</span>
+            <span>{result.message}</span>
           </p>
+          <section className="ex-section" aria-labelledby="ex-est-title">
+            <h2 id="ex-est-title" className="ex-h2">
+              Time and space (from reading the code only, not run)
+            </h2>
+            <EstimateBox message="" estimate={result.estimate} />
+          </section>
           <CodeMapView code={result.code} parts={result.rough} />
         </div>
       )}

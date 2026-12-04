@@ -12,7 +12,8 @@
     "test": "vitest run",
     "check:complexity": "vitest run tests/complexity-golden.test.ts tests/complexity-golden-v2.test.ts tests/complexity-golden-c.test.ts tests/c-semantics.test.ts src/lib/explain/explain.test.ts",
     "test:e2e": "playwright test",
-    "check:practice": "tsx scripts/check-practice.ts"
+    "check:practice": "tsx scripts/check-practice.ts",
+    "check:robustness": "vitest run tests/complexity-robustness.test.ts"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",

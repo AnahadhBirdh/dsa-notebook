@@ -12,6 +12,8 @@ import type { Sample } from '../../analysis/measure';
 import { predictTimes } from '../../analysis/predict';
 import { withCommas } from '../../playground/format';
 import type { AnalysisInfo } from '../../playground/protocol';
+import { verdictLabel, type Part } from '../../analysis/analyze';
+import type { Estimate } from '../../analysis/estimate';
 import type { ComplexityTarget } from '../../types/lesson';
 import { ExtraLabel } from '../lesson/ExtraBox';
 
@@ -59,6 +61,7 @@ export function AnalysisView({ a, targets, code }: { a: AnalysisInfo; targets: T
   const wrong = a.correctness?.kind === 'different';
   return (
     <div className="pg-cx__result" aria-live="polite">
+      {a.unsupported && <EstimateBox message={a.unsupported} estimate={a.estimate} />}
       {(a.focus || a.mainNote) && (
         <div className="pg-focus">
           {a.focus && (
@@ -78,7 +81,11 @@ export function AnalysisView({ a, targets, code }: { a: AnalysisInfo; targets: T
               <li key={w}>⚠ {w}</li>
             ))}
           </ul>
-          {a.validUpTo !== null && <p className="pg-muted">The answer below holds only while every value fits: N ≤ {a.validUpTo}.</p>}
+          {a.validUpTo !== null && (
+            <p className="pg-muted">
+              This answer holds only for arrays of up to {a.validUpTo} elements{a.validUpToWhy ? ` (the size of ${a.validUpToWhy})` : ''}.
+            </p>
+          )}
         </div>
       )}
       {a.correctness && <CorrectnessLine c={a.correctness} />}
@@ -93,14 +100,14 @@ export function AnalysisView({ a, targets, code }: { a: AnalysisInfo; targets: T
         <div>
           <dt>Time</dt>
           <dd>
-            <strong className={a.time.cx ? 'hl' : undefined}>{a.time.text}</strong> <span className="pg-muted">{a.time.detail}</span>
+            <VerdictText part={a.time} />
             {a.tleLine && <span className={`pg-tle is-${a.tleLine.endsWith('TLE') ? 'tle' : a.tleLine.endsWith('works') ? 'ok' : 'maybe'}`}>{a.tleLine}</span>}
           </dd>
         </div>
         <div>
           <dt>Space (extra)</dt>
           <dd>
-            <strong className={a.space.cx ? 'hl' : undefined}>{a.space.text}</strong> <span className="pg-muted">{a.space.detail}</span>
+            <VerdictText part={a.space} />
             {a.space2 && (
               <span className="pg-space2">
                 auxiliary <strong className="is-aux">{a.space2.auxText}</strong>
@@ -117,6 +124,7 @@ export function AnalysisView({ a, targets, code }: { a: AnalysisInfo; targets: T
         </div>
       </dl>
 
+      {(a.time.status === 'mismatch' || a.space.status === 'mismatch') && <ReportLink a={a} code={code} prominent />}
       {targets && <TargetCard a={a} targets={targets} wrongAnswer={wrong} />}
 
       {a.others.length > 0 && (
@@ -260,7 +268,8 @@ function TargetCard({ a, targets, wrongAnswer }: { a: AnalysisInfo; targets: Tar
           <p className={`pg-target__verdict${time === 'worse' ? ' is-bad' : time === 'unknown' ? '' : ' is-good'}`}>
             {time === 'match' && (neverEnds ? 'Same as the notes: it never ends ✓' : 'Matches the target ✓')}
             {time === 'better' && neverEnds && 'Your version finishes, unlike the notes\' code (which never ends).'}
-            {time === 'better' && !neverEnds && 'Faster than the target 🎉 (the answers were checked against the notes\' code above)'}
+            {time === 'better' && !neverEnds && a.time.bound === 'upper-bound' && 'At most the target (an upper bound: early exits make it faster on most inputs), so not slower than the target'}
+            {time === 'better' && !neverEnds && a.time.bound !== 'upper-bound' && 'Faster than the target 🎉 (the answers were checked against the notes\' code above)'}
             {time === 'worse' && 'Slower than the target ⚠️'}
             {time === 'unknown' && "Can't compare the time: the analysis isn't certain."}
             {space === 'worse' && ' · Uses more space than the target ⚠️'}
@@ -365,38 +374,111 @@ function ComplexityChart({ samples, curve, constant, letter }: { samples: Sample
   );
 }
 
-function ReportLink({ a, code }: { a: AnalysisInfo; code: string }) {
+const KIND_LABEL: Record<Part['bound'], string | null> = { exact: 'exact', 'worst-case': 'worst case', 'upper-bound': 'upper bound', 'cannot-determine': null };
+
+/** An answer with its kind (docs/ROBUSTNESS.md "Verdict kinds"): only exact and worst case read as plain facts. */
+function VerdictText({ part }: { part: Part }) {
+  const kind = KIND_LABEL[part.bound];
+  return (
+    <>
+      <strong className={part.cx ? 'hl' : undefined}>{verdictLabel(part)}</strong>{' '}
+      {kind && part.cx && <span className={`pg-kind is-${part.bound}`}>{kind}</span>}{' '}
+      <span className="pg-muted">{part.detail}</span>
+    </>
+  );
+}
+
+/**
+ * "Report a wrong analysis" (docs/ROBUSTNESS.md "How to add a case", step 1): a pre-filled report
+ * the student can read, edit, copy or send by email. Nothing is uploaded.
+ */
+function ReportLink({ a, code, prominent = false }: { a: AnalysisInfo; code: string; prominent?: boolean }) {
+  const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no');
-  const report = [
+  const initial = [
     'DSA Notebook: complexity analyzer report',
-    `Function: ${a.entry ?? '?'}`,
-    `Time: ${a.time.text} (${a.time.detail})`,
-    `Space: ${a.space.text} (${a.space.detail})`,
+    `Function: ${a.focus ?? a.entry ?? '?'}${a.sizeText.length ? ` (${a.sizeText.join('; ')})` : ''}`,
+    `Time: ${verdictLabel(a.time)} (${a.time.detail})`,
+    `Space: ${verdictLabel(a.space)} (${a.space.detail})`,
     ...a.reasons.map((r) => `  ${r}`),
     a.why ? `Not analysable: ${a.why}` : '',
+    '',
     'What I expected instead: ',
     '',
     'Code:',
     code,
-  ]
-    .filter((l) => l !== '')
-    .join('\n');
+  ].join('\n');
+  const [text, setText] = useState(initial);
+  if (!open) {
+    return (
+      <p className={`pg-report${prominent ? ' is-prominent' : ''}`}>
+        <button type="button" className={prominent ? 'pg-btn' : 'pg-linkbtn'} onClick={() => setOpen(true)}>
+          Report {prominent ? 'this' : 'a wrong analysis'}
+        </button>
+      </p>
+    );
+  }
   return (
-    <p className="pg-report">
-      <button
-        type="button"
-        className="pg-linkbtn"
-        onClick={() => {
-          navigator.clipboard
-            .writeText(report)
-            .then(() => setCopied('yes'))
-            .catch(() => setCopied('failed'));
-        }}
-      >
-        Report a wrong analysis
-      </button>{' '}
-      {copied === 'yes' && <span className="pg-muted">Copied: your code and the verdict. Send it to the course team.</span>}
-      {copied === 'failed' && <span className="pg-muted">Copying didn't work in this browser.</span>}
-    </p>
+    <div className="pg-report-box">
+      <p className="pg-output__label">Report a wrong analysis</p>
+      <p className="pg-muted">This is what would be sent. Add what you expected, then copy it or open it in your email. Nothing is uploaded from here.</p>
+      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={10} aria-label="The report" spellCheck={false} />
+      <p className="pg-report">
+        <button
+          type="button"
+          className="pg-btn pg-btn--quiet"
+          onClick={() => {
+            navigator.clipboard
+              .writeText(text)
+              .then(() => setCopied('yes'))
+              .catch(() => setCopied('failed'));
+          }}
+        >
+          Copy the report
+        </button>{' '}
+        <a className="pg-btn pg-btn--quiet" href={`mailto:?subject=${encodeURIComponent('DSA Notebook: wrong complexity analysis')}&body=${encodeURIComponent(text.slice(0, 1800))}`}>
+          Open in email
+        </a>{' '}
+        <button type="button" className="pg-linkbtn" onClick={() => setOpen(false)}>
+          Close
+        </button>{' '}
+        {copied === 'yes' && <span className="pg-muted">Copied. Send it to the course team.</span>}
+        {copied === 'failed' && <span className="pg-muted">Copying didn't work in this browser: select the text and copy it.</span>}
+      </p>
+    </div>
+  );
+}
+
+/** Code the playground can't run yet: the message, and the estimate from reading it (docs/ROBUSTNESS.md). */
+export function EstimateBox({ message, estimate }: { message: string; estimate: Estimate | null }) {
+  return (
+    <div className="pg-estimate" role="note">
+      {message && <p>{message.replace(/`/g, '')}</p>}
+      {estimate ? (
+        <>
+          <dl className="pg-verdict">
+            <div>
+              <dt>Time</dt>
+              <dd>
+                <strong>{estimate.time}</strong> <span className="pg-kind">{estimate.label}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Space (extra)</dt>
+              <dd>
+                <strong>{estimate.space}</strong> <span className="pg-kind">{estimate.label}</span>
+              </dd>
+            </div>
+          </dl>
+          <ul className="pg-estimate__why">
+            {estimate.reasons.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="pg-muted">The shape of this code is outside what can be estimated by reading it, so no estimate is given.</p>
+      )}
+    </div>
   );
 }

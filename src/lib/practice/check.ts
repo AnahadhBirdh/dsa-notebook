@@ -5,8 +5,9 @@
 //           reference exactly the target time (so TLE verdicts are right)
 // Pure (no file access): the script and the unit test pass the files in.
 
+import { letterOf } from '../../analysis/measure';
 import { analyzeSource } from '../../analysis/analyze';
-import { cxEqual, formatCx, parseCx } from '../../analysis/cx';
+import { cxEqual, formatCx, parseCx, renameVars } from '../../analysis/cx';
 import { run } from '../../playground/interpreter';
 import { parseProgram } from '../../playground/parser';
 import type { Lesson } from '../../types/lesson';
@@ -82,7 +83,10 @@ function checkCode(where: string, spec: CodeSpec): string[] {
   if (!target) errors.push(`${where}: the target time "${spec.target.time}" can't be read`);
   else {
     const a = analyzeSource(spec.reference, spec.entry, {}, spec.inputs ?? {});
-    if (!a.time.cx || !cxEqual(a.time.cx, target)) errors.push(`${where}: the analyzer gives the reference ${a.time.cx ? formatCx(a.time.cx) : `"${a.time.text}"`} (${a.time.detail}), the target is ${spec.target.time}`);
+    // the target is written with the parameters' names (O(min(a, b))): compare in the analyzer's letters
+    const program = parseProgram(spec.reference);
+    const inLetters = renameVars(target, (v) => (spec.params.some((p) => p.name === v) ? letterOf(program, spec.entry, v) : v));
+    if (!a.time.cx || !cxEqual(a.time.cx, inLetters)) errors.push(`${where}: the analyzer gives the reference ${a.time.cx ? formatCx(a.time.cx) : `"${a.time.text}"`} (${a.time.detail}), the target is ${spec.target.time}`);
   }
   return errors;
 }

@@ -11,7 +11,7 @@ export function unsupportedMessage(errorMessage: string): string {
 }
 
 /** The line where the block that starts on `from` (0-based) ends, by counting braces. */
-function blockEnd(lines: readonly string[], from: number): number {
+export function blockEnd(lines: readonly string[], from: number): number {
   let depth = 0;
   let opened = false;
   for (let k = from; k < lines.length; k++) {

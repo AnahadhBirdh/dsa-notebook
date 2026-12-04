@@ -14,7 +14,7 @@
 
 import { analyzeSource } from '../../analysis/analyze';
 import { parseSource } from '../../lang';
-import { cxEqual, cxLeq, evalCx, formatCx, minParts, parseCx, vars, type Cx } from '../../analysis/cx';
+import { cxEqual, cxLeq, evalCx, formatCx, minParts, parseCx, renameVars, vars, type Cx } from '../../analysis/cx';
 import { letterOf, sizeLetter } from '../../analysis/measure';
 import { run, type ArgInput, type RunResult } from '../../playground/interpreter';
 import type { CodeSpec, PracticeValue } from '../../types/practice';
@@ -145,7 +145,7 @@ export function judge(student: string, spec: CodeSpec): Judgement {
   if (firstRuntime) return { verdict: firstRuntime, passed, total };
 
   // 4. time: the student's complexity at the largest constraint
-  const target = parseCx(spec.target.time);
+  const written = parseCx(spec.target.time);
   const a = analyzeSource(student, spec.entry, {}, spec.inputs ?? {}, spec.lang ?? 'cpp');
   const yours = a.time.cx;
   // the letters the analyzer gave the sizes (by role: an array's length is N whatever its name)
@@ -157,6 +157,8 @@ export function judge(student: string, spec: CodeSpec): Judgement {
     // already reported as a compile error above
   }
   const sizes = largest(spec, letter);
+  // the target is written with the parameters' names (O(min(a, b))): in the analyzer's letters
+  const target = written ? renameVars(written, (v) => (spec.params.some((p) => p.name === v) ? letter(v) : v)) : null;
   if (yours && target) {
     const iterations = evalCx(yours, sizes);
     if (iterations > TLE_ITERATIONS) {

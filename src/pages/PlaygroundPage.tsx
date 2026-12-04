@@ -12,7 +12,8 @@ import { AskAssistant, type AskAbout } from '../components/assistant/AskAssistan
 import { AskChip, EXPLAIN_PROMPT } from '../components/assistant/AskChip';
 import { openAsk } from '../components/assistant/assistantBus';
 import { GuideIcon } from '../components/guide/GuideIcon';
-import { ComplexityPanel } from '../components/playground/ComplexityPanel';
+import { ComplexityPanel, EstimateBox } from '../components/playground/ComplexityPanel';
+import { detectUnsupported, estimateFromReading, unsupportedText } from '../analysis/estimate';
 import { IterationsTab, OutputTab } from '../components/playground/ResultTabs';
 import { TraceView } from '../components/playground/TraceView';
 import { APP_NAME, ASK_LIMITS, ASSISTANT_NAME } from '../config';
@@ -133,6 +134,7 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
   };
   const [stdin, setStdin] = useState('');
   const parsed = useMemo(() => parse(code, lang), [code, lang]);
+  const unsupportedNow = useMemo(() => (parsed.error ? detectUnsupported(code) : null), [parsed.error, code]);
   const entry = entryChoice !== null && parsed.functions.some((f) => f.name === entryChoice) ? entryChoice : parsed.entry;
   const fn = parsed.functions.find((f) => f.name === entry) ?? null;
   const argValues = useMemo(
@@ -201,7 +203,11 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
 
   const editCode = (next: string) => {
     setCode(next);
+    // results of the old code would be stale (and confusing): clear them
     setTrace(null);
+    setRunResult(null);
+    setRunFailure(null);
+    setTraceFailure(null);
   };
 
   return (
@@ -285,7 +291,7 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
             </p>
           )}
           <LanguageHint code={code} lang={lang} onSwitch={pickLang} />
-          {parsed.error && <p className="pg-syntax">{parsed.error}</p>}
+          {parsed.error && (unsupportedNow ? <EstimateBox message={unsupportedText(unsupportedNow)} estimate={estimateFromReading(code)} /> : <p className="pg-syntax">{parsed.error}</p>)}
           {readsInput(code) && <InputBox value={stdin} onChange={setStdin} />}
 
           <div className="pg-run">

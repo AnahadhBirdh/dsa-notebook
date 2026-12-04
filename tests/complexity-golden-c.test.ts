@@ -34,7 +34,8 @@ interface CppCase {
 }
 
 const file = (name: string) => JSON.parse(readFileSync(join(process.cwd(), 'tests', name), 'utf8')) as { cases: unknown[] };
-const cCases = file('complexity-golden-c.json').cases as CCase[];
+// + the C versions of the newest v2 cases (complexity-golden-c-extra.json)
+const cCases = [...(file('complexity-golden-c.json').cases as CCase[]), ...(file('complexity-golden-c-extra.json').cases as CCase[])];
 const cppCases = file('complexity-golden-v2.json').cases as CppCase[];
 const rows: { id: string; ok: boolean; how: string }[] = [];
 
@@ -47,7 +48,7 @@ const same = (cx: ReturnType<typeof analyzeSource>['time'], want: string) => {
 const result = (r: ReturnType<typeof run>) => `${r.error ? `error: ${r.error.message}` : ''}${r.returnValue ?? ''}|${r.output}`;
 
 describe('golden complexity suite in C', () => {
-  it('has the 35 programs', () => expect(cCases.length).toBe(35));
+  it('has the 35 + 2 programs', () => expect(cCases.length).toBe(37));
 
   it.each(cCases.map((c) => [c.id, c] as const))('%s', { timeout: 60_000 }, (_id, c) => {
     const cpp = cppCases.find((x) => `complexity-golden-v2.json#${x.id}` === c.sameAs) as CppCase;
@@ -70,9 +71,16 @@ describe('golden complexity suite in C', () => {
       // main is all there is also matches gcc's sampleOutput; the others' sampleOutput came from
       // the kit's N = 20 driver, not from this main)
       const r = run(c.code, { lang: 'c', entry: 'main' });
-      const rcpp = run(cpp.code, { lang: 'cpp', entry: 'main' });
-      if (r.error || r.output !== rcpp.output) problems.push(`main printed ${JSON.stringify(r.output)}${r.error ? ` (${r.error.message})` : ''}, the C++ original prints ${JSON.stringify(rcpp.output)}`);
-      if (c.focus === null) {
+      const cppHasMain = parseSource(cpp.code, 'cpp').functions.some((f) => f.name === 'main');
+      if (cppHasMain) {
+        const rcpp = run(cpp.code, { lang: 'cpp', entry: 'main' });
+        if (r.error || r.output !== rcpp.output) problems.push(`main printed ${JSON.stringify(r.output)}${r.error ? ` (${r.error.message})` : ''}, the C++ original prints ${JSON.stringify(rcpp.output)}`);
+      } else if (r.error || r.output.trimEnd() !== c.sampleOutput.trimEnd()) {
+        // only the C version has a main (printN(5)): its output is gcc's sampleOutput (stored trimmed)
+        problems.push(`main printed ${JSON.stringify(r.output)}${r.error ? ` (${r.error.message})` : ''}, gcc printed ${JSON.stringify(c.sampleOutput)}`);
+      }
+      if (!cppHasMain && c.focus !== null) how = 'main output = gcc sampleOutput';
+      else if (c.focus === null) {
         how = 'main output = gcc sampleOutput';
         if (r.output !== c.sampleOutput) problems.push(`main printed ${JSON.stringify(r.output)}, gcc printed ${JSON.stringify(c.sampleOutput)}`);
       } else how = 'C = C++ on the same inputs';
@@ -81,12 +89,16 @@ describe('golden complexity suite in C', () => {
       const roles = fn ? sizeRoles(fn) : null;
       const allSizes = fn !== undefined && roles !== null && fn.params.every((p) => !p.dims && roles.sizes.includes(p.name));
       if (allSizes && fn) {
-        how = 'at N = 20 = gcc sampleOutput';
-        const r = run(c.code, { lang: 'c', entry: fn.name, args: Object.fromEntries(fn.params.map((p) => [p.name, '20'])) });
-        const got = `${r.returnValue ?? ''}${r.output}`.trim();
-        // the kit's driver prints "done" after a void function's own output
+        how = 'at the sample N = gcc sampleOutput';
+        // the kit's driver prints "done" after a void function's own output; its sample size isn't in
+        // the file: N = 20 (complexity-golden-c.json) or N = 5 (the extra file)
         const want = c.sampleOutput.trim().replace(/\s*done$/, '');
-        if (r.error || got !== want) problems.push(`at N = 20 gave ${JSON.stringify(got)}${r.error ? ` (${r.error.message})` : ''}, gcc gave ${JSON.stringify(c.sampleOutput)}`);
+        const at = (n: number) => run(c.code, { lang: 'c', entry: fn.name, args: Object.fromEntries(fn.params.map((p) => [p.name, String(n)])) });
+        const tries = [20, 5].map((n) => ({ n, r: at(n) }));
+        const hit = tries.find(({ r }) => !r.error && `${r.returnValue ?? ''}${r.output}`.trim() === want);
+        const r = (hit ?? tries[0])?.r as ReturnType<typeof run>;
+        const got = `${r.returnValue ?? ''}${r.output}`.trim();
+        if (!hit) problems.push(`at N = 20 gave ${JSON.stringify(got)}${r.error ? ` (${r.error.message})` : ''}, gcc gave ${JSON.stringify(c.sampleOutput)}`);
       } else if (fn) {
         how = 'C = C++ on the same inputs';
         for (const gen of ['random', 'sorted', 'reverse']) {
@@ -122,7 +134,7 @@ describe('golden complexity suite in C', () => {
     const ok = rows.filter((r) => r.ok).length;
     const by = (h: string) => rows.filter((r) => r.how === h).length;
     process.stdout.write(
-      `\nGolden suite C: ${ok} exact, 0 unknown, ${rows.length - ok} wrong · ${cCases.length} programs (outputs: ${by('main output = gcc sampleOutput')} main = gcc, ${by('at N = 20 = gcc sampleOutput')} at N = 20 = gcc, ${by('C = C++ on the same inputs')} C = C++)\n${rows
+      `\nGolden suite C: ${ok} exact, 0 unknown, ${rows.length - ok} wrong · ${cCases.length} programs (outputs: ${by('main output = gcc sampleOutput')} main = gcc, ${by('at the sample N = gcc sampleOutput')} at the sample N = gcc, ${by('C = C++ on the same inputs')} C = C++)\n${rows
         .filter((r) => !r.ok)
         .map((r) => `  WRONG ${r.id}\n`)
         .join('')}`,

@@ -5,6 +5,7 @@ import { parseC } from './c';
 import { parseProgram as parseCpp } from './cpp/parser';
 import type { LangId, Program } from './ir';
 import { unsupported } from '../playground/errors';
+import { registerProgram } from '../analysis/roles';
 
 export type { LangId } from './ir';
 
@@ -38,14 +39,19 @@ export function langOfTag(tag: string | undefined | null): LangId {
 
 /** Source → IR with the language's front end (C++ when not given). */
 export function parseSource(source: string, lang: LangId = 'cpp'): Program {
+  let program: Program;
   switch (lang) {
     case 'c':
-      return parseC(source);
+      program = parseC(source);
+      break;
     case 'cpp':
-      return parseCpp(source);
+      program = parseCpp(source);
+      break;
     default:
       throw unsupported(`${langName(lang)} (coming soon)`, 1);
   }
+  registerProgram(program);
+  return program;
 }
 
 /**

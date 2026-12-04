@@ -15,7 +15,7 @@
 //   space      the bytes of the variables alive at the busiest moment, like the notes
 // Anything else: "not analysable statically", with the reason. Never a guess.
 
-import type { Declarator, Expr, FunctionDecl, Program, Stmt } from '../playground/ast';
+import type { Declarator, Expr, FunctionDecl, Param, Program, Stmt } from '../playground/ast';
 import { TYPE_BYTES } from '../playground/interpreter';
 import { add, cxEqual, cxLeq, expOf, formatCx, logOf, mentions, minOf, minParts, mono, mul, ONE, power, raise, raiseLog, simplify, substitute, vars, type Cx, type Mono } from './cx';
 import { sizeRoles, type SizeRoles } from './roles';
@@ -26,6 +26,11 @@ export interface StaticResult {
   time: Cx | null;
   /** true: `break` / early `return` inside a loop → the time is an upper bound. */
   upper: boolean;
+  /** 'worst-case': the shape has a worst-case input of every size (Euclid's consecutive Fibonacci
+   * numbers, quick sort on sorted input), so the answer is a reachable worst case. */
+  kind?: 'exact' | 'worst-case' | 'upper';
+  worstInput?: string | null;
+  average?: string | null;
   space: Cx | null;
   /** "x 4 B + y 4 B + z 8 B = 16 B → O(1)" (auxiliary space) */
   spaceFormula: string | null;
@@ -72,6 +77,10 @@ interface Ctx {
   /** Computing the non-recursive work of this function: its self-calls cost 1. */
   self: string | null;
   callStack: string[];
+  /** Counting arrays (`int cnt[1000] = {0}` only ever incremented): the sum of their cells so far. */
+  countSums: Map<string, Poly>;
+  /** A worst-case shape was used (see StaticResult.kind). */
+  worst: { input: string; average: string | null } | null;
   /** Variables that only ever grow (i++, i += 2) after their declaration: their starting value is a floor. */
   floors: Map<string, Poly>;
   monotone: Set<string>;
@@ -355,6 +364,7 @@ export function analyzeStatic(program: Program, entry: string): StaticResult {
     const roles = sizeRoles(fn);
     const result = functionTime(program, fn, [], reasons);
     const upper = result.upper;
+    const worst = result.worst ?? null;
     let time = result.time;
     // a parameter that is at most a size (k ≤ n): the worst case is k = n
     for (const [p, owner] of roles.bounded) {
@@ -367,25 +377,27 @@ export function analyzeStatic(program: Program, entry: string): StaticResult {
     }
     const letters = new Set(roles.sizes.map((p) => roles.letters.get(p) as string));
     for (const m of time) for (const v of vars(m)) if (!letters.has(v) && !(minParts(v) ?? ['?']).every((x) => letters.has(x))) giveUp(fn.line, `the answer still depends on \`${v.replace(/__bounded$/, '')}\``);
-    return { time, upper, space: space.cx, spaceFormula: space.formula, spaceBreakdown: space.breakdown, reasons: [...new Set(reasons)], why: space.why };
+    const kind = worst ? 'worst-case' : upper ? 'upper' : 'exact';
+    return { time, upper, kind, worstInput: worst?.input ?? null, average: worst?.average ?? null, space: space.cx, spaceFormula: space.formula, spaceBreakdown: space.breakdown, reasons: [...new Set(reasons)], why: space.why };
   } catch (e) {
     if (e instanceof GiveUp) return { time: null, upper: false, space: space.cx, spaceFormula: space.formula, spaceBreakdown: space.breakdown, reasons, why: e.message };
     throw e;
   }
 }
 
-const recursionCache = new WeakMap<FunctionDecl, { time: Cx; depth: Cx; reasons: string[] } | { error: string }>();
+type Worst = { input: string; average: string | null };
+const recursionCache = new WeakMap<FunctionDecl, { time: Cx; depth: Cx; worst?: Worst | null; reasons: string[] } | { error: string }>();
 
-function functionTime(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[]): { time: Cx; upper: boolean } {
+function functionTime(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[]): { time: Cx; upper: boolean; worst?: { input: string; average: string | null } | null } {
   if (callStack.includes(fn.name)) return giveUp(fn.line, `\`${fn.name}\` and another function call each other: not analysable statically`);
   const selfCalls = allExprs(fn.body).filter((e) => e.kind === 'call' && e.name === fn.name);
   if (selfCalls.length > 0) {
     const r = recursion(program, fn, callStack, reasons);
-    return { time: r.time, upper: false };
+    return { time: r.time, upper: false, worst: r.worst ?? null };
   }
   const ctx = newCtx(program, fn, callStack, reasons, null);
   const time = stmtCost(fn.body, ctx);
-  return { time: add(ONE, time), upper: ctx.upper };
+  return { time: add(ONE, time), upper: ctx.upper, worst: ctx.worst };
 }
 
 /** The value of each parameter at the start: sizes are their letter (N), the start of a range is 0,
@@ -418,8 +430,27 @@ function monotoneVars(fn: FunctionDecl): Set<string> {
   return new Set([...grown].filter((v) => declared.has(v) && !bad.has(v)));
 }
 
-function newCtx(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[], self: string | null, args: (Poly | null)[] | null = null): Ctx {
-  return { program, fn, env: paramEnv(fn, sizeRoles(fn), args), loops: [], reasons, upper: false, self, callStack: [...callStack, fn.name], floors: new Map(), monotone: monotoneVars(fn), ceilings: new Map() };
+function newCtx(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[], self: string | null, args: (Poly | null)[] | null = null, argBounds: ({ floor: Poly | null; ceil: Poly | null } | null)[] = []): Ctx {
+  const ctx: Ctx = { program, fn, env: paramEnv(fn, sizeRoles(fn), args), loops: [], reasons, upper: false, self, callStack: [...callStack, fn.name], floors: new Map(), monotone: monotoneVars(fn), ceilings: new Map(), worst: null, countSums: new Map() };
+  // a helper's parameter whose value the caller only knows within bounds (k - 1 with 0 ≤ k ≤ n)
+  fn.params.forEach((p, k) => {
+    const b = argBounds[k];
+    if (!b || ctx.env.get(p.name)) return;
+    if (b.floor) ctx.floors.set(p.name, b.floor);
+    if (b.ceil) ctx.ceilings.set(p.name, b.ceil);
+  });
+  return ctx;
+}
+
+/** Bounds of an argument like `k`, `k - 1`, `k + 2` from the caller's floors and ceilings. */
+function argBoundsOf(e: Expr, ctx: Ctx): { floor: Poly | null; ceil: Poly | null } | null {
+  const base = e.kind === 'var' ? e : e.kind === 'binary' && (e.op === '+' || e.op === '-') && e.left.kind === 'var' && e.right.kind === 'num' ? e.left : null;
+  if (!base || base.kind !== 'var') return null;
+  const shift = e.kind === 'binary' && e.right.kind === 'num' ? (e.op === '+' ? e.right.value : -e.right.value) : 0;
+  const f = ctx.floors.get(base.name) ?? null;
+  const c = ctx.ceilings.get(base.name) ?? null;
+  if (!f && !c) return null;
+  return { floor: f ? plus(f, constant(shift)) : null, ceil: c ? plus(c, constant(shift)) : null };
 }
 
 function lookupIn(ctx: Ctx) {
@@ -447,6 +478,7 @@ function exprCost(e: Expr, ctx: Ctx, line: number): Cx {
       // a recursive helper: its own solution, with its size letters replaced by the arguments
       const sub = functionTime(ctx.program, callee, ctx.callStack, ctx.reasons);
       if (sub.upper) ctx.upper = true;
+      if (sub.worst) ctx.worst ??= sub.worst;
       cost = sub.time;
       const roles = sizeRoles(callee);
       callee.params.forEach((p, k) => {
@@ -463,9 +495,10 @@ function exprCost(e: Expr, ctx: Ctx, line: number): Cx {
       });
     } else {
       // a helper: its work with the caller's values (isPrime(i) inside a loop over i costs √i per call)
-      const sub = newCtx(ctx.program, callee, ctx.callStack, ctx.reasons, null, argPolys);
+      const sub = newCtx(ctx.program, callee, ctx.callStack, ctx.reasons, null, argPolys, x.args.map((a, k) => (argPolys[k] ? null : argBoundsOf(a, ctx))));
       cost = add(ONE, stmtCost(callee.body, sub));
       if (sub.upper) ctx.upper = true;
+      if (sub.worst) ctx.worst ??= sub.worst;
     }
     costs.push(cost);
   }
@@ -481,6 +514,14 @@ function applyWrites(e: Expr, ctx: Ctx): void {
       const old = lookup(name);
       let next: Poly | null = null;
       if (x.op === '=') next = value;
+      // x = y % n: unknown, but between −n and n (rotate: k = k % n)
+      if (x.op === '=' && !value && x.value.kind === 'binary' && x.value.op === '%') {
+        const m = polyOf(x.value.right, lookup);
+        if (m) {
+          ctx.ceilings.set(name, m);
+          ctx.floors.set(name, scale(m, -1));
+        }
+      }
       else if (value && old) {
         const op = x.op.slice(0, 1);
         next = op === '+' ? normalize([...old, ...value]) : op === '-' ? minus(old, value) : null;
@@ -511,6 +552,7 @@ function stmtCost(s: Stmt, ctx: Ctx): Cx {
           parts.push(exprCost(d.init, ctx, d.line));
           applyWrites(d.init, ctx);
         }
+        if (d.dims && d.list && d.list.every((x) => x.kind === 'num' && x.value === 0) && onlyIncremented(ctx.fn, d.name)) ctx.countSums.set(d.name, []);
         ctx.env.set(d.name, d.init ? polyOf(d.init, lookupIn(ctx)) : null);
         const start = ctx.env.get(d.name);
         if (start && ctx.monotone.has(d.name)) ctx.floors.set(d.name, start);
@@ -597,6 +639,12 @@ function moveOf(e: Expr, v: string): 'up' | 'down' | 'other' | null {
   return null;
 }
 
+/** An array that is only ever changed by `a[…]++` (a counting array). */
+function onlyIncremented(fn: FunctionDecl, name: string): boolean {
+  const isIt = (e: Expr) => e.kind === 'index' && e.array.kind === 'var' && e.array.name === name;
+  return allExprs(fn.body).every((e) => (e.kind === 'assign' ? !isIt(e.target) : e.kind === 'incdec' ? !isIt(e.target) || e.op === '++' : true));
+}
+
 const hasContinue = (body: Stmt) => [...stmts(body)].some((x) => x.kind === 'continue');
 
 /** A Big-O count as a polynomial with coefficient 1 (for counters like k in merge); null with logs. */
@@ -613,6 +661,15 @@ function polyFromCx(cx: Cx): Poly | null {
 function countersAfter(s: LoopStmt, count: Cx, ctx: Ctx, before: Map<string, Poly | null>): void {
   if (ctx.loops.length > 0) return;
   const shallow = bodyExprsShallow(s.body);
+  // counting arrays: each round adds at most its increments to the sum of the cells
+  for (const [name, sum] of ctx.countSums) {
+    const ups = shallow.filter((e) => e.kind === 'incdec' && e.op === '++' && e.target.kind === 'index' && e.target.array.kind === 'var' && e.target.array.name === name).length;
+    const deep = allExprs(s.body).filter((e) => e.kind === 'incdec' && e.target.kind === 'index' && e.target.array.kind === 'var' && e.target.array.name === name).length;
+    if (ups === 0) continue;
+    const rounds = polyFromCx(count);
+    if (deep !== ups || !rounds) ctx.countSums.delete(name);
+    else ctx.countSums.set(name, plus(sum, scale(rounds, ups)));
+  }
   const deep = allExprs(s.body);
   for (const name of ctx.monotone) {
     const ups = shallow.filter((e) => moveOf(e, name) === 'up').length;
@@ -624,6 +681,66 @@ function countersAfter(s: LoopStmt, count: Cx, ctx: Ctx, before: Map<string, Pol
     if (old && rounds) ctx.ceilings.set(name, plus(old, scale(rounds, ups)));
     else ctx.ceilings.delete(name);
   }
+}
+
+/** What a variable holds after straight-line code, as text over the starting values (only % and copies). */
+function symbolic(body: Stmt, names: Set<string>): Map<string, string> | null {
+  const sym = new Map<string, string>([...names].map((n) => [n, n]));
+  const val = (e: Expr): string | null => {
+    if (e.kind === 'var') return sym.get(e.name) ?? null;
+    if (e.kind === 'binary' && e.op === '%') {
+      const l = val(e.left);
+      const r = val(e.right);
+      return l && r ? `(${l}%${r})` : null;
+    }
+    return null;
+  };
+  const list = body.kind === 'block' ? body.body : [body];
+  for (const s of list) {
+    if (s.kind === 'decl') {
+      for (const d of s.decls) {
+        if (!d.init) return null;
+        const v = val(d.init);
+        if (v === null) return null;
+        sym.set(d.name, v);
+      }
+    } else if (s.kind === 'expr' && s.expr.kind === 'assign' && s.expr.op === '=' && s.expr.target.kind === 'var') {
+      const v = val(s.expr.value);
+      if (v === null) return null;
+      sym.set(s.expr.target.name, v);
+    } else if (s.kind === 'expr' && s.expr.kind === 'assign' && s.expr.op === '%=' && s.expr.target.kind === 'var') {
+      const l = sym.get(s.expr.target.name);
+      const r = val(s.expr.value);
+      if (!l || !r) return null;
+      sym.set(s.expr.target.name, `(${l}%${r})`);
+    } else return null;
+  }
+  return sym;
+}
+
+/** `while (b != 0) { t = a % b; a = b; b = t; }` (any order of copies): Euclid's algorithm. */
+function euclidLoop(cond: Expr, body: Stmt): { a: string; b: string } | null {
+  if (cond.kind !== 'binary' || cond.left.kind !== 'var' || cond.right.kind !== 'num' || cond.right.value !== 0 || (cond.op !== '!=' && cond.op !== '>')) return null;
+  const b = cond.left.name;
+  const vars = new Set([...varsOf(cond), ...writes(body, null)]);
+  for (const a of vars) {
+    if (a === b) continue;
+    const sym = symbolic(body, new Set([a, b]));
+    if (sym && sym.get(b) === `(${a}%${b})` && sym.get(a) === b) return { a, b };
+  }
+  return null;
+}
+
+/** `c < cnt[v]` with cnt a counting array, v the outer loop's variable, c counting up from 0 by 1. */
+function countedBound(cond: Expr, v: string, start: Poly, update: Update, outer: LoopFrame | null, ctx: Ctx): { total: Cx; sum: Poly; array: string; text: string } | null {
+  if (!outer || outer.kind !== 'add' || update.kind !== 'add' || !isConstant(update.step) || constValue(update.step) !== 1 || !isConstant(start) || constValue(start) !== 0) return null;
+  if (cond.kind !== 'binary' || (cond.op !== '<' && cond.op !== '<=') || cond.left.kind !== 'var' || cond.left.name !== v) return null;
+  const b = cond.right;
+  if (b.kind !== 'index' || b.array.kind !== 'var' || b.index.kind !== 'var' || b.index.name !== outer.v) return null;
+  const sum = ctx.countSums.get(b.array.name);
+  if (!sum) return null;
+  const total = magnitude(cond.op === '<=' ? plus(sum, outer.count.length ? constant(1) : constant(0)) : sum) ?? ONE;
+  return { total, sum, array: b.array.name, text: `${b.array.name}[${b.index.name}]` };
 }
 
 /** `if (j == i) break;` at the top of a counting loop: the loop also stops when j reaches i. */
@@ -683,6 +800,18 @@ function specialLoop(s: LoopStmt, ctx: Ctx): Cx | null {
   };
   const deep = allExprs(s.body);
 
+  // (d) Euclid: each round b becomes a % b and a becomes the old b → about log b rounds (worst case:
+  //     two consecutive Fibonacci numbers)
+  const euclid = euclidLoop(cond, s.body);
+  if (euclid) {
+    const b0 = lookup(euclid.b);
+    if (b0) {
+      const size = magnitude(b0) ?? ONE;
+      ctx.worst ??= { input: 'two consecutive Fibonacci numbers, like gcd(89, 55)', average: null };
+      return finish(cxEqual(size, ONE) ? ONE : raiseLog(size, 1), `each round \`${euclid.b}\` becomes \`${euclid.a} % ${euclid.b}\` (Euclid): the remainders at least halve every two rounds → about log ${formatCx(size).slice(2, -1)} rounds`, null);
+    }
+  }
+
   // (a) a shrinking range: while (lo <= hi) { mid = (lo+hi)/2; … lo = mid + 1 / hi = mid − 1 / return }
   if (cond.kind === 'binary' && (cond.op === '<=' || cond.op === '<') && cond.left.kind === 'var' && cond.right.kind === 'var') {
     const lo = cond.left.name;
@@ -720,8 +849,9 @@ function specialLoop(s: LoopStmt, ctx: Ctx): Cx | null {
     const movesJ = deep.map((e) => moveOf(e, j)).filter((m) => m !== null);
     const declared = [...stmts(s.body)].some((x) => x.kind === 'decl' && x.decls.some((d) => d.name === i || d.name === j));
     if (!declared && movesI.length > 0 && movesJ.length > 0 && movesI.every((m) => m === 'up') && movesJ.every((m) => m === 'down') && covers(s.body, (e) => moveOf(e, i) === 'up' || moveOf(e, j) === 'down')) {
-      const a = lookup(i);
-      const b = lookup(j);
+      // the start of i at least its floor, j at most its ceiling (a helper called with k - 1, 0 ≤ k ≤ n)
+      const a = lookup(i) ?? ctx.floors.get(i) ?? null;
+      const b = lookup(j) ?? ctx.ceilings.get(j) ?? null;
       if (a && b) {
         const size = magnitude(minus(b, a)) ?? ONE;
         return finish(size, `\`${i}\` only goes up and \`${j}\` only goes down, at least one of them every round → together at most ${formatPoly(minus(b, a))} moves → about ${formatCx(size).slice(2, -1)} rounds`, null);
@@ -844,6 +974,18 @@ function loopCost(s: Stmt & { kind: 'for' | 'while' | 'dowhile' }, ctx: Ctx): Cx
     } else start = lookup(v);
   }
   if (!start) return giveUp(line, `can't tell what value \`${v}\` starts with`);
+
+  // 2b. `for (c = 0; c < cnt[v]; c++)` inside `for (v …)`: over the whole outer loop it runs
+  //     the sum of cnt's cells, which the counting loop made (every value counted once → N)
+  const counted = countedBound(cond, v, start, update, outer, ctx);
+  if (counted && outer) {
+    const each = bodyCost(s, ctx);
+    let total = counted.total;
+    for (const l of ctx.loops) total = substitute(total, l.v, l.top);
+    outer.amortized.push(mul(total, each));
+    ctx.reasons.push(`Line ${line}: \`${v}\` goes up to \`${counted.text}\`; over the whole loop on line ${outer.line} that adds up to the sum of \`${counted.array}\`, at most ${formatPoly(counted.sum)} (each value was counted once) → ${formatCx(total)} in total (sum, not product)`);
+    return ONE;
+  }
 
   // 3. the bound(s)
   let dataStop = false;
@@ -1086,7 +1228,7 @@ function hasBaseCase(fn: FunctionDecl): boolean {
   return fewestSelfCalls(fn.body, fn.name) === 0;
 }
 
-function recursion(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[]): { time: Cx; depth: Cx } {
+function recursion(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[]): { time: Cx; depth: Cx; worst?: Worst | null } {
   const cached = recursionCache.get(fn);
   if (cached) {
     if ('error' in cached) throw new GiveUp(cached.error);
@@ -1105,7 +1247,7 @@ function recursion(program: Program, fn: FunctionDecl, callStack: string[], reas
   }
 }
 
-function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[]): { time: Cx; depth: Cx } {
+function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[]): { time: Cx; depth: Cx; worst?: Worst | null } {
   const line = fn.line;
   for (const s of stmts(fn.body)) {
     if ((s.kind === 'for' || s.kind === 'while' || s.kind === 'dowhile') && allExprs(s.body).concat(stmtExprs(s)).some((e) => e.kind === 'call' && e.name === fn.name)) {
@@ -1122,6 +1264,19 @@ function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[],
   let amount = Infinity; // dec: smallest decrement; div: the divisor
   const shapes: string[] = [];
   let letter = '';
+  /** Quick sort's split point (a local that can be anywhere in the range), if any. */
+  let split: string | null = null;
+  // Euclid as recursion: gcd(b, a % b) → about log b calls (worst case: consecutive Fibonacci numbers)
+  if (calls.length === 1 && fn.params.length >= 2) {
+    const c = calls[0] as Expr & { kind: 'call' };
+    const [p0, p1] = fn.params as [Param, Param];
+    const [x0, x1] = c.args;
+    if (x0?.kind === 'var' && x0.name === p1.name && x1?.kind === 'binary' && x1.op === '%' && x1.left.kind === 'var' && x1.left.name === p0.name && x1.right.kind === 'var' && x1.right.name === p1.name) {
+      const l = roles.letters.get(p1.name) ?? 'N';
+      reasons.push(`Line ${line}: \`${fn.name}\` calls itself with (${p1.name}, ${p0.name} % ${p1.name}) (Euclid): the remainders at least halve every two calls → about log ${l} calls; the stack is that deep`);
+      return { time: logOf(l), depth: logOf(l), worst: { input: 'two consecutive Fibonacci numbers, like gcd(89, 55)', average: null } };
+    }
+  }
   const range = roles.range;
   const rangeChanges = range !== null && calls.some((c) => fn.params.some((p, k) => (p.name === range.lo || p.name === range.hi) && !(c.args[k]?.kind === 'var' && (c.args[k] as Expr & { kind: 'var' }).name === p.name)));
   if (range && rangeChanges) {
@@ -1140,6 +1295,20 @@ function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[],
     for (const call of calls) {
       const lo = call.args[loK] ? polyOf(call.args[loK] as Expr, lookup) : null;
       const hi = call.args[hiK] ? polyOf(call.args[hiK] as Expr, lookup) : null;
+      // a split point that can be anywhere in the range (quick sort: p = partition(a, lo, hi);
+      // calls on lo … p − 1 and p + 1 … hi): the worst split is at one end every time
+      const splitAt = (e: Expr | undefined) => {
+        const base = e?.kind === 'binary' && (e.op === '+' || e.op === '-') && e.right.kind === 'num' ? e.left : e;
+        return base?.kind === 'var' && !fn.params.some((q) => q.name === base.name) && lookup(base.name) === null ? base.name : null;
+      };
+      const splitVar = (!lo && hi && splitAt(call.args[loK])) || (!hi && lo && splitAt(call.args[hiK])) || null;
+      if (splitVar) {
+        split = splitVar;
+        mode = 'dec';
+        amount = 1;
+        shapes.push(`the part ${!lo ? 'after' : 'before'} ${splitVar}`);
+        continue;
+      }
       if (!lo || !hi) giveUp(call.line, `can't tell how the range ${range.lo}…${range.hi} changes in the call \`${fn.name}(…)\``);
       const size = minus(hi as Poly, lo as Poly);
       // the leading term against N: N/2 − 1 → half, N − 1 → one less
@@ -1148,7 +1317,7 @@ function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[],
       if (!lead || !isConstant(rest)) giveUp(call.line, `the call \`${fn.name}(…)\` doesn't make the range smaller in a simple way`);
       const c = (lead as Poly[number]).c;
       if (Math.abs(c - 1) < 1e-9 && constValue(rest) < 0) {
-        if (mode === 'div') giveUp(call.line, 'the calls shrink the range in different ways');
+        if (mode === 'div' && !split) giveUp(call.line, 'the calls shrink the range in different ways');
         mode = 'dec';
         amount = Math.min(amount, -constValue(rest));
         shapes.push(`a range ${-constValue(rest)} smaller`);
@@ -1203,6 +1372,17 @@ function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[],
   const call = [...new Set(shapes)].join(', ');
   let time: Cx;
   let depth: Cx;
+  if (split) {
+    // the worst split leaves one side empty every time: T(N) = T(N − 1) + f(N); a balanced split
+    // (the average) gives T(N) = a·T(N/2) + f(N)
+    depth = power(letter);
+    time = mul(power(letter), f);
+    const average = master(a, 2, f, letter);
+    reasons.push(
+      `Line ${line}: \`${fn.name}\` splits the range at \`${split}\`, which can be anywhere in it. Worst case (the split always at one end, e.g. already sorted input with the last element as pivot): T(${letter}) = T(${letter} − 1) + ${fText} → ${formatCx(time)}, and the stack is ${letter} calls deep. A balanced split: T(${letter}) = ${a}T(${letter}/2) + ${fText} → ${formatCx(average)} (the average)`,
+    );
+    return { time, depth, worst: { input: 'already sorted input: the split is always at one end', average: formatCx(average) } };
+  }
   if (mode === 'dec') {
     depth = power(letter);
     if (a === 1) {
@@ -1216,20 +1396,25 @@ function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[],
   } else {
     depth = logOf(letter);
     const b = amount;
-    const p = Math.log(a) / Math.log(b); // Master theorem: compare f with N^(log_b a)
-    const pRound = Math.round(p);
-    if (Math.abs(p - pRound) > 1e-9) giveUp(line, `T(${letter}) = ${a}T(${letter}/${b}) + …: the exponent log${subscript(b)}${a} is not a whole number`);
-    const fm = simplify(f)[0] as (typeof f)[number];
-    const d = fm.pow[letter] ?? 0;
-    const k = fm.log[letter] ?? 0;
-    const critical = pRound === 0 ? ONE : power(letter, pRound);
-    if (d < pRound - 1e-9) time = pRound === 0 ? ONE : critical;
-    else if (Math.abs(d - pRound) < 1e-9) time = mul(critical, logOf(letter, k + 1));
-    else time = f;
-    if (pRound === 0 && d < 1e-9) time = logOf(letter, k + 1);
+    time = master(a, b, f, letter);
     reasons.push(`Line ${line}: \`${fn.name}\` calls itself ${a === 1 ? 'once' : `${a} times`} with ${call} → T(${letter}) = ${a === 1 ? '' : a}T(${letter}/${b}) + ${fText} → ${formatCx(time)} (Master theorem); the stack is log${subscript(b)}${letter} calls deep`);
   }
   return { time, depth };
+}
+
+/** The Master theorem: T(N) = a·T(N/b) + f(N). */
+function master(a: number, b: number, f: Cx, letter: string): Cx {
+  const p = Math.log(a) / Math.log(b); // compare f with N^(log_b a)
+  const pRound = Math.round(p);
+  if (Math.abs(p - pRound) > 1e-9) throw new GiveUp(`T(${letter}) = ${a}T(${letter}/${b}) + …: the exponent log${subscript(b)}${a} is not a whole number`);
+  const fm = simplify(f)[0] as (typeof f)[number];
+  const d = fm.pow[letter] ?? 0;
+  const k = fm.log[letter] ?? 0;
+  const critical = pRound === 0 ? ONE : power(letter, pRound);
+  if (pRound === 0 && d < 1e-9) return logOf(letter, k + 1);
+  if (d < pRound - 1e-9) return critical;
+  if (Math.abs(d - pRound) < 1e-9) return mul(critical, logOf(letter, k + 1));
+  return f;
 }
 
 // ---------- space ----------
