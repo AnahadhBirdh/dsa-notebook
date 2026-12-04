@@ -292,7 +292,9 @@ export default function ExplainPage() {
         <div className="ex-result">
           <p className="ex-honest guide" role="status">
             <GuideIcon />
-            <span>{result.message}</span>
+            <span>
+              <GuideText text={result.message} />
+            </span>
           </p>
           <section className="ex-section" aria-labelledby="ex-est-title">
             <h2 id="ex-est-title" className="ex-h2">

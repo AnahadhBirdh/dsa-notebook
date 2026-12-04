@@ -112,7 +112,7 @@ for (const vp of [
       await page.goto('/#/explain');
       await typeCode(page, 'int total(vector<int>& v){\n    int s = 0;\n    for(int i=0; i<v.size(); i++){\n        s += v[i];\n    }\n    return s;\n}');
       await page.getByRole('button', { name: '✨ Explain my code' }).click();
-      await expect(page.locator('.ex-honest')).toContainText("`vector` isn't supported in the playground yet: it comes with v4 (STL). I can't run or animate this code, but here is what I can tell from reading it.");
+      await expect(page.locator('.ex-honest')).toContainText("vector isn't supported in the playground yet: it comes with v4 (STL). I can't run or animate this code, but here is what I can tell from reading it.");
       await expect(page.locator('.ex-map')).toContainText('Lines 3-5: loop');
       await expect(page.locator('.lesson-stage')).toHaveCount(0);
     });
