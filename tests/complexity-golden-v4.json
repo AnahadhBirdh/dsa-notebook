@@ -1,0 +1,1351 @@
+{
+  "note": "v4 answer key. sampleOutput = exactly what g++ prints for sampleMain (or the program's own main). time/aux = loop counts (measuredLoops, instrumented g++) + library costs from the C++ standard (cost model); timingO2 = wall-clock fit at -O2 as a sanity check (it cannot separate N from N log N reliably, so the cost model decides those). verdictKind 'average' = hash containers (O(1) average per operation, O(N) worst).",
+  "cases": [
+    {
+      "id": "lc-two-sum",
+      "title": "Two Sum (LeetCode, unordered_map)",
+      "code": "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        unordered_map<int, int> pos;\n        for (int i = 0; i < nums.size(); i++) {\n            int need = target - nums[i];\n            if (pos.find(need) != pos.end()) {\n                return {pos[need], i};\n            }\n            pos[nums[i]] = i;\n        }\n        return {};\n    }\n};",
+      "focus": "Solution::twoSum",
+      "size": "nums",
+      "time": "O(N)",
+      "aux": "O(N)",
+      "note": "Average O(1) per hash operation → O(N) average; worst case O(N²) with many collisions. Aux: the map can hold N entries.",
+      "tags": [
+        "leetcode",
+        "hash-lookup",
+        "pass-by-reference"
+      ],
+      "verdictKind": "average",
+      "requires": "v4-stl",
+      "sampleMain": "Solution s; vector<int> v = {2, 7, 11, 15}; vector<int> r = s.twoSum(v, 9); cout << r[0] << \" \" << r[1];",
+      "sampleOutput": "0 1",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.000361,
+          0.0007403,
+          0.0014971,
+          0.0030729,
+          0.0061462,
+          0.0124569,
+          0.0249716
+        ],
+        "bestFit": "O(N)"
+      }
+    },
+    {
+      "id": "contains-duplicate",
+      "title": "Contains duplicate (unordered_set)",
+      "code": "bool containsDuplicate(vector<int>& nums) {\n    unordered_set<int> seen;\n    for (int x : nums) {\n        if (seen.count(x)) {\n            return true;\n        }\n        seen.insert(x);\n    }\n    return false;\n}",
+      "focus": "containsDuplicate",
+      "size": "nums",
+      "time": "O(N)",
+      "aux": "O(N)",
+      "note": "Worst-case input: all distinct (no early return). Average O(1) per set operation.",
+      "tags": [
+        "hash-lookup",
+        "range-for"
+      ],
+      "verdictKind": "average",
+      "requires": "v4-stl",
+      "sampleMain": "vector<int> v = {1, 2, 3, 1}; cout << containsDuplicate(v);",
+      "sampleOutput": "1",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0003203,
+          0.0006582,
+          0.0013003,
+          0.0026903,
+          0.0054136,
+          0.0113212,
+          0.0233862
+        ],
+        "bestFit": "O(N log N)"
+      }
+    },
+    {
+      "id": "find-duplicates-print",
+      "title": "Print duplicates (the student's unordered_set program)",
+      "code": "#include <iostream>\n#include <unordered_set>\nusing namespace std;\n\nvoid findDuplicates(int arr[], int n) {\n    unordered_set<int> seen;\n\n    for (int i = 0; i < n; i++) {\n        if (seen.find(arr[i]) != seen.end()) {\n            cout << arr[i] << \" \";\n        }\n        else {\n            seen.insert(arr[i]);\n        }\n    }\n}\n\nint main() {\n    int arr[] = {10, 20, 30, 20, 40, 10, 50};\n    int n = 7;\n\n    findDuplicates(arr, n);\n\n    return 0;\n}",
+      "focus": "findDuplicates",
+      "size": "n",
+      "time": "O(N)",
+      "aux": "O(N)",
+      "note": "Prints 20 10. Average O(N) time, O(N) extra space for seen.",
+      "tags": [
+        "hash-lookup",
+        "main-driver"
+      ],
+      "verdictKind": "average",
+      "requires": "v4-stl",
+      "sampleMain": null,
+      "sampleOutput": "20 10 ",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0002568,
+          0.0005234,
+          0.0010369,
+          0.0022251,
+          0.0045901,
+          0.0099657,
+          0.0198928
+        ],
+        "bestFit": "O(N log N)"
+      }
+    },
+    {
+      "id": "count-unique-sort",
+      "title": "Count distinct values by sorting",
+      "code": "int countDistinct(vector<int> a) {\n    sort(a.begin(), a.end());\n    int c = 0;\n    for (int i = 0; i < a.size(); i++) {\n        if (i == 0 || a[i] != a[i - 1]) {\n            c++;\n        }\n    }\n    return c;\n}",
+      "focus": "countDistinct",
+      "size": "a",
+      "time": "O(N log N)",
+      "aux": "O(N)",
+      "note": "sort is O(N log N). a is passed BY VALUE: the call copies the vector (O(N) time, O(N) extra space). With vector<int>& a it would be O(log N) extra (sort's stack) but it would change the caller's vector.",
+      "tags": [
+        "sort-then-scan",
+        "pass-by-value"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "cout << countDistinct({3, 1, 3, 2, 1});",
+      "sampleOutput": "3",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0004102,
+          0.0008632,
+          0.0018955,
+          0.0041103,
+          0.0083118,
+          0.0196638,
+          0.0374024
+        ],
+        "bestFit": "O(N log N)"
+      }
+    },
+    {
+      "id": "freq-map",
+      "title": "Frequency of each value with map (sorted output)",
+      "code": "void printFreq(vector<int>& a) {\n    map<int, int> freq;\n    for (int x : a) {\n        freq[x]++;\n    }\n    for (auto& p : freq) {\n        cout << p.first << \":\" << p.second << \" \";\n    }\n}",
+      "focus": "printFreq",
+      "size": "a",
+      "time": "O(N log N)",
+      "aux": "O(N)",
+      "note": "map operations are O(log K) (K = distinct keys ≤ N) → O(N log N) worst case; iteration is in sorted key order.",
+      "tags": [
+        "map",
+        "range-for"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "vector<int> v = {5, 1, 5, 3, 1, 5}; printFreq(v);",
+      "sampleOutput": "1:2 3:1 5:3 ",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          129,
+          513,
+          2049,
+          8193
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0011981,
+          0.0029605,
+          0.0071171,
+          0.0170408,
+          0.0345525,
+          0.0798911,
+          0.1715264
+        ],
+        "bestFit": "O(N log N)"
+      }
+    },
+    {
+      "id": "prefix-vector",
+      "title": "Prefix sums into a new vector (push_back)",
+      "code": "vector<long long> prefix(vector<int>& a) {\n    vector<long long> pf;\n    long long s = 0;\n    for (int x : a) {\n        s += x;\n        pf.push_back(s);\n    }\n    return pf;\n}",
+      "focus": "prefix",
+      "size": "a",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "note": "push_back is O(1) amortised. pf is the OUTPUT (returned), so it is not auxiliary: aux O(1). Total space O(N).",
+      "tags": [
+        "push-back",
+        "output-container"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "vector<int> v = {3, 1, 4, 1, 5}; vector<long long> p = prefix(v); for (long long x : p) cout << x << \" \";",
+      "sampleOutput": "3 4 8 9 14 ",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          1.32e-05,
+          2.63e-05,
+          5.23e-05,
+          0.0001173,
+          0.0003134,
+          0.0006323,
+          0.0016977
+        ],
+        "bestFit": "O(N log N)"
+      }
+    },
+    {
+      "id": "grid-sum",
+      "title": "Sum of a grid (vector<vector<int>>)",
+      "code": "long long gridSum(vector<vector<int>>& g) {\n    long long s = 0;\n    for (int i = 0; i < g.size(); i++) {\n        for (int j = 0; j < g[i].size(); j++) {\n            s += g[i][j];\n        }\n    }\n    return s;\n}",
+      "focus": "gridSum",
+      "size": "g",
+      "time": "O(N·M)",
+      "aux": "O(1)",
+      "note": "N rows × M columns. (Measured with M = 100 fixed, so it grows like N.)",
+      "tags": [
+        "2d-vector",
+        "two-sizes"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "vector<vector<int>> g = {{1, 2, 3}, {4, 5, 6}}; cout << gridSum(g);",
+      "sampleOutput": "21",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          102,
+          304,
+          1112,
+          4142
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1e-07
+        ],
+        "bestFit": "O(N)"
+      }
+    },
+    {
+      "id": "merge-intervals",
+      "title": "Merge overlapping intervals (vector<pair> + sort)",
+      "code": "vector<pair<int, int>> mergeIntervals(vector<pair<int, int>> v) {\n    sort(v.begin(), v.end());\n    vector<pair<int, int>> res;\n    for (auto& p : v) {\n        if (!res.empty() && p.first <= res.back().second) {\n            res.back().second = max(res.back().second, p.second);\n        } else {\n            res.push_back(p);\n        }\n    }\n    return res;\n}",
+      "focus": "mergeIntervals",
+      "size": "v",
+      "time": "O(N log N)",
+      "aux": "O(N)",
+      "note": "Sorting pairs compares .first then .second. v is by value (copy O(N)).",
+      "tags": [
+        "pair",
+        "sort-then-scan",
+        "pass-by-value"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "vector<pair<int, int>> v = {{1, 3}, {8, 10}, {2, 6}, {15, 18}}; for (auto& p : mergeIntervals(v)) cout << p.first << \"-\" << p.second << \" \";",
+      "sampleOutput": "1-6 8-10 15-18 ",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "maxStackDepth": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0004696,
+          0.0009894,
+          0.0021748,
+          0.0047067,
+          0.0098385,
+          0.0223131,
+          0.0460246
+        ],
+        "bestFit": "O(N log N)"
+      }
+    },
+    {
+      "id": "two-pointer-vector",
+      "title": "Pair with sum k in a sorted vector",
+      "code": "bool pairSum(vector<int>& a, int k) {\n    int i = 0, j = a.size() - 1;\n    while (i < j) {\n        if (a[i] + a[j] == k) {\n            return true;\n        } else if (a[i] + a[j] < k) {\n            i++;\n        } else {\n            j--;\n        }\n    }\n    return false;\n}",
+      "focus": "pairSum",
+      "size": "a",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "tags": [
+        "two-pointers"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "vector<int> v = {1, 3, 4, 6, 9}; cout << pairSum(v, 10) << pairSum(v, 2);",
+      "sampleOutput": "10",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bestFit": "too fast to time"
+      }
+    },
+    {
+      "id": "longest-consecutive",
+      "title": "Longest consecutive sequence (unordered_set)",
+      "code": "int longestConsecutive(vector<int>& nums) {\n    unordered_set<int> s(nums.begin(), nums.end());\n    int best = 0;\n    for (int x : s) {\n        if (!s.count(x - 1)) {\n            int len = 1;\n            while (s.count(x + len)) {\n                len++;\n            }\n            best = max(best, len);\n        }\n    }\n    return best;\n}",
+      "focus": "longestConsecutive",
+      "size": "nums",
+      "time": "O(N)",
+      "aux": "O(N)",
+      "note": "Looks like a nested loop, but the inner while only runs from the start of each run: each value is visited at most twice → O(N) average. Trap: not O(N²).",
+      "tags": [
+        "hash-lookup",
+        "amortised-inner-loop",
+        "trap-looks-quadratic"
+      ],
+      "verdictKind": "average",
+      "requires": "v4-stl",
+      "sampleMain": "vector<int> v = {100, 4, 200, 1, 3, 2}; cout << longestConsecutive(v);",
+      "sampleOutput": "4",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          128,
+          512,
+          2048,
+          8192
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0005602,
+          0.0011168,
+          0.0022573,
+          0.0044944,
+          0.0093553,
+          0.0131406,
+          0.0264631
+        ],
+        "bestFit": "O(N)"
+      }
+    },
+    {
+      "id": "subarray-sum-k",
+      "title": "Count subarrays with sum k (prefix sums + unordered_map)",
+      "code": "int subarraySum(vector<int>& nums, int k) {\n    unordered_map<int, int> cnt;\n    cnt[0] = 1;\n    int sum = 0, ans = 0;\n    for (int x : nums) {\n        sum += x;\n        if (cnt.count(sum - k)) {\n            ans += cnt[sum - k];\n        }\n        cnt[sum]++;\n    }\n    return ans;\n}",
+      "focus": "subarraySum",
+      "size": "nums",
+      "time": "O(N)",
+      "aux": "O(N)",
+      "tags": [
+        "hash-lookup",
+        "prefix-sum"
+      ],
+      "verdictKind": "average",
+      "requires": "v4-stl",
+      "sampleMain": "vector<int> v = {1, 1, 1}; cout << subarraySum(v, 2);",
+      "sampleOutput": "2",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0003727,
+          0.000749,
+          0.0015804,
+          0.0032522,
+          0.0065586,
+          0.0131289,
+          0.0263198
+        ],
+        "bestFit": "O(N)"
+      }
+    },
+    {
+      "id": "window-distinct",
+      "title": "Distinct elements in every window of size k",
+      "code": "vector<int> distinctInWindows(vector<int>& a, int k) {\n    unordered_map<int, int> freq;\n    vector<int> res;\n    for (int i = 0; i < a.size(); i++) {\n        freq[a[i]]++;\n        if (i >= k) {\n            freq[a[i - k]]--;\n            if (freq[a[i - k]] == 0) {\n                freq.erase(a[i - k]);\n            }\n        }\n        if (i >= k - 1) {\n            res.push_back(freq.size());\n        }\n    }\n    return res;\n}",
+      "focus": "distinctInWindows",
+      "size": "a",
+      "time": "O(N)",
+      "aux": "O(K)",
+      "note": "The map holds at most k keys → aux O(K); res is the output.",
+      "tags": [
+        "sliding-window",
+        "hash-lookup"
+      ],
+      "verdictKind": "average",
+      "requires": "v4-stl",
+      "sampleMain": "vector<int> v = {1, 2, 1, 3, 4, 2, 3}; for (int x : distinctInWindows(v, 4)) cout << x << \" \";",
+      "sampleOutput": "3 4 4 3 ",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          9.32e-05,
+          0.0001743,
+          0.0003984,
+          0.0008854,
+          0.0016852,
+          0.0035135,
+          0.0062814
+        ],
+        "bestFit": "O(N)"
+      }
+    },
+    {
+      "id": "top-k-frequent",
+      "title": "Top k frequent values (map + sort pairs)",
+      "code": "vector<int> topK(vector<int>& a, int k) {\n    unordered_map<int, int> f;\n    for (int x : a) {\n        f[x]++;\n    }\n    vector<pair<int, int>> v;\n    for (auto& p : f) {\n        v.push_back({-p.second, p.first});\n    }\n    sort(v.begin(), v.end());\n    vector<int> res;\n    for (int i = 0; i < k && i < v.size(); i++) {\n        res.push_back(v[i].second);\n    }\n    return res;\n}",
+      "focus": "topK",
+      "size": "a",
+      "time": "O(N log N)",
+      "aux": "O(N)",
+      "note": "Sorting up to N distinct pairs dominates. Ties are broken by value (pair comparison), so the output is deterministic.",
+      "tags": [
+        "hash-lookup",
+        "sort-then-scan",
+        "pair"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "vector<int> v = {1, 1, 1, 2, 2, 3}; for (int x : topK(v, 2)) cout << x << \" \";",
+      "sampleOutput": "1 2 ",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          132,
+          516,
+          2052,
+          8196
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0003912,
+          0.0007789,
+          0.0017682,
+          0.0036394,
+          0.0076046,
+          0.0158388,
+          0.0365663
+        ],
+        "bestFit": "O(N log N)"
+      }
+    },
+    {
+      "id": "lc-binary-search",
+      "title": "Binary search (LeetCode, vector)",
+      "code": "class Solution {\npublic:\n    int search(vector<int>& nums, int target) {\n        int lo = 0, hi = nums.size() - 1;\n        while (lo <= hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            }\n            if (nums[mid] < target) {\n                lo = mid + 1;\n            } else {\n                hi = mid - 1;\n            }\n        }\n        return -1;\n    }\n};",
+      "focus": "Solution::search",
+      "size": "nums",
+      "time": "O(log N)",
+      "aux": "O(1)",
+      "tags": [
+        "leetcode",
+        "binary-search"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "Solution s; vector<int> v = {-1, 0, 3, 5, 9, 12}; cout << s.search(v, 9) << \" \" << s.search(v, 2);",
+      "sampleOutput": "4 -1",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          7,
+          9,
+          11,
+          13
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bestFit": "too fast to time"
+      }
+    },
+    {
+      "id": "erase-front-loop",
+      "title": "Remove from the front with erase (trap)",
+      "code": "long long drainFront(vector<int> v) {\n    long long s = 0;\n    while (!v.empty()) {\n        s += v[0];\n        v.erase(v.begin());\n    }\n    return s;\n}",
+      "focus": "drainFront",
+      "size": "v",
+      "time": "O(N²)",
+      "aux": "O(N)",
+      "note": "erase(begin()) shifts every remaining element: O(N) each, N times → O(N²). Use a pointer/index or a deque instead.",
+      "tags": [
+        "trap-erase-front",
+        "pass-by-value"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "cout << drainFront({1, 2, 3, 4});",
+      "sampleOutput": "10",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          500,
+          1000,
+          2000,
+          4000,
+          8000,
+          16000
+        ],
+        "seconds": [
+          6.4e-06,
+          1.68e-05,
+          4.86e-05,
+          0.0001716,
+          0.0006738,
+          0.0049703
+        ],
+        "bestFit": "O(N²)"
+      }
+    },
+    {
+      "id": "insert-front-loop",
+      "title": "Insert at the front (trap)",
+      "code": "vector<int> reversedCopy(vector<int>& a) {\n    vector<int> r;\n    for (int x : a) {\n        r.insert(r.begin(), x);\n    }\n    return r;\n}",
+      "focus": "reversedCopy",
+      "size": "a",
+      "time": "O(N²)",
+      "aux": "O(1)",
+      "note": "insert(begin()) shifts everything: O(N²). push_back then reverse would be O(N). r is the output, so aux O(1).",
+      "tags": [
+        "trap-insert-front",
+        "output-container"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "vector<int> v = {1, 2, 3}; for (int x : reversedCopy(v)) cout << x << \" \";",
+      "sampleOutput": "3 2 1 ",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          500,
+          1000,
+          2000,
+          4000,
+          8000,
+          16000
+        ],
+        "seconds": [
+          8.4e-06,
+          2.21e-05,
+          6.56e-05,
+          0.0002281,
+          0.0008836,
+          0.0058014
+        ],
+        "bestFit": "O(N²)"
+      }
+    },
+    {
+      "id": "pass-by-value-recursion",
+      "title": "Recursive sum that copies the vector each call (trap)",
+      "code": "long long sumFrom(vector<int> v, int i) {\n    if (i == v.size()) {\n        return 0;\n    }\n    return v[i] + sumFrom(v, i + 1);\n}",
+      "focus": "sumFrom",
+      "size": "v",
+      "time": "O(N²)",
+      "aux": "O(N²)",
+      "note": "Each call copies the whole vector (by value): N calls × N copies = O(N²) time, and N stack frames each holding a copy = O(N²) memory. With const vector<int>& v: O(N) time, O(N) stack.",
+      "tags": [
+        "trap-pass-by-value",
+        "recursion"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "cout << sumFrom({1, 2, 3, 4}, 0);",
+      "sampleOutput": "10",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          65,
+          257,
+          1025,
+          4097
+        ]
+      },
+      "timingO2": {
+        "N": [
+          200,
+          400,
+          800,
+          1600,
+          3200
+        ],
+        "seconds": [
+          7.3e-06,
+          2.48e-05,
+          0.0001504,
+          0.0005794,
+          0.0028218
+        ],
+        "bestFit": "O(N²)"
+      }
+    },
+    {
+      "id": "set-sorted-unique",
+      "title": "Sorted unique values with set",
+      "code": "vector<int> sortedUnique(vector<int>& a) {\n    set<int> s;\n    for (int x : a) {\n        s.insert(x);\n    }\n    return vector<int>(s.begin(), s.end());\n}",
+      "focus": "sortedUnique",
+      "size": "a",
+      "time": "O(N log N)",
+      "aux": "O(N)",
+      "tags": [
+        "set"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "vector<int> v = {4, 1, 4, 2, 9, 1}; for (int x : sortedUnique(v)) cout << x << \" \";",
+      "sampleOutput": "1 2 4 9 ",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.00117,
+          0.0015142,
+          0.0041001,
+          0.0113883,
+          0.0280631,
+          0.0541696,
+          0.1458811
+        ],
+        "bestFit": "O(N log N)"
+      }
+    },
+    {
+      "id": "count-pairs-diff",
+      "title": "Count pairs with difference k (unordered_map)",
+      "code": "int countPairs(vector<int>& a, int k) {\n    unordered_map<int, int> f;\n    int c = 0;\n    for (int x : a) {\n        if (f.count(x - k)) {\n            c += f[x - k];\n        }\n        if (k != 0 && f.count(x + k)) {\n            c += f[x + k];\n        }\n        f[x]++;\n    }\n    return c;\n}",
+      "focus": "countPairs",
+      "size": "a",
+      "time": "O(N)",
+      "aux": "O(N)",
+      "tags": [
+        "hash-lookup"
+      ],
+      "verdictKind": "average",
+      "requires": "v4-stl",
+      "sampleMain": "vector<int> v = {1, 5, 3, 4, 2}; cout << countPairs(v, 2);",
+      "sampleOutput": "3",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0004055,
+          0.0007797,
+          0.001572,
+          0.0033783,
+          0.0067653,
+          0.0137689,
+          0.0273116
+        ],
+        "bestFit": "O(N)"
+      }
+    },
+    {
+      "id": "kadane-vector",
+      "title": "Maximum subarray (LeetCode style)",
+      "code": "class Solution {\npublic:\n    int maxSubArray(vector<int>& nums) {\n        int best = nums[0], cur = 0;\n        for (int x : nums) {\n            cur = max(cur + x, x);\n            best = max(best, cur);\n        }\n        return best;\n    }\n};",
+      "focus": "Solution::maxSubArray",
+      "size": "nums",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "tags": [
+        "leetcode",
+        "range-for"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "Solution s; vector<int> v = {-2, 1, -3, 4, -1, 2, 1, -5, 4}; cout << s.maxSubArray(v);",
+      "sampleOutput": "6",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bestFit": "too fast to time"
+      }
+    },
+    {
+      "id": "rotate-matrix-vector",
+      "title": "Rotate an N×N matrix (vector<vector<int>>&)",
+      "code": "void rotate(vector<vector<int>>& m) {\n    int n = m.size();\n    for (int i = 0; i < n; i++) {\n        for (int j = i + 1; j < n; j++) {\n            swap(m[i][j], m[j][i]);\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        reverse(m[i].begin(), m[i].end());\n    }\n}",
+      "focus": "rotate",
+      "size": "m",
+      "time": "O(N²)",
+      "aux": "O(1)",
+      "note": "N = side length: N² cells. (Timed with total cells growing.) reverse is O(row length).",
+      "tags": [
+        "2d-vector",
+        "swap",
+        "reverse"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "vector<vector<int>> m = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}; rotate(m); for (auto& r : m) { for (int x : r) cout << x << \" \"; cout << \"| \"; }",
+      "sampleOutput": "7 4 1 | 8 5 2 | 9 6 3 | ",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          45,
+          153,
+          561,
+          2145
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          6.4e-06,
+          1.3e-05,
+          2.63e-05,
+          5.3e-05,
+          0.0001126,
+          0.0002763,
+          0.0007546
+        ],
+        "bestFit": "O(N log N)"
+      }
+    },
+    {
+      "id": "accumulate-minmax",
+      "title": "Sum, min and max with library calls",
+      "code": "long long spread(vector<int>& a) {\n    long long s = accumulate(a.begin(), a.end(), 0LL);\n    int mn = *min_element(a.begin(), a.end());\n    int mx = *max_element(a.begin(), a.end());\n    return s + mx - mn;\n}",
+      "focus": "spread",
+      "size": "a",
+      "time": "O(N)",
+      "aux": "O(1)",
+      "note": "No loops written, but each library call walks the vector: 3 × N → O(N). The analyzer must not say O(1).",
+      "tags": [
+        "library-loops",
+        "trap-no-loop"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "vector<int> v = {3, 9, 1, 4}; cout << spread(v);",
+      "sampleOutput": "25",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bestFit": "too fast to time"
+      }
+    },
+    {
+      "id": "lc-contains-nearby",
+      "title": "Contains duplicate within k (LeetCode, sliding unordered_set)",
+      "code": "class Solution {\npublic:\n    bool containsNearbyDuplicate(vector<int>& nums, int k) {\n        unordered_set<int> win;\n        for (int i = 0; i < nums.size(); i++) {\n            if (win.count(nums[i])) {\n                return true;\n            }\n            win.insert(nums[i]);\n            if (win.size() > k) {\n                win.erase(nums[i - k]);\n            }\n        }\n        return false;\n    }\n};",
+      "focus": "Solution::containsNearbyDuplicate",
+      "size": "nums",
+      "time": "O(N)",
+      "aux": "O(K)",
+      "note": "Window set holds at most k+1 values → aux O(K).",
+      "tags": [
+        "leetcode",
+        "sliding-window",
+        "hash-lookup"
+      ],
+      "verdictKind": "average",
+      "requires": "v4-stl",
+      "sampleMain": "Solution s; vector<int> a = {1, 2, 3, 1}; vector<int> b = {1, 2, 3, 1, 2, 3}; cout << s.containsNearbyDuplicate(a, 3) << s.containsNearbyDuplicate(b, 2);",
+      "sampleOutput": "10",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          65,
+          257,
+          1025,
+          4097
+        ],
+        "maxStackDepth": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "timingO2": {
+        "N": [
+          10000,
+          20000,
+          40000,
+          80000,
+          160000,
+          320000,
+          640000
+        ],
+        "seconds": [
+          0.0001861,
+          0.0003726,
+          0.0007722,
+          0.0015122,
+          0.0030217,
+          0.0060674,
+          0.0122345
+        ],
+        "bestFit": "O(N)"
+      }
+    }
+  ]
+}
