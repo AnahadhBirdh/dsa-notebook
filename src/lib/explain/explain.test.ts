@@ -19,12 +19,16 @@ import { EXAMPLES } from './examples';
 import { dataInputs, defaultInputs } from './inputs';
 import { PATTERNS, detectPatterns } from './patterns';
 import { choosePicture, mainPicture } from './picture';
-import { rangeState, stackState, tableState, trackState } from './pictureState';
+import { containerState, rangeState, stackState, tableState, trackState } from './pictureState';
+import { chooseFocus } from '../../analysis/roles';
 import { roughCodeMap, unsupportedMessage } from './rough';
 import { decodeShare, encodeShare } from './share';
 import { buildSummary } from './summary';
 
 type Fixture = (typeof fixtures.fixtures)[number] & {
+  /** v4: patterns that carry a warning, and the sentence at the top. */
+  warnings?: string[];
+  banner?: string;
   returns?: string;
   printedLines?: number;
   printed?: string;
@@ -47,19 +51,26 @@ describe('lesson links', () => {
 const fixtureResults = new Map<string, boolean>();
 afterAll(() => {
   const wrong = [...fixtureResults].filter(([, ok]) => !ok).map(([id]) => id);
-  process.stdout.write(`\nExplain fixtures: ${fixtureResults.size - wrong.length} exact, ${wrong.length} wrong · ${all.length} programs + ${everything.length - all.length} not runnable yet (message + estimate checked)${wrong.length ? ` (${wrong.join(', ')})` : ''}\n`);
+  const notRunnable = everything.length - all.length;
+  process.stdout.write(`\nExplain fixtures: ${fixtureResults.size - wrong.length} exact, ${wrong.length} wrong · ${all.length} programs${notRunnable ? ` + ${notRunnable} not runnable yet (message + estimate checked)` : ''}${wrong.length ? ` (${wrong.join(', ')})` : ''}\n`);
 });
 
 describe.each(all.map((f) => [f.id, f] as const))('fixture %s', (_id, f) => {
   const program = parseProgram(f.code);
   const traced = explainJob({ source: f.code, entry: f.entry, args: argsOf(f) }).run;
+  // a whole program (main): the function it explains is the focus
+  const focus = f.entry === 'main' ? (chooseFocus(program).focus ?? 'main') : f.entry;
 
-  it('patterns (exactly, in table order) and picture', () => {
-    fixtureResults.set(f.id, JSON.stringify(detectPatterns(program, f.entry, traced).map((p) => p.id)) === JSON.stringify(f.patterns) && (fixtureResults.get(f.id) ?? true));
-    expect(detectPatterns(program, f.entry, traced).map((p) => p.id)).toEqual(f.patterns);
-    const map = buildCodeMap(program, f.entry);
+  it('patterns (exactly, in table order), their warnings, the banner and the picture', () => {
+    const found = detectPatterns(program, focus, traced);
+    const ok = JSON.stringify(found.map((p) => p.id)) === JSON.stringify(f.patterns) && (f.warnings === undefined || JSON.stringify(found.filter((p) => p.warning).map((p) => p.id)) === JSON.stringify(f.warnings));
+    fixtureResults.set(f.id, ok && (fixtureResults.get(f.id) ?? true));
+    expect(found.map((p) => p.id)).toEqual(f.patterns);
+    if (f.warnings) expect(found.filter((p) => p.warning).map((p) => p.id)).toEqual(f.warnings);
+    if (f.banner) expect(buildExplanation(program, f.entry, traced, null)?.banner).toBe(f.banner);
+    const map = buildCodeMap(program, focus);
     expect(map).not.toBeNull();
-    expect(mainPicture(map?.parts ?? [], program, f.entry)).toBe(f.visual);
+    expect(mainPicture(map?.parts ?? [], program, focus)).toBe(f.visual);
   });
 
   it('loop counts, return value, output and stack depth from the run', () => {
@@ -183,13 +194,13 @@ describe('compression and limits', () => {
     expect(e?.cutNote).toBe('The animation shows the first 2,000 steps. Counts and complexity cover the whole run.');
     expect(r.loops[0]?.total).toBe(5000);
   });
-  it('code with a vector: a rough code map and the honest message, no animation', () => {
-    const code = 'int total(vector<int>& v){\n    int s = 0;\n    for(int i=0; i<v.size(); i++){\n        s += v[i];\n    }\n    return s;\n}';
+  it('code with a stack (v6): a rough code map and the honest message, no animation', () => {
+    const code = 'int total(stack<int>& st){\n    int s = 0;\n    while(!st.empty()){\n        s += st.top();\n        st.pop();\n    }\n    return s;\n}';
     const p = parseForExplain(code, null);
     expect(p.kind).toBe('unsupported');
     if (p.kind !== 'unsupported') return;
-    expect(p.message).toBe("`vector` isn't supported in the playground yet: it comes with v4 (STL). I can't run or animate this code, but here is what I can tell from reading it.");
-    expect(p.rough.map((x) => x.text)).toEqual(['Lines 3-5: loop `for(int i=0; i<v.size(); i++)`', 'Line 6: returns `s`']);
+    expect(p.message).toBe("`stack` isn't supported in the playground yet: it comes with v6 (stacks, queues, heaps). I can't run or animate this code, but here is what I can tell from reading it.");
+    expect(p.rough.map((x) => x.text)).toEqual(['Lines 3-6: loop `while(!st.empty())`', 'Line 7: returns `s`']);
     expect(unsupportedMessage('Line 1, col 7: Not supported in the playground yet: strings')).toBe("I can't animate this yet: strings come in a later version of the playground.");
     expect(roughCodeMap('while(x>0)\n  x--;\nreturn x;').map((x) => x.text)).toEqual(['Lines 1-2: loop `while(x>0)`', 'Line 3: returns `x`']);
   });
@@ -240,7 +251,7 @@ describe('code map, summary, inputs, share', () => {
       expect(back).toEqual({ code: ex.code, entry: ex.entry, args: ex.args });
     }
     expect(decodeShare('not-a-link')).toBeNull();
-    expect(EXAMPLES).toHaveLength(15);
+    expect(EXAMPLES).toHaveLength(18);
   });
 });
 
@@ -318,16 +329,44 @@ describe('a recursive binary search', () => {
   });
 });
 
-describe('a program the playground cannot run yet (unordered_set)', () => {
-  const f = everything.find((x) => x.unsupported === 'unordered_set') as (typeof everything)[number];
-  it('names the feature up front, gives a code map and the reading-only estimate, no animation', () => {
-    const p = parseForExplain(f.code, null);
-    expect(p.kind).toBe('unsupported');
-    if (p.kind !== 'unsupported') return;
-    expect(p.message).toBe(f.message);
-    expect(p.estimate?.time).toBe(f.estimate?.time);
-    expect(p.estimate?.space).toBe(f.estimate?.space);
-    expect(p.estimate?.label).toBe('from reading the code only, not run');
-    expect(p.rough.map((x) => x.text)).toContain('Lines 7-13: loop `for (int i = 0; i < n; i++)`');
+describe('v4 pictures (docs/STL_V4.md "Pictures")', () => {
+  const fx = (id: string) => all.find((x) => x.id === id) as Fixture;
+  it("the student's findDuplicates runs now: prints 20 10, seen fills the hash table, each find lights its bucket", () => {
+    const f = fx('ex-find-duplicates');
+    const r = explainJob({ source: f.code, entry: 'main', args: {} }).run;
+    expect(r.output).toBe('20 10 ');
+    const events = r.trace ?? [];
+    // seen is out of scope after the call: the last frame inside findDuplicates has all 5 keys
+    const inside = events.map((e, k) => [e, k] as const).filter(([e]) => e.vars.some((v) => v.name === 'seen' && v.container)).at(-1)?.[1] ?? -1;
+    const s = containerState(events, inside, 'seen');
+    expect(s.now?.kind).toBe('hash');
+    if (s.now?.kind !== 'hash') return;
+    expect(s.now.size).toBe(5);
+    expect(s.now.buckets.flat().sort()).toEqual(['10', '20', '30', '40', '50']);
+    const finds = events.filter((e) => e.detail.kind === 'container' && e.detail.detail.op === 'hash' && e.detail.detail.action === 'find');
+    expect(finds.length).toBe(7);
+    // 20 is found the second time (index 3): bucket 20 % 8 = 4
+    const hit = finds.find((e) => e.detail.kind === 'container' && e.detail.detail.op === 'hash' && e.detail.detail.found);
+    expect(hit?.detail.kind === 'container' && hit.detail.detail.op === 'hash' ? [hit.detail.detail.key, hit.detail.detail.bucket] : null).toEqual(['20', 4]);
+  });
+  it('erase at the front: every remaining element shifts left (the O(N) cost made visible)', () => {
+    const f = fx('ex-erase-front');
+    const r = explainJob({ source: f.code, entry: f.entry, args: argsOf(f) }).run;
+    const events = r.trace ?? [];
+    const k = events.findIndex((e) => e.detail.kind === 'container' && e.detail.detail.op === 'erase');
+    const s = containerState(events, k, 'v');
+    expect(s.op).toEqual({ op: 'erase', index: 0, shifted: 3 });
+    expect(s.now?.kind === 'vector' ? s.now.cells : null).toEqual(['2', '3', '4']);
+  });
+  it('push_back: the capacity doubles 1, 2, 4, 8 (copying only when full)', () => {
+    const code = 'vector<int> squares(int n){\n    vector<int> v;\n    for(int i=0; i<n; i++){\n        v.push_back(i * i);\n    }\n    return v;\n}';
+    const r = explainJob({ source: code, entry: 'squares', args: { n: '5' } }).run;
+    const events = r.trace ?? [];
+    const grew = events.flatMap((e) => (e.detail.kind === 'container' && e.detail.detail.op === 'push' && e.detail.detail.grew ? [e.detail.detail.grew.to] : []));
+    expect(grew).toEqual([1, 2, 4, 8]);
+    const last = containerState(events, events.map((e) => e.detail.kind).lastIndexOf('container'), 'v');
+    expect(last.now?.kind === 'vector' ? [last.now.size, last.now.capacity] : null).toEqual([5, 8]);
+    expect([last.pushes, last.grows]).toEqual([5, 4]);
+    expect(r.returnValue).toBe('[0,1,4,9,16]');
   });
 });

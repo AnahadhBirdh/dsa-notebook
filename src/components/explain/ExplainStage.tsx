@@ -38,7 +38,7 @@ export function ExplainStage({ explanation, program, entry, code, runKey, jump }
     () =>
       plan.chapters.map((c) => {
         const part = explanation.parts.find((p) => p.id === c.partId);
-        return part ? pictureFacts(part, c.picture, program, entry) : { picture: c.picture, loopLine: null, variable: null, bound: null, inner: null, arrays: [], shrinks: false, range: null };
+        return part ? pictureFacts(part, c.picture, program, entry) : { picture: c.picture, loopLine: null, variable: null, bound: null, inner: null, arrays: [], shrinks: false, range: null, container: null };
       }),
     [plan.chapters, explanation.parts, program, entry],
   );
@@ -112,7 +112,7 @@ export function ExplainStage({ explanation, program, entry, code, runKey, jump }
             <AnimatedDiagram frames={frames} narration={frame?.say ?? ''}>
               {frame && (
                 <ExplainPicture
-                  facts={facts[chapterIndex] ?? facts[0] ?? { picture: chapter?.picture ?? 'step-list', loopLine: null, variable: null, bound: null, inner: null, arrays: [], shrinks: false, range: null }}
+                  facts={facts[chapterIndex] ?? facts[0] ?? { picture: chapter?.picture ?? 'step-list', loopLine: null, variable: null, bound: null, inner: null, arrays: [], shrinks: false, range: null, container: null }}
                   events={events}
                   frame={frame}
                   history={plan.frames.slice(0, frames.frame + 1)}

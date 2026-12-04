@@ -138,9 +138,10 @@ Students usually paste a whole program. Then:
 
 ## Limits and honesty
 
-- Code the interpreter can't run yet (vectors, strings, …): show the code map and patterns that can
-  be found from the syntax tree, and say "I can't animate this yet: vectors come in a later version
-  of the playground." Never fake an animation.
+- Code the interpreter can't run yet (strings, stacks, …): show the code map and patterns that can
+  be found from the syntax tree, and say "I can't animate this yet: strings come in a later version
+  of the playground." Never fake an animation. (STL containers run since v4: their pictures,
+  patterns and warnings are in docs/STL_V4.md "Pictures".)
 - Very long runs: the animation records at most 2,000 trace events (playground rule); after that,
   show "The animation shows the first 2,000 steps. Counts and complexity cover the whole run."
 - The analyzer's "Can't determine" is shown as is.

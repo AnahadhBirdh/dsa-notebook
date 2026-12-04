@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 // "Explain my code" in a real browser (PROMPTS-PART14.md, Phase 52): paste ex-triangle, play it,
 // open a "Learn this" link and come back; open a share link (the code round-trips exactly); paste
-// code with a vector and see the honest message. At 1280×800 and 375×812.
+// code with a stack (v6) and see the honest message. At 1280×800 and 375×812.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -108,12 +108,12 @@ for (const vp of [
       await expect(page.locator('.pg-space2')).toContainText('12 B');
     });
 
-    test('code with a vector: the honest message, a code map, no animation', async ({ page }) => {
+    test('code with a stack (v6): the honest message, a code map, no animation', async ({ page }) => {
       await page.goto('/#/explain');
-      await typeCode(page, 'int total(vector<int>& v){\n    int s = 0;\n    for(int i=0; i<v.size(); i++){\n        s += v[i];\n    }\n    return s;\n}');
+      await typeCode(page, 'int total(stack<int>& st){\n    int s = 0;\n    while(!st.empty()){\n        s += st.top();\n        st.pop();\n    }\n    return s;\n}');
       await page.getByRole('button', { name: '✨ Explain my code' }).click();
-      await expect(page.locator('.ex-honest')).toContainText("vector isn't supported in the playground yet: it comes with v4 (STL). I can't run or animate this code, but here is what I can tell from reading it.");
-      await expect(page.locator('.ex-map')).toContainText('Lines 3-5: loop');
+      await expect(page.locator('.ex-honest')).toContainText("stack isn't supported in the playground yet: it comes with v6 (stacks, queues, heaps). I can't run or animate this code, but here is what I can tell from reading it.");
+      await expect(page.locator('.ex-map')).toContainText('Lines 3-6: loop');
       await expect(page.locator('.lesson-stage')).toHaveCount(0);
     });
   });

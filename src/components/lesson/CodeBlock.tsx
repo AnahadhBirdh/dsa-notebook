@@ -24,13 +24,31 @@ export function CodeBlock({ code, highlightLine, collapsible = false }: CodeBloc
 
   // The highlighted line moved: scroll this code panel (never the page) so it is visible.
   const key = JSON.stringify(highlightLine ?? null);
+  // the first position (a long program opened at a line far down) is a jump, later moves glide
+  const placed = useRef(false);
   useEffect(() => {
     const box = pre.current;
     const active = box?.querySelector<HTMLElement>('.code-line.is-active');
     // the phone's 5-line window keeps the line in the middle (2 lines above, 2 below)
     const small = compact && window.matchMedia?.('(max-width: 767px)').matches === true;
-    if (box && active) scrollWithin(active, box, small);
+    if (box && active) {
+      scrollWithin(active, box, small, !placed.current);
+      placed.current = true;
+    }
   }, [key, compact]);
+  // …and again when the panel's size settles (a long program: on first load the panel may not be
+  // scrollable yet when the first line lights up)
+  useEffect(() => {
+    const box = pre.current;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      const active = box.querySelector<HTMLElement>('.code-line.is-active');
+      const small = compact && window.matchMedia?.('(max-width: 767px)').matches === true;
+      if (active) scrollWithin(active, box, small, true);
+    });
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [compact]);
 
   return (
     <figure className={`code-block${compact ? ' is-compact' : ''}`}>

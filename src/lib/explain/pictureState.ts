@@ -2,7 +2,7 @@
 // frame (docs/EXPLAIN_MY_CODE.md "Choosing the picture"). Pure, so the pictures can't disagree with
 // the narration: both come from the same events.
 
-import type { TraceArray, TraceEvent } from '../../playground/interpreter';
+import type { ContainerOp, TraceArray, TraceContainer, TraceEvent } from '../../playground/interpreter';
 import { stackLabels } from './frames';
 
 const valueOf = (e: TraceEvent, name: string): string | null => e.vars.find((v) => v.name === name && !v.array)?.value ?? null;
@@ -171,4 +171,32 @@ export function rangeState(events: readonly TraceEvent[], upto: number, shape: {
   // a recursive search: the first call (the one main makes, or the entry) is round 1
   if (shape.recursive && rounds === 0 && e) rounds = 1;
   return { name: shape.array, cells: arr?.array?.cells[0] ?? [], lo: num(shape.lo), hi: num(shape.hi), mid: num(shape.mid), rounds };
+}
+
+// ---------- containers (v4-stl) ----------
+
+export interface ContainerState {
+  /** The container as it is after this event (null: not in scope yet). */
+  now: TraceContainer | null;
+  /** What this event did to it (push_back, erase, a hash lookup…), if anything. */
+  op: ContainerOp | null;
+  /** push_back so far, and how many of them had to grow the capacity. */
+  pushes: number;
+  grows: number;
+}
+
+export function containerState(events: readonly TraceEvent[], upto: number, name: string): ContainerState {
+  let pushes = 0;
+  let grows = 0;
+  for (let k = 0; k <= upto && k < events.length; k++) {
+    const d = (events[k] as TraceEvent).detail;
+    if (d.kind === 'container' && d.name === name && d.detail.op === 'push') {
+      pushes++;
+      if (d.detail.grew) grows++;
+    }
+  }
+  const e = events[Math.min(upto, events.length - 1)];
+  const now = e?.vars.find((v) => v.name === name)?.container ?? null;
+  const op = e && e.detail.kind === 'container' && e.detail.name === name ? e.detail.detail : null;
+  return { now, op, pushes, grows };
 }

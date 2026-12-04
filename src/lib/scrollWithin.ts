@@ -17,7 +17,7 @@ const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(pre
  * Scrolls the nearest scrollable box around `el` (up to `stop`) so `el` is in view, centred when it
  * was out of view. The page itself never scrolls.
  */
-export function scrollWithin(el: HTMLElement, stop: HTMLElement | null = null, alwaysCentre = false): void {
+export function scrollWithin(el: HTMLElement, stop: HTMLElement | null = null, alwaysCentre = false, instant = false): void {
   const box = scrollableParent(el, stop);
   if (!box) return;
   const boxRect = box.getBoundingClientRect();
@@ -26,5 +26,5 @@ export function scrollWithin(el: HTMLElement, stop: HTMLElement | null = null, a
   const visible = r.top >= boxRect.top && r.bottom <= boxRect.bottom;
   if (visible && !alwaysCentre) return;
   const target = Math.max(0, top - (box.clientHeight - r.height) / 2);
-  box.scrollTo({ top: target, behavior: reduced() ? 'auto' : 'smooth' });
+  box.scrollTo({ top: target, behavior: instant || reduced() ? 'auto' : 'smooth' });
 }

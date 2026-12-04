@@ -60,6 +60,11 @@ export function defaultInputs(program: Program, entry: string, random: () => num
   const out: Record<string, string> = {};
   let firstArray: number[] | null = null;
   for (const p of fn.params) {
+    if (p.stl && !(p.stl.k === 'vector' && p.type !== 'void')) {
+      // a vector of pairs: a few intervals; a map / set: empty (LeetCode syntax)
+      out[p.name] = p.stl.k === 'vector' ? '[[1,3],[8,10],[2,6],[15,18]]' : '[]';
+      continue;
+    }
     if (p.dims?.length === 2) {
       const rows = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => 1 + Math.floor(random() * 9)));
       out[p.name] = JSON.stringify(rows);
@@ -72,7 +77,7 @@ export function defaultInputs(program: Program, entry: string, random: () => num
     }
   }
   for (const p of fn.params) {
-    if (p.dims) continue;
+    if (p.dims || p.stl) continue;
     if (keys.has(p.name) && firstArray) out[p.name] = String(firstArray[Math.floor(random() * firstArray.length)] ?? firstArray[0]);
     else out[p.name] = p.type === 'bool' ? 'true' : String(value(p.name));
   }

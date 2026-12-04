@@ -26,6 +26,7 @@ export function childStatements(s: Stmt): Stmt[] {
       return [...(s.init ? [s.init] : []), s.body];
     case 'while':
     case 'dowhile':
+    case 'foreach':
       return [s.body];
     case 'if':
       return [s.then, ...(s.else ? [s.else] : [])];
@@ -43,7 +44,9 @@ export function allStatements(s: Stmt): Stmt[] {
 export function ownExpressions(s: Stmt): Expr[] {
   switch (s.kind) {
     case 'decl':
-      return s.decls.flatMap((d) => [...(d.init ? [d.init] : []), ...(d.list ?? []), ...(d.dims ?? []).filter((x): x is Expr => x !== null)]);
+      return s.decls.flatMap((d) => [...(d.init ? [d.init] : []), ...(d.list ?? []), ...(d.ctor ?? []), ...(d.dims ?? []).filter((x): x is Expr => x !== null)]);
+    case 'foreach':
+      return [s.range];
     case 'expr':
       return [s.expr];
     case 'if':
@@ -79,6 +82,16 @@ export function allExpressions(e: Expr): Expr[] {
       return [e, ...e.args.flatMap(allExpressions)];
     case 'index':
       return [e, ...allExpressions(e.array), ...allExpressions(e.index)];
+    case 'member':
+      return [e, ...allExpressions(e.obj)];
+    case 'deref':
+      return [e, ...allExpressions(e.arg)];
+    case 'method':
+      return [e, ...allExpressions(e.obj), ...e.args.flatMap(allExpressions)];
+    case 'list':
+      return [e, ...e.items.flatMap(allExpressions)];
+    case 'construct':
+      return [e, ...e.args.flatMap(allExpressions)];
     default:
       return [e];
   }

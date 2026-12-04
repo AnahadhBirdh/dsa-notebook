@@ -14,6 +14,7 @@ No program can find the complexity of every possible code (a proven limit), so e
 | `exact` | the growth for every input of size N | bubble sort without early exit: O(N²) | "O(N²)" |
 | `worst case` | some input of every size reaches it; others can be faster | linear search (k missing), insertion sort (reverse sorted), quick sort with last pivot (sorted input) | "O(N) worst case" + the best/average line when known |
 | `upper bound` | proven not to be bigger, but usually smaller | trial-division prime count with break: O(N√N) | "O(N√N), upper bound: early exits make it faster on most inputs" |
+| `average` (v4) | the bound rests on hashing: unordered_map / unordered_set operations are O(1) on average, O(size) when many keys collide | Two Sum with unordered_map | "O(N) average; O(N²) worst case if many hash collisions" |
 | `cannot determine` | no proof and no clear measurement | anything outside the known shapes | "Can't determine exactly" + measurements |
 
 Rules:
@@ -55,8 +56,8 @@ Scoring:
 
 ## Unsupported features: still useful, never confusing (fixes kept from Part 15)
 
-- Detect unsupported headers/types up front (unordered_set, unordered_map, vector, map, set, string,
-  stack, queue, pair, sort, struct, pointers…) and say: "`unordered_set` isn't supported in the
+- Detect unsupported headers/types up front (string, stack, queue, priority_queue, deque, struct,
+  pointers…; the STL of v4 runs since Part 18) and say: "`unordered_set` isn't supported in the
   playground yet: it comes with v4 (STL). I can't run or animate this code, but here is what I can
   tell from reading it." Never a parser message like "`int` can't be used here".
 - Still show the code map and a static time/space estimate from the cost model, labelled "from reading

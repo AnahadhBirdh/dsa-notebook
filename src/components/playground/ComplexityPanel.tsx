@@ -374,7 +374,7 @@ function ComplexityChart({ samples, curve, constant, letter }: { samples: Sample
   );
 }
 
-const KIND_LABEL: Record<Part['bound'], string | null> = { exact: 'exact', 'worst-case': 'worst case', 'upper-bound': 'upper bound', 'cannot-determine': null };
+const KIND_LABEL: Record<Part['bound'], string | null> = { exact: 'exact', 'worst-case': 'worst case', 'upper-bound': 'upper bound', average: 'average', 'cannot-determine': null };
 
 /** An answer with its kind (docs/ROBUSTNESS.md "Verdict kinds"): only exact and worst case read as plain facts. */
 function VerdictText({ part }: { part: Part }) {

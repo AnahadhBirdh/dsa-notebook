@@ -22,7 +22,7 @@ import { stepPath } from '../lib/steps';
 import { CodeEditor, type EditorSelection } from '../playground/CodeEditor';
 import { clearDraft, draftKey, loadDraft, saveDraft, TEMPLATE } from '../playground/drafts';
 import { PlaygroundError } from '../playground/errors';
-import { DEFAULT_ARRAY, defaultArg, defaultEntry, listFunctions, typeName, type FunctionInfo } from '../playground/interpreter';
+import { DEFAULT_ARRAY, defaultArg, defaultEntry, functionLabel, listFunctions, type FunctionInfo } from '../playground/interpreter';
 import { ArrayParamField } from '../components/playground/ArrayParamField';
 import { parseSource, type LangId } from '../lang';
 import { useLangPref, readsInput } from '../lib/langPref';
@@ -49,6 +49,15 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'complexity', label: 'Complexity' },
   { id: 'trace', label: 'Trace' },
 ];
+
+/** A container parameter's sample input, LeetCode style ([5,2,8,…], [[1,3],[2,6]]). */
+function defaultParamText(stl0: string): string {
+  const stl = stl0.replace(/&$/, '');
+  if (/^vector<vector</.test(stl)) return '[[1,2,3],[4,5,6],[7,8,9]]';
+  if (/^vector<pair</.test(stl)) return '[[1,3],[8,10],[2,6],[15,18]]';
+  if (/^vector</.test(stl)) return `[${DEFAULT_ARRAY.replace(/\s+/g, '')}]`;
+  return '[]';
+}
 
 function parse(code: string, lang: LangId): { functions: FunctionInfo[]; entry: string | null; error: string | null } {
   try {
@@ -140,7 +149,7 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
   const argValues = useMemo(
     () =>
       Object.fromEntries(
-        (fn?.params ?? []).map((p) => [p.name, args[p.name] ?? (p.dims ? (p.dims === 2 ? '[[1, 2], [3, 4]]' : DEFAULT_ARRAY) : String(defaultArg(p.name)))]),
+        (fn?.params ?? []).map((p) => [p.name, args[p.name] ?? (p.stl ? defaultParamText(p.stl) : p.dims ? (p.dims === 2 ? '[[1, 2], [3, 4]]' : DEFAULT_ARRAY) : String(defaultArg(p.name)))]),
       ),
     [fn, args],
   );
@@ -301,7 +310,7 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
                 <select value={entry ?? ''} onChange={(e) => setEntryChoice(e.target.value)}>
                   {parsed.functions.map((f) => (
                     <option key={f.name} value={f.name}>
-                      {f.name === 'main' ? 'the program (main)' : `${f.name}(${f.params.map((p) => `${typeName(p.type)} ${p.name}${p.dims ? '[]'.repeat(p.dims) : ''}`).join(', ')})`}
+                      {functionLabel(f)}
                     </option>
                   ))}
                 </select>

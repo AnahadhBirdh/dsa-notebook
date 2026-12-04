@@ -39,6 +39,20 @@ function* exprsOf(e: Expr): Generator<Expr> {
       yield* exprsOf(e.array);
       yield* exprsOf(e.index);
       break;
+    case 'member':
+    case 'deref':
+      yield* exprsOf(e.kind === 'member' ? e.obj : e.arg);
+      break;
+    case 'method':
+      yield* exprsOf(e.obj);
+      for (const a of e.args) yield* exprsOf(a);
+      break;
+    case 'list':
+      for (const a of e.items) yield* exprsOf(a);
+      break;
+    case 'construct':
+      for (const a of e.args) yield* exprsOf(a);
+      break;
     default:
       break;
   }
@@ -60,6 +74,7 @@ export function* stmtsOf(s: Stmt): Generator<Stmt> {
       break;
     case 'while':
     case 'dowhile':
+    case 'foreach':
       yield* stmtsOf(s.body);
       break;
     default:
@@ -70,7 +85,9 @@ export function* stmtsOf(s: Stmt): Generator<Stmt> {
 function ownExprs(s: Stmt): Expr[] {
   switch (s.kind) {
     case 'decl':
-      return s.decls.flatMap((d) => [...(d.init ? [d.init] : []), ...(d.list ?? []), ...(d.dims ?? []).filter((x): x is Expr => x !== null)]);
+      return s.decls.flatMap((d) => [...(d.init ? [d.init] : []), ...(d.list ?? []), ...(d.ctor ?? []), ...(d.dims ?? []).filter((x): x is Expr => x !== null)]);
+    case 'foreach':
+      return [s.range];
     case 'expr':
       return [s.expr];
     case 'if':
@@ -117,6 +134,11 @@ export interface SizeRoles {
   arrayLength: Map<string, string>;
   /** Parameters that are only values (a search key, the base of a power). */
   values: string[];
+  /** v4: container parameters whose own length is a size (`vector<int>& nums` → N), and 2D ones whose
+   * rows have their own length (`g[i].size()` → M, named `g#cols`); a square one uses N for both. */
+  containers: Set<string>;
+  /** v4: a sliding window's size (`a[i - k]`, `win.size() > k`): its letter is K. */
+  windows: Set<string>;
   /** "N = n (the number of elements in arr)" for each size. */
   describe: string[];
 }
@@ -216,9 +238,16 @@ export function sizeRoles(fn: FunctionDecl): SizeRoles {
   }
 }
 
+/** `v.size()` (or a row's `g[i].size()`). */
+const isSizeCall = (e: Expr) => e.kind === 'method' && e.name === 'size' && e.args.length === 0;
+
+/** The parts of an `&&` condition. */
+const conjuncts = (e: Expr): Expr[] => (e.kind === 'logical' && e.op === '&&' ? [...conjuncts(e.left), ...conjuncts(e.right)] : [e]);
+
 function computeRoles(fn: FunctionDecl): SizeRoles {
-  const ints = fn.params.filter((p) => !p.dims && (p.type === 'int' || p.type === 'll')).map((p) => p.name);
+  const ints = fn.params.filter((p) => !p.dims && !p.stl && (p.type === 'int' || p.type === 'll')).map((p) => p.name);
   const arrays = fn.params.filter((p) => p.dims).map((p) => p.name);
+  const vectors = new Set(fn.params.filter((p) => p.stl?.k === 'vector').map((p) => p.name));
   const range = findRange(fn, ints);
   const loops = [...stmtsOf(fn.body)].filter(isLoop);
 
@@ -256,8 +285,27 @@ function computeRoles(fn: FunctionDecl): SizeRoles {
   for (const s of loops) {
     const cond = s.kind === 'for' ? s.cond : s.cond;
     if (!cond) continue;
-    for (const p of paramsIn(varNames(cond))) if (!comparedWithData.has(p)) candidates.add(p);
+    // `i < k && i < v.size()`: the container's size already bounds the loop; k only limits it
+    const parts = conjuncts(cond);
+    const sized = parts.length > 1 && parts.some((x) => exprTree(x).some(isSizeCall));
+    for (const part of parts) {
+      if (sized && !exprTree(part).some(isSizeCall)) continue;
+      for (const p of paramsIn(varNames(part))) if (!comparedWithData.has(p)) candidates.add(p);
+    }
   }
+  // a sliding window's size: `a[i - k]` on the input, or `win.size() > k`
+  const windows = new Set<string>();
+  for (const e of exprs) {
+    if (e.kind === 'index' && e.index.kind === 'binary' && e.index.op === '-' && isVarE(e.index.right) && ints.includes(e.index.right.name) && isVarE(e.index.left)) {
+      const base = e.array.kind === 'var' ? e.array.name : null;
+      if (base && arrays.includes(base)) windows.add(e.index.right.name);
+    }
+    if (e.kind === 'binary' && ['>', '>=', '<', '<='].includes(e.op)) {
+      const [a, b] = isSizeCall(e.left) ? [e.left, e.right] : isSizeCall(e.right) ? [e.right, e.left] : [null, null];
+      if (a && b && isVarE(b) && ints.includes(b.name)) windows.add(b.name);
+    }
+  }
+  for (const w of windows) if (!comparedWithData.has(w)) candidates.add(w);
   // the size of a local array (int arr[N], long d[N][N])
   for (const s of stmtsOf(fn.body)) {
     if (s.kind !== 'decl') continue;
@@ -318,8 +366,22 @@ function computeRoles(fn: FunctionDecl): SizeRoles {
         boundsArrayOf.set(p, (boundsArrayOf.get(p) ?? new Set()).add(a));
       }
     }
-    const pick = (range && found.includes(range.hi) ? range.hi : null) ?? found.find((p) => LENGTH_NAMES.test(p)) ?? found[0] ?? (range ? range.hi : null) ?? [...candidates].find((p) => LENGTH_NAMES.test(p)) ?? (candidates.size === 1 ? [...candidates][0] : null);
+    // a vector knows its own length: only a loop bound that indexes it can name another parameter as it
+    const pick = vectors.has(a)
+      ? (found.find((p) => LENGTH_NAMES.test(p) && !windows.has(p)) ?? null)
+      : ((range && found.includes(range.hi) ? range.hi : null) ?? found.find((p) => LENGTH_NAMES.test(p)) ?? found.find((p) => !windows.has(p)) ?? found[0] ?? (range ? range.hi : null) ?? [...candidates].find((p) => LENGTH_NAMES.test(p)) ?? (candidates.size === 1 ? [...candidates][0] : null));
     if (pick) arrayLength.set(a, pick);
+  }
+  // a vector whose length no parameter gives: its own size is the input size (N = nums.size())
+  const containers = new Set<string>();
+  for (const a of arrays) if (vectors.has(a) && !arrayLength.has(a)) containers.add(a);
+  for (const a of containers) arrayLength.set(a, a);
+  // 2D: a row's own length (`g[i].size()`) is a second size; otherwise the grid is square
+  const cols = new Set<string>();
+  for (const a of containers) {
+    const levels = fn.params.find((p) => p.name === a)?.dims?.length ?? 1;
+    if (levels < 2) continue;
+    if (exprs.some((e) => isSizeCall(e) && e.kind === 'method' && e.obj.kind === 'index' && isVarE(e.obj.array, a))) cols.add(a);
   }
 
   // a candidate that only bounds loops over arrays whose length is ANOTHER parameter is at most it
@@ -333,13 +395,22 @@ function computeRoles(fn: FunctionDecl): SizeRoles {
     if (owner && owner !== p) bounded.set(p, owner);
   }
   for (const [p, owner] of modBounded) if (candidates.has(owner) || lengths.has(owner)) bounded.set(p, owner);
-  const sizes = ints.filter((p) => candidates.has(p) && !bounded.has(p));
+  const sizes: string[] = [];
+  for (const p of fn.params) {
+    if (containers.has(p.name)) {
+      sizes.push(p.name);
+      if (cols.has(p.name)) sizes.push(`${p.name}#cols`);
+    } else if (ints.includes(p.name) && candidates.has(p.name) && !bounded.has(p.name)) sizes.push(p.name);
+  }
 
   // letters: sizes are N, M, K, … whatever they are called (n → N, m → M when free), so a
   // renamed variable gives the same answer (docs/ROBUSTNESS.md, style variants)
   const letters = new Map<string, string>();
   const used = new Set<string>();
-  const preferred = (p: string) => (/^[nN]$/.test(p) ? 'N' : /^[mM]$/.test(p) ? 'M' : null);
+  // a container's length is N (the first one), its rows' length M; a window's size K
+  const firstContainer = sizes.find((p) => containers.has(p));
+  const preferred = (p: string) =>
+    containers.has(p) ? (p === firstContainer ? 'N' : null) : p.endsWith('#cols') ? 'M' : windows.has(p) ? 'K' : /^[nN]$/.test(p) && !firstContainer ? 'N' : /^[mM]$/.test(p) && !firstContainer ? 'M' : null;
   for (const p of sizes) {
     const want = preferred(p);
     if (want && !used.has(want)) {
@@ -357,12 +428,15 @@ function computeRoles(fn: FunctionDecl): SizeRoles {
 
   const describe = sizes.map((p) => {
     const l = letters.get(p) as string;
+    if (containers.has(p)) return `${l} = ${p}.size() (the number of elements in ${p})`;
+    if (p.endsWith('#cols')) return `${l} = the length of each row of ${p.slice(0, -5)}`;
+    if (windows.has(p)) return `${l} = ${p} (the size of the window)`;
     if (range && p === range.hi) return `${l} = ${range.hi} − ${range.lo} + 1 (the size of the range)`;
     const arrs = [...arrayLength.entries()].filter(([, q]) => q === p).map(([a]) => a);
     return arrs.length ? `${l} = ${p} (the number of elements in ${arrs.join(' and ')})` : l === p ? '' : `${l} = ${p}`;
   }).filter((x) => x !== '');
   const values = ints.filter((p) => !sizes.includes(p) && !bounded.has(p) && !(range && p === range.lo));
-  return { sizes, letters, bounded, range, arrayLength, values, describe };
+  return { sizes, letters, bounded, range, arrayLength, values, describe, containers, windows };
 }
 
 // ---------- focus ----------

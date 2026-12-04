@@ -112,6 +112,12 @@ export function polyOf(e: Expr, lookup: (name: string) => Poly | null): Poly | n
       return constant(e.value);
     case 'var':
       return lookup(e.name);
+    case 'method':
+      // v4: v.size() is the container's size; a row's g[i].size() its row length
+      if (e.name !== 'size' || e.args.length !== 0) return null;
+      if (e.obj.kind === 'var') return lookup(`#size:${e.obj.name}`);
+      if (e.obj.kind === 'index' && e.obj.array.kind === 'var') return lookup(`#cols:${e.obj.array.name}`);
+      return null;
     case 'cast':
       return polyOf(e.arg, lookup);
     case 'unary': {

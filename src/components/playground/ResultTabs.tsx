@@ -27,7 +27,7 @@ export function OutputTab({ result, failure }: { result: RunInfo | null; failure
       </pre>
       {result.entryCall && result.ok && (
         <p className="pg-return">
-          {result.returnType === 'void' ? (
+          {result.returnType === 'void' && result.returnValue === null ? (
             <>
               <code>{result.entryCall}</code> finished (it is void, so it returns nothing).
             </>

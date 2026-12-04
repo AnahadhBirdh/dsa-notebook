@@ -4,7 +4,7 @@
 
 import { PlaygroundError } from '../../playground/errors';
 import type { Program } from '../../playground/ast';
-import { defaultEntry } from '../../playground/interpreter';
+import { defaultEntry, resolveEntry } from '../../playground/interpreter';
 import { parseSource, type LangId } from '../../lang';
 import type { AnalysisInfo, RunInfo } from '../../playground/protocol';
 import { chooseFocus } from '../../analysis/roles';
@@ -29,7 +29,8 @@ export function parseForExplain(source: string, entry: string | null, lang: Lang
     const program = parseSource(source, lang);
     // "Run with": the program (main) when there is one, so the student's own example data is used
     const main = program.functions.some((f) => f.name === 'main') ? 'main' : null;
-    const name = entry && program.functions.some((f) => f.name === entry) ? entry : (main ?? chooseFocus(program).focus ?? defaultEntry(program));
+    const given = entry ? resolveEntry(program, entry) : null;
+    const name = given ?? (main ?? chooseFocus(program).focus ?? defaultEntry(program));
     if (!name) return { kind: 'error', message: 'Write a function to explain, e.g. `int fun(int N){ … }`.' };
     return { kind: 'ok', program, entry: name };
   } catch (e) {
@@ -76,7 +77,7 @@ export function verdictText(part: AnalysisInfo['time'] | undefined): string | nu
 
 function runChecks(run: RunInfo, patterns: readonly FoundPattern[], analysis: AnalysisInfo | null): { text: string; links: string[] }[] {
   const out: { text: string; links: string[] }[] = patterns.filter((p) => p.warning).map((p) => ({ text: p.warning as string, links: p.info.links }));
-  for (const w of analysis?.warnings ?? []) out.push({ text: w, links: [] });
+  for (const w of analysis?.warnings ?? []) if (!out.some((x) => x.text === w)) out.push({ text: w, links: [] });
   const has = (id: string) => patterns.some((p) => p.id === id);
   const err = run.error;
   if (err?.kind === 'runaway' && !has('infinite-multiply-zero')) out.push({ text: `The run was stopped as an infinite loop (line ${err.line}): its condition never became false.`, links: [] });
@@ -109,7 +110,14 @@ export function buildExplanation(program: Program, entry: string, run: RunInfo, 
     infinite: run.error?.kind === 'runaway' || analysis?.time.status === 'infinite',
   };
   const sizeText = analysis?.sizeText.length ? ` (${analysis.sizeText.join('; ')})` : '';
-  const banner = entry === 'main' && focus !== 'main' ? `\`main\` sets up example data and calls \`${focus}\`; here is how \`${focus}\` works.` : null;
+  // a LeetCode-style class (docs/STL_V4.md "LeetCode format"): say so, with the method's own name
+  const method = program.functions.find((f) => f.name === focus)?.className ? focus.replace(/^\w+::/, '') : null;
+  const banner =
+    method && entry !== 'main'
+      ? `LeetCode-style class: here is how \`${method}\` works.`
+      : entry === 'main' && focus !== 'main'
+        ? `\`main\` sets up example data and calls \`${method ?? focus}\`${method ? ' (a method of a LeetCode-style class)' : ''}; here is how \`${method ?? focus}\` works.`
+        : null;
   return {
     lang: program.lang,
     focus,

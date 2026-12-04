@@ -15,13 +15,17 @@
 // code does, and claiming O(f) would be wrong (a loop that always breaks at i = 5 is O(1), not O(N)).
 
 import { PlaygroundError } from '../playground/errors';
-import { run } from '../playground/interpreter';
+import { resolveEntry, run } from '../playground/interpreter';
 import { parseSource, type LangId } from '../lang';
 import { cxEqual, cxLeq, formatCx, minParts, mono, ONE, vars, type Cx } from './cx';
 import { fit, measure, type Fit, type Measurement } from './measure';
 import { chooseFocus, FIXED_REASON, fixedArrayRisks, sizeRoles } from './roles';
 import { detectUnsupported, estimateFromReading, unsupportedText, type Estimate } from './estimate';
 import { analyzeStatic, type StaticResult } from './static';
+import { detectPatterns } from '../lib/explain/patterns';
+
+/** v4 traps the analysis is sure about (docs/STL_V4.md "Pictures": warnings), shown in "Things to check". */
+const STL_WARNINGS = new Set(['erase-front-in-loop', 'insert-front-in-loop', 'pass-by-value-copy', 'size-minus-one-unsigned']);
 
 export type Status = 'confirmed' | 'analysed' | 'upper-bound' | 'measured' | 'unknown' | 'mismatch' | 'infinite';
 
@@ -45,10 +49,17 @@ export interface Part {
   /** worst case: which inputs reach it ("already sorted input"), and the average when known ("O(N log N)"). */
   worstInput?: string | null;
   average?: string | null;
+  /** average (hash containers): the worst case if many keys collide ("O(N²)"). */
+  hashWorst?: string | null;
 }
 
-/** The verdict kind (docs/ROBUSTNESS.md "Verdict kinds"). */
-export type Bound = 'exact' | 'worst-case' | 'upper-bound' | 'cannot-determine';
+/**
+ * The verdict kind (docs/ROBUSTNESS.md "Verdict kinds"; docs/STL_V4.md: `average` for code whose
+ * bound rests on hashing: O(1) per unordered_map / unordered_set operation on average, O(N) worst).
+ */
+export type Bound = 'exact' | 'worst-case' | 'upper-bound' | 'average' | 'cannot-determine';
+
+export const HASH_WORST_NOTE = 'worst case if many hash collisions';
 
 export const UPPER_BOUND_NOTE = 'early exits make it faster on most inputs';
 
@@ -57,6 +68,7 @@ export function verdictLabel(p: Part): string {
   const base = p.text.replace(/\s*✓$/, '');
   if (p.bound === 'upper-bound') return `${base}: ${UPPER_BOUND_NOTE}`;
   if (p.bound === 'worst-case') return `${base}${p.worstInput ? ` (${p.worstInput})` : ''}${p.average ? `; average ${p.average}` : ''}`;
+  if (p.bound === 'average') return `${base}${p.hashWorst ? `; ${p.hashWorst} ${HASH_WORST_NOTE}` : ''}`;
   return base;
 }
 
@@ -201,6 +213,8 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
     }
     throw e;
   }
+  // `twoSum` also names a LeetCode method `Solution::twoSum` (docs/STL_V4.md "LeetCode format")
+  if (entry) entry = resolveEntry(program, entry) ?? entry;
   const choice = chooseFocus(program, entry);
   if (choice.fixed) {
     // only main, with fixed data: nothing grows. Run it once (an infinite loop is still named).
@@ -227,7 +241,8 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
   const risks = fixedArrayRisks(program, name);
   const validUpTo = risks.length ? Math.min(...risks.map((r) => r.size)) : null;
   const validUpToWhy = risks.length ? (risks.find((r) => r.size === validUpTo)?.name ?? null) : null;
-  const focusInfo = { focus: name, sizes: roles?.sizes ?? [], sizeText: roles?.describe ?? [], mainNote: choice.mainNote, others: choice.others, warnings: risks.map((r) => r.warning), validUpTo, validUpToWhy, unsupported: null, estimate: null };
+  const stlWarnings = detectPatterns(program, name, null).flatMap((p) => (p.warning && STL_WARNINGS.has(p.id) ? [p.warning] : []));
+  const focusInfo = { focus: name, sizes: roles?.sizes ?? [], sizeText: roles?.describe ?? [], mainNote: choice.mainNote, others: choice.others, warnings: [...risks.map((r) => r.warning), ...stlWarnings], validUpTo, validUpToWhy, unsupported: null, estimate: null };
   // the student's inputs belong to the function they ran: only use them when that is the focus
   const ownArgs = entry === name ? args : {};
   const st = analyzeStatic(program, name);
@@ -253,7 +268,12 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
     const why = unknown(error.message);
     return { ...base, time: why, space: why, error };
   }
-  const time = verdict(st.time, st.kind ?? (st.upper ? 'upper' : 'exact'), m.kind === 'ok' ? minAware(st.time, m) : null, 'time', onBug, dataInputs, grows, validUpTo, { worstInput: st.worstInput ?? null, average: st.average ?? null });
+  let time = verdict(st.time, st.kind ?? (st.upper ? 'upper' : 'exact'), m.kind === 'ok' ? minAware(st.time, m) : null, 'time', onBug, dataInputs, grows, validUpTo, { worstInput: st.worstInput ?? null, average: st.average ?? null });
+  // hashing decides the bound: the average answer, with the worst case of colliding keys (docs/STL_V4.md)
+  if (st.hashWorst && time.cx && time.status !== 'mismatch') {
+    const f = formatCx(time.cx);
+    time = { cx: time.cx, text: `${f} average${time.text.endsWith('✓') ? ' ✓' : ''}`, status: time.status, detail: `${time.status === 'confirmed' ? 'analysed and confirmed by running' : time.detail}; unordered_map / unordered_set operations are O(1) on average`, bound: 'average', hashWorst: formatCx(st.hashWorst) };
+  }
   // a growing stack in a worst-case shape (Euclid's recursion, quick sort on sorted input) is a worst case too
   const spaceKind = st.kind === 'worst-case' && st.space && st.space.some((x) => vars(x).length > 0) ? 'worst-case' : 'exact';
   const space = verdict(st.space, spaceKind, m.kind === 'ok' ? m.space : null, 'space', onBug, false, grows, validUpTo, { worstInput: st.worstInput ?? null });

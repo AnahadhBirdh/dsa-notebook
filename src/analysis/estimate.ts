@@ -16,22 +16,16 @@ export interface UnsupportedFeature {
   line: number;
 }
 
+// v4 runs vector, pair, map / set, unordered_map / unordered_set, the algorithm functions and
+// LeetCode-style classes (docs/STL_V4.md); what is left comes later.
 const FEATURES: { re: RegExp; feature: string; version: string }[] = [
-  { re: /\bunordered_set\s*</, feature: 'unordered_set', version: 'v4 (STL)' },
-  { re: /\bunordered_map\s*</, feature: 'unordered_map', version: 'v4 (STL)' },
   { re: /\bpriority_queue\s*</, feature: 'priority_queue', version: 'v6 (stacks, queues, heaps)' },
-  { re: /\bvector\s*</, feature: 'vector', version: 'v4 (STL)' },
-  { re: /\bmap\s*</, feature: 'map', version: 'v4 (STL)' },
-  { re: /\bset\s*</, feature: 'set', version: 'v4 (STL)' },
-  { re: /\bpair\s*</, feature: 'pair', version: 'v4 (STL)' },
   { re: /\bstack\s*</, feature: 'stack', version: 'v6 (stacks, queues, heaps)' },
   { re: /\bqueue\s*</, feature: 'queue', version: 'v6 (stacks, queues, heaps)' },
   { re: /\bdeque\s*</, feature: 'deque', version: 'v6 (stacks, queues, heaps)' },
-  { re: /\bsort\s*\(/, feature: 'sort', version: 'v4 (STL)' },
   { re: /\bstring\b/, feature: 'string', version: 'v3 (strings)' },
   { re: /\bstruct\b/, feature: 'struct', version: 'v5 (structs and pointers)' },
-  { re: /\bclass\s+\w+/, feature: 'classes', version: 'a later version' },
-  { re: /\w\s*\*\s*\w+\s*[=;,)]|->/, feature: 'pointers', version: 'v5 (structs and pointers)' },
+  { re: /\w\s*\*\s*\w+\s*[=;,)]/, feature: 'pointers', version: 'v5 (structs and pointers)' },
 ];
 
 /** The first feature the playground can't run, by where it appears in the code. */

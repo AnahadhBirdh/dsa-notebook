@@ -997,6 +997,12 @@
   color: var(--ink-orange);
 }
 
+/* v4: hash containers (O(1) per operation on average) */
+.pg-kind.is-average {
+  border-color: var(--ink-purple);
+  color: var(--ink-purple);
+}
+
 .pg-report.is-prominent {
   margin: var(--space-2) 0;
 }

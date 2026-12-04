@@ -140,7 +140,7 @@ Golden v2 checks it (helper-call → upper bound, linear-search-main → worst c
 ## Skipped golden cases
 
 A golden case may be skipped only when it needs an interpreter version not built yet (v3-strings,
-v4-stl, v5-pointers). A lesson step whose notes' code is not valid C++ as written still runs and
+v5-pointers; v4-stl is built since Part 18, so its cases run). A lesson step whose notes' code is not valid C++ as written still runs and
 is judged on what the code really does (an infinite loop, a compile error), never skipped.
 
 ## Release rule (all three must pass with 0 wrong)
@@ -199,13 +199,25 @@ Library calls (cost model; used by both methods; extend it with every new featur
 | `sort(a, a+n)` / `sort(v.begin(), v.end())` | n log n | log n |
 | `binary_search`, `lower_bound`, `upper_bound` | log n | 1 |
 | `reverse`, `fill`, `count`, `find`, `accumulate`, `max_element`, `min_element` | n | 1 |
-| `v.push_back` | 1 (amortised) | grows the vector |
+| `v.push_back`, `pop_back`, `back`, `[]`, `size` | 1 (push_back amortised) | grows the vector |
+| `v.insert(pos, x)`, `v.erase(pos)` | the elements after pos (they shift) | – |
+| copy of a vector / map / set (a by-value parameter, `auto v2 = v`) | its size | its size |
+| constructing a container from a range | n (set / map: n log n) | n |
+| iterating a container (range-for) | its size | – |
 | `unordered_map` / `unordered_set`: insert, find, count, erase, `[]` | 1 average (n worst) | 1 per element |
-| `map` / `set`: insert, find, count, erase, `[]` | log n | 1 per element |
+| `map` / `set`: insert, find, count, erase, `[]`, `lower_bound`, `upper_bound` | log n | 1 per element |
 | `s + t` (string concatenation creating a new string) | length of result | length of result |
 | `s += c`, `s.push_back(c)` | 1 (amortised) | grows the string |
 | `s.substr(i, k)` | k | k |
 | `sqrt`, `abs`, `min`, `max`, `pow` | 1 | 1 |
+
+v4 (docs/STL_V4.md): code whose bound rests on hashing gets the verdict kind **average** with its
+worst-case line ("O(N) average; O(N²) worst case if many hash collisions"); when another part is
+bigger (sorting the counted pairs), the answer does not rest on hashing and is not marked average.
+A returned container is output, not auxiliary; a by-value container parameter is auxiliary (and
+kept in every frame of a recursion); a container that drops the element leaving a window
+(`m.erase(a[i - k])`) holds at most K keys. The v4 golden suite (tests/complexity-golden-v4.json)
+is part of the release rule.
 
 ## Method 2: measurement (the "check")
 

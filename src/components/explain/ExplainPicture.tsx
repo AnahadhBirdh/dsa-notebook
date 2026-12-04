@@ -5,10 +5,10 @@
 
 import { AnimatePresence, motion } from 'motion/react';
 import { useMemo } from 'react';
-import type { TraceEvent } from '../../playground/interpreter';
+import type { ContainerOp, TraceEvent } from '../../playground/interpreter';
 import type { ExplainFrame } from '../../lib/explain/frames';
 import { PICTURE_NAMES, type PictureFacts } from '../../lib/explain/picture';
-import { arraysNow, rangeState, roundsSoFar, stackState, tableState, trackState } from '../../lib/explain/pictureState';
+import { arraysNow, containerState, rangeState, roundsSoFar, stackState, tableState, trackState } from '../../lib/explain/pictureState';
 import { ArrayCells } from '../lesson/VariablesPanel';
 import { transitionFor, type Frames } from '../diagrams/animation/useFrames';
 
@@ -35,6 +35,8 @@ export function ExplainPicture({ facts, events, frame, history, entryCall, frame
         <RangeCells events={events} upto={upto} facts={facts} fn={fn} />
       ) : facts.picture === 'call-stack' ? (
         <CallStack events={events} upto={upto} entryCall={entryCall} frames={frames} />
+      ) : (facts.picture === 'vector-cells' || facts.picture === 'hash-table' || facts.picture === 'sorted-row' || facts.picture === 'pair-box') && facts.container ? (
+        <ContainerPicture events={events} upto={upto} name={facts.container} frames={frames} />
       ) : facts.picture === 'iterations-table' && facts.loopLine && facts.inner ? (
         <IterationTable events={events} upto={upto} facts={facts} frames={frames} />
       ) : facts.picture === 'array-cells' ? (
@@ -332,6 +334,169 @@ function RangeCells({ events, upto, facts, fn }: { events: readonly TraceEvent[]
           </span>
         )}
       </p>
+    </div>
+  );
+}
+
+// ---------- v4-stl containers (docs/STL_V4.md "Pictures") ----------
+
+/** The container the part works on, drawn the way it is stored. */
+function ContainerPicture({ events, upto, name, frames }: { events: readonly TraceEvent[]; upto: number; name: string; frames: Frames }) {
+  const s = useMemo(() => containerState(events, upto, name), [events, upto, name]);
+  if (!s.now) return <p className="pg-muted">{name} is not in this function yet.</p>;
+  switch (s.now.kind) {
+    case 'vector':
+      return <VectorCells name={name} v={s.now} op={s.op} pushes={s.pushes} grows={s.grows} frames={frames} />;
+    case 'hash':
+      return <HashTable name={name} h={s.now} op={s.op} frames={frames} />;
+    case 'sorted':
+      return <SortedRow name={name} r={s.now} op={s.op} />;
+    case 'pair':
+      return (
+        <div className="ex-pair" role="img" aria-label={`${name} = (${s.now.first}, ${s.now.second})`}>
+          <span className="ex-pair__name">{name}</span>
+          <span className="ex-pair__box">
+            <span>
+              <small>first</small>
+              {s.now.first}
+            </span>
+            <span>
+              <small>second</small>
+              {s.now.second}
+            </span>
+          </span>
+        </div>
+      );
+  }
+}
+
+const SHOWN_SLOTS = 32;
+
+/** Cells with indexes, size and capacity; push_back past the capacity doubles it; erase / insert shift. */
+function VectorCells({ name, v, op, pushes, grows, frames }: { name: string; v: { cells: string[]; size: number; capacity: number }; op: ContainerOp | null; pushes: number; grows: number; frames: Frames }) {
+  const slots = Math.min(Math.max(v.capacity, v.size), SHOWN_SLOTS);
+  const shiftedLeft = (k: number) => op?.op === 'erase' && k >= op.index && k < op.index + op.shifted;
+  const shiftedRight = (k: number) => op?.op === 'insert' && k > op.index && k <= op.index + op.shifted;
+  const fresh = (k: number) => (op?.op === 'push' || op?.op === 'insert') && k === op.index;
+  const t = transitionFor(frames, { duration: 0.35, ease: 'easeOut' });
+  return (
+    <div className="ex-vec">
+      <p className="ex-vec__head">
+        <code>{name}</code> · size <strong>{v.size}</strong> · capacity <strong>{v.capacity}</strong>
+      </p>
+      <div className="ex-vec__wrap">
+        <ol className="ex-vec__cells" aria-label={`${name}: ${v.cells.join(', ') || 'empty'}; size ${v.size}, capacity ${v.capacity}`}>
+          {Array.from({ length: slots }, (_, k) => {
+            const used = k < v.size;
+            const cls = `ex-vec__cell${used ? '' : ' is-spare'}${shiftedLeft(k) || shiftedRight(k) ? ' is-shifted' : ''}${fresh(k) ? ' is-new' : ''}`;
+            return (
+              <motion.li
+                key={`${k}-${used ? (v.cells[k] ?? '') : '·'}`}
+                className={cls}
+                initial={shiftedLeft(k) ? { x: 18, opacity: 0.4 } : shiftedRight(k) ? { x: -18, opacity: 0.4 } : fresh(k) ? { y: -10, opacity: 0 } : false}
+                animate={{ x: 0, y: 0, opacity: 1 }}
+                transition={t}
+              >
+                <span className="ex-vec__value">{used ? (v.cells[k] ?? '…') : ''}</span>
+                <span className="ex-vec__index" aria-hidden="true">
+                  {k}
+                </span>
+              </motion.li>
+            );
+          })}
+          {Math.max(v.capacity, v.size) > SHOWN_SLOTS && <li className="ex-vec__more">… {Math.max(v.capacity, v.size) - SHOWN_SLOTS} more</li>}
+        </ol>
+      </div>
+      {op?.op === 'push' && op.grew && (
+        <p className="ex-vec__note is-grow" role="status">
+          Full (capacity {op.grew.from}): new memory for {op.grew.to} elements, every element copied there. This is why push_back is O(1) on average: copying only happens when the size doubles.
+        </p>
+      )}
+      {(op?.op === 'erase' || op?.op === 'insert') && (
+        <p className="ex-vec__note is-shift" role="status">
+          {op.shifted === 0 ? 'Nothing after it had to move.' : `${op.op === 'erase' ? '←' : '→'} ${op.shifted} element${op.shifted === 1 ? '' : 's'} moved one place ${op.op === 'erase' ? 'left' : 'right'}: this is the O(N) cost of ${op.op} at position ${op.index}.`}
+        </p>
+      )}
+      {pushes > 0 && (
+        <p className="lrun__counts">
+          <span>
+            push_back so far: <strong>{pushes}</strong>
+          </span>
+          <span>
+            times it grew: <strong>{grows}</strong>
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** A simplified hash table: buckets 0 … B−1, each key in bucket (key % B), a lookup lights its bucket. */
+function HashTable({ name, h, op, frames }: { name: string; h: { set: boolean; buckets: string[][]; size: number; bucketCount: number }; op: ContainerOp | null; frames: Frames }) {
+  const lit = op?.op === 'hash' ? op.bucket : null;
+  const rows = h.buckets.map((chain, b) => ({ chain, b })).filter((r) => h.bucketCount <= 16 || r.chain.length > 0 || r.b === lit);
+  const t = transitionFor(frames, { duration: 0.3 });
+  return (
+    <div className="ex-hash">
+      <p className="ex-vec__head">
+        <code>{name}</code> · {h.size} key{h.size === 1 ? '' : 's'} in {h.bucketCount} buckets
+      </p>
+      <ol className="ex-hash__buckets" aria-label={`${name}: ${h.size} keys in ${h.bucketCount} buckets`}>
+        {rows.map(({ chain, b }) => (
+          <li key={b} className={`ex-hash__bucket${b === lit ? ' is-lit' : ''}`}>
+            <span className="ex-hash__no">{b}</span>
+            <span className="ex-hash__chain">
+              {chain.length === 0 ? <span className="pg-muted">empty</span> : null}
+              {chain.map((k, j) => (
+                <motion.span key={`${k}-${j}`} className={`ex-hash__key${op?.op === 'hash' && b === lit && k.split(':')[0] === op.key ? ' is-hit' : ''}`} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={t}>
+                  {k}
+                </motion.span>
+              ))}
+            </span>
+          </li>
+        ))}
+        {rows.length < h.bucketCount && <li className="ex-vec__more">… the other {h.bucketCount - rows.length} buckets are empty</li>}
+      </ol>
+      {op?.op === 'hash' && (
+        <p className="ex-vec__note" role="status">
+          {op.key} → bucket {op.bucket}: {op.action === 'find' ? (op.found ? 'found' : 'not there') : op.action === 'insert' ? (op.found ? 'already there' : 'added') : op.action === 'erase' ? (op.found ? 'removed' : 'not there') : op.found ? 'updated' : 'added (starting at 0)'}. Only that bucket is checked: O(1) on average.
+        </p>
+      )}
+      <p className="ex-hash__caption">How hashing works (simplified; a real compiler&apos;s buckets differ).</p>
+    </div>
+  );
+}
+
+/** A map / set: its keys in sorted order (a balanced tree inside; the tree itself is drawn in a later version). */
+function SortedRow({ name, r, op }: { name: string; r: { set: boolean; keys: string[]; values: string[] | null; size: number }; op: ContainerOp | null }) {
+  const lit = op?.op === 'tree' ? op.key : null;
+  return (
+    <div className="ex-sorted">
+      <p className="ex-vec__head">
+        <code>{name}</code> · {r.size} key{r.size === 1 ? '' : 's'}, always in sorted order
+      </p>
+      <div className="ex-vec__wrap">
+        <table className="ex-sorted__row" aria-label={`${name}: ${r.keys.map((k, i) => (r.values ? `${k}: ${r.values[i] ?? ''}` : k)).join(', ') || 'empty'}`}>
+          <tbody>
+            <tr>
+              {r.keys.map((k) => (
+                <td key={k} className={`ex-range__cell${k === lit ? ' is-mid' : ''}`}>
+                  {k}
+                </td>
+              ))}
+              {r.keys.length === 0 && <td className="pg-muted">empty</td>}
+            </tr>
+            {r.values && (
+              <tr className="ex-sorted__values">
+                {r.values.map((v, i) => (
+                  <td key={i}>{v}</td>
+                ))}
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p className="ex-hash__caption">Sorted keys: inside, a balanced tree keeps them in order, so each find / insert / erase takes O(log N) steps.</p>
     </div>
   );
 }

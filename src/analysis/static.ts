@@ -15,7 +15,9 @@
 //   space      the bytes of the variables alive at the busiest moment, like the notes
 // Anything else: "not analysable statically", with the reason. Never a guess.
 
-import type { Declarator, Expr, FunctionDecl, Param, Program, Stmt } from '../playground/ast';
+import type { Declarator, Expr, FunctionDecl, Param, Program, StlType, Stmt } from '../playground/ast';
+import { isStl } from '../lang/ir';
+import { entryBytes } from '../playground/stl';
 import { TYPE_BYTES } from '../playground/interpreter';
 import { add, cxEqual, cxLeq, expOf, formatCx, logOf, mentions, minOf, minParts, mono, mul, ONE, power, raise, raiseLog, simplify, substitute, vars, type Cx, type Mono } from './cx';
 import { sizeRoles, type SizeRoles } from './roles';
@@ -32,6 +34,8 @@ export interface StaticResult {
   worstInput?: string | null;
   average?: string | null;
   space: Cx | null;
+  /** v4: the time rests on hashing (unordered_map / unordered_set): the worst case if many keys collide. */
+  hashWorst?: Cx | null;
   /** "x 4 B + y 4 B + z 8 B = 16 B → O(1)" (auxiliary space) */
   spaceFormula: string | null;
   /** Input / output / auxiliary, and the total (non-recursive code); null when not known. */
@@ -86,7 +90,28 @@ interface Ctx {
   monotone: Set<string>;
   /** Counters (k++ in loops): at most this much. Only for a later loop's BOUND (x < k), never a start. */
   ceilings: Map<string, Poly>;
+  /** v4-stl: the containers (parameters and locals) and their types. */
+  kinds: Map<string, StlType>;
+  /** Their size when made (a vector's rows for a 2D one), and a 2D container's row length. */
+  sizes: Map<string, Cx | null>;
+  cols: Map<string, Cx | null>;
+  /** Elements added inside the code so far (push_back / insert / m[k]: the rounds of the loops around them). */
+  growth: Map<string, Cx[]>;
+  /** The total growth over the whole function (from a first pass), so a size used inside its own loop is right. */
+  finalGrowth: Map<string, Cx> | null;
+  /** Sizes of the ranges sort() is called on (its O(log N) stack). */
+  sorts: Cx[];
 }
+
+// ---------- v4-stl: hashing ----------
+
+/**
+ * Each unordered_map / unordered_set operation costs a symbol `__h_<name>` (docs/STL_V4.md): O(1)
+ * on average, O(size) worst case. analyzeStatic replaces it by 1 (the average) and by the
+ * container's size (many collisions), and checks whether the hashing part decides the bound.
+ */
+const HASH = '__h_';
+const hashSizes = new Map<string, Cx>();
 
 // ---------- helpers on the syntax tree ----------
 
@@ -121,6 +146,20 @@ function* exprs(e: Expr): Generator<Expr> {
       yield* exprs(e.array);
       yield* exprs(e.index);
       break;
+    case 'member':
+    case 'deref':
+      yield* exprs(e.kind === 'member' ? e.obj : e.arg);
+      break;
+    case 'method':
+      yield* exprs(e.obj);
+      for (const a of e.args) yield* exprs(a);
+      break;
+    case 'list':
+      for (const a of e.items) yield* exprs(a);
+      break;
+    case 'construct':
+      for (const a of e.args) yield* exprs(a);
+      break;
     default:
       break;
   }
@@ -142,6 +181,7 @@ function* stmts(s: Stmt): Generator<Stmt> {
       break;
     case 'while':
     case 'dowhile':
+    case 'foreach':
       yield* stmts(s.body);
       break;
     default:
@@ -152,7 +192,9 @@ function* stmts(s: Stmt): Generator<Stmt> {
 function stmtExprs(s: Stmt): Expr[] {
   switch (s.kind) {
     case 'decl':
-      return s.decls.flatMap((d) => (d.init ? [d.init] : []));
+      return s.decls.flatMap((d) => [...(d.init ? [d.init] : []), ...(d.ctor ?? []), ...(d.list ?? [])]);
+    case 'foreach':
+      return [s.range];
     case 'expr':
       return [s.expr];
     case 'if':
@@ -192,6 +234,230 @@ function writes(s: Stmt, skip: Expr | Stmt | null = null): Set<string> {
 }
 
 const varsOf = (e: Expr) => new Set([...exprs(e)].filter((x): x is Expr & { kind: 'var' } => x.kind === 'var').map((x) => x.name));
+
+// ---------- v4-stl: containers ----------
+
+const logCx = (c: Cx): Cx => (cxEqual(c, ONE) ? ONE : raiseLog(c, 1));
+const nLogCx = (c: Cx): Cx => mul(c, logCx(c));
+
+/** A container's size now: what it was made with, plus what the code adds (all of it, after the first pass). */
+function containerSize(name: string, ctx: Ctx): Cx | null {
+  const window = windowSize(name, ctx);
+  if (window) return window;
+  const base = ctx.sizes.get(name);
+  if (base === undefined || base === null) return null;
+  const grown = ctx.finalGrowth?.get(name) ?? (ctx.growth.get(name)?.length ? add(...(ctx.growth.get(name) as Cx[])) : null);
+  return grown ? add(base, grown) : base;
+}
+
+/**
+ * A sliding window: the container drops the element that leaves the window (`m.erase(a[i - k])`),
+ * so it never holds more than k + 1 keys: its size is K (docs/STL_V4.md "Space").
+ */
+function windowSize(name: string, ctx: Ctx): Cx | null {
+  const roles = sizeRoles(ctx.fn);
+  for (const e of allExprs(ctx.fn.body)) {
+    if (e.kind !== 'method' || e.name !== 'erase' || e.obj.kind !== 'var' || e.obj.name !== name) continue;
+    for (const x of e.args.flatMap((a) => [...exprs(a)])) {
+      if (x.kind !== 'index' || x.index.kind !== 'binary' || x.index.op !== '-' || x.index.right.kind !== 'var') continue;
+      const k = x.index.right.name;
+      const letter = roles.windows.has(k) ? roles.letters.get(k) : undefined;
+      if (letter) return power(letter);
+    }
+  }
+  return null;
+}
+
+/** A container named by an expression: a variable, or a row of a 2D one (`g[i]`). */
+function containerOf(e: Expr, ctx: Ctx): { name: string; t: StlType; size: Cx | null } | null {
+  if (e.kind === 'var') {
+    const t = ctx.kinds.get(e.name);
+    return t ? { name: e.name, t, size: containerSize(e.name, ctx) } : null;
+  }
+  if (e.kind === 'index' && e.array.kind === 'var') {
+    const t = ctx.kinds.get(e.array.name);
+    if (t?.k === 'vector' && isStl(t.of)) return { name: `${e.array.name}[]`, t: t.of, size: ctx.cols.get(e.array.name) ?? null };
+  }
+  return null;
+}
+
+const needSize = (c: { name: string; size: Cx | null }, line: number): Cx => c.size ?? giveUp(line, `can't tell how big \`${c.name}\` gets`);
+
+/** The rounds of the loops around this point (outer loop variables at their largest). */
+function loopsProduct(ctx: Ctx): Cx {
+  let p: Cx = ONE;
+  for (const l of ctx.loops) p = mul(p, l.count);
+  for (const l of ctx.loops) p = substitute(p, l.v, l.top);
+  return p;
+}
+
+function grows(name: string, ctx: Ctx): void {
+  if (name.endsWith('[]')) return;
+  const list = ctx.growth.get(name) ?? [];
+  list.push(loopsProduct(ctx));
+  ctx.growth.set(name, list);
+}
+
+/** How many elements a range (first, last) covers: `v.begin(), v.end()`, `a, a + n`, `m[i].begin(), …`. */
+function rangeSize(first: Expr | undefined, last: Expr | undefined, ctx: Ctx, line: number): Cx {
+  const base = (e: Expr | undefined): Expr | undefined => (e?.kind === 'binary' && (e.op === '+' || e.op === '-') ? e.left : e);
+  const f = base(first);
+  if (f?.kind === 'method' && (f.name === 'begin' || f.name === 'end')) {
+    const c = containerOf(f.obj, ctx);
+    if (c) return needSize(c, line);
+  }
+  if (f?.kind === 'var' && last?.kind === 'binary' && last.op === '+' && last.left.kind === 'var' && last.left.name === f.name) {
+    const n = polyOf(last.right, lookupIn(ctx));
+    if (n) return magnitude(n) ?? ONE;
+  }
+  return giveUp(line, `can't tell how many elements \`${first ? ctx.program.source.slice(first.start, last?.end ?? first.end) : '…'}\` covers`);
+}
+
+/** The cost model of one STL operation (docs/STL_V4.md "Cost model additions"), or null for other nodes. */
+function stlCost(x: Expr, ctx: Ctx, line: number): Cx | null {
+  const hashOp = (c: { name: string; size: Cx | null }): Cx => {
+    const sym = `${HASH}${c.name}`;
+    hashSizes.set(sym, needSize(c, line));
+    return power(sym);
+  };
+  const treeOp = (c: { name: string; size: Cx | null }): Cx => logCx(needSize(c, line));
+  const setOrMapOp = (c: { name: string; t: StlType; size: Cx | null }): Cx => (c.t.k === 'umap' || c.t.k === 'uset' ? hashOp(c) : treeOp(c));
+  if (x.kind === 'method') {
+    const c = containerOf(x.obj, ctx);
+    if (!c) return null;
+    switch (c.t.k) {
+      case 'vector':
+        switch (x.name) {
+          case 'push_back':
+          case 'emplace_back':
+            grows(c.name, ctx);
+            return ONE;
+          case 'insert':
+          case 'emplace':
+            // every element after the position moves one place: O(size)
+            grows(c.name, ctx);
+            ctx.reasons.push(`Line ${x.line}: \`${ctx.program.source.slice(x.start, x.end)}\` moves every element after the position one place right → O(size of ${c.name}) each time`);
+            return needSize(c, line);
+          case 'erase':
+            ctx.reasons.push(`Line ${x.line}: \`${ctx.program.source.slice(x.start, x.end)}\` moves every element after the position one place left → O(size of ${c.name}) each time`);
+            return needSize(c, line);
+          case 'clear':
+            return needSize(c, line);
+          case 'resize':
+          case 'assign': {
+            const n = x.args[0] ? polyOf(x.args[0], lookupIn(ctx)) : null;
+            return n ? (magnitude(n) ?? ONE) : giveUp(line, `can't tell the new size in \`${ctx.program.source.slice(x.start, x.end)}\``);
+          }
+          default:
+            return ONE;
+        }
+      case 'map':
+      case 'umap':
+      case 'set':
+      case 'uset':
+        switch (x.name) {
+          case 'insert':
+          case 'emplace':
+            grows(c.name, ctx);
+            return setOrMapOp(c);
+          case 'find':
+          case 'count':
+          case 'contains':
+          case 'erase':
+          case 'at':
+          case 'lower_bound':
+          case 'upper_bound':
+            return setOrMapOp(c);
+          case 'clear':
+            return needSize(c, line);
+          default:
+            return ONE;
+        }
+      default:
+        return ONE;
+    }
+  }
+  if (x.kind === 'index') {
+    const c = containerOf(x.array, ctx);
+    if (!c || (c.t.k !== 'map' && c.t.k !== 'umap')) return null;
+    grows(c.name, ctx); // m[k] adds a missing key
+    return setOrMapOp(c);
+  }
+  if (x.kind === 'construct' && x.type.k === 'vector' || x.kind === 'construct' && (x.type.k === 'set' || x.type.k === 'map' || x.type.k === 'uset' || x.type.k === 'umap')) {
+    return constructSize(x.type, x.args, ctx, line).cost;
+  }
+  if (x.kind === 'call' && !ctx.program.functions.some((f) => f.name === x.name)) {
+    switch (x.name) {
+      case 'sort': {
+        const n = rangeSize(x.args[0], x.args[1], ctx, line);
+        ctx.sorts.push(n);
+        ctx.reasons.push(`Line ${x.line}: sort is O(N log N) for N elements → ${formatCx(nLogCx(n))}`);
+        return nLogCx(n);
+      }
+      case 'reverse':
+      case 'accumulate':
+      case 'min_element':
+      case 'max_element':
+      case 'count':
+      case 'find':
+      case 'unique': {
+        const n = rangeSize(x.args[0], x.args[1], ctx, line);
+        ctx.reasons.push(`Line ${x.line}: \`${x.name}\` walks the whole range (a loop inside the library) → ${formatCx(n)}`);
+        return n;
+      }
+      case 'binary_search':
+      case 'lower_bound':
+      case 'upper_bound':
+        return logCx(rangeSize(x.args[0], x.args[1], ctx, line));
+      default:
+        return null;
+    }
+  }
+  return null;
+}
+
+/** What making a container costs, and its size: `(n)`, `(n, x)`, `(first, last)`, `(other)`, `{…}`. */
+function constructSize(t: StlType | { k: string }, args: readonly Expr[], ctx: Ctx, line: number): { cost: Cx; size: Cx; cols: Cx | null } {
+  const sorted = t.k === 'set' || t.k === 'map';
+  const a0 = args[0];
+  if (!a0) return { cost: ONE, size: ONE, cols: null };
+  if (a0.kind === 'list') return { cost: ONE, size: ONE, cols: null };
+  const iterish = (e: Expr): boolean => (e.kind === 'method' && (e.name === 'begin' || e.name === 'end')) || (e.kind === 'binary' && iterish(e.left)) || (e.kind === 'var' && args.length === 2 && args[1]?.kind === 'binary' && args[1].left.kind === 'var' && args[1].left.name === e.name);
+  if (args.length === 2 && iterish(a0)) {
+    const n = rangeSize(a0, args[1], ctx, line);
+    return { cost: sorted ? nLogCx(n) : n, size: n, cols: null };
+  }
+  const other = containerOf(a0, ctx);
+  if (other && args.length === 1) {
+    const n = needSize(other, line);
+    return { cost: n, size: n, cols: ctx.cols.get(other.name) ?? null };
+  }
+  const n = polyOf(a0, lookupIn(ctx));
+  if (!n) return giveUp(line, `can't tell the size \`${ctx.program.source.slice(a0.start, a0.end)}\``);
+  const rows = magnitude(n) ?? ONE;
+  const fill = args[1];
+  if (fill?.kind === 'construct') {
+    const inner = constructSize(fill.type, fill.args, ctx, line);
+    return { cost: mul(rows, inner.size), size: rows, cols: inner.size };
+  }
+  return { cost: rows, size: rows, cols: null };
+}
+
+/** A container passed BY VALUE is copied for the call: O(its size) (docs/STL_V4.md "References and copies"). */
+function copyCosts(call: Expr & { kind: 'call' }, callee: FunctionDecl, ctx: Ctx): Cx[] {
+  const out: Cx[] = [];
+  callee.params.forEach((p, k) => {
+    const a = call.args[k];
+    if (!p.stl || p.ref || p.stl.k === 'class' || !a) return;
+    if (a.kind === 'list') return;
+    const c = containerOf(a, ctx);
+    if (!c) return;
+    const n = needSize(c, call.line);
+    out.push(n);
+    ctx.reasons.push(`Line ${call.line}: \`${p.name}\` is passed by value: the call copies all of \`${c.name}\` → ${formatCx(n)} (use const ${p.stl.k === 'vector' ? 'vector' : p.stl.k}<…>& to avoid the copy)`);
+  });
+  return out;
+}
 
 /** `break` or `return` that can end THIS loop early (not inside a nested loop). */
 function canStopEarly(body: Stmt, ignore: ReadonlySet<Stmt> = new Set()): boolean {
@@ -316,6 +582,11 @@ function parseCond(e: Expr, v: string, lookup: (n: string) => Poly | null, line:
   const side = lp > 0 ? e.right : rp > 0 ? e.left : null;
   if (!side || varsOf(side).has(v)) return giveUp(line, `the loop's condition is not a simple bound on ${v}`);
   const bound = polyOf(side, lookup);
+  // `i < k && i < v.size()`: an unknown limit next to a known bound can only stop the loop earlier
+  if (!bound && inAnd) {
+    onData(e);
+    return [];
+  }
   if (!bound) return giveUp(line, `the loop's bound depends on values the analysis can't follow`);
   return [{ op: lp > 0 ? (e.op as Bound['op']) : (FLIP[e.op] as Bound['op']), bound, root: lp > 0 ? lp : rp }];
 }
@@ -358,11 +629,19 @@ export function analyzeStatic(program: Program, entry: string): StaticResult {
   const reasons: string[] = [];
   const fn = program.functions.find((f) => f.name === entry);
   if (!fn) return { time: null, upper: false, space: null, spaceFormula: null, spaceBreakdown: null, reasons, why: `there is no function \`${entry}\`` };
-  const space = spaceOf(program, fn);
   setMathPow(!program.functions.some((f) => f.name === 'pow'));
+  // the time first: it finds how big each container gets (the space needs that)
+  let result: ReturnType<typeof functionTime> | GiveUp;
   try {
+    result = functionTime(program, fn, [], reasons);
+  } catch (e) {
+    if (!(e instanceof GiveUp)) throw e;
+    result = e;
+  }
+  const space = spaceOf(program, fn);
+  try {
+    if (result instanceof GiveUp) throw result;
     const roles = sizeRoles(fn);
-    const result = functionTime(program, fn, [], reasons);
     const upper = result.upper;
     const worst = result.worst ?? null;
     let time = result.time;
@@ -375,10 +654,26 @@ export function analyzeStatic(program: Program, entry: string): StaticResult {
         reasons.push(`\`${p}\` is at most \`${owner}\` (it bounds a loop over the same array) → worst case ${p} = ${owner}`);
       }
     }
+    // hashing: the average (each operation O(1)) and the worst case (each operation O(size)); the
+    // answer rests on hashing only when the hash operations' part is the biggest term
+    let hashWorst: Cx | null = null;
+    const hashVars = [...new Set(time.flatMap((m) => vars(m)).filter((v) => v.startsWith(HASH)))];
+    if (hashVars.length) {
+      const avg = hashVars.reduce((c, v) => substitute(c, v, ONE), time);
+      const worstCx = hashVars.reduce((c, v) => substitute(c, v, mul(hashSizes.get(v) ?? ONE, ONE)), time);
+      const hashPart = simplify(time.filter((m) => vars(m).some((v) => v.startsWith(HASH))).map((m) => hashVars.reduce((c, v) => substitute(c, v, ONE), [m])).flat());
+      const rest = time.filter((m) => !vars(m).some((v) => v.startsWith(HASH)));
+      const decides = !(rest.length > 0 && cxLeq(hashPart, rest) && !cxLeq(rest, hashPart));
+      time = avg;
+      if (decides) {
+        hashWorst = worstCx;
+        reasons.push(`unordered_map / unordered_set operations are O(1) on average (a hash table), so this is the average: ${formatCx(avg)}. If many keys land in the same bucket, each one costs O(size): ${formatCx(worstCx)} worst case`);
+      } else reasons.push(`the hash table operations (O(1) on average) are not the biggest part here: ${formatCx(rest)} decides`);
+    }
     const letters = new Set(roles.sizes.map((p) => roles.letters.get(p) as string));
     for (const m of time) for (const v of vars(m)) if (!letters.has(v) && !(minParts(v) ?? ['?']).every((x) => letters.has(x))) giveUp(fn.line, `the answer still depends on \`${v.replace(/__bounded$/, '')}\``);
     const kind = worst ? 'worst-case' : upper ? 'upper' : 'exact';
-    return { time, upper, kind, worstInput: worst?.input ?? null, average: worst?.average ?? null, space: space.cx, spaceFormula: space.formula, spaceBreakdown: space.breakdown, reasons: [...new Set(reasons)], why: space.why };
+    return { time, upper, kind, worstInput: worst?.input ?? null, average: worst?.average ?? null, hashWorst, space: space.cx, spaceFormula: space.formula, spaceBreakdown: space.breakdown, reasons: [...new Set(reasons)], why: space.why };
   } catch (e) {
     if (e instanceof GiveUp) return { time: null, upper: false, space: space.cx, spaceFormula: space.formula, spaceBreakdown: space.breakdown, reasons, why: e.message };
     throw e;
@@ -386,6 +681,9 @@ export function analyzeStatic(program: Program, entry: string): StaticResult {
 }
 
 type Worst = { input: string; average: string | null };
+
+/** The containers of the last analysed run of a function (their final sizes, for the space). */
+const lastContainers = new WeakMap<FunctionDecl, { sizes: Map<string, Cx | null>; cols: Map<string, Cx | null>; sorts: Cx[] }>();
 const recursionCache = new WeakMap<FunctionDecl, { time: Cx; depth: Cx; worst?: Worst | null; reasons: string[] } | { error: string }>();
 
 function functionTime(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[]): { time: Cx; upper: boolean; worst?: { input: string; average: string | null } | null } {
@@ -396,8 +694,12 @@ function functionTime(program: Program, fn: FunctionDecl, callStack: string[], r
     return { time: r.time, upper: false, worst: r.worst ?? null };
   }
   const ctx = newCtx(program, fn, callStack, reasons, null);
-  const time = stmtCost(fn.body, ctx);
-  return { time: add(ONE, time), upper: ctx.upper, worst: ctx.worst };
+  const time = runBody(fn.body, ctx);
+  // a container passed by value to the function itself is copied when it is called
+  const copies = fn.params.filter((p) => p.stl && !p.ref && p.stl.k !== 'class').map((p) => containerSize(p.name, ctx) ?? ONE);
+  for (const p of fn.params.filter((q) => q.stl && !q.ref && q.stl.k !== 'class')) ctx.reasons.push(`Line ${fn.line}: \`${p.name}\` is passed by value: calling ${fn.name} copies it → ${formatCx(containerSize(p.name, ctx) ?? ONE)}`);
+  lastContainers.set(fn, { sizes: new Map([...ctx.kinds.keys()].map((k) => [k, containerSize(k, ctx)])), cols: new Map(ctx.cols), sorts: [...ctx.sorts] });
+  return { time: add(ONE, time, ...copies), upper: ctx.upper, worst: ctx.worst };
 }
 
 /** The value of each parameter at the start: sizes are their letter (N), the start of a range is 0,
@@ -405,6 +707,14 @@ function functionTime(program: Program, fn: FunctionDecl, callStack: string[], r
 export function paramEnv(fn: FunctionDecl, roles: SizeRoles = sizeRoles(fn), args: (Poly | null)[] | null = null): Map<string, Poly | null> {
   const env = new Map<string, Poly | null>();
   fn.params.forEach((p, k) => {
+    if (p.stl?.k === 'vector' && !args) {
+      // v.size(): the container's own size letter, or the parameter that gives its length
+      const lengthParam = roles.arrayLength.get(p.name);
+      const letter = lengthParam ? roles.letters.get(lengthParam) : undefined;
+      if (letter) env.set(`#size:${p.name}`, variable(letter));
+      const cols = roles.letters.get(`${p.name}#cols`) ?? (p.dims?.length === 2 ? letter : undefined);
+      if (cols) env.set(`#cols:${p.name}`, variable(cols));
+    }
     if (args) env.set(p.name, p.dims ? null : (args[k] ?? null));
     else if (p.dims || (p.type !== 'int' && p.type !== 'll')) env.set(p.name, null);
     else if (roles.range && p.name === roles.range.lo) env.set(p.name, constant(0));
@@ -430,8 +740,36 @@ function monotoneVars(fn: FunctionDecl): Set<string> {
   return new Set([...grown].filter((v) => declared.has(v) && !bad.has(v)));
 }
 
-function newCtx(program: Program, fn: FunctionDecl, callStack: string[], reasons: string[], self: string | null, args: (Poly | null)[] | null = null, argBounds: ({ floor: Poly | null; ceil: Poly | null } | null)[] = []): Ctx {
-  const ctx: Ctx = { program, fn, env: paramEnv(fn, sizeRoles(fn), args), loops: [], reasons, upper: false, self, callStack: [...callStack, fn.name], floors: new Map(), monotone: monotoneVars(fn), ceilings: new Map(), worst: null, countSums: new Map() };
+function newCtx(
+  program: Program,
+  fn: FunctionDecl,
+  callStack: string[],
+  reasons: string[],
+  self: string | null,
+  args: (Poly | null)[] | null = null,
+  argBounds: ({ floor: Poly | null; ceil: Poly | null } | null)[] = [],
+  argSizes: ({ size: Cx | null; cols: Cx | null } | null)[] = [],
+): Ctx {
+  const ctx: Ctx = {
+    program, fn, env: paramEnv(fn, sizeRoles(fn), args), loops: [], reasons, upper: false, self, callStack: [...callStack, fn.name], floors: new Map(), monotone: monotoneVars(fn), ceilings: new Map(), worst: null, countSums: new Map(),
+    kinds: new Map(), sizes: new Map(), cols: new Map(), growth: new Map(), finalGrowth: null, sorts: [],
+  };
+  // container parameters: their size letter (or the caller's container size for a helper)
+  fn.params.forEach((p, k) => {
+    if (!p.stl || p.stl.k === 'class') return;
+    ctx.kinds.set(p.name, p.stl);
+    const given = argSizes[k];
+    const size = args ? (given?.size ?? null) : polyToCx(ctx.env.get(`#size:${p.name}`) ?? null);
+    const cols = args ? (given?.cols ?? null) : polyToCx(ctx.env.get(`#cols:${p.name}`) ?? null);
+    ctx.sizes.set(p.name, size);
+    ctx.cols.set(p.name, cols);
+    if (args) {
+      const sp = size ? polyFromCx(size) : null;
+      if (sp) ctx.env.set(`#size:${p.name}`, sp);
+      const cp = cols ? polyFromCx(cols) : null;
+      if (cp) ctx.env.set(`#cols:${p.name}`, cp);
+    }
+  });
   // a helper's parameter whose value the caller only knows within bounds (k - 1 with 0 ≤ k ≤ n)
   fn.params.forEach((p, k) => {
     const b = argBounds[k];
@@ -441,6 +779,8 @@ function newCtx(program: Program, fn: FunctionDecl, callStack: string[], reasons
   });
   return ctx;
 }
+
+const polyToCx = (p: Poly | null): Cx | null => (p ? (magnitude(p) ?? ONE) : null);
 
 /** Bounds of an argument like `k`, `k - 1`, `k + 2` from the caller's floors and ceilings. */
 function argBoundsOf(e: Expr, ctx: Ctx): { floor: Poly | null; ceil: Poly | null } | null {
@@ -466,9 +806,12 @@ function boundLookupIn(ctx: Ctx) {
 function exprCost(e: Expr, ctx: Ctx, line: number): Cx {
   const costs: Cx[] = [ONE];
   for (const x of exprs(e)) {
+    const lib = stlCost(x, ctx, line);
+    if (lib) costs.push(lib);
     if (x.kind !== 'call') continue;
-    if (x.name === ctx.self) continue; // counted by the recurrence
     const callee = ctx.program.functions.find((f) => f.name === x.name);
+    if (callee) costs.push(...copyCosts(x, callee, ctx));
+    if (x.name === ctx.self) continue; // counted by the recurrence
     if (!callee) continue; // print, sqrt, abs, min, max, pow: cost 1
     if (ctx.callStack.includes(callee.name)) giveUp(line, `\`${callee.name}\` and another function call each other: not analysable statically`);
     const lookup = lookupIn(ctx);
@@ -485,6 +828,12 @@ function exprCost(e: Expr, ctx: Ctx, line: number): Cx {
         const letter = roles.letters.get(p.name);
         if (!letter || !mentions(cost, letter)) return;
         let poly = argPolys[k] ?? null;
+        // a container argument: its size
+        const arg = x.args[k];
+        if (p.stl && arg) {
+          const c = containerOf(arg, ctx);
+          poly = c?.size ? polyFromCx(c.size) : null;
+        }
         if (roles.range && p.name === roles.range.hi) {
           const lo = callee.params.findIndex((q) => q.name === roles.range?.lo);
           const loPoly = lo >= 0 ? (argPolys[lo] ?? null) : constant(0);
@@ -495,8 +844,12 @@ function exprCost(e: Expr, ctx: Ctx, line: number): Cx {
       });
     } else {
       // a helper: its work with the caller's values (isPrime(i) inside a loop over i costs √i per call)
-      const sub = newCtx(ctx.program, callee, ctx.callStack, ctx.reasons, null, argPolys, x.args.map((a, k) => (argPolys[k] ? null : argBoundsOf(a, ctx))));
-      cost = add(ONE, stmtCost(callee.body, sub));
+      const sizes = x.args.map((a) => {
+        const c = containerOf(a, ctx);
+        return c ? { size: c.size, cols: ctx.cols.get(c.name) ?? null } : null;
+      });
+      const sub = newCtx(ctx.program, callee, ctx.callStack, ctx.reasons, null, argPolys, x.args.map((a, k) => (argPolys[k] ? null : argBoundsOf(a, ctx))), sizes);
+      cost = add(ONE, runBody(callee.body, sub));
       if (sub.upper) ctx.upper = true;
       if (sub.worst) ctx.worst ??= sub.worst;
     }
@@ -546,6 +899,7 @@ function stmtCost(s: Stmt, ctx: Ctx): Cx {
       return add(ONE, ...parts);
     }
     case 'decl': {
+      if (s.stl || s.auto) return containerDecl(s, ctx);
       const parts: Cx[] = [];
       for (const d of s.decls) {
         if (d.init) {
@@ -587,7 +941,210 @@ function stmtCost(s: Stmt, ctx: Ctx): Cx {
     case 'while':
     case 'dowhile':
       return loopCost(s, ctx);
+    case 'foreach':
+      return foreachCost(s, ctx);
   }
+}
+
+// ---------- v4-stl: statements ----------
+
+/**
+ * Runs the body twice: a first pass (its reasons thrown away) finds how much every container grows
+ * in total, so a size used inside the loop that grows it (r.insert(r.begin(), x) in a loop) is the
+ * whole size, not the size so far.
+ */
+function runBody(body: Stmt, ctx: Ctx): Cx {
+  if (ctx.kinds.size > 0 || [...stmts(body)].some((x) => x.kind === 'decl' && (x.stl || x.auto))) {
+    const probe: Ctx = {
+      ...ctx, env: new Map(ctx.env), reasons: [], loops: [], upper: false, worst: null, floors: new Map(ctx.floors), ceilings: new Map(ctx.ceilings), countSums: new Map(ctx.countSums),
+      kinds: new Map(ctx.kinds), sizes: new Map(ctx.sizes), cols: new Map(ctx.cols), growth: new Map(), finalGrowth: null, sorts: [],
+    };
+    try {
+      stmtCost(body, probe);
+      ctx.finalGrowth = new Map([...probe.growth].map(([k, v]) => [k, add(...v)]));
+    } catch (e) {
+      if (!(e instanceof GiveUp)) throw e;
+    }
+  }
+  return stmtCost(body, ctx);
+}
+
+/** `vector<int> v(n, 0);`, `unordered_map<int, int> m;`, `set<int> s(a.begin(), a.end());`, `auto v2 = v;` */
+function containerDecl(s: Stmt & { kind: 'decl' }, ctx: Ctx): Cx {
+  const parts: Cx[] = [ONE];
+  for (const d of s.decls) {
+    ctx.env.set(d.name, null);
+    let t: StlType | null = s.stl ?? null;
+    let made: { cost: Cx; size: Cx | null; cols: Cx | null } | null;
+    if (s.auto) {
+      if (!d.init) continue;
+      const src = containerOf(d.init, ctx);
+      if (src && !s.ref) {
+        // auto v2 = v: a copy
+        t = src.t;
+        const n = needSize(src, d.line);
+        made = { cost: n, size: n, cols: ctx.cols.get(src.name) ?? null };
+      } else if (d.init.kind === 'construct' && d.init.type.k !== 'greater' && d.init.type.k !== 'less') {
+        t = d.init.type as StlType;
+        made = constructSize(d.init.type, d.init.args, ctx, d.line);
+      } else {
+        parts.push(exprCost(d.init, ctx, d.line));
+        applyWrites(d.init, ctx);
+        if (!src) ctx.env.set(d.name, polyOf(d.init, lookupIn(ctx)));
+        continue;
+      }
+    } else if (t?.k === 'class') continue;
+    else if (d.ctor) made = constructSize(t as StlType, d.ctor, ctx, d.line);
+    else if (d.list) made = { cost: ONE, size: ONE, cols: null };
+    else if (d.init) {
+      parts.push(exprCost(d.init, ctx, d.line));
+      const src = containerOf(d.init, ctx);
+      if (src) {
+        const n = needSize(src, d.line);
+        made = { cost: n, size: n, cols: ctx.cols.get(src.name) ?? null };
+      } else if (d.init.kind === 'construct' && d.init.type.k !== 'greater' && d.init.type.k !== 'less') made = constructSize(d.init.type, d.init.args, ctx, d.line);
+      else made = { cost: ONE, size: null, cols: null }; // a call's result: its size is not known here
+    } else made = { cost: ONE, size: ONE, cols: null };
+    if (!t || !made) continue;
+    if (d.ctor) for (const a of d.ctor) parts.push(exprCost(a, ctx, d.line));
+    parts.push(made.cost);
+    ctx.kinds.set(d.name, t);
+    ctx.sizes.set(d.name, made.size ?? null);
+    ctx.cols.set(d.name, made.cols);
+    const size = containerSize(d.name, ctx);
+    const sp = size ? polyFromCx(size) : null;
+    if (sp) ctx.env.set(`#size:${d.name}`, sp);
+    else ctx.env.delete(`#size:${d.name}`);
+    const cp = made.cols ? polyFromCx(made.cols) : null;
+    if (cp) ctx.env.set(`#cols:${d.name}`, cp);
+  }
+  return add(...parts);
+}
+
+/** `for (int x : v)`: one round per element (a loop like any other: its body × the size). */
+function foreachCost(s: Stmt & { kind: 'foreach' }, ctx: Ctx): Cx {
+  const line = s.line;
+  let rounds: Cx;
+  let elem: StlType | null = null;
+  let elemCols: Cx | null = null;
+  const c = containerOf(s.range, ctx);
+  if (c) {
+    rounds = needSize(c, line);
+    if (c.t.k === 'vector' && isStl(c.t.of)) {
+      elem = c.t.of;
+      elemCols = ctx.cols.get(c.name) ?? null;
+    }
+  } else if (s.range.kind === 'var') {
+    // a C array: its length
+    const roles = sizeRoles(ctx.fn);
+    const lengthParam = roles.arrayLength.get(s.range.name);
+    const letter = lengthParam ? roles.letters.get(lengthParam) : undefined;
+    rounds = letter ? power(letter) : giveUp(line, `can't tell how many elements \`${s.range.name}\` has`);
+  } else return giveUp(line, `can't tell what \`for (… : ${ctx.program.source.slice(s.range.start, s.range.end)})\` walks over`);
+  if (canStopEarly(s.body)) {
+    ctx.upper = true;
+    ctx.reasons.push(`Line ${line}: \`return\` / \`break\` can stop this loop early → the count below is the worst case`);
+  }
+  const frame: LoopFrame = { v: s.name, kind: 'add', top: rounds, topText: '', fromConst: true, count: rounds, line, node: s, amortized: [], envAtEntry: new Map(ctx.env), start: null };
+  for (const w of writes(s.body, null)) ctx.env.set(w, null);
+  ctx.env.set(s.name, null);
+  if (elem) {
+    // for (auto& row : grid): each element is itself a container (a row)
+    ctx.kinds.set(s.name, elem);
+    ctx.sizes.set(s.name, elemCols);
+  }
+  ctx.loops.push(frame);
+  const body = stmtCost(s.body, ctx);
+  ctx.loops.pop();
+  for (const w of writes(s.body, null)) ctx.env.set(w, null);
+  const per = add(ONE, body);
+  const total = add(mul(rounds, per), ...frame.amortized);
+  const range = ctx.program.source.slice(s.range.start, s.range.end);
+  ctx.reasons.push(`Line ${line}: \`for (… : ${range})\` visits each element once → about ${formatCx(rounds).slice(2, -1)} rounds${cxEqual(per, ONE) ? '' : `, each round about ${formatCx(per).slice(2, -1)}`} → ${formatCx(total)}`);
+  return total;
+}
+
+/** A membership test `S.count(e)`, `S.find(e) != S.end()`, `S.contains(e)`: the set and the value. */
+function membership(e: Expr): { set: string; arg: Expr; negated: boolean } | null {
+  if (e.kind === 'unary' && e.op === '!') {
+    const m = membership(e.arg);
+    return m ? { ...m, negated: !m.negated } : null;
+  }
+  if (e.kind === 'method' && (e.name === 'count' || e.name === 'contains') && e.obj.kind === 'var' && e.args[0]) return { set: e.obj.name, arg: e.args[0], negated: false };
+  if (e.kind === 'binary' && (e.op === '!=' || e.op === '==') && e.left.kind === 'method' && e.left.name === 'find' && e.left.obj.kind === 'var' && e.left.args[0] && e.right.kind === 'method' && e.right.name === 'end') {
+    return { set: e.left.obj.name, arg: e.left.args[0], negated: e.op === '==' };
+  }
+  if (e.kind === 'binary' && e.op === '>' && e.right.kind === 'num' && e.right.value === 0) return membership(e.left);
+  return null;
+}
+
+/** `x + c` / `x - c` with x a variable: [x, c]. */
+function offsetOf(e: Expr): [string, number] | null {
+  if (e.kind === 'var') return [e.name, 0];
+  if (e.kind === 'binary' && (e.op === '+' || e.op === '-') && e.left.kind === 'var' && e.right.kind === 'num') return [e.left.name, e.op === '+' ? e.right.value : -e.right.value];
+  if (e.kind === 'binary' && e.op === '+' && e.left.kind === 'var' && e.right.kind === 'var') return [e.left.name, NaN];
+  return null;
+}
+
+/** Is `target` inside the then-branch of an `if` whose condition `ok` accepts, inside `s`? */
+function guardedBy(s: Stmt, target: Stmt, ok: (cond: Expr) => boolean): boolean {
+  for (const x of stmts(s)) if (x.kind === 'if' && ok(x.cond) && [...stmts(x.then)].includes(target)) return true;
+  return false;
+}
+
+/**
+ * Loops over containers (docs/STL_V4.md):
+ *   while (!v.empty()) { …; v.erase(…) / v.pop_back(); }  one element removed per round → size(v) rounds
+ *   while (s.count(x + len)) len++;  inside `if (!s.count(x - 1))` in a loop over s: it only runs
+ *   from the start of each run, so all its rounds TOGETHER are at most size(s) (amortised, like a
+ *   variable that is never reset)
+ */
+function containerLoop(s: LoopStmt, ctx: Ctx): Cx | null {
+  if (s.kind === 'for') return null;
+  const cond = s.cond;
+  const line = s.line;
+  const src = (e: { start: number; end: number }) => ctx.program.source.slice(e.start, e.end);
+  // 1. drain: while (!v.empty()) / while (v.size() > 0)
+  const drained = cond.kind === 'unary' && cond.op === '!' && cond.arg.kind === 'method' && cond.arg.name === 'empty' ? cond.arg.obj : cond.kind === 'binary' && cond.op === '>' && cond.right.kind === 'num' && cond.right.value === 0 && cond.left.kind === 'method' && cond.left.name === 'size' ? cond.left.obj : null;
+  if (drained) {
+    const c = containerOf(drained, ctx);
+    if (!c) return null;
+    const list = s.body.kind === 'block' ? s.body.body : [s.body];
+    const on = (x: Expr, names: string[]) => x.kind === 'method' && x.obj.kind === 'var' && x.obj.name === c.name && names.includes(x.name);
+    const removes = list.filter((x) => x.kind === 'expr' && on(x.expr, ['erase', 'pop_back'])).length;
+    const deep = allExprs(s.body);
+    const adds = deep.some((x) => on(x, ['push_back', 'emplace_back', 'insert', 'emplace']));
+    if (removes !== 1 || adds || deep.filter((x) => on(x, ['erase', 'pop_back', 'clear'])).length !== 1) return null;
+    const rounds = needSize(c, line);
+    const per = bodyCost(s, ctx);
+    const total = mul(rounds, per);
+    ctx.reasons.push(`Line ${line}: \`${src(s).split('\n')[0]?.replace(/\s*\{\s*$/, '')}\` removes one element of ${c.name} each round → ${formatCx(rounds).slice(2, -1)} rounds${cxEqual(per, ONE) ? '' : `, each round about ${formatCx(per).slice(2, -1)}`} → ${formatCx(total)}`);
+    return total;
+  }
+  // 2. a run from its start: while (s.count(x + len)) len++;
+  const m = membership(cond);
+  const outer = ctx.loops.at(-1);
+  if (!m || m.negated || !outer) return null;
+  const arg = m.arg;
+  if (arg.kind !== 'binary' || arg.op !== '+' || arg.left.kind !== 'var' || arg.right.kind !== 'var') return null;
+  const x = arg.left.name;
+  const counter = arg.right.name;
+  const body = s.body.kind === 'block' ? s.body.body : [s.body];
+  const steps = body.every((b) => b.kind === 'expr' && b.expr.kind === 'incdec' && b.expr.target.kind === 'var' && b.expr.target.name === counter && b.expr.op === '++');
+  if (!steps || body.length !== 1) return null;
+  const startOfRun = (c0: Expr) => {
+    const g = membership(c0);
+    const o = g ? offsetOf(g.arg) : null;
+    return g !== null && g.negated && g.set === m.set && o !== null && o[0] === x && o[1] === -1;
+  };
+  if (outer.v !== x || !guardedBy(outer.node.kind === 'foreach' ? outer.node.body : outer.node, s, startOfRun)) return null;
+  const c = containerOf({ ...cond, kind: 'var', name: m.set } as Expr, ctx);
+  if (!c) return null;
+  const total = needSize(c, line);
+  const each = add(ONE, stmtCost(s.body, ctx), exprCost(cond, ctx, line));
+  outer.amortized.push(mul(total, each));
+  ctx.reasons.push(`Line ${line}: \`${src(cond)}\` only runs from the start of a run (\`${x} - 1\` is not in ${m.set}), so over the whole loop on line ${outer.line} its rounds add up to at most the size of ${m.set} → ${formatCx(total)} in total (amortised: sum, not product)`);
+  return ONE;
 }
 
 // ---------- more loop shapes (analyzer v2) ----------
@@ -914,6 +1471,8 @@ function specialLoop(s: LoopStmt, ctx: Ctx): Cx | null {
 }
 
 function loopCost(s: Stmt & { kind: 'for' | 'while' | 'dowhile' }, ctx: Ctx): Cx {
+  const onContainer = containerLoop(s, ctx);
+  if (onContainer) return onContainer;
   const special = specialLoop(s, ctx);
   if (special) return special;
   const line = s.line;
@@ -1331,12 +1890,38 @@ function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[],
       } else giveUp(call.line, `the call \`${fn.name}(…)\` doesn't make the range smaller`);
     }
   } else {
+    // an index that walks up to a container's size: f(v, i + 1) with `if (i == v.size()) return …`
+    const env0 = paramEnv(fn, roles);
+    const look0 = (n: string) => (env0.has(n) ? (env0.get(n) ?? null) : null);
+    const walkTo = (p: Param): Poly | null => {
+      for (const e of allExprs(fn.body)) {
+        if (e.kind !== 'binary' || !['==', '>=', '>'].includes(e.op) || e.left.kind !== 'var' || e.left.name !== p.name) continue;
+        const b = polyOf(e.right, look0);
+        if (b && !isConstant(b)) return b;
+      }
+      return null;
+    };
     for (const call of calls) {
       fn.params.forEach((p, k) => {
         const arg = call.args[k];
         if (!arg) return;
         if (arg.kind === 'var' && arg.name === p.name) return;
         if (p.dims) return;
+        if (!roles.letters.has(p.name) && arg.kind === 'binary' && arg.op === '+' && arg.left.kind === 'var' && arg.left.name === p.name && arg.right.kind === 'num' && arg.right.value > 0) {
+          const top = walkTo(p);
+          const m = top ? magnitude(top) : null;
+          const only = m && m.length === 1 ? vars(m[0] as Mono) : [];
+          if (m && only.length === 1 && cxEqual(m, power(only[0] as string))) {
+            if (sizeIndex !== -1 && sizeIndex !== k) giveUp(call.line, 'more than one parameter changes in the recursive calls');
+            sizeIndex = k;
+            letter = only[0] as string;
+            if (mode === 'div') giveUp(call.line, 'the calls shrink the input in different ways');
+            mode = 'dec';
+            amount = Math.min(amount, arg.right.value);
+            shapes.push(`${p.name} + ${arg.right.value} (${p.name} walks up to ${formatPoly(top as Poly)}: ${letter} − ${p.name} left)`);
+            return;
+          }
+        }
         const l = roles.letters.get(p.name) ?? p.name;
         const poly = polyOf(arg, (n) => (n === p.name ? variable(l) : null));
         if (!poly) giveUp(call.line, `can't tell how \`${p.name}\` changes in the call \`${fn.name}(…)\``);
@@ -1365,7 +1950,10 @@ function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[],
   const a = worstSelfCalls(fn.body, fn.name);
   // f(n): the work of one call without its recursive calls
   const ctx = newCtx(program, fn, callStack, reasons, fn.name);
-  const f = add(ONE, stmtCost(fn.body, ctx));
+  const f0 = add(ONE, runBody(fn.body, ctx));
+  lastContainers.set(fn, { sizes: new Map([...ctx.kinds.keys()].map((k) => [k, containerSize(k, ctx)])), cols: new Map(ctx.cols), sorts: [...ctx.sorts] });
+  // hash operations inside a recursive function: their average cost
+  const f = [...new Set(f0.flatMap((m) => vars(m)).filter((v) => v.startsWith(HASH)))].reduce((c, v) => substitute(c, v, ONE), f0);
   if (ctx.upper) giveUp(line, 'a loop inside the recursive function can stop early');
   for (const m of f) for (const v of vars(m)) if (v !== letter) giveUp(line, `the work of one call depends on \`${v}\``);
   const fText = formatCx(f).slice(2, -1);
@@ -1441,7 +2029,41 @@ export interface SpaceBreakdown {
   totalCx: Cx | null;
 }
 
+/** The containers of the function whose space is being added up (their sizes from the time analysis). */
+let SPACE_CONTAINERS: { sizes: Map<string, Cx | null>; cols: Map<string, Cx | null> } | null = null;
+
+/** A container's elements × the element's bytes (docs/STL_V4.md "Space": int 4 B, pair<int, int> 8 B). */
+function containerBytes(name: string, t: StlType, line: number): Poly {
+  const size = SPACE_CONTAINERS?.sizes.get(name);
+  if (!size) return giveUp(line, `can't tell how big \`${name}\` gets`);
+  let count = polyFromCx(size);
+  const inner = t.k === 'vector' && isStl(t.of) && t.of.k === 'vector' ? t.of : null;
+  if (inner) {
+    const cols = SPACE_CONTAINERS?.cols.get(name);
+    const cp = cols ? polyFromCx(cols) : null;
+    if (!cp) return giveUp(line, `can't tell how long the rows of \`${name}\` are`);
+    count = count && times(count, cp);
+  }
+  if (!count) return giveUp(line, `can't tell how big \`${name}\` gets`);
+  return scale(count, entryBytes(inner ?? t));
+}
+
 function declBytes(type: Stmt & { kind: 'decl' }, d: Declarator, items: SpaceItem[], sizeOf: SizeOf, outputs: Set<string>): Poly {
+  if (type.stl || type.auto) {
+    const t = type.stl ?? null;
+    const known = SPACE_CONTAINERS?.sizes.has(d.name);
+    if (t?.k === 'class') return [];
+    if ((t && t.k !== 'pair') || known) {
+      const kind = outputs.has(d.name) ? 'output' : 'aux';
+      const bytes = containerBytes(d.name, (t ?? { k: 'vector', of: 'int' }) as StlType, d.line);
+      items.push({ name: d.name, bytes: bytesText(bytes), kind });
+      return kind === 'output' ? [] : bytes;
+    }
+    // a pair, an iterator, an auto number: a few bytes
+    const each = t?.k === 'pair' ? entryBytes({ k: 'vector', of: t }) : 8;
+    items.push({ name: d.name, bytes: `${each} B`, kind: outputs.has(d.name) ? 'output' : 'aux' });
+    return outputs.has(d.name) ? [] : constant(each);
+  }
   const each = BYTES[type.type];
   if (!d.dims) {
     // the returned variable is OUTPUT space, not auxiliary (Class 6, page 6)
@@ -1482,6 +2104,12 @@ function peakBytes(s: Stmt, items: SpaceItem[], sizeOf: SizeOf, outputs: Set<str
     case 'while':
     case 'dowhile':
       return peakBytes(s.body, items, sizeOf, outputs);
+    case 'foreach': {
+      // the loop variable (a reference to a container's element costs nothing extra worth counting)
+      const own = s.stl || s.ref ? 0 : s.auto ? 8 : BYTES[s.type];
+      if (own) items.push({ name: s.name, bytes: `${own} B`, kind: 'aux' });
+      return plus(constant(own), peakBytes(s.body, items, sizeOf, outputs));
+    }
     case 'if':
       return maxPoly(peakBytes(s.then, items, sizeOf, outputs), s.else ? peakBytes(s.else, items, sizeOf, outputs) : []);
     case 'decl': {
@@ -1510,6 +2138,8 @@ function returnedNames(fn: FunctionDecl): Set<string> {
   const out = new Set<string>();
   const last = [...fn.body.body].reverse().find((s): s is Stmt & { kind: 'return' } => s.kind === 'return');
   if (!last?.value) return out;
+  // `return vector<int>(s.begin(), s.end())`: a new container is the output, not s
+  if (last.value.kind === 'construct' || last.value.kind === 'method') return out;
   for (const x of exprs(last.value)) if (x.kind === 'var' && !params.has(x.name)) out.add(x.name);
   return out;
 }
@@ -1577,7 +2207,18 @@ function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: 
   let localsPoly: Poly;
   let helpers: Poly;
   const helperItems: SpaceItem[] = [];
+  const known = lastContainers.get(fn) ?? null;
+  SPACE_CONTAINERS = known;
+  // containers passed by value: a copy for this call (auxiliary), kept in every frame of a recursion
+  const copies: Poly[] = [];
+  const copyItems: SpaceItem[] = [];
   try {
+    for (const p of fn.params) {
+      if (!p.stl || p.ref || p.stl.k === 'class') continue;
+      const bytes = containerBytes(p.name, p.stl, fn.line);
+      copies.push(bytes);
+      copyItems.push({ name: `${p.name} (a copy: passed by value)`, bytes: bytesText(bytes), kind: 'aux' });
+    }
     localsPoly = localsPeak(fn, env, items, outputs);
     // the helpers see the function's top-level locals too (mergeSort passes m = (l + r) / 2 to merge)
     const withLocals = new Map(env);
@@ -1588,6 +2229,12 @@ function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: 
     if (e instanceof GiveUp) return { cx: null, formula: null, why: e.message, breakdown: null };
     throw e;
   }
+  SPACE_CONTAINERS = null;
+  const copyPoly = copies.reduce((a, b) => plus(a, b), [] as Poly);
+  if (!recursive) localsPoly = plus(localsPoly, copyPoly);
+  items.push(...copyItems);
+  // sort's own stack: O(log N) (docs/STL_V4.md "Cost model additions")
+  const sortStacks = (known?.sorts ?? []).map((n) => logCx(n));
   const arraysGrow = !isConstant(localsPoly);
   const locals = constValue(localsPoly);
   const auxItems = items.filter((x) => x.kind === 'aux');
@@ -1605,6 +2252,12 @@ function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: 
     let input: Poly | null = [];
     let outputBytes: Poly = [];
     for (const p of fn.params) {
+      if (p.stl && !p.dims) {
+        // a map / set / pair parameter: its size is not a size of the analysis
+        inputItems.push({ name: p.name, bytes: '?', kind: 'input' });
+        input = null;
+        continue;
+      }
       if (!p.dims) {
         inputItems.push({ name: p.name, bytes: `${BYTES[p.type]} B`, kind: 'input' });
         input = input && plus(input, constant(BYTES[p.type]));
@@ -1618,8 +2271,9 @@ function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: 
       }
       let count = variable(letter);
       const second = p.dims[1];
-      if (p.dims.length === 2) count = times(count, second && second.kind === 'num' ? constant(second.value) : variable(letter));
-      const bytes = scale(count, BYTES[p.type]);
+      const colsLetter = roles.letters.get(`${p.name}#cols`) ?? letter;
+      if (p.dims.length === 2) count = times(count, second && second.kind === 'num' ? constant(second.value) : variable(colsLetter));
+      const bytes = scale(count, p.stl ? entryBytes(p.stl.k === 'vector' && isStl(p.stl.of) && p.stl.of.k === 'vector' ? p.stl.of : p.stl) : BYTES[p.type]);
       if (outArrays.has(p.name)) {
         outputParamItems.push({ name: p.name, bytes: bytesText(bytes), kind: 'output' });
         outputBytes = plus(outputBytes, bytes);
@@ -1657,10 +2311,24 @@ function spaceOf(program: Program, fn: FunctionDecl): { cx: Cx | null; formula: 
   }
   const helpersCx = magnitude(helpers) ?? ONE;
   if (!recursive) {
-    const cx = add(arraysGrow ? (magnitude(localsPoly) ?? ONE) : ONE, isConstant(helpers) ? ONE : helpersCx, ...helperStacks);
-    return { cx, formula: `${listed} → ${formatCx(cx)}`, why: null, breakdown: helperStacks.length ? null : breakdown() };
+    const cx = add(arraysGrow ? (magnitude(localsPoly) ?? ONE) : ONE, isConstant(helpers) ? ONE : helpersCx, ...helperStacks, ...sortStacks);
+    const sortText = sortStacks.length ? ` + sort's own stack ${sortStacks.map((c) => formatCx(c)).join(' + ')}` : '';
+    return { cx, formula: `${listed}${sortText} → ${formatCx(cx)}`, why: null, breakdown: helperStacks.length ? null : breakdown() };
   }
   if (arraysGrow) return { cx: null, formula: null, why: `Line ${fn.line}: a recursive function that creates arrays: not analysable statically`, breakdown: null };
+  if (copies.length) {
+    // pass-by-value recursion: every frame on the stack keeps its own copy
+    try {
+      const { depth } = recursion(program, fn, [], []);
+      const copyCx = magnitude(copyPoly) ?? ONE;
+      const cx = mul(depth, copyCx);
+      const depthText = formatCx(depth).slice(2, -1);
+      return { cx, formula: `every call keeps its own copy of ${copyItems.map((x) => `${x.name.split(' ')[0]} (${x.bytes})`).join(' and ')} × ${depthText} calls on the stack → ${formatCx(cx)}. Pass it by reference (const vector<int>&) and the extra space is the stack only.`, why: null, breakdown: null };
+    } catch (e) {
+      if (e instanceof GiveUp) return { cx: null, formula: null, why: e.message, breakdown: null };
+      throw e;
+    }
+  }
   try {
     const { depth } = recursion(program, fn, [], []);
     const frame = fn.params.reduce((sum, p) => sum + (p.dims ? 8 : BYTES[p.type]), 0) + locals;

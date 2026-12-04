@@ -3,7 +3,7 @@
 // these words always describe the same moment.
 
 import type { VariableRow } from '../lib/variables';
-import type { TraceEvent } from './interpreter';
+import type { ContainerOp, TraceEvent } from './interpreter';
 
 export function narrateEvent(e: TraceEvent): string {
   const d = e.detail;
@@ -29,6 +29,37 @@ export function narrateEvent(e: TraceEvent): string {
       return `${L}: call \`${d.call}\`.`;
     case 'return':
       return d.value === null ? `${L}: return from \`${d.fn}\`.` : `${L}: return **${d.value}**.`;
+    case 'container':
+      return narrateContainer(L, e.code, d.name, d.detail);
+  }
+}
+
+/** A container operation in plain words (docs/STL_V4.md "Pictures": the cost made visible). */
+function narrateContainer(L: string, code: string, name: string, d: ContainerOp): string {
+  switch (d.op) {
+    case 'push':
+      return d.grew
+        ? `${L}: \`${code}\`: ${name} was full (capacity ${d.grew.from}), so a new block of ${d.grew.to} is made and every element is copied there. This is why push_back is O(1) on average: the copying only happens when the size doubles.`
+        : `${L}: \`${code}\` puts the value at index ${d.index}: there was room, so nothing moves (O(1)).`;
+    case 'pop':
+      return `${L}: \`${code}\` removes the last element (O(1)).`;
+    case 'insert':
+      return `${L}: \`${code}\` puts the value at index ${d.index}: ${d.shifted === 0 ? 'nothing after it has to move' : `the **${d.shifted}** element${d.shifted === 1 ? '' : 's'} after it each move one place right (O(N))`}.`;
+    case 'erase':
+      return `${L}: \`${code}\` removes index ${d.index}: ${d.shifted === 0 ? 'nothing after it has to move' : `the **${d.shifted}** element${d.shifted === 1 ? '' : 's'} after it each move one place left (O(N))`}.`;
+    case 'hash': {
+      const where = `bucket ${d.bucket}`;
+      if (d.action === 'find') return `${L}: \`${code}\`: hash ${d.key} → look only in ${where}: ${d.found ? '**found**' : '**not there**'} (O(1) on average).`;
+      if (d.action === 'insert') return d.found ? `${L}: \`${code}\`: ${d.key} is already in ${where}, so nothing is added.` : `${L}: \`${code}\`: hash ${d.key} → add it to ${where} (O(1) on average).`;
+      if (d.action === 'erase') return `${L}: \`${code}\`: hash ${d.key} → ${d.found ? `remove it from ${where}` : `it isn't in ${where}`} (O(1) on average).`;
+      return `${L}: \`${code}\`: hash ${d.key} → ${where}${d.found ? '' : ' (a new key, starting at 0)'}.`;
+    }
+    case 'tree': {
+      const verb = d.action === 'find' ? (d.found ? 'found' : 'not there') : d.action === 'insert' ? (d.found ? 'already there' : 'added in sorted place') : d.action === 'erase' ? (d.found ? 'removed' : 'not there') : d.found ? 'updated' : 'added in sorted place, starting at 0';
+      return `${L}: \`${code}\`: ${d.key} is ${verb}. The keys stay sorted (a balanced tree inside), so each step is O(log N).`;
+    }
+    default:
+      return `${L}: \`${code}\`.`;
   }
 }
 

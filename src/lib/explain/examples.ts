@@ -1,4 +1,4 @@
-// The Examples menu on #/explain: the 14 programs of tests/explain-fixtures.json, named in plain
+// The Examples menu on #/explain: the programs of tests/explain-fixtures.json, named in plain
 // words (docs/EXPLAIN_MY_CODE.md "Where it appears"). Their code and inputs come from that file.
 
 import fixtures from '../../../tests/explain-fixtures.json';
@@ -26,7 +26,10 @@ export const EXAMPLE_NAMES: Record<string, string> = {
   'ex-infinite': 'A loop that never ends',
   'ex-xor': 'A loop up to 2^N (XOR!)',
   'ex-overflow': 'A sum that overflows int',
-  'ex-unordered-set': 'Find duplicates (unordered_set: not runnable yet)',
+  'ex-two-sum': 'Two Sum (LeetCode, unordered_map)',
+  'ex-find-duplicates': 'Find duplicates (unordered_set)',
+  'ex-erase-front': 'erase at the front in a loop (trap)',
+  'ex-pass-by-value': 'Recursion that copies the vector (trap)',
 };
 
 const argText = (v: unknown): string => (Array.isArray(v) ? v.join(', ') : String(v));

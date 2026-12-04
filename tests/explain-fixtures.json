@@ -1,5 +1,5 @@
 {
-  "note": "Explain-my-code fixtures. loopRuns = how many times each loop's body ran (key = line of the loop header), measured by compiling an instrumented copy with g++. ex-xor runs 2^N as XOR (2^3 = 1), as real C++ does. ex-xor and ex-infinite never stop (the g++ run was stopped by a timeout).",
+  "note": "Explain-my-code fixtures. loopRuns = how many times each loop's body ran (key = line of the loop header), measured by compiling an instrumented copy with g++. ex-xor runs 2^N as XOR (2^3 = 1), as real C++ does. ex-xor and ex-infinite never stop (the g++ run was stopped by a timeout). v4 (Part 18): ex-two-sum, ex-find-duplicates, ex-erase-front and ex-pass-by-value were checked the same way (outputs, loop counts and stack depth from a compiled copy); `warnings` lists the patterns that carry a warning, `banner` the sentence at the top.",
   "fixtures": [
     {
       "id": "ex-triangle",
@@ -280,20 +280,103 @@
       "printed": "-1294967296"
     },
     {
-      "id": "ex-unordered-set",
-      "code": "#include <iostream>\n#include <unordered_set>\nusing namespace std;\n\nvoid findDuplicates(int arr[], int n) {\n    unordered_set<int> seen;\n    for (int i = 0; i < n; i++) {\n        if (seen.count(arr[i])) {\n            cout << arr[i] << \" \";\n        } else {\n            seen.insert(arr[i]);\n        }\n    }\n}\n\nint main() {\n    int arr[] = {4, 2, 7, 2, 4, 9};\n    findDuplicates(arr, 6);\n    return 0;\n}",
-      "entry": "findDuplicates",
-      "args": {},
-      "unsupported": "unordered_set",
-      "message": "`unordered_set` isn't supported in the playground yet: it comes with v4 (STL). I can't run or animate this code, but here is what I can tell from reading it.",
-      "estimate": {
-        "time": "O(N) average (O(N²) worst case with many hash collisions)",
-        "space": "O(N): seen can hold all N values"
+      "id": "ex-two-sum",
+      "code": "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        unordered_map<int, int> pos;\n        for (int i = 0; i < nums.size(); i++) {\n            int need = target - nums[i];\n            if (pos.find(need) != pos.end()) {\n                return {pos[need], i};\n            }\n            pos[nums[i]] = i;\n        }\n        return {};\n    }\n};",
+      "entry": "Solution::twoSum",
+      "args": {
+        "nums": [
+          2,
+          7,
+          11,
+          15
+        ],
+        "target": 9
       },
-      "patterns": [],
-      "visual": null,
-      "time": "O(N)",
-      "note": "Not runnable yet (unordered_set comes with v4): the code map, the up-front message and the reading-only estimate, no animation and no parser message."
+      "patterns": [
+        "counted-0-to-N",
+        "array-index-scan",
+        "hash-lookup"
+      ],
+      "warnings": [],
+      "visual": "hash-table",
+      "time": "O(N) average",
+      "banner": "LeetCode-style class: here is how `twoSum` works.",
+      "loopRuns": {
+        "5": 2
+      },
+      "returns": "[0,1]",
+      "note": "LeetCode format (v4): Solution::twoSum with LeetCode-style inputs; the hash table picture lights the bucket each find checks."
+    },
+    {
+      "id": "ex-find-duplicates",
+      "code": "#include <iostream>\n#include <unordered_set>\nusing namespace std;\n\nvoid findDuplicates(int arr[], int n) {\n    unordered_set<int> seen;\n\n    for (int i = 0; i < n; i++) {\n        if (seen.find(arr[i]) != seen.end()) {\n            cout << arr[i] << \" \";\n        }\n        else {\n            seen.insert(arr[i]);\n        }\n    }\n}\n\nint main() {\n    int arr[] = {10, 20, 30, 20, 40, 10, 50};\n    int n = 7;\n\n    findDuplicates(arr, n);\n\n    return 0;\n}",
+      "entry": "main",
+      "args": {},
+      "patterns": [
+        "counted-0-to-N",
+        "array-index-scan",
+        "hash-lookup"
+      ],
+      "warnings": [],
+      "visual": "hash-table",
+      "time": "O(N) average",
+      "banner": "`main` sets up example data and calls `findDuplicates`; here is how `findDuplicates` works.",
+      "loopRuns": {
+        "8": 7
+      },
+      "printed": "20 10 ",
+      "note": "The student's unordered_set program (Part 17 could only estimate it): it now runs, prints 20 10, and seen fills the hash table."
+    },
+    {
+      "id": "ex-erase-front",
+      "code": "long long drainFront(vector<int> v) {\n    long long s = 0;\n    while (!v.empty()) {\n        s += v[0];\n        v.erase(v.begin());\n    }\n    return s;\n}",
+      "entry": "drainFront",
+      "args": {
+        "v": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "patterns": [
+        "erase-front-in-loop"
+      ],
+      "warnings": [
+        "erase-front-in-loop"
+      ],
+      "visual": "vector-cells",
+      "time": "O(N²)",
+      "loopRuns": {
+        "3": 4
+      },
+      "returns": "10",
+      "note": "Trap: erase(begin()) shifts every remaining element (the vector picture animates the shift) → O(N²), with the warning."
+    },
+    {
+      "id": "ex-pass-by-value",
+      "code": "long long sumFrom(vector<int> v, int i) {\n    if (i == v.size()) {\n        return 0;\n    }\n    return v[i] + sumFrom(v, i + 1);\n}",
+      "entry": "sumFrom",
+      "args": {
+        "v": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "i": 0
+      },
+      "patterns": [
+        "pass-by-value-copy"
+      ],
+      "warnings": [
+        "pass-by-value-copy"
+      ],
+      "visual": "call-stack",
+      "time": "O(N²)",
+      "returns": "10",
+      "maxStackDepth": 5,
+      "note": "Trap: v is passed by value, so every call copies it (O(N²) time and extra space), with the warning."
     }
   ]
 }

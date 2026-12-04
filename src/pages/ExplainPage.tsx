@@ -27,7 +27,7 @@ import type { Estimate } from '../analysis/estimate';
 import type { LangId } from '../lang';
 import { readsInput, useLangPref } from '../lib/langPref';
 import { InputBox, LanguageHint, LanguagePicker } from '../components/lang/LanguagePicker';
-import { listFunctions, typeName } from '../playground/interpreter';
+import { functionLabel, listFunctions } from '../playground/interpreter';
 import { originFor } from '../playground/origin';
 import { explainJob } from '../playground/runner';
 
@@ -240,7 +240,7 @@ export default function ExplainPage() {
               <select value={entry ?? ''} onChange={(e) => setEntryChoice(e.target.value)}>
                 {listFunctions(program).map((f) => (
                   <option key={f.name} value={f.name}>
-                    {f.name === 'main' ? 'the program (main)' : `${f.name}(${f.params.map((p) => `${typeName(p.type)} ${p.name}${p.dims ? '[]'.repeat(p.dims) : ''}`).join(', ')})`}
+                    {functionLabel(f)}
                   </option>
                 ))}
               </select>

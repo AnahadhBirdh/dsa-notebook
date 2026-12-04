@@ -125,7 +125,11 @@ function defaultGenerators(fn: FunctionDecl): { arrays: string[]; keys: string[]
   const loops = [...stmtsOf(fn.body)].filter((s) => s.kind === 'for' || s.kind === 'while' || s.kind === 'dowhile');
   const early = loops.some((l) => [...stmtsOf(l)].some((x) => x !== l && (x.kind === 'break' || x.kind === 'return')));
   const dataCond = loops.some((l) => (l.kind === 'for' ? (l.cond ? exprTree(l.cond) : []) : exprTree(l.cond)).some((e) => e.kind === 'index'));
-  return { arrays: early || dataCond ? ['random', 'sorted', 'reverse', 'equal', 'distinct'] : ['random'], keys: ['missing', 'present'] };
+  // v4: a set / map holds as many keys as there are DIFFERENT values: distinct values make it biggest
+  const containers = [...stmtsOf(fn.body)].some((s) => s.kind === 'decl' && (s.stl !== undefined || s.auto === true)) || fn.params.some((p) => p.stl && !p.ref);
+  const early2 = early || [...stmtsOf(fn.body)].some((x) => x.kind === 'foreach' && [...stmtsOf(x.body)].some((y) => y.kind === 'break' || y.kind === 'return'));
+  if (early2 || dataCond) return { arrays: ['random', 'sorted', 'reverse', 'equal', 'distinct'], keys: ['missing', 'present'] };
+  return { arrays: containers ? ['random', 'distinct'] : ['random'], keys: ['missing', 'present'] };
 }
 
 function candidates(v: string): { name: string; cx: Cx }[] {
@@ -223,7 +227,10 @@ function grow(runOnce: Runner, base: Record<string, string>, param: string, maxN
 /** The size inputs of the function, by role (docs/COMPLEXITY.md): array lengths, loop bounds, the end of a range. */
 export function sizeParams(program: Program, entry: string, inputs: Record<string, string[]> = {}): string[] {
   const fn = program.functions.find((f) => f.name === entry);
-  return fn ? sizeRoles(fn).sizes.filter((p) => !(p in inputs)) : [];
+  if (!fn) return [];
+  const roles = sizeRoles(fn);
+  // a vector's own length stays a size even when its values come from generators (inputs)
+  return roles.sizes.filter((p) => roles.containers.has(p) || !(p in inputs));
 }
 
 /** Every combination of the generators (e.g. arr: random/sorted × k: missing). */
@@ -236,7 +243,12 @@ export function measure(program: Program, entry: string, args: Record<string, st
   const params = fn?.params ?? [];
   const roles = fn ? sizeRoles(fn) : null;
   // sizes start at 10 whatever they are called (a renamed n_v too), values at their usual default
-  const base: Record<string, string> = Object.fromEntries(params.filter((p) => !p.dims).map((p) => [p.name, args[p.name] ?? String(roles?.sizes.includes(p.name) ? 10 : defaultArg(p.name))]));
+  const base: Record<string, string> = Object.fromEntries(params.filter((p) => !p.dims && !p.stl).map((p) => [p.name, args[p.name] ?? String(roles?.sizes.includes(p.name) ? 10 : defaultArg(p.name))]));
+  // a container whose own length is a size (vector<int>& nums): it grows like an int size
+  for (const c of roles?.containers ?? []) {
+    base[c] = '10';
+    if (roles?.sizes.includes(`${c}#cols`)) base[`${c}#cols`] = '10';
+  }
   if (roles?.range) base[roles.range.lo] = '0';
   const sizes = sizeParams(program, entry, inputs);
   const arrays = params.filter((p) => p.dims);
@@ -244,34 +256,46 @@ export function measure(program: Program, entry: string, args: Record<string, st
   // a search key (compared with the array's values): its generators; other values keep their value
   const keyNames = new Set(roles ? roles.values.filter((v) => fn !== undefined && isKey(fn, v)) : []);
   const dataScalars = params.filter((p) => !p.dims && (p.name in inputs || (arrays.length > 0 && keyNames.has(p.name))));
+  // a set / map grows with the number of DIFFERENT values: distinct values are always tried too (v4)
+  const withDistinct = (list: string[]) => (gens.arrays.includes('distinct') && !list.includes('distinct') ? [...list, 'distinct'] : list);
   const combos = combinations([
-    ...arrays.map((p): [string, string[]] => [p.name, inputs[p.name]?.length ? (inputs[p.name] as string[]) : gens.arrays]),
+    ...arrays.map((p): [string, string[]] => [p.name, inputs[p.name]?.length ? withDistinct(inputs[p.name] as string[]) : gens.arrays]),
     ...dataScalars.map((p): [string, string[]] => [p.name, inputs[p.name]?.length ? (inputs[p.name] as string[]) : gens.keys]),
   ]);
   const runOnce: Runner = (a, cap) => {
     let work = 0;
     let bytes = 0;
     for (const combo of combos) {
-      // every array holds as many values as all the sizes together (+1: a range's last index hi)
-      const total = sizes.reduce((sum, s) => sum + Number(a[s] ?? 0), 0);
-      const n = sizes.length ? total + 1 : 10;
+      // every array holds as many values as all the sizes together (+1: a range's last index hi);
+      // a vector whose own length is a size holds exactly that many
+      const total = sizes.filter((s) => !roles?.containers.has(s) && !s.endsWith('#cols')).reduce((sum, s) => sum + Number(a[s] ?? 0), 0);
+      const n0 = sizes.length ? total + 1 : 10;
       const full: Record<string, ArgInput> = { ...a };
       // a parameter that is at most a size (k ≤ n): half of it
       for (const [p, owner] of roles?.bounded ?? []) full[p] = String(Math.floor(Number(a[owner] ?? 0) / 2));
       let first: number[] | null = null;
       for (const p of arrays) {
         const gen = combo[p.name] ?? 'random';
+        const own = roles?.containers.has(p.name) ?? false;
+        const n = own ? Number(a[p.name] ?? 10) : n0;
         if ((p.dims?.length ?? 1) === 2) {
           const second = p.dims?.[1];
-          const cols = second && second.kind === 'num' ? second.value : n;
+          const cols = second && second.kind === 'num' ? second.value : own && a[`${p.name}#cols`] !== undefined ? Number(a[`${p.name}#cols`]) : n;
           full[p.name] = Array.from({ length: n }, (_, r) => generateArray(gen, cols).map((x) => x + r));
+        } else if (p.stl?.k === 'vector' && typeof p.stl.of === 'object' && p.stl.of.k === 'pair') {
+          // intervals / pairs: [x, x + something]
+          const xs = generateArray(gen, n);
+          const ys = generateArray('random', n);
+          full[p.name] = xs.map((x, k) => [x, x + ((ys[k] as number) % 50)]);
         } else {
           const values = generateArray(gen, n);
           first ??= values;
           full[p.name] = values;
         }
       }
-      for (const p of dataScalars) full[p.name] = generateValue(combo[p.name] ?? 'random', n, first);
+      // a row length (g#cols) is not an argument
+      for (const k of Object.keys(full)) if (k.includes('#')) delete full[k];
+      for (const p of dataScalars) full[p.name] = generateValue(combo[p.name] ?? 'random', first?.length ?? n0, first);
       const r = run(program, { entry, args: full, maxWork: cap });
       if (r.error) return { error: r.error };
       work = Math.max(work, r.work);

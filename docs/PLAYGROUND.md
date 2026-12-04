@@ -40,9 +40,11 @@ Supported:
   (use BigInt). When an overflow happens, show a warning with the line: "Line 3: int overflow:
   46341 * 46341 doesn't fit in int. Use long long." (This teaches the `i*i` overflow from Class 1.)
 
-Not supported yet (clear message "Not supported in the playground yet: strings"): vectors,
-strings, structs, pointers, input (`cin`), other headers' functions. They come in later versions
-(v3-strings, v4-stl, v5-pointers), when the course reaches them. Arrays are **v2-arrays** (below).
+Not supported yet (clear message "Not supported in the playground yet: strings"): strings,
+structs, pointers, stack / queue / priority_queue, other headers' functions. They come in later
+versions (v3-strings, v5-pointers, v6), when the course reaches them. Arrays are **v2-arrays**
+(below). **v4-stl** (vector, pair, map / set, unordered_map / unordered_set, range-for, `auto`, the
+algorithm / numeric functions and LeetCode-style `class Solution`) is specified in docs/STL_V4.md.
 
 Names: a variable the code declares **hides** a built-in with the same name, as in real C++
 (`int max = INT_MIN;` then `max = arr[i];` works; Class 5 `max4`).

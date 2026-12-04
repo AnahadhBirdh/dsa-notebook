@@ -42,7 +42,15 @@ export type PatternId =
   | 'caret-is-xor'
   | 'binary-search'
   | 'two-pointers-converge'
-  | 'int-overflow';
+  | 'int-overflow'
+  | 'hash-lookup'
+  | 'frequency-map'
+  | 'sort-then-scan'
+  | 'sliding-window-map'
+  | 'erase-front-in-loop'
+  | 'insert-front-in-loop'
+  | 'pass-by-value-copy'
+  | 'size-minus-one-unsigned';
 
 export interface PatternInfo {
   id: PatternId;
@@ -80,6 +88,15 @@ export const PATTERNS: readonly PatternInfo[] = [
   { id: 'binary-search', name: 'Binary search', explain: 'The range lo…hi halves each round (mid is its middle), so it takes about log₂N rounds.', links: [], skills: ['log'] },
   { id: 'two-pointers-converge', name: 'Two pointers moving towards each other', explain: 'One index starts at the beginning and one at the end; each round at least one moves inwards, so together they take at most N steps.', links: [], skills: [] },
   { id: 'int-overflow', name: 'int overflow', explain: 'An int holds values up to about 2 × 10⁹. A bigger result wraps around to a wrong (often negative) number.', links: ['class-06/con-q', 'class-06/con-code'], skills: ['data-types', 'constraints'] },
+  // v4-stl (docs/STL_V4.md "Pictures"; lesson links come when those lessons exist)
+  { id: 'hash-lookup', name: 'Hash lookup (seen set / need map)', explain: 'An unordered_set / unordered_map answers "have I seen this value?" in O(1) on average, so one pass over the data is enough.', links: [], skills: [] },
+  { id: 'frequency-map', name: 'Frequency map', explain: 'm[x]++ counts how many times each value appears (a missing key starts at 0).', links: [], skills: [] },
+  { id: 'sort-then-scan', name: 'Sort, then scan', explain: 'After sorting, equal or close values sit next to each other, so one pass finds them. The sort (O(N log N)) is the expensive part.', links: [], skills: [] },
+  { id: 'sliding-window-map', name: 'Sliding window', explain: 'The element entering the window is added and the one leaving it (index i − k) is removed, so the container never holds more than the window.', links: [], skills: [] },
+  { id: 'erase-front-in-loop', name: 'erase at the front, in a loop', explain: 'erase(begin()) moves every remaining element one place left: O(N) each time.', links: [], skills: [] },
+  { id: 'insert-front-in-loop', name: 'insert at the front, in a loop', explain: 'insert(begin(), x) moves every element one place right: O(N) each time.', links: [], skills: [] },
+  { id: 'pass-by-value-copy', name: 'A container passed by value', explain: 'Without &, the function gets its own copy of the whole container: O(N) time and memory for every call.', links: [], skills: [] },
+  { id: 'size-minus-one-unsigned', name: 'size() is unsigned', explain: 'v.size() is unsigned in C++: on an empty vector, v.size() - 1 is a huge number, not -1.', links: [], skills: [] },
 ];
 
 export const WARNINGS: Partial<Record<PatternId, string>> = {
@@ -89,6 +106,10 @@ export const WARNINGS: Partial<Record<PatternId, string>> = {
   'caret-is-xor': '`^` is XOR in C++, not power, and `<=` is checked before `^`: `i<=2^N` means `(i<=2)^N`. Use `pow(2, N)` or `1<<N`.',
   'binary-search': 'Needs a sorted array: on this input the values are not in order, so binary search can miss the key.',
   'int-overflow': "The value went past int's limit (≈ 2×10⁹) and wrapped around. Use long / long long.",
+  'erase-front-in-loop': 'erase(begin()) in a loop is O(N²): every erase moves all the remaining elements. Walk with an index instead (or use a deque).',
+  'insert-front-in-loop': 'insert(begin(), x) in a loop is O(N²): every insert moves all the elements. push_back, then reverse once, is O(N).',
+  'pass-by-value-copy': 'copies the whole vector on every call; use const vector<int>&',
+  'size-minus-one-unsigned': '`size() - 1` is unsigned: on an empty container it wraps around to a huge number. Check `!v.empty()` first, or cast: `(int)v.size() - 1`.',
 };
 
 export interface FoundPattern {
@@ -196,7 +217,9 @@ type Add = (id: PatternId, line: number, warning?: string | null) => void;
 function detectIn(program: Program, fn: FunctionDecl, add: Add, isEntry: boolean): void {
   const params = scalarParams(fn);
   const loops = loopsIn(fn);
-  const isParam = (e: Expr | null | undefined) => isVar(e) && params.has(e.name);
+  // a size: an int parameter, or a container parameter's size (`nums.size()`)
+  const containerParams = new Set(fn.params.filter((p) => p.stl).map((p) => p.name));
+  const isParam = (e: Expr | null | undefined) => (isVar(e) && params.has(e.name)) || (e?.kind === 'method' && e.name === 'size' && isVar(e.obj) && containerParams.has(e.obj.name));
   const notReset = new Set<LoopNode>();
 
   // nested loops first (inner-not-reset hides constant-bound for that loop)
@@ -276,6 +299,8 @@ function detectIn(program: Program, fn: FunctionDecl, add: Add, isEntry: boolean
     }
   }
 
+  detectStl(fn, add);
+
   // recursion
   if (isEntry || selfCalls(fn).length) {
     const calls = selfCalls(fn);
@@ -299,4 +324,59 @@ function rightmost(e: Expr): Expr {
 }
 function leftmost(e: Expr): Expr {
   return e.kind === 'binary' || e.kind === 'logical' ? leftmost(e.left) : e;
+}
+
+// ---------- v4-stl patterns and warnings ----------
+
+function detectStl(fn: FunctionDecl, add: Add): void {
+  const types = new Map<string, string>();
+  for (const p of fn.params) if (p.stl) types.set(p.name, p.stl.k);
+  for (const s of allStatements(fn.body)) if (s.kind === 'decl' && s.stl) for (const d of s.decls) types.set(d.name, s.stl.k);
+  if (types.size === 0) return;
+  const loopsAll = allStatements(fn.body).filter((s): s is Stmt & { kind: 'for' | 'while' | 'dowhile' | 'foreach' } => s.kind === 'for' || s.kind === 'while' || s.kind === 'dowhile' || s.kind === 'foreach');
+  const inLoop = new Set(loopsAll.flatMap((l) => [...expressionsIn(l.body), ...(l.kind === 'foreach' ? [] : l.cond ? allExpressions(l.cond) : [])]));
+  const isHash = (n: string) => types.get(n) === 'umap' || types.get(n) === 'uset';
+  const isMap = (n: string) => ['umap', 'map'].includes(types.get(n) ?? '');
+  const all = expressionsIn(fn.body);
+  for (const e of all) {
+    // seen.find(x) / seen.count(x) / need.count(…) inside a loop
+    if (e.kind === 'method' && isVar(e.obj) && isHash(e.obj.name) && ['find', 'count', 'contains'].includes(e.name) && inLoop.has(e)) add('hash-lookup', e.line);
+    // m[x]++, ++m[x], m[x] += 1
+    const counted = e.kind === 'incdec' && e.op === '++' ? e.target : e.kind === 'assign' && e.op === '+=' && num(e.value) === 1 ? e.target : null;
+    if (counted?.kind === 'index' && isVar(counted.array) && isMap(counted.array.name) && inLoop.has(e)) add('frequency-map', e.line);
+    // window: X.erase(a[i - k])
+    if (e.kind === 'method' && e.name === 'erase' && isVar(e.obj) && types.has(e.obj.name) && e.args.some((a) => allExpressions(a).some((x) => x.kind === 'index' && x.index.kind === 'binary' && x.index.op === '-' && isVar(x.index.right)))) add('sliding-window-map', e.line);
+    // v.erase(v.begin()) / v.insert(v.begin(), x) in a loop
+    const front = (x: Expr | undefined, v: string) => x?.kind === 'method' && x.name === 'begin' && isVar(x.obj, v);
+    if (e.kind === 'method' && isVar(e.obj) && types.get(e.obj.name) === 'vector' && inLoop.has(e)) {
+      if (e.name === 'erase' && front(e.args[0], e.obj.name) && e.args.length === 1) add('erase-front-in-loop', e.line, WARNINGS['erase-front-in-loop'] ?? null);
+      if (e.name === 'insert' && front(e.args[0], e.obj.name)) add('insert-front-in-loop', e.line, WARNINGS['insert-front-in-loop'] ?? null);
+    }
+    // i < v.size() - 1: compared unsigned
+    if (e.kind === 'binary' && ['<', '<=', '>', '>='].includes(e.op)) {
+      const side = [e.left, e.right].find((x) => x.kind === 'binary' && x.op === '-' && x.left.kind === 'method' && x.left.name === 'size');
+      if (side) add('size-minus-one-unsigned', e.line, WARNINGS['size-minus-one-unsigned'] ?? null);
+    }
+  }
+  // sort(v.begin(), v.end()), then a loop over v
+  const sorts = all.filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name === 'sort');
+  for (const c of sorts) {
+    const a = c.args[0];
+    const v = a?.kind === 'method' && isVar(a.obj) ? a.obj.name : null;
+    if (!v) continue;
+    const after = loopsAll.filter((l) => l.start > c.end);
+    const scans = after.some((l) => (l.kind === 'foreach' && isVar(l.range, v)) || expressionsIn(l).some((x) => (x.kind === 'index' && isVar(x.array, v)) || (x.kind === 'method' && x.name === 'size' && isVar(x.obj, v))));
+    if (scans) add('sort-then-scan', c.line);
+  }
+  // a container parameter without &, that the function only reads: a copy for nothing
+  for (const p of fn.params) {
+    if (!p.stl || p.ref || p.stl.k === 'class') continue;
+    const changes = all.some(
+      (e) =>
+        (e.kind === 'method' && isVar(e.obj, p.name) && !['size', 'empty', 'begin', 'end', 'find', 'count', 'at', 'back', 'front', 'contains'].includes(e.name)) ||
+        (e.kind === 'assign' && (isVar(e.target, p.name) || (e.target.kind === 'index' && isVar(e.target.array, p.name)))) ||
+        (e.kind === 'call' && ['sort', 'reverse', 'swap', 'unique'].includes(e.name) && e.args.some((a) => allExpressions(a).some((x) => isVar(x, p.name)))),
+    );
+    if (!changes) add('pass-by-value-copy', fn.line, WARNINGS['pass-by-value-copy'] ?? null);
+  }
 }

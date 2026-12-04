@@ -17,9 +17,9 @@ import { runnableCode } from '../src/lib/runnableCode';
 import type { Lesson } from '../src/types/lesson';
 
 /** Interpreter versions this build supports (docs/COMPLEXITY.md, "Growing with the course"). */
-const SUPPORTED = new Set(['v1', 'v2-arrays']);
+const SUPPORTED = new Set(['v1', 'v2-arrays', 'v4-stl']);
 /** The only reason a case may be skipped: it needs an interpreter version not built yet. */
-const NOT_BUILT = new Set(['v3-strings', 'v4-stl', 'v5-pointers']);
+const NOT_BUILT = new Set(['v3-strings', 'v5-pointers']);
 
 /**
  * Lesson steps whose notes' code is not valid C++ as written. They still run, and must be judged

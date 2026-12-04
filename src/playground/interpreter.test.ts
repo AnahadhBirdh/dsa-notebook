@@ -172,9 +172,9 @@ describe('errors in plain words', () => {
   });
   it('not supported yet', () => {
     expect(error('void f(){ int* p; }')).toContain('Not supported in the playground yet: pointers');
-    expect(error('void f(){ vector<int> v; }')).toContain('Not supported in the playground yet: vectors');
+    expect(error('void f(){ stack<int> st; }')).toContain('Not supported in the playground yet: `stack` (it comes with v6: stacks, queues, heaps)');
     expect(error('void f(){ string s = "hi"; }')).toContain('Not supported in the playground yet: strings');
-    expect(error('void f(){ sort(1, 2); }')).toContain('Not supported in the playground yet: the function `sort`');
+    expect(error('void f(){ int a[3]; memset(a, 0, 3); }')).toContain('Not supported in the playground yet: the function `memset`');
   });
   it('cin >> reads from the Input box (Part 16); past the end: the program wanted more input', () => {
     const code = 'void f(){\n  int a, b;\n  long long c;\n  cin >> a >> b;\n  cin >> c;\n  print(a + b, c);\n}';
