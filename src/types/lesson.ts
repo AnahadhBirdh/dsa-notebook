@@ -90,9 +90,12 @@ export interface Problem {
   /** Allowed range per parameter, e.g. { N: [1, 1000000000] }. */
   constraints?: Record<string, [number, number]>;
   edgeCases?: Record<string, ArgValue>[];
-  tests?: { args: Record<string, ArgValue>; expect?: ArgValue }[];
+  tests?: { args: Record<string, ArgValue>; expect?: ArgValue; expectOutput?: string }[];
   /** Input generators for arrays / strings ("random", "sorted", …). */
   inputs?: Record<string, string[]>;
+  /** Whole programs (main): the Input box text, and the exact output. */
+  stdin?: string;
+  expectOutput?: string;
 }
 
 // ---------- Interaction ----------
@@ -641,6 +644,22 @@ export interface CodeRunDiagram extends DiagramBase {
   /** Expected to loop forever with these args. */
   infinite?: boolean;
   animation?: AnimationSettings;
+  /** Function to run; "main" runs the whole program (no args). Default: the first non-main function. */
+  entry?: string;
+  /** The program's Input box (scanf / cin). */
+  stdin?: string;
+  /** "boxes": the call stack as the notes draw it, one box per call with its own variables. */
+  callStack?: 'boxes';
+  /** Exact text the run prints (for `runAs` when it is set). Checked by check:lessons. */
+  expectOutput?: string;
+  /** The step's code stops with an error on this line (of step.code) whose message contains `text`. */
+  expectError?: { line: number; text: string };
+  /** With a runtime `expectError`: what is printed before the stop. */
+  outputBefore?: string;
+  /** The run warns on this line (of step.code) with a message containing `text`, and still runs. */
+  expectWarning?: { line: number; text: string };
+  /** The entry function's return value for `args`. */
+  expectReturn?: number | boolean;
 }
 
 export type KnownDiagramType = KnownDiagram['type'];

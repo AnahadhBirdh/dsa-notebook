@@ -16,7 +16,9 @@ import type { CodeRunDiagram } from '../types/lesson';
 import type { VariableRow } from './variables';
 
 export interface RunLike {
-  error: { kind: string; message: string; line: number } | null;
+  error: { kind: string; message: string; line: number; compiler?: string | null } | null;
+  /** "main()", "fact(4)": the first call (the bottom box of the call stack). */
+  entryCall?: string | null;
   /** Interpreter warnings ("`2^N` is XOR in C++, not a power …"). */
   warnings?: string[];
   trace: TraceEvent[] | null;
@@ -47,6 +49,37 @@ export interface CodeRunFrame {
   rows: VariableRow[] | null;
   output: string;
   table: CodeRunTable | null;
+  /** callStack "boxes": the open calls, oldest first (main at the bottom), each with its own variables. */
+  stack?: CallBox[] | null;
+  /** `line` is a line of the notes' code even when the runnable copy runs (the notes' own error). */
+  notesLine?: boolean;
+}
+
+/** One call's box, as the notes draw it: the function's name on top, its own variables inside. */
+export interface CallBox {
+  fn: string;
+  vars: { name: string; value: string }[];
+}
+
+/**
+ * The call-stack boxes at every trace event (docs/LESSON_FORMAT.md `callStack: "boxes"`): a box
+ * appears on the call event (with the copied values, rule 4) and is gone on its return event. Two
+ * functions' variables with the same name stay in their own boxes.
+ */
+export function callBoxes(events: readonly TraceEvent[], entryCall: string): CallBox[][] {
+  const stack: CallBox[] = [{ fn: entryCall.replace(/\(.*$/, ''), vars: [] }];
+  const out: CallBox[][] = [];
+  for (const e of events) {
+    // calls that returned are gone
+    if (stack.length > Math.max(1, e.depth)) stack.length = Math.max(1, e.depth);
+    const top = stack[stack.length - 1] as CallBox;
+    top.vars = e.vars.filter((v) => !v.array && !v.container).map((v) => ({ name: v.name, value: v.value }));
+    const d = e.detail;
+    if (d.kind === 'call') stack.push({ fn: d.fn ?? d.call.replace(/\(.*$/, ''), vars: (d.copies ?? []).map((c) => ({ name: c.param, value: c.value })) });
+    const shown = d.kind === 'return' && e.depth > 1 ? stack.slice(0, -1) : stack;
+    out.push(shown.map((b) => ({ fn: b.fn, vars: [...b.vars] })));
+  }
+  return out;
 }
 
 export interface CodeRunPlan {
@@ -82,8 +115,9 @@ function notesProblem(run: RunLike): string | null {
   return xorWarning(run);
 }
 
-function traceFrames(run: RunLike, infinite: boolean): CodeRunFrame[] {
+function traceFrames(run: RunLike, infinite: boolean, boxes = false): CodeRunFrame[] {
   const events = run.trace ?? [];
+  const stacks = boxes ? callBoxes(events, run.entryCall ?? 'main()') : null;
   const frame = (e: TraceEvent, k: number): CodeRunFrame => ({
     kind: 'event',
     say: narrateEvent(e),
@@ -91,6 +125,7 @@ function traceFrames(run: RunLike, infinite: boolean): CodeRunFrame[] {
     rows: traceRows(e, k > 0 ? (events[k - 1] ?? null) : null),
     output: e.output,
     table: null,
+    ...(stacks ? { stack: stacks[k] ?? null } : {}),
   });
   const runaway = run.error?.kind === 'runaway';
   if (runaway || infinite) {
@@ -182,28 +217,69 @@ export function loopCountText(run: RunLike): string | null {
 /**
  * @param scenario  a `scenarios` tab: its `say` and the loop count are added to the last frame.
  */
-export function buildCodeRun(d: CodeRunDiagram, notesRun: RunLike, runAsRun: RunLike | null, scenario: { say?: string } | null = null): CodeRunPlan {
+/** A compile-time error (the code never starts) vs a stop while running (output before it stays). */
+const isRuntimeError = (run: RunLike) => run.error !== null && (run.error.kind === 'runtime' || run.error.kind === 'recursion');
+
+/**
+ * Which run the frames come from: the runnable copy when the notes' code can't run as meant, or when
+ * the step states the copy's output / an error of the notes' code (docs/LESSON_FORMAT.md, Class 6.5).
+ */
+export function usesRunAs(d: CodeRunDiagram, notesRun: RunLike): boolean {
+  return d.runAs !== undefined && (needsRunAs(d, notesRun) || d.expectOutput !== undefined || d.expectError !== undefined);
+}
+
+export function buildCodeRun(d: CodeRunDiagram, notesRun: RunLike, runAsRun: RunLike | null, scenario: { say?: string } | null = null, notesCode: string | null = null): CodeRunPlan {
   const notesBroken = isCodeError(notesRun) || (d.runAs !== undefined && xorWarning(notesRun) !== null);
-  const useRunAs = notesBroken && runAsRun !== null;
+  const useRunAs = runAsRun !== null && (notesBroken || usesRunAs(d, notesRun));
   const run = useRunAs ? (runAsRun as RunLike) : notesRun;
+  const traced = (r: RunLike) => ((d.view ?? 'iterations') === 'trace' || d.infinite ? traceFrames(r, d.infinite === true, d.callStack === 'boxes') : iterationFrames(r));
   const frames: CodeRunFrame[] = [];
-  if (notesBroken) {
+  // a stop while running, with nothing to run instead: the run up to the stop, then the error
+  if (notesBroken && !runAsRun && isRuntimeError(notesRun)) {
+    frames.push(...((d.view ?? 'iterations') === 'trace' ? traced(notesRun) : []));
+    const e = notesRun.error as NonNullable<RunLike['error']>;
+    const last = frames.at(-1);
+    frames.push({ kind: 'error', say: `${e.message}${e.compiler ? ` (${e.compiler})` : ''}`, line: e.line, rows: last?.rows ?? null, output: notesRun.output, table: null, notesLine: true, ...(last?.stack ? { stack: last.stack } : {}) });
+  } else if (notesBroken) {
+    const e = notesRun.error;
+    const expected = d.expectError !== undefined && e !== null;
     frames.push({
       kind: 'error',
-      say: useRunAs
-        ? `The notes' code can't run exactly as written (${notesProblem(notesRun)}). The idea is the same: below we run the **runnable version** (Extra), which only changes that part.`
-        : `The code stops with an error: ${notesRun.error?.message}`,
-      line: null,
+      say: expected
+        ? `${e.message}${e.compiler ? ` (${e.compiler})` : ''}${useRunAs ? '\nNext: the runnable copy (Extra), with that line fixed, runs below.' : ''}`
+        : useRunAs
+          ? `The notes' code can't run exactly as written (${notesProblem(notesRun)}). The idea is the same: below we run the **runnable version** (Extra), which only changes that part.`
+          : `The code stops with an error: ${notesRun.error?.message}`,
+      line: expected ? e.line : null,
       rows: null,
       output: '',
       table: null,
+      notesLine: true,
     });
   }
+  // the frames of the run itself: the notes' code when it runs, else the runnable copy
   if (!notesBroken || useRunAs) {
-    if (isCodeError(run)) {
+    if (isCodeError(run) && !isRuntimeError(run)) {
       frames.push({ kind: 'error', say: `The runnable version stops with an error: ${run.error?.message}`, line: null, rows: null, output: '', table: null });
+    } else if (isRuntimeError(run)) {
+      frames.push(...traced(run));
+      const last = frames.at(-1);
+      frames.push({ kind: 'error', say: run.error?.message ?? '', line: run.error?.line ?? null, rows: last?.rows ?? null, output: run.output, table: null });
     } else {
-      frames.push(...((d.view ?? 'iterations') === 'trace' || d.infinite ? traceFrames(run, d.infinite === true) : iterationFrames(run)));
+      frames.push(...traced(run));
+    }
+  }
+  // the runnable copy's line numbers in the narration → the notes' lines (its added #include lines
+  // are not counted), so the words and the highlighted line of the notes' code agree
+  if (useRunAs && notesCode !== null && d.runAs) {
+    const map = mapRunAsLines(notesCode, d.runAs);
+    const fix = (text: string) => text.replace(/\b(Line|line) (\d+)\b/g, (m, word: string, n: string) => {
+      const to = map[Number(n) - 1];
+      return to ? `${word} ${to}` : m;
+    });
+    for (let k = 0; k < frames.length; k++) {
+      const f = frames[k] as CodeRunFrame;
+      if (!f.notesLine) frames[k] = { ...f, say: fix(f.say) };
     }
   }
   const last = frames.at(-1);

@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateLessonData } from '../src/lib/lessonSchema';
+import { checkLessonExpectations } from '../src/lib/lessonExpect';
 
 const lessonsDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lessons');
 const files = readdirSync(lessonsDir)
@@ -41,6 +42,14 @@ for (const file of files) {
   }
 
   const { lesson, warnings } = result;
+  // every expected output / error / warning / return value is run with the interpreter
+  const wrong = checkLessonExpectations(lesson);
+  if (wrong.length) {
+    failed++;
+    console.log(`FAIL  ${relPath}`);
+    for (const w of wrong) console.log(`      ${w}`);
+    continue;
+  }
   const stepCount = lesson.sections.reduce((n, s) => n + s.steps.length, 0);
   console.log(
     `PASS  ${relPath}  (Class ${lesson.classNumber} · "${lesson.title}" · ${lesson.sections.length} sections, ${stepCount} steps)`,

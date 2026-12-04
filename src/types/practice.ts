@@ -3,7 +3,7 @@ import type { LangId } from '../lang';
 // Everything in Practice is written for this app, NOT from the class notes (always labelled).
 
 export type QuestionKind = 'mcq' | 'numeric' | 'formula' | 'output' | 'code' | 'think';
-export type Level = 'easy' | 'medium' | 'hard';
+export type Level = 'easy' | 'medium' | 'hard' | 'thinking';
 
 /** A lesson step a question is based on. */
 export interface TopicRef {
@@ -27,7 +27,8 @@ export interface CodeSpec {
   target: { time: string; space: string };
   /** Generators for arrays / keys (COMPLEXITY.md, plus "max": every value at its maximum). */
   inputs?: Record<string, string[]>;
-  requires: string;
+  /** The interpreter version needed (default "v1"). */
+  requires?: string;
   randomTests?: number;
 }
 

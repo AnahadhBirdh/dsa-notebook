@@ -124,8 +124,10 @@ export type TraceDetail =
   | { kind: 'assign'; name: string; old: string; value: string }
   | { kind: 'condition'; context: 'loop' | 'if'; values: string | null; result: boolean }
   | { kind: 'print'; text: string }
-  | { kind: 'call'; call: string }
-  | { kind: 'return'; value: string | null; fn: string }
+  | { kind: 'call'; call: string; fn?: string; copies?: { param: string; value: string }[] }
+  /** callLine / callText: where it was called from; early: `return;` before the last line; end: a void
+   * function reached its last line; dropped: the caller ignores the returned value. */
+  | { kind: 'return'; value: string | null; fn: string; callLine?: number | null; callText?: string | null; early?: boolean; end?: boolean; dropped?: boolean }
   /** v4-stl: an operation on a container (push_back, insert, erase, find…). */
   | { kind: 'container'; name: string; op: string; detail: ContainerOp };
 
@@ -280,6 +282,8 @@ interface Runtime {
   inPos: number;
   /** The entry function (its returned containers are the output, not auxiliary memory). */
   entryName: string | null;
+  /** Open calls (traced runs): where each was called from, for "back on line 12, `fact(4)` becomes 24". */
+  callSites: { line: number; text: string }[];
 }
 
 let RT: Runtime;
@@ -328,6 +332,8 @@ interface VarInfo {
 class Scope {
   readonly vars = new Map<string, VarInfo>();
   readonly order: VarInfo[] = [];
+  /** A function's parameters (its body's own variables may not reuse these names). */
+  params: string | null = null;
   constructor(readonly parent: Scope | null) {}
 
   lookup(name: string): VarInfo | undefined {
@@ -346,6 +352,9 @@ interface FnCtx {
   name: string;
   returnType: TypeName;
   nSlots: number;
+  /** Where the function starts in the source (rule 1: a function is used after it is written). */
+  start?: number;
+  className?: string | null;
   /** v4: a container return type, and the local names it returns (`return pf;`: the output). */
   returnStl?: StlType | null;
   returned?: Set<string>;
@@ -353,6 +362,8 @@ interface FnCtx {
 
 interface CompiledFn {
   decl: FunctionDecl;
+  /** The line of its closing `}`. */
+  endLine?: number;
   nSlots: number;
   paramSlots: number[];
   /** v4: containers passed by value (copies, released when the call ends). */
@@ -367,7 +378,7 @@ interface CompiledFn {
 const BUILTINS = new Set(['print', 'sqrt', 'abs', 'min', 'max', 'pow']);
 const STD_UNSUPPORTED = new Set([
   'sort', 'swap', 'reverse', 'log', 'log2', 'log10', 'floor', 'ceil', 'round', 'exp', 'gcd', '__gcd', 'memset', 'strlen',
-  'printf', 'scanf', 'to_string', 'rand', 'srand', 'time', 'fabs', 'cbrt', 'getline', 'puts',
+  'to_string', 'rand', 'srand', 'time', 'fabs', 'cbrt', 'getline', 'puts',
 ]);
 
 const numeric = (t: Ty): t is RuntimeType => t === 'int' || t === 'll' || t === 'double' || t === 'bool' || t === 'char';
@@ -472,8 +483,15 @@ class Compiler {
 
   // ----- variables -----
 
-  private declare(scope: Scope, name: string, type: TypeName, line: number, dims = 0, vt?: ObjT): VarInfo {
+  private declare(scope: Scope, name: string, type: TypeName, line: number, dims = 0, vt?: ObjT, initText: string | null = null): VarInfo {
     if (type === 'void' && !vt) throw this.error('type', line, 'a variable cannot be void');
+    // the function body's own block is the parameters' block: `int a = 20;` re-declares parameter a
+    const params = scope.parent?.params;
+    if (params && scope.parent?.vars.has(name)) {
+      const err = this.error('name', line, `${name} is already a variable of ${params} (a parameter). Declaring it again in the same block is an error. To change it, write \`${name} = ${initText ?? '…'};\` without \`${typeName(type)}\`.`);
+      err.compiler = this.program.lang === 'c' ? `gcc says: '${name}' redeclared as different kind of symbol` : `g++ says: declaration of '${typeName(type)} ${name}' shadows a parameter`;
+      throw err;
+    }
     const earlier = scope.vars.get(name);
     if (earlier) throw this.error('name', line, `\`${name}\` is already declared on line ${earlier.line}`);
     const global = this.fn === null;
@@ -498,6 +516,9 @@ class Compiler {
           env[slot] = value;
         };
   }
+
+  /** Rule 1 in C: functions used before they are written (gcc warns and runs). */
+  readonly ruleOneWarnings: string[] = [];
 
   /** Names used as an index of each array (`arr[i]` → i): drawn as pointers in the Variables panel. */
   private readonly indexNames = new Map<VarInfo, Set<string>>();
@@ -579,10 +600,11 @@ class Compiler {
   }
 
   private compileFunction(f: FunctionDecl): void {
-    const ctx: FnCtx = { name: f.name, returnType: f.returnType, nSlots: 0, returnStl: f.returnStl ?? null, returned: returnedNames(f) };
+    const ctx: FnCtx = { name: f.name, returnType: f.returnType, nSlots: 0, returnStl: f.returnStl ?? null, returned: returnedNames(f), start: f.start, className: f.className ?? null };
     const saved = this.fn;
     this.fn = ctx;
     const scope = new Scope(this.globalScope);
+    scope.params = f.name.replace(/^\w+::/, '');
     const byValueSlots: number[] = [];
     const paramSlots = f.params.map((p) => {
       if (p.stl) {
@@ -592,9 +614,26 @@ class Compiler {
       }
       return this.declare(scope, p.name, p.type, f.line, p.dims?.length ?? 0).slot;
     });
-    const body = this.block(f.body, scope);
+    this.lastStatement = f.body.body.at(-1) ?? null;
+    const inner = this.block(f.body, scope);
+    // a void function that reaches its last line: "max ends (last line). Back to line 14."
+    const endLine = f.line + (this.program.source.slice(f.start, f.end).match(/\n/g)?.length ?? 0);
+    const snapEnd = this.snapshot(scope);
+    const plainName = f.name.replace(/^\w+::/, '');
+    const body: (env: Env) => Signal =
+      f.returnType === 'void' && !f.returnStl
+        ? (env) => {
+            const sig = inner(env);
+            if (sig !== RETURN && RT.trace && RT.callSites.length > 0) {
+              const site = RT.callSites[RT.callSites.length - 1];
+              this.record(endLine, '}', snapEnd, env, { kind: 'return', value: null, fn: plainName, end: true, callLine: site?.line ?? null, callText: site?.text ?? null });
+            }
+            return sig;
+          }
+        : inner;
     this.fn = saved;
     const compiled = this.fns.get(f.name) as CompiledFn;
+    compiled.endLine = endLine;
     compiled.nSlots = ctx.nSlots;
     compiled.paramSlots = paramSlots;
     compiled.byValueSlots = byValueSlots;
@@ -641,7 +680,18 @@ class Compiler {
         const snap = this.snapshot(scope);
         const line = s.line;
         const code = this.text(s.expr);
-        const printing = e.ty === 'stream' || (s.expr.kind === 'call' && (s.expr.name === 'print' || (s.expr.name === 'printf' && this.program.lang === 'c')));
+        const printing = e.ty === 'stream' || (s.expr.kind === 'call' && (s.expr.name === 'print' || s.expr.name === 'printf'));
+        // `sum(30, 40);`: the returned value is dropped (rule 5: not an error)
+        const callee = s.expr.kind === 'call' ? this.fns.get(s.expr.name) : undefined;
+        if (callee && (callee.decl.returnType !== 'void' || callee.decl.returnStl)) {
+          return (env) => {
+            const at0 = RT.trace?.length ?? 0;
+            ev(env);
+            const lastEv = RT.trace?.[RT.trace.length - 1];
+            if (lastEv && (RT.trace?.length ?? 0) > at0 && lastEv.detail.kind === 'return' && lastEv.depth === RT.depth + 1) lastEv.detail.dropped = true;
+            return NORMAL;
+          };
+        }
         if (!printing) {
           return (env) => {
             ev(env);
@@ -694,7 +744,7 @@ class Compiler {
       const init = d.init ? this.expr(d.init, scope) : null;
       if (init && !numeric(init.ty)) throw this.badValue(init, d.line, 'store');
       // declare AFTER compiling the initializer: `int x = x;` refers to an outer x
-      const info = this.declare(scope, d.name, s.type, d.line);
+      const info = this.declare(scope, d.name, s.type, d.line, 0, undefined, d.init ? this.text(d.init) : null);
       const write = this.writer(info);
       const convert = init ? converter(init.ty as RuntimeType, info.type, d.line) : null;
       const zero = info.type === 'll' ? 0n : info.type === 'bool' ? false : 0;
@@ -769,16 +819,38 @@ class Compiler {
     const fn = this.fn;
     if (!fn) throw this.error('syntax', s.line, '`return` can only be used inside a function');
     const snap = this.snapshot(scope);
+    const plain = fn.name.replace(/^\w+::/, '');
+    const last = this.lastStatement === s;
     if (!s.value) {
-      if (fn.returnType !== 'void') throw this.error('type', s.line, `\`${fn.name}\` must return a value (it returns ${typeName(fn.returnType)})`);
+      if (fn.returnType !== 'void' && !fn.returnStl) throw this.error('type', s.line, `\`${fn.name}\` must return a value (it returns ${typeName(fn.returnType)})`);
       return (env) => {
         RT.ret = undefined;
-        if (RT.trace) this.record(s.line, 'return', snap, env, { kind: 'return', value: null, fn: fn.name });
+        if (RT.trace) {
+          const site = RT.callSites[RT.callSites.length - 1];
+          this.record(s.line, 'return', snap, env, { kind: 'return', value: null, fn: plain, early: !last, callLine: site?.line ?? null, callText: site?.text ?? null });
+        }
         return RETURN;
       };
     }
     if (fn.returnStl) return this.returnObj(s, s.value, fn, scope, snap);
-    if (fn.returnType === 'void') throw this.error('type', s.line, `\`${fn.name}\` is void, so it can't return a value`);
+    if (fn.returnType === 'void') {
+      // `return 5;` in a void function: C (gcc) only warns and ignores the value; C++ is an error
+      if (this.program.lang === 'c') {
+        const text = at(s.line, null, `'return' with a value, in function returning void: ${plain} is void, so the value is ignored (gcc only warns; in C++ this is an error).`);
+        return (env) => {
+          warn(text);
+          RT.ret = undefined;
+          if (RT.trace) {
+            const site = RT.callSites[RT.callSites.length - 1];
+            this.record(s.line, this.text(s), snap, env, { kind: 'return', value: null, fn: plain, early: !last, callLine: site?.line ?? null, callText: site?.text ?? null });
+          }
+          return RETURN;
+        };
+      }
+      const err = this.error('type', s.line, `\`${plain}\` is void, so it can't return a value (rule 6: void means it returns nothing). Remove the value: \`return;\``);
+      err.compiler = "g++ says: return-statement with a value, in function returning 'void'";
+      throw err;
+    }
     const e = this.expr(s.value, scope);
     if (!numeric(e.ty)) throw this.badValue(e, s.line);
     const convert = converter(e.ty, fn.returnType, s.line);
@@ -787,10 +859,16 @@ class Compiler {
     const code = this.text(s);
     return (env) => {
       RT.ret = convert(ev(env));
-      if (RT.trace) this.record(s.line, code, snap, env, { kind: 'return', value: showResult(RT.ret, type as RuntimeType), fn: fn.name });
+      if (RT.trace) {
+        const site = RT.callSites[RT.callSites.length - 1];
+        this.record(s.line, code, snap, env, { kind: 'return', value: showResult(RT.ret, type as RuntimeType), fn: plain, callLine: site?.line ?? null, callText: site?.text ?? null });
+      }
       return RETURN;
     };
   }
+
+  /** The statement a function ends with (a `return;` there is not an early exit). */
+  private lastStatement: Stmt | null = null;
 
   private condition(e: Expr, scope: Scope): (env: Env) => boolean {
     const c = this.expr(e, scope);
@@ -967,7 +1045,7 @@ class Compiler {
     if (e.ty === 'void' && e.node.kind === 'call') {
       // Class 6.5, rule 7: a call to a void function has no value to store or print
       const what = use === 'print' ? 'nothing to print' : use === 'store' ? 'nothing to store' : 'no value to use';
-      const err = this.error('type', line, `${this.program.source.slice(e.node.start, e.node.end)} returns nothing (void), so there is ${what}. Rule 7 in the notes: you cannot store or print a call to a void function.`);
+      const err = this.error('type', line, `${this.program.source.slice(e.node.start, e.node.end)} returns nothing (void), so there is ${what}. Rule 7: you cannot store or print a call to a void function.`);
       err.compiler = `${this.program.lang === 'c' ? 'gcc' : 'g++'} says: invalid use of void expression`;
       return err;
     }
@@ -1536,8 +1614,9 @@ class Compiler {
   private call(e: Expr & { kind: 'call' }, scope: Scope): CExpr {
     // input / output built-ins look at their arguments themselves (&x is not a value)
     if (!this.fns.has(e.name)) {
-      if (this.program.lang === 'c' && e.name === 'printf') return this.printf(e, scope);
-      if ((this.program.lang === 'c' && e.name === 'scanf') || e.name === '__cin') return this.readInput(e, scope);
+      // printf / scanf: C's stdio, which C++ accepts too (<cstdio>, <stdio.h>)
+      if (e.name === 'printf') return this.printf(e, scope);
+      if (e.name === 'scanf' || e.name === '__cin') return this.readInput(e, scope);
       if (e.name === '__input') return this.inputValue(e, scope);
     }
     const userFn = this.fns.get(e.name);
@@ -3051,8 +3130,23 @@ class Compiler {
       }
       return { ev: a.ev, convert: converter(this.num(a), p.type as RuntimeType, line), type: p.type as RuntimeType, isArray: false };
     });
+    // rule 1: a function is written above the code that calls it (no prototypes in the playground)
+    const caller = this.fn;
+    if (caller && caller.start !== undefined && decl.start > caller.start && decl.name !== caller.name && !(decl.className && caller.className === decl.className)) {
+      const plainName = decl.name.replace(/^\w+::/, '');
+      const text = at(line, null, `${plainName} is used before it is defined. Write it above ${caller.name.replace(/^\w+::/, '')} (rule 1).`);
+      if (this.program.lang === 'c') this.ruleOneWarnings.push(text);
+      else {
+        const err = new PlaygroundError('name', text, line);
+        err.compiler = `g++ says: '${plainName}' was not declared in this scope`;
+        throw err;
+      }
+    }
     const snap = this.snapshot(scope);
     const name = decl.name;
+    const plainCallee = name.replace(/^\w+::/, '');
+    const callText = this.text(e).replace(/^\w+\./, '');
+    const paramNames = decl.params.map((p) => p.name);
     return {
       ty: decl.returnStl ? 'obj' : decl.returnType === 'void' ? 'void' : decl.returnType,
       ...(decl.returnStl ? { vt: decl.returnStl, temp: true } : {}),
@@ -3069,7 +3163,13 @@ class Compiler {
             if (pk.vt) return objText(v, pk.vt);
             return pk.isArray ? (v as ArrayValue).name : formatValue(v, pk.type);
           });
-          this.record(line, `${name}(…)`, snap, env, { kind: 'call', call: `${name}(${shown.join(', ')})` });
+          this.record(line, `${name}(…)`, snap, env, { kind: 'call', call: `${plainCallee}(${shown.join(', ')})`, fn: plainCallee, copies: paramNames.map((p, k) => ({ param: p, value: shown[k] ?? '' })) });
+          RT.callSites.push({ line, text: callText });
+          try {
+            return invoke(fn, values, line);
+          } finally {
+            RT.callSites.pop();
+          }
         }
         return invoke(fn, values, line);
       },
@@ -3328,8 +3428,10 @@ function invoke(fn: CompiledFn, values: unknown[], line: number, entry = false):
   RT.depth--;
   RT.mem -= frame;
   if (sig !== RETURN) {
-    if (fn.decl.returnType !== 'void' && fn.decl.name !== 'main') {
-      throw new PlaygroundError('runtime', at(fn.decl.line, null, `\`${fn.decl.name}\` ended without a return value`), fn.decl.line);
+    if ((fn.decl.returnType !== 'void' || fn.decl.returnStl) && fn.decl.name !== 'main') {
+      // only when this path really runs (half(10) is fine, half(7) stops)
+      const end = fn.endLine ?? fn.decl.line;
+      throw new PlaygroundError('runtime', at(end, null, `${fn.decl.name.replace(/^\w+::/, '')} ended without returning a value. In C/C++ the caller gets a garbage value. Add a return for this case.`), end);
     }
     return fn.decl.name === 'main' && fn.decl.returnType !== 'void' ? 0 : undefined;
   }
@@ -3508,7 +3610,7 @@ export function defaultContainerArg(t: StlType): string {
 export function run(source: string | Program, options: RunOptions = {}): RunResult {
   RT = {
     out: [], outLen: 0, outputCut: false, warnings: [], warned: new Set(), loopIters: [], totalIters: 0, calls: 0, depth: 0,
-    maxWork: options.maxWork ?? Infinity, globals: [], ret: undefined, trace: options.trace ? [] : null, traceCut: false, lastCallLine: 0, maxDepth: 0, mem: 0, peakMem: 0, libWork: 0, runawayAt: options.runawayAt ?? RUNAWAY_ITERATIONS, access: [], stdin: options.stdin ?? '', inPos: 0, entryName: null,
+    maxWork: options.maxWork ?? Infinity, globals: [], ret: undefined, trace: options.trace ? [] : null, traceCut: false, lastCallLine: 0, maxDepth: 0, mem: 0, peakMem: 0, libWork: 0, runawayAt: options.runawayAt ?? RUNAWAY_ITERATIONS, access: [], stdin: options.stdin ?? '', inPos: 0, entryName: null, callSites: [],
   };
   STL.memHook.add = (bytes) => {
     RT.mem += bytes;
@@ -3524,6 +3626,7 @@ export function run(source: string | Program, options: RunOptions = {}): RunResu
     const program = typeof source === 'string' ? parseSource(source, options.lang ?? 'cpp') : source;
     compiler = new Compiler(program);
     const compiled = compiler.compileProgram();
+    for (const w of compiler.ruleOneWarnings) warn(w);
     RT.globals = new Array(compiled.globalsCount());
     compiled.top([]);
     const entryName = options.entry !== undefined ? (resolveEntry(program, options.entry) ?? options.entry) : defaultEntry(program);

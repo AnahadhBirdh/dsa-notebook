@@ -37,7 +37,7 @@ for (const vp of [
       await expect(page.getByRole('combobox', { name: 'Language' })).toHaveValue('c');
       await page.getByRole('button', { name: '▶ Run' }).click();
       const error = page.locator('.pg-error').first();
-      await expect(error).toContainText('Line 92: max(50,40) returns nothing (void), so there is nothing to print. Rule 7 in the notes: you cannot store or print a call to a void function.');
+      await expect(error).toContainText('Line 92: max(50,40) returns nothing (void), so there is nothing to print. Rule 7: you cannot store or print a call to a void function.');
       await expect(error).toContainText('gcc says: invalid use of void expression');
       // fix line 92
       await typeCode(page, fixed);

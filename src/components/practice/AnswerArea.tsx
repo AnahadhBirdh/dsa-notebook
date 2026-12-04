@@ -12,6 +12,7 @@ import type { Question } from '../../types/practice';
 import { CodeBlock } from '../lesson/CodeBlock';
 import { MathText } from '../lesson/MathText';
 import { TraceView } from '../playground/TraceView';
+import { outputRunOptions } from '../../lib/practice/outputRun';
 
 export interface AnswerProps {
   /** A checked answer: true = correct. */
@@ -196,7 +197,8 @@ function RunIt({ code, args }: { code: string; args: Record<string, unknown> }) 
   useEffect(() => () => cancel.current?.(), []);
   const start = async () => {
     setBusy(true);
-    const job = runJob({ source: code, entry: null, args: Object.fromEntries(Object.entries(args).map(([k, v]) => [k, String(v)])) }, true);
+    const how = outputRunOptions(code);
+    const job = runJob({ source: code, entry: how.entry ?? null, lang: how.lang, args: Object.fromEntries(Object.entries(args).map(([k, v]) => [k, String(v)])) }, true);
     cancel.current = job.cancel;
     const r = await job.promise;
     setBusy(false);
@@ -211,7 +213,7 @@ function RunIt({ code, args }: { code: string; args: Record<string, unknown> }) 
     );
   return (
     <div className="pr-runit">
-      <CodeBlock code={{ language: 'cpp', content: code }} highlightLine={line} />
+      <CodeBlock code={{ language: outputRunOptions(code).lang, content: code }} highlightLine={line} />
       {trace.events.length > 0 ? <TraceView events={trace.events} runId={1} onLine={setLine} error={trace.error} /> : <p className="pg-error">{trace.error}</p>}
     </div>
   );

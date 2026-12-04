@@ -13,7 +13,7 @@ import { dueForReview, progressOf, streakLength, usePractice } from '../lib/prac
 import { useUser } from '../user/context';
 import type { Question } from '../types/practice';
 
-const LEVELS = ['easy', 'medium', 'hard'] as const;
+const LEVELS = ['easy', 'medium', 'hard', 'thinking'] as const;
 const KINDS: Question['kind'][] = ['mcq', 'numeric', 'formula', 'output', 'code', 'think'];
 
 export default function PracticePage() {

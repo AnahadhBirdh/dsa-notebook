@@ -8,7 +8,7 @@ import { loadPractice } from '../lib/practice/load';
 import { findStep } from '../lib/practice/steps';
 import { runnableCode } from '../lib/runnableCode';
 import { flattenSteps } from '../lib/steps';
-import type { Problem } from '../types/lesson';
+import type { Problem, Step } from '../types/lesson';
 import { langOfTag, type LangId } from '../lang';
 
 export interface PlaygroundOrigin {
@@ -28,6 +28,8 @@ export interface PlaygroundOrigin {
   practiceId?: string;
   /** The language of the code (a lesson's source.language: Class 6.5 is C). */
   lang: LangId;
+  /** The step's Input box text (a whole program that reads with scanf). */
+  stdin?: string;
 }
 
 /** A practice question's reference solution, opened in the playground (written for this app). */
@@ -76,5 +78,11 @@ export function originFor(lessonId: string | undefined, stepNumber: string | und
     reference: step.problem?.reference ?? startCode,
     problem: step.problem ?? null,
     lang: langOfTag(code.language),
+    ...(stdinOf(step) !== undefined ? { stdin: stdinOf(step) } : {}),
   };
+}
+
+/** A step's Input box text: its code-run's `stdin`, else its problem's. */
+function stdinOf(step: Step): string | undefined {
+  return (step.diagram.type === 'code-run' ? step.diagram.stdin : undefined) ?? step.problem?.stdin;
 }

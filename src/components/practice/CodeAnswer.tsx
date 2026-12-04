@@ -69,8 +69,8 @@ function CodeAnswerIn({ q, spec, lang, onAnswer, solved, onSwitch }: { q: CodeQu
     return () => clearTimeout(t);
   }, [code, q.id, spec.starter, lang]);
 
-  if (!SUPPORTED_VERSIONS.has(spec.requires)) {
-    return <p className="pr-soon">Coding for this question comes soon (the playground doesn&apos;t run {spec.requires} yet). The hints and the solution are below.</p>;
+  if (!SUPPORTED_VERSIONS.has(spec.requires ?? 'v1')) {
+    return <p className="pr-soon">Coding for this question comes soon (the playground doesn&apos;t run {spec.requires ?? 'v1'} yet). The hints and the solution are below.</p>;
   }
 
   const first = spec.tests[0];

@@ -748,6 +748,15 @@ const CodeRunDiagramSchema = z.strictObject({
   view: z.enum(['iterations', 'trace']).optional(),
   summary: loopSummary.refine((x) => x.source !== undefined, { message: 'a code-run summary says where it comes from (`source`)', path: ['source'] }).optional(),
   infinite: z.boolean().optional(),
+  // whole programs, input, expected results, call-stack boxes (docs/LESSON_FORMAT.md, Class 6.5)
+  entry: nonEmptyString.optional(),
+  stdin: z.string().optional(),
+  callStack: z.literal('boxes').optional(),
+  expectOutput: z.string().optional(),
+  expectError: z.strictObject({ line: z.number().int().positive(), text: nonEmptyString }).optional(),
+  outputBefore: z.string().optional(),
+  expectWarning: z.strictObject({ line: z.number().int().positive(), text: nonEmptyString }).optional(),
+  expectReturn: z.union([z.number(), z.boolean()]).optional(),
 });
 
 const LoopRunDiagramSchema = z
@@ -912,8 +921,10 @@ const ProblemSchema = z.strictObject({
   reference: nonEmptyString.optional(),
   constraints: z.record(z.string(), z.tuple([z.number(), z.number()])).optional(),
   edgeCases: z.array(z.record(z.string(), ArgValueSchema)).optional(),
-  tests: z.array(z.strictObject({ args: z.record(z.string(), ArgValueSchema), expect: ArgValueSchema.optional() })).optional(),
+  tests: z.array(z.strictObject({ args: z.record(z.string(), ArgValueSchema), expect: ArgValueSchema.optional(), expectOutput: z.string().optional() })).optional(),
   inputs: z.record(z.string(), z.array(nonEmptyString).min(1)).optional(),
+  stdin: z.string().optional(),
+  expectOutput: z.string().optional(),
 });
 
 const StepSchema = z
@@ -987,8 +998,23 @@ const StepSchema = z
 
     // code-run: needs the step's code; the args are parameters of the code's entry function.
     if (diagram.type === 'code-run') {
-      if ((diagram.args === undefined) === (diagram.scenarios === undefined)) {
+      const isMain = diagram.entry === 'main';
+      if (isMain && (diagram.args !== undefined || diagram.scenarios !== undefined)) {
+        ctx.addIssue({ code: 'custom', path: ['diagram', 'entry'], message: '`entry: "main"` runs the whole program: no `args` / `scenarios`' });
+      } else if (!isMain && (diagram.args === undefined) === (diagram.scenarios === undefined)) {
         ctx.addIssue({ code: 'custom', path: ['diagram', 'args'], message: 'use exactly one of `args` / `scenarios`' });
+      }
+      if (diagram.callStack && diagram.view !== 'trace') ctx.addIssue({ code: 'custom', path: ['diagram', 'callStack'], message: '`callStack` only with `view: "trace"`' });
+      if (diagram.expectError && diagram.expectOutput !== undefined && diagram.runAs === undefined && diagram.outputBefore === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['diagram', 'expectOutput'], message: '`expectError` and `expectOutput` together need `runAs` (output of the runnable copy) or `outputBefore`' });
+      }
+      if (diagram.outputBefore !== undefined && !diagram.expectError) ctx.addIssue({ code: 'custom', path: ['diagram', 'outputBefore'], message: '`outputBefore` goes with a runtime `expectError`' });
+      if (step.code) {
+        const lineCount = step.code.content.split('\n').length;
+        for (const key of ['expectError', 'expectWarning'] as const) {
+          const l = diagram[key]?.line;
+          if (l !== undefined && l > lineCount) ctx.addIssue({ code: 'custom', path: ['diagram', key, 'line'], message: `line ${l} is past the end of the code (${lineCount} lines)` });
+        }
       }
       if (!step.code) {
         ctx.addIssue({ code: 'custom', path: ['diagram'], message: '`code-run` needs the step to have `code`' });
@@ -996,7 +1022,9 @@ const StepSchema = z
         const source = diagram.runAs ?? step.code.content;
         try {
           const program = parseSource(source, langOfTag(step.code.language));
-          const entry = defaultEntry(program);
+          if (isMain && !program.functions.some((f) => f.name === 'main')) ctx.addIssue({ code: 'custom', path: ['diagram', 'entry'], message: '`entry: "main"` but the code has no main' });
+          if (diagram.entry && !isMain && !program.functions.some((f) => f.name === diagram.entry)) ctx.addIssue({ code: 'custom', path: ['diagram', 'entry'], message: `there is no function \`${diagram.entry}\`` });
+          const entry = diagram.entry ?? defaultEntry(program);
           const params = program.functions.find((f) => f.name === entry)?.params.map((p) => p.name) ?? [];
           const sets: [(string | number)[], Record<string, unknown>][] = diagram.scenarios
             ? diagram.scenarios.map((s, k) => [['diagram', 'scenarios', k, 'args'], s.args])

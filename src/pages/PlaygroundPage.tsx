@@ -141,7 +141,7 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
     setLangChoice(l);
     if (!origin) setPrefLang(l);
   };
-  const [stdin, setStdin] = useState('');
+  const [stdin, setStdin] = useState(origin?.stdin ?? '');
   const parsed = useMemo(() => parse(code, lang), [code, lang]);
   const unsupportedNow = useMemo(() => (parsed.error ? detectUnsupported(code) : null), [parsed.error, code]);
   const entry = entryChoice !== null && parsed.functions.some((f) => f.name === entryChoice) ? entryChoice : parsed.entry;

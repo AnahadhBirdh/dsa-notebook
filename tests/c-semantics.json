@@ -44,7 +44,7 @@
       "expectCompileError": {
         "line": 92,
         "gccMessage": "invalid use of void expression",
-        "playgroundMessage": "Line 92: max(50,40) returns nothing (void), so there is nothing to print. Rule 7 in the notes: you cannot store or print a call to a void function."
+        "playgroundMessage": "Line 92: max(50,40) returns nothing (void), so there is nothing to print. Rule 7: you cannot store or print a call to a void function."
       }
     },
     {

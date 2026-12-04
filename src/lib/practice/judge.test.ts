@@ -11,7 +11,7 @@ const code = files.flatMap((f) => f.questions).filter((q): q is Question & { kin
 const byId = (id: string) => code.find((q) => q.id === id) as Question & { kind: 'code' };
 
 describe('the judge on every code question', () => {
-  it('has the 10 code questions', () => expect(code).toHaveLength(10));
+  it('has the 14 code questions', () => expect(code).toHaveLength(14));
   it.each(code.map((q) => [q.id, q] as const))('%s: the reference is Accepted, the starter is Wrong answer', (_id, q) => {
     const ref = judge(q.code.reference, q.code);
     expect(ref.verdict, JSON.stringify(ref.verdict)).toMatchObject({ kind: 'accepted', slower: false });

@@ -12,7 +12,7 @@ const args = z.record(z.string(), value);
 const base = {
   id: text,
   title: text,
-  level: z.enum(['easy', 'medium', 'hard']),
+  level: z.enum(['easy', 'medium', 'hard', 'thinking']),
   prompt: text,
   topics: z.array(z.strictObject({ lesson: text, step: text })).min(1),
   skills: z.array(text),
@@ -31,7 +31,7 @@ const codeSpec = z.strictObject({
   constraints: z.record(z.string(), z.tuple([z.number(), z.number()])),
   target: z.strictObject({ time: text, space: text }),
   inputs: z.record(z.string(), z.array(z.enum(['random', 'sorted', 'reverse', 'equal', 'missing', 'max']))).optional(),
-  requires: text,
+  requires: text.optional(),
   randomTests: z.number().int().min(0).max(200).optional(),
 });
 

@@ -7,10 +7,10 @@
 // a collapsible "Runnable version (Extra)" panel with the changed lines marked. The notes' code
 // panel always shows the notes' code, unchanged.
 
-import { motion } from 'motion/react';
+import { motion, type Transition } from 'motion/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useCodeHighlight } from '../../lib/codeHighlight';
-import { argStrings, buildCodeRun, changedLines, DIAGRAM_RUNAWAY, mapRunAsLines, needsRunAs, type CodeRunPlan, type RunLike } from '../../lib/codeRun';
+import { argStrings, buildCodeRun, changedLines, DIAGRAM_RUNAWAY, mapRunAsLines, usesRunAs, type CallBox, type CodeRunPlan, type RunLike } from '../../lib/codeRun';
 import { runJob } from '../../playground/runner';
 import { langOfTag } from '../../lang';
 import { scrollWithin } from '../../lib/scrollWithin';
@@ -21,6 +21,7 @@ import { SummarySlots } from './LoopRunDiagram';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
 import { useDiagramContext } from './diagramContext';
+import { usePredictGate } from '../../user/predict';
 
 type Load = { status: 'loading' } | { status: 'done'; plan: CodeRunPlan } | { status: 'failed'; message: string };
 
@@ -73,7 +74,8 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
     let alive = true;
     const cancels: (() => void)[] = [];
     const go = async () => {
-      const input = (source: string) => ({ source, entry: null, args: argStrings(args), runawayAt: DIAGRAM_RUNAWAY, lang });
+      // entry "main": the whole program; stdin: the program's Input box (docs/LESSON_FORMAT.md, Class 6.5)
+      const input = (source: string) => ({ source, entry: diagram.entry ?? null, args: argStrings(args), runawayAt: DIAGRAM_RUNAWAY, lang, stdin: diagram.stdin ?? '' });
       const first = runJob(input(code), trace);
       cancels.push(first.cancel);
       const notes = await first.promise;
@@ -83,14 +85,14 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
         return;
       }
       let runAs: RunLike | null = null;
-      if (needsRunAs(diagram, notes.value) && diagram.runAs) {
+      if (diagram.runAs && usesRunAs(diagram, notes.value)) {
         const second = runJob(input(diagram.runAs), trace);
         cancels.push(second.cancel);
         const r = await second.promise;
         if (!alive) return;
         if (r.ok) runAs = r.value;
       }
-      setLoad({ status: 'done', plan: buildCodeRun(diagram, notes.value, runAs, scenario) });
+      setLoad({ status: 'done', plan: buildCodeRun(diagram, notes.value, runAs, scenario, code) });
     };
     void go();
     return () => {
@@ -109,11 +111,18 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
   const onNotes = plan?.source === 'notes';
   const lineMap = useMemo(() => (diagram.runAs ? mapRunAsLines(code, diagram.runAs) : null), [code, diagram.runAs]);
   const { setLine, setVariables } = useCodeHighlight();
+  // a quiz ("guess first"): nothing of the run shows before the guess, not even the first line
+  const { locked } = usePredictGate();
   useEffect(() => {
+    if (locked) {
+      setLine(null);
+      setVariables(null);
+      return;
+    }
     const line = frame?.line ?? null;
-    setLine(line === null ? null : onNotes ? line : (lineMap?.[line - 1] ?? null));
+    setLine(line === null ? null : onNotes || frame?.notesLine ? line : (lineMap?.[line - 1] ?? null));
     setVariables(frame?.rows ?? null);
-  }, [onNotes, frame, lineMap, setLine, setVariables]);
+  }, [onNotes, frame, lineMap, setLine, setVariables, locked]);
   useEffect(
     () => () => {
       setLine(null);
@@ -122,7 +131,22 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
     [setLine, setVariables],
   );
 
-  const narration = load.status === 'loading' ? 'Running the code…' : load.status === 'failed' ? `The code could not be run here: ${load.message}` : (frame?.say ?? '');
+  const narration = locked
+    ? 'Make your guess first: then the code runs here, step by step.'
+    : load.status === 'loading'
+      ? 'Running the code…'
+      : load.status === 'failed'
+        ? `The code could not be run here: ${load.message}`
+        : (frame?.say ?? '');
+  if (locked) {
+    return (
+      <AnimatedDiagram frames={frames} narration={narration}>
+        <div className="crun">
+          <p className="crun-locked">🔒 The run is hidden until you answer.</p>
+        </div>
+      </AnimatedDiagram>
+    );
+  }
 
   return (
     <AnimatedDiagram frames={frames} narration={narration}>
@@ -175,7 +199,8 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
             </span>
           </p>
         )}
-        {frame && (frame.kind === 'event' || frame.kind === 'gap' || frame.kind === 'infinite') && (
+        {frame?.stack && <CallBoxes boxes={frame.stack} transition={transitionFor(frames, { duration: 0.25 })} />}
+        {frame && (frame.kind === 'event' || frame.kind === 'gap' || frame.kind === 'infinite' || (frame.kind === 'error' && frame.output !== '')) && (
           <div>
             <p className="pg-output__label">Output so far</p>
             <pre className="pg-output__text is-small" tabIndex={0}>
@@ -189,7 +214,7 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
           </motion.p>
         )}
         {diagram.summary && <SummarySlots summary={diagram.summary} filled={isLast} />}
-        {diagram.runAs && <RunnableVersion notes={code} runAs={diagram.runAs} note={diagram.runAsNote} open={false} line={plan?.source === 'runAs' ? (frame?.line ?? null) : null} />}
+        {diagram.runAs && <RunnableVersion notes={code} runAs={diagram.runAs} note={diagram.runAsNote} open={false} line={plan?.source === 'runAs' && !frame?.notesLine ? (frame?.line ?? null) : null} />}
       </div>
     </AnimatedDiagram>
   );
@@ -235,5 +260,35 @@ function RunnableVersion({ notes, runAs, note, open, line }: { notes: string; ru
         </code>
       </pre>
     </details>
+  );
+}
+
+/**
+ * The call stack as the notes draw it (callStack "boxes"): one box per call, the function's name on
+ * top and its own variables inside, the newest call on top. main's a and sum's a are different boxes.
+ */
+function CallBoxes({ boxes, transition }: { boxes: CallBox[]; transition: Transition }) {
+  const shown = [...boxes].reverse();
+  return (
+    <ol className="crun-stack" aria-label={`Call stack: ${shown.map((b) => b.fn).join(' on top of ')}`}>
+      {shown.map((b, k) => (
+        <motion.li
+          key={`${boxes.length - k}-${b.fn}`}
+          className={`crun-stack__box${k === 0 ? ' is-top' : ''}`}
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={transition}
+        >
+          <span className="crun-stack__fn">{b.fn}</span>
+          <span className="crun-stack__vars">
+            {b.vars.length === 0 ? <span className="pg-muted">no variables yet</span> : b.vars.map((v) => (
+              <span key={v.name} className="crun-stack__var">
+                {v.name} = <strong>{v.value}</strong>
+              </span>
+            ))}
+          </span>
+        </motion.li>
+      ))}
+    </ol>
   );
 }

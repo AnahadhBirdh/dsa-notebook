@@ -33,13 +33,13 @@ This document is the source of truth. `src/types/lesson.ts` and `src/lib/lessonS
 |---|---|---|
 | `id` | string, unique in the lesson | Used by interactions to refer to steps |
 | `title` | string | Step heading. Also shown as the step's name in the step list |
-| `intro?` | string | One sentence: what this step is about ("Worked example: finding gcd(10, 20) by listing factors."). Shown right under the title in a softer "Guide" style. It is added content: hidden in Notes only mode, outlined in Review mode |
+| `intro?` | string | One sentence: what this step is about ("Worked example: finding gcd(10, 20) by listing factors."). Shown right under the title in a softer "Guide" style. It is added content: outlined in Review mode |
 | `tag` | string | Small chip: `INTRO`, `CONCEPT`, `THINK`, `PREREQUISITE`, `EXAMPLE`, `OBSERVATION`, `PROOF`, `CONCLUSION`, `OVERVIEW` (more may be added; render any string) |
 | `source` | `{ page: number, note?: string }` | Page in the original PDF. `note` explains anything special |
 | `notes` | string[] (at least 1, unless `extraOnly`) | **Mentor's content.** One string per line. Render verbatim |
 | `extra?` | string[] | **Added content, not in the notes.** Always render inside the labeled Extra box |
 | `answer?` | string[] | Added explanation that **gives away the answer** of a question or homework step (Extra). Hidden behind the step's `predict` interaction until the student answers, or until they press "Show answer". Same style as `extra` |
-| `extraOnly?` | boolean | The whole step is added content (e.g. an interactive "Try it" step). `notes` is `[]`. The app labels the whole step "Extra — not from class notes" and hides it in Notes only mode |
+| `extraOnly?` | boolean | The whole step is added content (e.g. an interactive "Try it" step). `notes` is `[]`. The app labels the whole step "Extra — not from class notes" |
 | `reviewFlag?` | string | Question for the mentor. Visible only in Review mode |
 | `interaction?` | Interaction | See below |
 | `code?` | `{ language: string, content: string, source?: string }` | Code from the notes. `content` uses `\n` for new lines. Shown with line numbers in the step panel; a diagram with `codeSync` highlights its lines |
@@ -115,8 +115,8 @@ happening and why**, frame by frame.
 - Pace: with narration, default `intervalMs` is at least 1800 ms, so there is time to read. Speed
   buttons still apply. A "Step by step" toggle (default ON for steps that have `code`) turns
   autoplay off so the reader presses ▶| for each frame.
-- Narration is part of the guide, not the mentor's notes: it is shown in the guide style, hidden in
-  Notes only mode (the picture still animates), and outlined in Review mode.
+- Narration is part of the guide, not the mentor's notes: it is shown in the guide style and
+  outlined in Review mode.
 - Screen readers: the narration box is the `aria-live` region.
 
 ### Variables panel (code steps)
@@ -272,7 +272,7 @@ Steps of a task on cards: first jumbled, then in the right order.
 Things start in one messy pile, then fly into their groups.
 - `pileLabel?`: string (label of the pile)
 - `groups`: `{ name: string, items: string[], say?: string }[]` (`say`: narration when that group fills)
-- `columns?`: number: grid columns for the groups (default 2; 1 on phones)
+- `columns?`: number: grid columns for the groups (default 2; at most 2, compact, on phones)
 - `startGrouped?`: boolean: skip the pile and start with items already in their groups
 - `legend?`: `{ from: string, to: string, say: string }[]`: an analogy key shown beside the grid
   ("House → Memory"); frames reveal one legend row at a time, each with its `say`. With `startGrouped`,
@@ -298,8 +298,9 @@ Lines of reasoning or math that appear one at a time, each joined to the next by
   - `highlight`: a highlighter mark behind that line, in that color (green = the result)
   - `note`: small grey text to the right (e.g. "Extra example")
 - Frames: one per line. Write math as plain text with Unicode (², √, ≤, ×, ÷, →).
-  Text like `10^8` is rendered with a superscript (`10⁸`): only for `^` followed by digits, or by a
-  bracketed group like `^(m−n)`.
+  Text like `10^8` is rendered with a superscript (`10⁸`): only for `^` followed by digits, by a
+  bracketed group like `^(m−n)`, or by a single letter like `a^m` (display only; the same rule
+  applies to step titles, `notes`, `extra` and diagram text).
 
 ### `factor-scan` (animated, computed)
 A strip of the numbers 1…n with a pointer `i` moving along it, a counter `c`, and an iteration counter.
@@ -334,7 +335,7 @@ The factor pairs (i, n/i) of n, computed by the renderer.
 ### `trace-table` (animated)
 A dry-run table, revealed one row per frame. Values are written in the file, exactly as in the notes.
 - `header?`: string above the table (e.g. "N = 15, c = 0")
-- `columns`: string[]
+- `columns`: string[] (`""` = a blank corner cell, as in the notes' tables; at least one heading)
 - `rows`: `{ cells: string[], status?: "ok" | "false" | "break" | "error", markCell?: number, say?: string }[]`
   - `say`: narration for the frame where this row appears
 - `fixSay`: narration for the `fix` frame (required when `fix` is set)

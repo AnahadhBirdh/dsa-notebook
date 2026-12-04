@@ -9,6 +9,7 @@ import { letterOf } from '../../analysis/measure';
 import { analyzeSource } from '../../analysis/analyze';
 import { cxEqual, formatCx, parseCx, renameVars } from '../../analysis/cx';
 import { run } from '../../playground/interpreter';
+import { outputRunOptions } from './outputRun';
 import { parseProgram } from '../../playground/parser';
 import type { Lesson } from '../../types/lesson';
 import type { CodeSpec, PracticeFile, PracticeValue } from '../../types/practice';
@@ -51,7 +52,7 @@ export function checkBank(files: { name: string; data: unknown }[], lessons: Les
       ids.set(q.id, name);
       for (const t of q.topics) if (!steps.has(`${t.lesson}/${t.step}`)) errors.push(`${where}: topic ${t.lesson} › ${t.step} is not a lesson step`);
       if (q.kind === 'output') {
-        const out = run(q.code, { args: (q.args ?? {}) as Record<string, number>, maxWork: 5_000_000 });
+        const out = run(q.code, { ...outputRunOptions(q.code), args: (q.args ?? {}) as Record<string, number>, maxWork: 5_000_000 });
         if (out.error) errors.push(`${where}: the code stops with an error: ${out.error.message}`);
         else if (out.output.replace(/\n$/, '') !== q.answer.replace(/\n$/, '')) errors.push(`${where}: the code prints ${JSON.stringify(out.output)}, the answer says ${JSON.stringify(q.answer)}`);
       }
@@ -63,7 +64,7 @@ export function checkBank(files: { name: string; data: unknown }[], lessons: Les
 
 function checkCode(where: string, spec: CodeSpec): string[] {
   const errors: string[] = [];
-  if (!SUPPORTED_VERSIONS.has(spec.requires)) return errors; // "coming soon" in the app
+  if (!SUPPORTED_VERSIONS.has(spec.requires ?? 'v1')) return errors; // "coming soon" in the app
   try {
     parseProgram(spec.starter);
   } catch (e) {

@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { run } from '../playground/interpreter';
 import type { CodeRunDiagram, Lesson, Step } from '../types/lesson';
-import { argStrings, buildCodeRun, changedLines, DIAGRAM_RUNAWAY, needsRunAs } from './codeRun';
+import { argStrings, buildCodeRun, changedLines, DIAGRAM_RUNAWAY, usesRunAs } from './codeRun';
+import { langOfTag } from '../lang';
 
 const lessons = Object.values(import.meta.glob<Lesson>('../lessons/*.json', { eager: true, import: 'default' }));
 const steps = lessons.flatMap((l) => l.sections.flatMap((s) => s.steps).map((step, k) => ({ l, step, n: k + 1 }))).filter(({ step }) => step.diagram.type === 'code-run');
@@ -10,10 +11,10 @@ const steps = lessons.flatMap((l) => l.sections.flatMap((s) => s.steps).map((ste
 function plan(step: Step) {
   const d = step.diagram as CodeRunDiagram;
   const trace = (d.view ?? 'iterations') === 'trace' || d.infinite === true;
-  const opts = { args: argStrings(d.args), trace, runawayAt: DIAGRAM_RUNAWAY };
+  const opts = { args: argStrings(d.args), trace, runawayAt: DIAGRAM_RUNAWAY, entry: d.entry, stdin: d.stdin ?? '', lang: langOfTag(step.code?.language) };
   const notes = run(step.code?.content ?? '', opts);
-  const runAs = d.runAs && needsRunAs(d, notes) ? run(d.runAs, opts) : null;
-  return { d, p: buildCodeRun(d, notes, runAs) };
+  const runAs = d.runAs && usesRunAs(d, notes) ? run(d.runAs, opts) : null;
+  return { d, p: buildCodeRun(d, notes, runAs, null, step.code?.content ?? null) };
 }
 
 describe('code-run on the lesson steps', () => {
@@ -23,9 +24,16 @@ describe('code-run on the lesson steps', () => {
     expect(p.frames.length).toBeGreaterThan(0);
     p.frames.forEach((f, k) => expect(f.say.trim(), `frame ${k + 1}`).not.toBe('')); // no silent frames
     expect(p.infiniteAgrees).toBe(true);
-    // the notes' code runs as written, or the runnable version runs (never an error at the end)
-    expect(p.frames.at(-1)?.kind).not.toBe('error');
-    if (p.notesError) expect(d.runAs).toBeDefined();
+    // the notes' code runs as written, or the runnable version runs (never an error at the end),
+    // unless the step is about that error (expectError): then the error is shown, on its line
+    if (!d.expectError) {
+      expect(p.frames.at(-1)?.kind).not.toBe('error');
+      if (p.notesError) expect(d.runAs).toBeDefined();
+    } else {
+      const err = p.frames.find((f) => f.kind === 'error');
+      expect(err?.line).toBe(d.expectError.line);
+      expect(err?.say).toMatch(/^Line \d+: /);
+    }
     if (d.infinite) expect(p.frames.at(-1)?.kind).toBe('infinite');
   });
   it('Class 4 homework 1: 9 rounds, inner 4 each (j = 16, 8, 4, 2)', () => {

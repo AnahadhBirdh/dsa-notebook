@@ -91,6 +91,7 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
       )}
       {step.code && playgroundPath && (() => {
         const r = runnableCode(step);
+        if (r.kind === 'template') return null;
         return r.kind === 'coming-soon' ? (
           <p className="try-it is-soon">
             <span aria-hidden="true">✏️</span> Try it: coming soon (the playground doesn't run {r.reason} yet)

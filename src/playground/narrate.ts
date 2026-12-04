@@ -25,13 +25,34 @@ export function narrateEvent(e: TraceEvent): string {
     }
     case 'print':
       return `${L}: print → output **${d.text.replace(/\n/g, ' ⏎ ')}**.`;
-    case 'call':
-      return `${L}: call \`${d.call}\`.`;
-    case 'return':
-      return d.value === null ? `${L}: return from \`${d.fn}\`.` : `${L}: return **${d.value}**.`;
+    case 'call': {
+      // rule 4: the values are copied into the parameters; each call gets its own box (frame)
+      const copies = d.copies ?? [];
+      if (!d.fn) return `${L}: call \`${d.call}\`.`;
+      const what = copies.length === 0 ? `${d.fn} takes no values` : `${listText(copies.map((c) => c.value))} ${copies.length === 1 ? 'is' : 'are'} copied into ${listText(copies.map((c) => c.param))}`;
+      return `${L}: call \`${d.call}\`: ${what}. ${d.fn} gets its own box.`;
+    }
+    case 'return': {
+      const back = d.callLine !== undefined && d.callLine !== null ? d.callLine : null;
+      if (d.end) return `${L}: ${d.fn} ends (last line).${back !== null ? ` Back to line ${back}.` : ''}`;
+      if (d.value === null) {
+        if (d.early) return `${L}: \`return;\` ends ${d.fn} now; the lines after it are skipped.`;
+        return back !== null ? `${L}: \`return;\` ends ${d.fn}. Back to line ${back}.` : `${L}: return from \`${d.fn}\`.`;
+      }
+      if (back === null) return `${L}: return **${d.value}**.`;
+      const becomes = d.callText ? `, \`${d.callText}\` becomes **${d.value}**` : '';
+      const dropped = d.dropped ? ` The returned ${d.value} is not stored or printed, so it is dropped.` : '';
+      return `${L}: return **${d.value}**. ${d.fn}'s box is removed; back on line ${back}${becomes}.${dropped}`;
+    }
     case 'container':
       return narrateContainer(L, e.code, d.name, d.detail);
   }
+}
+
+/** "a", "a and b", "a, b and c" */
+function listText(items: string[]): string {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} and ${items.at(-1) ?? ''}`;
 }
 
 /** A container operation in plain words (docs/STL_V4.md "Pictures": the cost made visible). */

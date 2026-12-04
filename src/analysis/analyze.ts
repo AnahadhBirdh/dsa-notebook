@@ -19,7 +19,8 @@ import { resolveEntry, run } from '../playground/interpreter';
 import { parseSource, type LangId } from '../lang';
 import { cxEqual, cxLeq, formatCx, minParts, mono, ONE, vars, type Cx } from './cx';
 import { fit, measure, type Fit, type Measurement } from './measure';
-import { chooseFocus, FIXED_REASON, fixedArrayRisks, sizeRoles } from './roles';
+import { chooseFocus, FIXED_REASON, fixedArrayRisks, registerProgram, sizeRoles } from './roles';
+import type { FunctionDecl, Program, Stmt } from '../playground/ast';
 import { detectUnsupported, estimateFromReading, unsupportedText, type Estimate } from './estimate';
 import { analyzeStatic, type StaticResult } from './static';
 import { detectPatterns } from '../lib/explain/patterns';
@@ -215,7 +216,17 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
   }
   // `twoSum` also names a LeetCode method `Solution::twoSum` (docs/STL_V4.md "LeetCode format")
   if (entry) entry = resolveEntry(program, entry) ?? entry;
-  const choice = chooseFocus(program, entry);
+  let choice = chooseFocus(program, entry);
+  // a whole program that reads its size (scanf("%d", &N) / cin >> N in main): N is the input
+  if (choice.fixed && (!entry || entry === 'main')) {
+    const withInput = inputAsParameters(program);
+    if (withInput) {
+      program = withInput.program;
+      registerProgram(program);
+      const names = withInput.inputs.map((n) => `\`${n}\``).join(' and ');
+      choice = { focus: 'main', others: [], mainNote: `\`main\` reads ${names} from the Input box: ${withInput.inputs.length > 1 ? 'they are' : 'it is'} the input, so the analysis treats ${withInput.inputs.length > 1 ? 'them' : 'it'} like parameters of main.`, fixed: false };
+    }
+  }
   if (choice.fixed) {
     // only main, with fixed data: nothing grows. Run it once (an infinite loop is still named).
     const name = program.functions.find((f) => f.name === 'main')?.name ?? program.functions[0]?.name ?? null;
@@ -279,4 +290,38 @@ export function analyzeSource(source: string, entry?: string, args: Record<strin
   const space = verdict(st.space, spaceKind, m.kind === 'ok' ? m.space : null, 'space', onBug, false, grows, validUpTo, { worstInput: st.worstInput ?? null });
   if (time.status === 'measured' && st.why) time.detail = `${time.detail} (${st.why})`;
   return { ...base, time, space, error };
+}
+
+/**
+ * `main` reads plain variables from the Input box at its top level (`int N; scanf("%d", &N);`):
+ * the same program with those variables as main's parameters, so their size can be analysed and
+ * measured like a function's (Class 6.5: factorial and nCr inside main). The syntax tree nodes are
+ * the same, so line numbers stay. Null when main reads nothing (or reads in a loop: that is data).
+ */
+export function inputAsParameters(program: Program): { program: Program; inputs: string[] } | null {
+  const main = program.functions.find((f) => f.name === 'main');
+  if (!main) return null;
+  const top = main.body.body;
+  const declared = new Map<string, Stmt & { kind: 'decl' }>();
+  for (const s of top) if (s.kind === 'decl' && !s.stl && !s.auto) for (const d of s.decls) if (!d.dims) declared.set(d.name, s);
+  const reads: Stmt[] = [];
+  const inputs: string[] = [];
+  for (const s of top) {
+    if (s.kind !== 'expr' || s.expr.kind !== 'call' || (s.expr.name !== '__cin' && s.expr.name !== 'scanf')) continue;
+    const targets = s.expr.name === 'scanf' ? s.expr.args.slice(1).map((a) => (a.kind === 'unary' && a.op === '&' ? a.arg : a)) : s.expr.args;
+    if (!targets.every((t) => t.kind === 'var' && declared.has(t.name))) return null;
+    for (const t of targets) if (t.kind === 'var' && !inputs.includes(t.name)) inputs.push(t.name);
+    reads.push(s);
+  }
+  if (inputs.length === 0) return null;
+  const params = inputs.map((n) => ({ type: (declared.get(n) as Stmt & { kind: 'decl' }).type, name: n }));
+  const body = top
+    .filter((s) => !reads.includes(s))
+    .flatMap((s): Stmt[] => {
+      if (s.kind !== 'decl' || !s.decls.some((d) => inputs.includes(d.name))) return [s];
+      const decls = s.decls.filter((d) => !inputs.includes(d.name));
+      return decls.length ? [{ ...s, decls }] : [];
+    });
+  const newMain: FunctionDecl = { ...main, params, body: { ...main.body, body } };
+  return { program: { ...program, functions: program.functions.map((f) => (f === main ? newMain : f)) }, inputs };
 }

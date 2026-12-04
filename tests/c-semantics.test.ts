@@ -55,7 +55,7 @@ describe('C rules and errors', () => {
     expect(run('#include <stdio.h>\n#include <stdbool.h>\nint main(){ bool ok = true; printf("%d\\n", ok); return 0; }', { lang: 'c', entry: 'main' }).output).toBe('1\n');
   });
   it('storing a void call: rule 7 too', () => {
-    expect(err('void f(int a){ }\nint main(){ int y = f(3); return 0; }')).toBe('Line 2: f(3) returns nothing (void), so there is nothing to store. Rule 7 in the notes: you cannot store or print a call to a void function.');
+    expect(err('void f(int a){ }\nint main(){ int y = f(3); return 0; }')).toBe('Line 2: f(3) returns nothing (void), so there is nothing to store. Rule 7: you cannot store or print a call to a void function.');
   });
   it('printf type mistakes are explained (gcc would print garbage)', () => {
     expect(err('#include <stdio.h>\nint main(){ double d = 2.5; printf("%d", d); return 0; }')).toBe('Line 2: %d prints a whole number, but `d` is a double: use %f (or %.2f)');

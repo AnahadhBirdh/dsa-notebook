@@ -15,6 +15,7 @@ import { bytesText } from '../src/analysis/static';
 import { evaluate } from '../src/lib/mathExpr';
 import { runnableCode } from '../src/lib/runnableCode';
 import type { Lesson } from '../src/types/lesson';
+import { langOfTag, type LangId } from '../src/lang';
 
 /** Interpreter versions this build supports (docs/COMPLEXITY.md, "Growing with the course"). */
 const SUPPORTED = new Set(['v1', 'v2-arrays', 'v4-stl']);
@@ -49,6 +50,8 @@ interface GoldenCase {
   totalBytes?: string;
   /** Made from a lesson step (its code as the notes wrote it). */
   fromLesson?: boolean;
+  /** The lesson's language (Class 6.5 is C). */
+  lang?: LangId;
 }
 
 /** "4N + 12" → a function of N (via the formula language: 4*N + 12). */
@@ -88,13 +91,14 @@ const lessonCases: GoldenCase[] = readdirSync(lessonDir)
                 // the runnable version when the notes' code is not valid C++ as written; code that
                 // needs a later interpreter version (arrays) is skipped until that version exists
                 const r = runnableCode(step);
-                const code = r.kind === 'coming-soon' ? step.code.content : (step.problem?.reference ?? r.code);
+                const code = r.kind === 'coming-soon' || r.kind === 'template' ? step.code.content : (step.problem?.reference ?? r.code);
                 return {
                   id: `${lesson.id} step ${k + 1}`,
                   code,
                   time: step.complexity.time.value,
                   auxSpace: step.complexity.space.value,
                   fromLesson: true,
+                  lang: langOfTag(step.code.language),
                   ...(step.problem?.inputs ? { inputs: step.problem.inputs } : {}),
                   ...(r.kind === 'coming-soon' ? { requires: `later (${r.reason})` } : {}),
                 };
@@ -111,7 +115,8 @@ const results: { id: string; outcome: Outcome; note: string }[] = [];
 function judge(part: Part, expected: string): 'exact' | 'unknown' | 'wrong' {
   // "INFINITE": passes only when the analyzer reports an infinite loop (never a complexity).
   if (expected === 'INFINITE') return part.status === 'infinite' ? 'exact' : part.cx === null ? 'unknown' : 'wrong';
-  const want = parseCx(expected);
+  // the notes may write the size as the parameter's own name (O(n) for fact(int n)): its letter is N
+  const want = parseCx(expected.replace(/\b([nm])\b/g, (x) => x.toUpperCase()));
   if (!want) throw new Error(`the expected answer "${expected}" can't be read`);
   if (part.cx === null) return 'unknown';
   return cxEqual(part.cx, want) ? 'exact' : 'wrong';
@@ -130,7 +135,7 @@ describe('golden complexity suite', () => {
       results.push({ id: c.id, outcome: 'skipped', note: `needs ${c.requires}` });
       return;
     }
-    const analysis = analyzeSource(c.code, c.entry, {}, c.inputs ?? {});
+    const analysis = analyzeSource(c.code, c.entry, {}, c.inputs ?? {}, c.lang ?? 'cpp');
     // A lesson step whose notes' code isn't valid C++ as written: judged on what the code really does
     const asWritten = NOTES_AS_WRITTEN[c.id];
     if (asWritten) {

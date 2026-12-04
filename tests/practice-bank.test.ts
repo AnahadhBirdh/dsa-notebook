@@ -18,5 +18,5 @@ it('the practice bank is valid: shapes, topics, outputs, references, targets', (
   });
   const report = checkBank(read('src/practice'), lessons);
   expect(report.errors).toEqual([]);
-  expect(report.files.reduce((n, f) => n + f.questions, 0)).toBe(59);
+  expect(report.files.reduce((n, f) => n + f.questions, 0)).toBe(69);
 });

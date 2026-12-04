@@ -8,7 +8,7 @@ import { codeSpecFor } from '../src/lib/practice/langs';
 import type { PracticeFile, Question } from '../src/types/practice';
 
 const dir = join(process.cwd(), 'src', 'practice');
-const files = ['class-00', 'class-01', 'class-02', 'class-03', 'class-03-5', 'class-04', 'class-05', 'class-06'].map((f) => JSON.parse(readFileSync(join(dir, `${f}.json`), 'utf8')) as PracticeFile);
+const files = ['class-00', 'class-01', 'class-02', 'class-03', 'class-03-5', 'class-04', 'class-05', 'class-06', 'class-06-5'].map((f) => JSON.parse(readFileSync(join(dir, `${f}.json`), 'utf8')) as PracticeFile);
 const codeQs = files.flatMap((f) => f.questions).filter((q): q is Question & { kind: 'code' } => q.kind === 'code');
 const cFile = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'practice-c.json'), 'utf8')) as { questions: { id: string }[] };
 

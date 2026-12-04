@@ -527,7 +527,7 @@ class Parser {
         continue;
       }
       const dims = this.dims(false);
-      if (this.is('(')) throw syntaxError(name.line, name.col, `a function (\`${name.text}\`) can only be written outside other functions`);
+      if (this.is('(')) throw syntaxError(name.line, name.col, 'a function cannot be created inside another function (rule 1).');
       if (dims) {
         let list: Expr[] | undefined;
         if (this.accept('=')) {
@@ -790,8 +790,8 @@ class Parser {
         if (!isPlace(target)) throw syntaxError(t.line, t.col, `${t.text} needs a variable`);
         return { line: t.line, col: t.col, start: t.start, end: target.end, kind: 'incdec', op: t.text, prefix: true, target };
       }
-      if (t.text === '&' && this.d.lang === 'c') {
-        // &x: where scanf puts the value it reads (the only use of & in the playground's C)
+      if (t.text === '&') {
+        // &x: where scanf puts the value it reads (the only use of & in the playground's C / C++)
         this.next();
         const arg = this.unary();
         if (arg.kind !== 'var' && arg.kind !== 'index') throw syntaxError(t.line, t.col, `& needs a variable (like &x), not \`${this.textOf(arg)}\``);

@@ -6,7 +6,7 @@ import { langOfTag, parseSource } from '../lang';
 import { PlaygroundError } from '../playground/errors';
 import type { Step } from '../types/lesson';
 
-export type Runnable = { kind: 'notes' | 'runAs'; code: string } | { kind: 'coming-soon'; reason: string };
+export type Runnable = { kind: 'notes' | 'runAs'; code: string } | { kind: 'coming-soon'; reason: string } | { kind: 'template' };
 
 export function runnableCode(step: Step): Runnable {
   if (!step.code) return { kind: 'coming-soon', reason: 'no code' };
@@ -19,6 +19,8 @@ export function runnableCode(step: Step): Runnable {
     if (e instanceof PlaygroundError && e.kind === 'unsupported') {
       return { kind: 'coming-soon', reason: e.message.replace(/^Line \d+(, col \d+)?: Not supported in the playground yet: /, '') };
     }
+    // not a program at all (a syntax template like `out_type fname(datatype inp1, …)`): nothing to run
+    if (e instanceof PlaygroundError && e.kind === 'syntax' && step.diagram.type !== 'code-run') return { kind: 'template' };
     return { kind: 'notes', code: step.code.content };
   }
 }

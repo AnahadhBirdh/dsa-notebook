@@ -32,7 +32,7 @@ stay in the lessons; Practice only links to them.
   questions; tapping opens the list for that class.
 - **Weak topics**: the 3 skills (`skills` tags) with the most wrong answers, each with the lesson
   steps to revise (the steps listed in those questions' `topics`) and "Practise this skill".
-- **List** (below, or when filtered): filters for class, level (easy / medium / hard), kind
+- **List** (below, or when filtered): filters for class, level (easy / medium / hard / thinking), kind
   (MCQ, number, formula, output, code, think), skill, status (new / solved / wrong / bookmarked),
   and a search box (title + prompt). Each row: title, class, level chip, kind icon, status dot.
   Filters live in the URL (`?class=…&kind=code&status=new`) so links can be shared.
@@ -96,7 +96,7 @@ The editor is the playground's editor (same interpreter, same versions). It star
      O(1)". Accepted but slower than `target` (and not TLE) → **Accepted, can be faster** with the
      target shown.
 - The judge never runs a test longer than 3 s (worker timeout → "Stopped: probably an infinite loop").
-- `requires`: the interpreter version needed (`v1`, `v2-arrays`, …). If the app's interpreter does
+- `requires?`: the interpreter version needed (`v1`, the default, `v2-arrays`, …). If the app's interpreter does
   not support it yet, the question shows "Coding for this question comes soon" and still offers the
   hints and solution.
 
@@ -120,7 +120,7 @@ Question:
 |---|---|---|
 | `id` | string, unique across all practice files | e.g. `c01-q6` |
 | `title` | string | short name |
-| `level` | `"easy" \| "medium" \| "hard"` | |
+| `level` | `"easy" \| "medium" \| "hard" \| "thinking"` | |
 | `kind` | `"mcq" \| "numeric" \| "formula" \| "output" \| "code" \| "think"` | |
 | `prompt` | string (Markdown subset) | the question |
 | `topics` | `{ lesson: string, step: string }[]` (at least 1) | the steps this question is based on, in study order. May point to other lessons too |
@@ -139,7 +139,7 @@ Question:
 `code` (for kind `code`): `{ entry, params: { name, type }[], returns, starter, reference, tests:
 { args, expect }[], constraints: { [param]: [min, max] }, target: { time, space }, inputs?:
 { [param]: string[] } (array/key generators, as in COMPLEXITY.md, plus "max": every value at its
-maximum), requires: "v1" | "v2-arrays" | …, randomTests?: number }`.
+maximum), requires?: "v1" | "v2-arrays" | … (default "v1"), randomTests?: number }`.
 
 Validation (`check:practice`):
 - ids unique; every `topics` entry names an existing lesson and step;

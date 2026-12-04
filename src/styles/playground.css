@@ -1037,3 +1037,54 @@
   padding-left: var(--space-4);
   font-size: var(--text-sm);
 }
+
+/* code-run callStack "boxes" (Class 6.5): one box per call, newest on top, like the notes */
+.crun-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+}
+
+.crun-stack__box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  padding: var(--space-1) var(--space-2);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-raised);
+}
+
+.crun-stack__box.is-top {
+  border-color: var(--ink-purple);
+  border-width: 2px;
+}
+
+.crun-stack__fn {
+  font-weight: 800;
+  color: var(--ink-purple);
+}
+
+.crun-stack__vars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.crun-stack__var {
+  white-space: nowrap;
+}
+
+.crun-locked {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  text-align: center;
+}

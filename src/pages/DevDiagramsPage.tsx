@@ -61,11 +61,15 @@ function loadSamples() {
 
 const typeOf = (step: Step) => step.diagram.type;
 
+/** Class 6.5 code-run features: a whole program (main, stdin), call-stack boxes, an expected error + runAs. */
+const WHOLE = 'whole programs';
+const isWhole = (step: Step) => step.diagram.type === 'code-run' && (step.diagram.entry === 'main' || step.diagram.stdin !== undefined || step.diagram.callStack !== undefined || step.diagram.expectError !== undefined);
+
 export default function DevDiagramsPage() {
   const { samples, invalid } = useMemo(() => loadSamples(), []);
   const [filter, setFilter] = useState<string>('all');
   const types: string[] = [...KNOWN_DIAGRAM_TYPES, 'unsupported'];
-  const shown = filter === 'all' ? samples : samples.filter((s) => typeOf(s.step) === filter);
+  const shown = filter === 'all' ? samples : filter === WHOLE ? samples.filter((s) => isWhole(s.step)) : samples.filter((s) => typeOf(s.step) === filter);
 
   return (
     <div className="page dev-page">
@@ -89,6 +93,9 @@ export default function DevDiagramsPage() {
       <div className="dev-filter" role="group" aria-label="Show diagram type">
         <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
           All ({samples.length})
+        </button>
+        <button type="button" aria-pressed={filter === WHOLE} onClick={() => setFilter(WHOLE)}>
+          {WHOLE}: main + stdin, call-stack boxes, error + runAs ({samples.filter((s) => isWhole(s.step)).length})
         </button>
         {types.map((type) => {
           const count = samples.filter((s) => typeOf(s.step) === type).length;

@@ -395,6 +395,35 @@ function computeRoles(fn: FunctionDecl): SizeRoles {
     if (owner && owner !== p) bounded.set(p, owner);
   }
   for (const [p, owner] of modBounded) if (candidates.has(owner) || lengths.has(owner)) bounded.set(p, owner);
+  // a simple loop (no loop inside or around it) up to `N - R` only makes sense when R ≤ N (nCr's
+  // (N−R)! loop); a nested `i <= n - m` (pattern search) keeps both sizes
+  for (const s of loops) {
+    const nested = loops.some((o) => o !== s && ([...stmtsOf(o.body)].includes(s) || [...stmtsOf(s.body)].includes(o)));
+    if (nested) continue;
+    const cond = s.kind === 'for' ? s.cond : s.cond;
+    if (!cond || cond.kind !== 'binary' || !['<', '<='].includes(cond.op)) continue;
+    const b = cond.right.kind === 'binary' ? cond.right : null;
+    if (!b || b.op !== '-' || !isVarE(b.left) || !isVarE(b.right)) continue;
+    const q = b.left.name;
+    const r = b.right.name;
+    if (q !== r && candidates.has(q) && candidates.has(r) && !lengths.has(r) && !bounded.has(q)) bounded.set(r, q);
+  }
+  // `fact(N - R)`: a difference passed as a helper's size only makes sense when R ≤ N (nCr)
+  if (program) {
+    for (const call of exprs.filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name !== fn.name)) {
+      const callee = program.functions.find((f) => f.name === call.name);
+      if (!callee || inProgress.has(callee)) continue;
+      const cr = sizeRoles(callee);
+      call.args.forEach((arg, k) => {
+        const cp = callee.params[k];
+        if (!cp || !cr.sizes.includes(cp.name)) return;
+        if (arg.kind !== 'binary' || arg.op !== '-' || !isVarE(arg.left) || !isVarE(arg.right)) return;
+        const q = arg.left.name;
+        const r = arg.right.name;
+        if (q !== r && candidates.has(q) && candidates.has(r) && !lengths.has(r) && !bounded.has(q)) bounded.set(r, q);
+      });
+    }
+  }
   const sizes: string[] = [];
   for (const p of fn.params) {
     if (containers.has(p.name)) {

@@ -6,6 +6,7 @@ import { run, TRACE_CAP } from './interpreter';
 import { narrateEvent } from './narrate';
 import { parseProgram } from './parser';
 import { runnableCode } from '../lib/runnableCode';
+import { langOfTag } from '../lang';
 
 const lessons = Object.values(import.meta.glob<Lesson>('../lessons/*.json', { eager: true, import: 'default' })).sort(
   (a, b) => a.classNumber - b.classNumber,
@@ -34,16 +35,25 @@ describe('every code block in the lessons', () => {
   it('finds them', () => expect(codeSteps.length).toBeGreaterThanOrEqual(16));
   it.each(codeSteps.map(({ lesson, step, number }) => [`Class ${lesson.classNumber} step ${number}`, step] as const))('%s runs in the playground (or is "coming soon")', (_n, step) => {
     const r = runnableCode(step);
+    if (r.kind === 'template') {
+      // a syntax template (Class 6.5 `out_type fname(…)`): its step says it is not runnable
+      expect((step.extra ?? []).join(' ')).toMatch(/not runnable/);
+      return;
+    }
     if (r.kind === 'coming-soon') {
       expect(r.reason).toMatch(/arrays|vectors|strings|pointers/); // only features of a later version
       return;
     }
-    expect(() => parseProgram(r.code)).not.toThrow();
-    const result = run(r.code, { args: sampleArgs(step), maxWork: 2_000_000, runawayAt: 200_000 });
-    // A C++ compile error the notes contain on purpose and the step's Extra explains (Class 6: two
-    // arrays named `ar`): the playground must report it, not run something else.
+    const lang = langOfTag(step.code.language);
+    expect(() => parseProgram(r.code, lang)).not.toThrow();
+    const d = step.diagram.type === 'code-run' ? step.diagram : null;
+    const args = d ? (d.entry === 'main' ? {} : Object.fromEntries(Object.entries(d.args ?? d.scenarios?.[0]?.args ?? {}).map(([k, v]) => [k, String(v)]))) : sampleArgs(step);
+    const result = run(r.code, { args, entry: d?.entry, stdin: d?.stdin ?? '', lang, maxWork: 2_000_000, runawayAt: 200_000 });
+    // A compile error the notes contain on purpose and the step's Extra explains (Class 6: two
+    // arrays named `ar`), or that the step expects (Class 6.5 expectError): reported, not run around.
     const explained = result.error?.kind === 'name' && /already declared/.test(result.error.message) && (step.extra ?? []).some((x) => /playground will report/.test(x));
-    expect(result.error === null || result.error.kind === 'runaway' || result.error.kind === 'limit' || explained, result.error?.message).toBe(true);
+    const expected = d?.expectError !== undefined && result.error !== null;
+    expect(result.error === null || result.error.kind === 'runaway' || result.error.kind === 'limit' || explained || expected, result.error?.message).toBe(true);
   });
 
   it('countfactor(10) = 4, its loop runs 10 times', () => {
@@ -217,7 +227,7 @@ describe('trace (step-through)', () => {
     expect(says).toContain('Line 4: `N%i==0` → 3 % 3 = 0 → **true**, run the block.');
     expect(says.at(-1)).toBe('Line 8: return **2**.');
     const calls = run('int sq(int x){\n  return x*x;\n}\nvoid go(int N){\n  print(sq(N));\n}', { entry: 'go', trace: true, args: { N: 5 } });
-    expect((calls.trace ?? []).map(narrateEvent)).toContain('Line 5: call `sq(5)`.');
+    expect((calls.trace ?? []).map(narrateEvent)).toContain('Line 5: call `sq(5)`: 5 is copied into x. sq gets its own box.');
   });
   it('stops recording after 2,000 events', () => {
     const r = run('void f(int N){ for(int i=0;i<N;i++){} }', { trace: true, args: { N: 5000 } });

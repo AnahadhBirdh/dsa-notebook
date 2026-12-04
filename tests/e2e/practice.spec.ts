@@ -30,11 +30,11 @@ for (const vp of [
   test.describe(`practice at ${vp.width}`, () => {
     test.use({ viewport: vp });
 
-    test('home: 8 classes, 59 questions, Class 3 has 11', async ({ page }) => {
+    test('home: 9 classes, 69 questions, Class 3 has 11', async ({ page }) => {
       await page.goto('/#/practice');
       await expect(page.getByRole('heading', { name: /Practice/ }).first()).toBeVisible();
-      await expect(page.locator('.pr-class')).toHaveCount(8);
-      await expect(page.locator('.pr-head__stats')).toContainText('0 of 59');
+      await expect(page.locator('.pr-class')).toHaveCount(9);
+      await expect(page.locator('.pr-head__stats')).toContainText('0 of 69');
       await page.locator('.pr-class', { hasText: 'Class 3' }).filter({ hasNotText: 'Class 3.5' }).click();
       await expect(page.locator('.pr-row')).toHaveCount(11);
       expect(page.url()).toContain('class=class-03');
@@ -105,7 +105,7 @@ for (const vp of [
       // progress survives a reload: 6 solved
       await page.goto('/#/practice');
       await page.reload();
-      await expect(page.locator('.pr-head__stats')).toContainText('6 of 59');
+      await expect(page.locator('.pr-head__stats')).toContainText('6 of 69');
       await page.goto('/#/practice/c01-q6');
       await page.reload();
       await expect(page.locator('.pr-chip-s.is-solved')).toBeVisible();
