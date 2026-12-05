@@ -182,8 +182,10 @@ async function frameCount(page: Page): Promise<number> {
 
 async function walk(page: Page, label: string, failures: string[]): Promise<number> {
   const panel = page.locator('.diagram-panel');
-  const show = panel.getByRole('button', { name: 'Show answer' });
+  const show = page.locator('.predict').getByRole('button', { name: 'Show answer' }); // the step panel (UI v2.4)
   if (await show.count()) await show.first().click();
+  const table = page.locator('.view-switch').getByRole('button', { name: 'Table' });
+  if (await table.count()) await table.click();
   if (!(await panel.locator('.anim').count())) return 0;
   await page.waitForFunction(() => !document.querySelector('.diagram-panel .narration')?.textContent?.includes('Running the code'), null, { timeout: 30_000 }).catch(() => undefined);
   const restart = panel.getByRole('button', { name: 'Restart' });

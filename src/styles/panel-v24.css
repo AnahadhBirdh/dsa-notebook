@@ -1,0 +1,337 @@
+/* The v2.4 step panel (docs/UI_V2_4.md section 2): header · from the notes · guess first · why ·
+   callouts · footer. Body 14.5px / 1.5, labels 11–12px bold, nothing smaller than 12px. Tokens only. */
+
+.step-panel__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.step-panel__gap {
+  flex: 1;
+}
+
+.step-panel__header .step-tool {
+  min-width: 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 9px;
+  display: inline-grid;
+  place-items: center;
+}
+
+.step-col .step-panel__title {
+  margin: 10px 0 4px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.step-intro2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.step-panel__body {
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.step-panel__body > * + * {
+  margin-top: 16px;
+}
+
+.panel-label {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text);
+}
+
+.panel-label__sub {
+  margin-left: 6px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.panel-label__extra {
+  color: var(--warn-text);
+}
+
+/* ----- from the notes: ruled paper, Caveat ----- */
+.notes2__paper {
+  position: relative;
+  margin: 0;
+  padding: 0 12px 0 40px;
+  border: 1px solid var(--note-border);
+  border-radius: 10px;
+  background-color: var(--note-paper);
+  background-image: repeating-linear-gradient(var(--note-paper) 0 29px, var(--note-rule) 29px 30px);
+}
+
+.notes2__margin {
+  position: absolute;
+  left: 28px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--note-margin);
+}
+
+.notes2__line {
+  margin: 0;
+  font-family: 'Caveat', var(--font-ui), cursive;
+  font-size: 22px;
+  line-height: 30px;
+  color: var(--ink-text);
+  overflow-wrap: anywhere;
+}
+
+.notes2__line.is-first {
+  color: var(--note-ink-first);
+}
+
+.notes2__line.is-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-ligatures: none;
+}
+
+.notes2__comment {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* ----- guess first (in the panel) ----- */
+.guess-card {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.guess-card .predict {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.guess-card .predict__q {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.guess-card .predict__tag {
+  display: table;
+  margin-bottom: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--ink-soft);
+  color: var(--ink-text);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.guess-card .predict__option {
+  min-height: 48px;
+  font-size: 14.5px;
+}
+
+/* ----- why ----- */
+.why-hint {
+  padding: 12px 14px;
+  border: 1.5px dashed var(--line-2);
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+.why.is-review {
+  outline: 2px dashed var(--extra-border);
+  outline-offset: 4px;
+}
+
+.why__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.why__point {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.why__n {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--ink-soft);
+  color: var(--ink-text);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.why__text {
+  min-width: 0;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.why__lead {
+  color: var(--text);
+}
+
+.why__check {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--hl-border);
+  border-radius: 12px;
+  background: var(--hl-soft-2);
+  color: var(--hl-text-2);
+}
+
+.why__check-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--hl-text);
+}
+
+.why__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+}
+
+.cx-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.cx-chip__extra {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--warn-text);
+}
+
+/* ----- callouts ----- */
+.callout2 {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.callout2__icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.callout2__body {
+  min-width: 0;
+}
+
+.callout2__label {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.callout2__text {
+  margin: 2px 0 0;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.callout2.is-picture {
+  border-color: var(--ink-dot-later);
+  background: var(--ink-soft);
+}
+
+.callout2.is-picture .callout2__icon,
+.callout2.is-picture .callout2__label {
+  color: var(--ink-text);
+}
+
+.callout2.is-remember {
+  border-color: var(--warn-border);
+  background: var(--warn-soft);
+}
+
+.callout2.is-remember .callout2__icon,
+.callout2.is-remember .callout2__label {
+  color: var(--warn-text);
+}
+
+.callout2.is-watch {
+  border-color: var(--bad-border);
+  background: var(--bad-soft);
+}
+
+.callout2.is-watch .callout2__icon,
+.callout2.is-watch .callout2__label {
+  color: var(--bad-text);
+}
+
+.callout2.is-cpp {
+  background: var(--panel-2);
+}
+
+.callout2.is-cpp .callout2__icon,
+.callout2.is-cpp .callout2__label {
+  color: var(--text-2);
+}
+
+.callout2.is-extra {
+  border: 1.5px dashed var(--extra-border);
+  background: var(--extra-bg);
+}
+
+.callout2.is-extra .callout2__label,
+.callout2.is-extra .callout2__icon {
+  color: var(--warn-text);
+}
+
+.callout2.is-review {
+  outline: 2px dashed var(--extra-border);
+  outline-offset: 2px;
+}
+
+.guess-card .predict__option:not(.is-right):not(.is-wrong) {
+  background: var(--panel);
+  border-width: 1px;
+}

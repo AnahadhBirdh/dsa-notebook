@@ -5,9 +5,8 @@ import { runnableCode } from '../../lib/runnableCode';
 import { useLearnMode } from '../../lib/learnMode';
 import { useReviewMode } from '../../lib/reviewMode';
 import type { Step } from '../../types/lesson';
-import { GuideIcon } from '../guide/GuideIcon';
 import { CodeBlock } from './CodeBlock';
-import { ExtraBox, ExtraLabel } from './ExtraBox';
+import { ExtraLabel } from './ExtraBox';
 import { MathText } from './MathText';
 import { NavButtons } from './NavButtons';
 import { ReviewFlag } from './ReviewFlag';
@@ -15,34 +14,102 @@ import { SourceBadge } from './SourceBadge';
 import { TagChip } from './TagChip';
 import { VariablesPanel } from './VariablesPanel';
 import { PractiseThisChip } from '../practice/PracticeClassCard';
-import { splitCallouts, type Callout } from '../../lib/callouts';
+import { CALLOUT_LABEL, calloutsFor, splitNotes, whyFromAnswer, type CalloutKind, type ExtraItem } from '../../lib/stepText';
+import { useCaveat } from '../../lib/fonts';
+import type { PredictState } from '../../user/predict';
+import { PredictBox } from './PredictBox';
 
-const CALLOUT_NAME = { picture: 'Picture it', notice: 'Notice', careful: 'Careful' } as const;
+const CALLOUT_ICON: Record<CalloutKind, string> = { picture: '◇', remember: '★', 'watch': '!', cpp: '{}', extra: 'i' };
 
-/** Picture it (green, bulb) · Notice (purple) · Careful (red, !): extra lines, still labelled Extra. */
-function CalloutBox({ callout, review }: { callout: Callout; review: boolean }) {
+/** One extra item as a small card: icon, "PICTURE IT · EXTRA", the text (UI v2.4 section 2.5). */
+function CalloutCard({ kind, text, review }: { kind: CalloutKind; text: string; review: boolean }) {
+  const label = kind === 'extra' ? 'EXTRA · NOT FROM CLASS NOTES' : `${CALLOUT_LABEL[kind]} · EXTRA`;
   return (
-    <aside className={`callout is-${callout.kind}${review ? ' is-review' : ''}`} aria-label={`${CALLOUT_NAME[callout.kind]}: Extra, not from class notes`}>
-      <span className="callout__icon" aria-hidden="true">
-        {callout.kind === 'picture' ? (
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z" />
-          </svg>
-        ) : callout.kind === 'careful' ? (
-          '!'
-        ) : (
-          'i'
-        )}
+    <aside className={`callout2 is-${kind}${review ? ' is-review' : ''}`} aria-label={`${CALLOUT_LABEL[kind].toLowerCase()}: Extra, not from class notes`}>
+      <span className="callout2__icon" aria-hidden="true">
+        {CALLOUT_ICON[kind]}
       </span>
-      <div>
-        <p className="callout__label">
-          {CALLOUT_NAME[callout.kind].toUpperCase()} <span className="callout__extra">· Extra — not from class notes</span>
-        </p>
-        <p className="callout__text">
-          <MathText text={callout.text} />
+      <div className="callout2__body">
+        <p className="callout2__label">{label}</p>
+        <p className="callout2__text">
+          <MathText text={text} />
         </p>
       </div>
     </aside>
+  );
+}
+
+/** "From the notes · page N": the mentor's lines on ruled paper; app comments under it in plain text. */
+function NotesCard({ notes, page }: { notes: string[]; page: number }) {
+  useCaveat();
+  const { paper, comments } = splitNotes(notes);
+  return (
+    <div className="notes2">
+      <p className="panel-label">
+        FROM THE NOTES <span className="panel-label__sub">page {page}</span>
+      </p>
+      {paper.length > 0 && (
+        <div className="notes2__paper notes">
+          <span className="notes2__margin" aria-hidden="true" />
+          {paper.map((l, i) => (
+            <p key={i} className={`notes2__line notes__line${l.mono ? ' is-mono' : ''}${i === 0 ? ' is-first' : ''}`}>
+              <MathText text={l.text} />
+            </p>
+          ))}
+        </div>
+      )}
+      {comments.map((c, i) => (
+        <p key={i} className="notes2__comment">
+          <MathText text={c} />
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** "Why": the answer items as numbered points with a bold lead, the Check box and the complexity chips. All Extra. */
+function WhyBlock({ step, review }: { step: Step; review: boolean }) {
+  const { points, check } = whyFromAnswer(step.answer ?? []);
+  const cx = step.complexity;
+  const cxExtra = cx && (cx.time.source === 'extra' || cx.space.source === 'extra');
+  return (
+    <section className={`why${review ? ' is-review' : ''}`} aria-label="Why: Extra, not from class notes">
+      <p className="panel-label">
+        WHY <span className="panel-label__extra">· EXTRA</span>
+      </p>
+      {points.length > 0 && (
+        <ol className="why__list">
+          {points.map((pt, i) => (
+            <li key={i} className="why__point">
+              <span className="why__n" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span className="why__text">
+                {pt.lead && (
+                  <strong className="why__lead">
+                    <MathText text={pt.lead} />
+                  </strong>
+                )}{' '}
+                <MathText text={pt.rest} />
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {check && (
+        <p className="why__check">
+          <span className="why__check-label">CHECK</span>
+          <MathText text={check} />
+        </p>
+      )}
+      {cx && (
+        <p className="why__chips">
+          <span className="cx-chip">Time {cx.time.value}</span>
+          <span className="cx-chip">Space {cx.space.value}</span>
+          {cxExtra && <span className="cx-chip__extra">Extra</span>}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -77,18 +144,21 @@ interface StepPanelProps {
   stepCount?: number;
   /** The next step's title, for "Next: {title} →". */
   nextTitle?: string;
+  /** Guess first: shown in the panel (UI v2.4), the Why unlocks after a guess. */
+  predict?: PredictState;
 }
 
 /**
  * The text side of a step: tag · title · notes · Extra · source · Back / Next.
  * Review mode: the source badge moves to the top and grows, the review flag (if any) is shown.
  */
-export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath, tools, answerShown = true, codeInStage = false, practiseThis = null, theory = [], stepNumber, stepCount, nextTitle }: StepPanelProps) {
+export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath, tools, answerShown = true, codeInStage = false, practiseThis = null, theory = [], stepNumber, stepCount, nextTitle, predict }: StepPanelProps) {
   const review = useReviewMode();
   const mode = useLearnMode();
   const { line: codeLine, variables } = useCodeHighlight();
   const extraOnly = step.extraOnly === true;
-  const { callouts, rest: extraLines } = splitCallouts(step.tag, step.extra);
+  const callouts = calloutsFor(step.tag, step.extra as ExtraItem[] | undefined);
+  const hasPredict = Boolean(predict?.predict);
 
   return (
     <section
@@ -109,37 +179,37 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
           </span>
         )}
         <TagChip tag={step.tag} />
+        <span className="step-panel__gap" />
+        {tools}
       </div>
       <h2 id="step-title" className="step-panel__title">
         <MathText text={step.title} />
       </h2>
-      {tools}
+      {/* Guide layer: one line about what this step is about (not the notes) */}
+      {step.intro && (
+        <p className={`guide step-intro2${review ? ' is-review' : ''}`}>
+          <MathText text={step.intro} />
+        </p>
+      )}
       </header>
 
       <div className="step-panel__body">
-      {/* Guide layer: what this step is about (not the notes: guide style). */}
-      {step.intro && (
-        <p className={`guide step-intro${review ? ' is-review' : ''}`}>
-          <span className="guide__label">
-            <GuideIcon />
-            In this step
-          </span>
-          <span className="step-intro__text">
-            <MathText text={step.intro} />
-          </span>
-        </p>
-      )}
+      {/* The mentor's notes: one line per item, exactly as written. */}
+      {step.notes.length > 0 && <NotesCard notes={step.notes} page={step.source.page} />}
 
-      {/* The mentor's notes: one line per string, rendered exactly as written. */}
-      {step.notes.length > 0 && (
-        <div className="notes">
-          {step.notes.map((line, i) => (
-            <p key={i} className="notes__line">
-              <MathText text={line} />
-            </p>
-          ))}
+      {predict && hasPredict && (
+        <div className="guess-card">
+          <PredictBox state={predict} />
         </div>
       )}
+      {step.answer &&
+        (answerShown ? (
+          <WhyBlock step={step} review={review} />
+        ) : (
+          <p className="why-hint">
+            Pick an answer to see <strong>why</strong>, step by step. You can also watch the animation first.
+          </p>
+        ))}
 
       {step.code && !codeInStage && (
         <div className="code-with-vars">
@@ -152,25 +222,18 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
         if (r.kind === 'template') return null;
         return r.kind === 'coming-soon' ? (
           <p className="try-it is-soon">
-            <span aria-hidden="true">✏️</span> Try it: coming soon (the playground doesn't run {r.reason} yet)
+            <span aria-hidden="true">✏️</span> <span>Try it: coming soon (the playground doesn&apos;t run {r.reason} yet)</span>
           </p>
         ) : (
           <Link to={playgroundPath} className="try-it">
-            <span aria-hidden="true">✏️</span> Try it: edit &amp; run
+            <span aria-hidden="true">✏️</span> <span>Try it: edit &amp; run</span>
           </Link>
         );
       })()}
 
       {callouts.map((c, i) => (
-        <CalloutBox key={i} callout={c} review={review} />
+        <CalloutCard key={i} kind={c.kind} text={c.text} review={review} />
       ))}
-      {extraLines.length > 0 && <ExtraBox lines={extraLines} review={review} />}
-      {step.answer &&
-        (answerShown ? (
-          <ExtraBox title="Answer" lines={step.answer} review={review} />
-        ) : (
-          <p className="answer-hidden">🔒 The answer is hidden until you make your guess (or press "Show answer").</p>
-        ))}
 
       {!review && <SourceBadge classNumber={classNumber} source={step.source} />}
       {practiseThis && <PractiseThisChip {...practiseThis} />}
@@ -178,7 +241,7 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
       {mode === 'learn' &&
         theory.map((t) => (
           <Link key={t.id} to={t.path} className="theory-card">
-            Read the theory: {t.title} <span className="theory-card__min">{t.minutes} min</span>
+            <span>Read the theory: {t.title}</span> <span className="theory-card__min">{t.minutes} min</span>
           </Link>
         ))}
       {mode === 'revise' && theory.length > 0 && (

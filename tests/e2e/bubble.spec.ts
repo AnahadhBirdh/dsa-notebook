@@ -28,8 +28,11 @@ const lessons = readdirSync(join(process.cwd(), 'src', 'lessons'))
 async function open(page: Page, lessonId: string, n: number): Promise<number> {
   await page.goto(`/#/lesson/${lessonId}/${n}`);
   await page.locator('#step-title').waitFor();
-  const show = page.locator('.diagram-panel').getByRole('button', { name: 'Show answer' });
+  const show = page.locator('.predict').getByRole('button', { name: 'Show answer' }); // the step panel (UI v2.4)
   if (await show.count()) await show.first().click();
+  // a two-level loop opens on its nested-rows scene (UI v2.4): the classic diagram is under Table
+  const table = page.locator('.view-switch').getByRole('button', { name: 'Table' });
+  if (await table.count()) await table.click();
   const panel = page.locator('.diagram-panel');
   if (!(await panel.locator('.anim').count())) return 0;
   await expect(panel.locator('.narration').last()).not.toContainText('Running the code', { timeout: 30_000 });

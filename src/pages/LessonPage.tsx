@@ -234,6 +234,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       playgroundPath={`/playground/${lesson.id}/${current}${search}`}
       tools={!mentorReview && key ? <StepTools stepKey={key} onOpenNotes={() => setNotesOpen(true)} /> : null}
       answerShown={predictState.answered}
+      predict={predictState}
       codeInStage={codeInStage}
       stepNumber={current}
       stepCount={steps.length}
