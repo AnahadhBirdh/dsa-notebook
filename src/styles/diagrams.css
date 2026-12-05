@@ -24,8 +24,8 @@
 }
 
 .d-card {
-  fill: var(--paper-raised);
-  stroke: var(--border-strong);
+  fill: var(--panel);
+  stroke: var(--line-2);
   stroke-width: 1.5;
   filter: var(--svg-shadow);
 }
@@ -38,7 +38,7 @@
 /* ----- agenda ----- */
 
 .d-num {
-  fill: var(--paper);
+  fill: var(--bg);
   stroke: var(--ink-purple);
   stroke-width: 1.5;
 }
@@ -56,7 +56,7 @@
 }
 
 .d-num-text.is-active {
-  fill: var(--paper-raised);
+  fill: var(--panel);
 }
 
 .d-text {
@@ -73,7 +73,7 @@
 }
 
 .d-pill-text {
-  fill: var(--paper-raised);
+  fill: var(--panel);
   font-size: 14px;
   font-weight: 700;
   text-anchor: middle;
@@ -83,14 +83,14 @@
 /* ----- factor-columns ----- */
 
 .d-col {
-  fill: var(--paper-sunken);
-  stroke: var(--border);
+  fill: var(--panel-2);
+  stroke: var(--line);
   stroke-width: 1;
 }
 
 .d-col.is-empty {
   fill: none;
-  stroke: var(--border-strong);
+  stroke: var(--line-2);
   stroke-width: 1.5;
   stroke-dasharray: 6 5;
 }
@@ -107,15 +107,15 @@
 }
 
 .d-col-label {
-  fill: var(--ink-muted);
+  fill: var(--muted);
   font-size: 14px;
   font-weight: 600;
   text-anchor: middle;
 }
 
 .d-token {
-  fill: var(--paper-raised);
-  stroke: var(--border-strong);
+  fill: var(--panel);
+  stroke: var(--line-2);
   stroke-width: 1.5;
   filter: var(--svg-shadow);
 }
@@ -195,7 +195,7 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .poll__options {
@@ -214,9 +214,9 @@
   width: 100%;
   min-height: 60px;
   padding: var(--space-3) var(--space-4);
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--line-2);
   border-radius: var(--radius-md);
-  background: var(--paper-raised);
+  background: var(--panel);
   box-shadow: var(--shadow-sm);
   text-align: left;
   font-size: var(--text-lg);
@@ -260,7 +260,7 @@ button.poll-card:hover {
 
 .poll-card.is-selected .poll-card__letter {
   background: var(--ink-purple);
-  color: var(--paper-raised);
+  color: var(--panel);
 }
 
 .poll-card__text {
@@ -295,7 +295,7 @@ button.poll-card:hover {
 .poll-tag.is-correct {
   border-color: var(--ink-green);
   background: var(--ink-green);
-  color: var(--paper-raised);
+  color: var(--panel);
 }
 
 .poll-tag.is-wrong {
@@ -306,13 +306,13 @@ button.poll-card:hover {
 .poll__status {
   margin: var(--space-4) 0 0;
   font-size: var(--text-sm);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 /* ----- number-line ----- */
 
 .nl-axis {
-  stroke: var(--ink-muted);
+  stroke: var(--muted);
   stroke-width: 2.5;
   stroke-linecap: round;
 }
@@ -324,15 +324,15 @@ button.poll-card:hover {
 }
 
 .nl-prime {
-  fill: var(--paper-raised);
+  fill: var(--panel);
   stroke: var(--ink-purple);
   stroke-width: 2.5;
   filter: var(--svg-shadow);
 }
 
 .nl-plain {
-  fill: var(--paper-raised);
-  stroke: var(--border-strong);
+  fill: var(--panel);
+  stroke: var(--line-2);
   stroke-width: 1.5;
   filter: var(--svg-shadow);
 }
@@ -344,7 +344,7 @@ button.poll-card:hover {
 }
 
 .nl-backing {
-  fill: var(--paper-raised);
+  fill: var(--panel);
 }
 
 .nl-label {
@@ -367,7 +367,7 @@ button.poll-card:hover {
 }
 
 .nl-label--gap {
-  fill: var(--ink-muted);
+  fill: var(--muted);
   font-size: calc(28px * var(--nl-k, 1));
 }
 
@@ -391,17 +391,17 @@ button.poll-card:hover {
 
 .nl-arrow {
   fill: none;
-  stroke: var(--ink-text);
+  stroke: var(--text);
   stroke-width: 2.5;
   stroke-linecap: round;
 }
 
 .nl-arrowhead {
-  fill: var(--ink-text);
+  fill: var(--text);
 }
 
 .nl-arrow-label {
-  fill: var(--ink-text);
+  fill: var(--text);
   font-size: calc(20px * var(--nl-k, 1));
   font-style: italic;
   font-weight: 600;
@@ -409,7 +409,7 @@ button.poll-card:hover {
 }
 
 .nl-stamp {
-  fill: color-mix(in srgb, var(--paper-raised) 85%, transparent);
+  fill: color-mix(in srgb, var(--panel) 85%, transparent);
   stroke: var(--ink-red);
   stroke-width: 3;
 }
@@ -448,7 +448,7 @@ button.poll-card:hover {
 }
 
 .mm-num {
-  fill: var(--ink-muted);
+  fill: var(--muted);
   font-size: 17px;
   font-weight: 600;
   text-anchor: end;
@@ -463,13 +463,13 @@ button.poll-card:hover {
 /* ----- timeline ----- */
 
 .tl-rule {
-  stroke: var(--border-strong);
+  stroke: var(--line-2);
   stroke-width: 3;
   stroke-linecap: round;
 }
 
 .tl-dot {
-  fill: var(--paper-raised);
+  fill: var(--panel);
   stroke: var(--ink-purple);
   stroke-width: 3;
 }

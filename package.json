@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json && npm run check:complexity && vite build",
     "preview": "vite preview",
-    "lint": "eslint .",
+    "lint": "eslint . && tsx scripts/check-colors.ts",
     "check:lessons": "tsx scripts/check-lessons.ts",
     "test": "vitest run",
     "check:complexity": "vitest run tests/complexity-golden.test.ts tests/complexity-golden-v2.test.ts tests/complexity-golden-v4.test.ts tests/complexity-golden-c.test.ts tests/c-semantics.test.ts src/lib/explain/explain.test.ts",

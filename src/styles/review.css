@@ -62,7 +62,7 @@
   color: var(--ink-purple);
   border: 2px solid var(--ink-purple);
   padding: var(--space-1) var(--space-3);
-  background: var(--paper-raised);
+  background: var(--panel);
 }
 
 .source-badge.is-prominent .source-badge__note {
@@ -118,8 +118,8 @@
   max-width: 320px;
   height: 8px;
   border-radius: var(--radius-pill);
-  background: var(--paper-sunken);
-  border: 1px solid var(--border);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
   overflow: hidden;
 }
 
@@ -140,7 +140,7 @@
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .progress__done,
@@ -163,7 +163,7 @@
   flex-basis: 100%;
   height: 5px;
   border-radius: var(--radius-pill);
-  background: var(--paper-sunken);
+  background: var(--panel-2);
   overflow: hidden;
 }
 
@@ -234,10 +234,10 @@
 
 .practice__item {
   padding: var(--space-3) var(--space-4);
-  background: var(--paper-raised);
-  border: 1px solid var(--border);
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  color: var(--ink-text);
+  color: var(--text);
 }
 
 .practice__q {
@@ -248,8 +248,8 @@
   min-height: 36px;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-strong);
-  background: var(--paper);
+  border: 1px solid var(--line-2);
+  background: var(--bg);
   font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;

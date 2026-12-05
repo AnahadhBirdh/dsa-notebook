@@ -18,7 +18,7 @@ const notebookColours = HighlightStyle.define([
   { tag: [t.number, t.bool, t.atom], color: 'var(--tok-number)' },
   { tag: [t.string, t.special(t.string)], color: 'var(--tok-string)' },
   { tag: [t.comment, t.lineComment, t.blockComment, t.processingInstruction, t.meta], color: 'var(--tok-comment)', fontStyle: 'italic' },
-  { tag: [t.variableName, t.function(t.variableName), t.definition(t.variableName), t.operator, t.punctuation], color: 'var(--ink-text)' },
+  { tag: [t.variableName, t.function(t.variableName), t.definition(t.variableName), t.operator, t.punctuation], color: 'var(--text)' },
 ]);
 
 const activeLineField = StateField.define<DecorationSet>({

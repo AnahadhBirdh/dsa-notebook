@@ -59,7 +59,7 @@
 
 .code-dock .code-block {
   margin: 0;
-  background: var(--paper-raised);
+  background: var(--panel);
 }
 
 .code-dock .code-block pre {
@@ -80,9 +80,9 @@
 /* All steps (code steps): collapsible, closed */
 .all-steps {
   margin-top: var(--space-4);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: var(--paper-raised);
+  background: var(--panel);
   padding: var(--space-2) var(--space-3);
 }
 
@@ -141,8 +141,8 @@
     align-items: start;
     gap: var(--space-4);
     padding: var(--space-4);
-    background: var(--paper-raised);
-    border: 1px solid var(--border);
+    background: var(--panel);
+    border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
   }
@@ -208,8 +208,8 @@
     width: 100%;
     min-height: 36px;
     border: 0;
-    border-top: 1px solid var(--border);
-    background: var(--paper-sunken);
+    border-top: 1px solid var(--line);
+    background: var(--panel-2);
     color: var(--ink-blue);
     font: inherit;
     font-size: var(--text-sm);
@@ -242,7 +242,7 @@
     padding: 1px 8px;
     border: 1px solid var(--guide-border);
     border-radius: 999px;
-    background: var(--paper-raised);
+    background: var(--panel);
   }
 
   .lesson-stage .vars__table tr.is-tested {

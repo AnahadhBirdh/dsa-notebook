@@ -24,23 +24,19 @@ body {
   font-family: var(--font-ui);
   font-size: var(--text-md);
   line-height: var(--line-height);
-  color: var(--ink-text);
-  background-color: var(--paper);
-  /* Faint ruled lines, like a notebook page */
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent calc(var(--rule-gap) - 1px),
-    var(--rule-line) calc(var(--rule-gap) - 1px),
-    var(--rule-line) var(--rule-gap)
-  );
+  color: var(--text);
+  background-color: var(--bg);
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3 {
-  color: var(--ink-purple);
+  color: var(--text-strong);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.3px;
   line-height: 1.25;
   margin: 0 0 var(--space-3);
 }
@@ -50,7 +46,7 @@ p {
 }
 
 a {
-  color: var(--ink-blue);
+  color: var(--ink-text);
   text-underline-offset: 3px;
 }
 
@@ -61,9 +57,23 @@ button {
 
 /* Visible focus for keyboard users, everywhere */
 :focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-radius: var(--radius-sm);
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+a:hover {
+  color: var(--ink-text-3);
+}
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--kbd-line);
+  border-bottom-width: 2px;
+  background: var(--panel-2);
+  color: var(--text-2);
 }
 
 /* Green highlighter stroke behind text */
@@ -102,8 +112,8 @@ button {
   top: -100px;
   z-index: 100;
   padding: var(--space-2) var(--space-4);
-  background: var(--paper-raised);
-  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-md);
 }
 

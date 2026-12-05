@@ -63,7 +63,7 @@
 .ex-note {
   margin: 0 0 var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border: 1px dashed var(--border-strong);
+  border: 1px dashed var(--line-2);
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
 }
@@ -104,10 +104,10 @@
 .ex-chapter {
   min-height: 34px;
   padding: 2px var(--space-3);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-pill);
-  background: var(--paper-raised);
-  color: var(--ink-text);
+  background: var(--panel);
+  color: var(--text);
   font: inherit;
   font-size: var(--text-sm);
   cursor: pointer;
@@ -142,7 +142,7 @@
 
 .ex-pic__empty {
   margin: 0;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .ex-stamp.is-overflow,
@@ -188,9 +188,9 @@
 
 .ex-frame {
   padding: var(--space-2) var(--space-3);
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--line-2);
   border-radius: var(--radius-md);
-  background: var(--paper-raised);
+  background: var(--panel);
   box-shadow: var(--shadow-sm);
 }
 
@@ -199,7 +199,7 @@
 }
 
 .ex-frame.is-waiting {
-  background: var(--paper-sunken);
+  background: var(--panel-2);
 }
 
 .ex-frame.is-returning {
@@ -212,7 +212,7 @@
 
 .ex-frame__state {
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -263,7 +263,7 @@
   padding: var(--space-2) 0;
   max-height: 22em;
   overflow: auto;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--code-bg);
   font-family: var(--font-mono);
@@ -295,7 +295,7 @@
 .ex-map__line .code-line__num {
   display: inline-block;
   width: 2.2em;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .c0 {
@@ -326,9 +326,9 @@
 }
 
 .ex-card {
-  border-left: 5px solid var(--bracket, var(--border-strong));
+  border-left: 5px solid var(--bracket, var(--line-2));
   border-radius: var(--radius-md);
-  background: var(--paper-raised);
+  background: var(--panel);
   box-shadow: var(--shadow-sm);
   padding: var(--space-2);
 }
@@ -336,7 +336,7 @@
 .ex-card.is-inner {
   border-left-width: 3px;
   box-shadow: none;
-  background: var(--paper);
+  background: var(--bg);
 }
 
 .ex-card__btn {
@@ -360,7 +360,7 @@
 }
 
 .ex-card__btn:not(.is-static):hover {
-  background: var(--paper-sunken);
+  background: var(--panel-2);
 }
 
 .ex-card__title {
@@ -396,9 +396,9 @@
 .ex-learn__card,
 .ex-check {
   padding: var(--space-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--paper-raised);
+  background: var(--panel);
 }
 
 .ex-check {
@@ -413,7 +413,7 @@
 .ex-learn__lines {
   font-weight: 400;
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .ex-learn__explain,
@@ -462,8 +462,8 @@
     align-items: start;
     gap: var(--space-4);
     padding: var(--space-4);
-    background: var(--paper-raised);
-    border: 1px solid var(--border);
+    background: var(--panel);
+    border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
   }
@@ -542,7 +542,7 @@
 
 .ex-range__cell {
   padding: 6px 4px;
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--line-2);
   border-radius: var(--radius-sm);
   transition: background-color 250ms ease, opacity 250ms ease;
 }
@@ -555,7 +555,7 @@
 .ex-range__cell.is-out {
   opacity: 0.4;
   text-decoration: line-through;
-  background: var(--paper-sunken);
+  background: var(--panel-2);
 }
 
 .ex-range__cell.is-mid {
@@ -565,14 +565,14 @@
 
 .ex-range__indexes td {
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .ex-banner {
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border-left: 4px solid var(--ink-purple);
-  background: var(--paper-sunken);
+  background: var(--panel-2);
   border-radius: var(--radius-sm);
 }
 
@@ -607,10 +607,10 @@
   width: 100%;
   min-height: 1.9em;
   padding: 6px 4px;
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--line-2);
   border-radius: var(--radius-sm);
   text-align: center;
-  background: var(--paper-raised);
+  background: var(--panel);
 }
 
 .ex-vec__cell.is-spare .ex-vec__value {
@@ -619,7 +619,7 @@
 }
 
 .ex-vec__cell.is-shifted .ex-vec__value {
-  background: var(--paper-sunken);
+  background: var(--panel-2);
   border-color: var(--ink-orange);
 }
 
@@ -630,13 +630,13 @@
 
 .ex-vec__index {
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .ex-vec__more {
   align-self: center;
   padding: 0 var(--space-2);
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: var(--text-xs);
   white-space: nowrap;
 }
@@ -645,7 +645,7 @@
   margin: var(--space-2) 0 0;
   padding: var(--space-1) var(--space-2);
   border-left: 3px solid var(--ink-blue);
-  background: var(--paper-sunken);
+  background: var(--panel-2);
   border-radius: var(--radius-sm);
 }
 
@@ -670,12 +670,12 @@
 
 .ex-hash__bucket.is-lit {
   outline: 2px solid var(--ink-purple);
-  background: var(--paper-sunken);
+  background: var(--panel-2);
 }
 
 .ex-hash__no {
   min-width: 2.2em;
-  color: var(--ink-muted);
+  color: var(--muted);
   text-align: right;
 }
 
@@ -687,9 +687,9 @@
 
 .ex-hash__key {
   padding: 1px 6px;
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--line-2);
   border-radius: var(--radius-pill);
-  background: var(--paper-raised);
+  background: var(--panel);
 }
 
 .ex-hash__key.is-hit {
@@ -699,7 +699,7 @@
 
 .ex-hash__caption {
   margin: var(--space-2) 0 0;
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: var(--text-xs);
 }
 
@@ -716,7 +716,7 @@
 
 .ex-sorted__values td {
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .ex-pair {
@@ -728,7 +728,7 @@
 
 .ex-pair__box {
   display: inline-flex;
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--line-2);
   border-radius: var(--radius-sm);
 }
 
@@ -739,11 +739,11 @@
 }
 
 .ex-pair__box > span + span {
-  border-left: 1.5px solid var(--border-strong);
+  border-left: 1.5px solid var(--line-2);
 }
 
 .ex-pair__box small {
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: var(--text-xs);
 }
 

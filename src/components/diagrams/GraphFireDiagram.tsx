@@ -154,9 +154,9 @@ function GraphFireView({ diagram, source, onPickSource }: ViewProps) {
           <svg className="gf-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={describe(state, name, prefix)}>
             <defs>
               <radialGradient id={`flame-${diagram.source}`}>
-                <stop offset="0%" stopColor="#fff6c2" />
-                <stop offset="45%" stopColor="#ffb02e" />
-                <stop offset="100%" stopColor="#ff6a00" stopOpacity="0" />
+                <stop offset="0%" style={{ stopColor: 'var(--fire-1)' }} />
+                <stop offset="45%" style={{ stopColor: 'var(--fire-2)' }} />
+                <stop offset="100%" style={{ stopColor: 'var(--fire-3)', stopOpacity: 0 }} />
               </radialGradient>
             </defs>
 

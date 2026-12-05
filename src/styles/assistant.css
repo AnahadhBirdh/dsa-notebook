@@ -18,7 +18,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--guide-ink);
-  color: #fff;
+  color: var(--on-accent);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -30,12 +30,12 @@
 }
 
 .ask-fab:hover {
-  background: color-mix(in srgb, var(--guide-ink) 88%, #000);
+  background: color-mix(in srgb, var(--guide-ink) 88%, var(--bg));
 }
 
 .ask-fab:focus-visible {
-  outline: 3px solid var(--ink-purple);
-  outline-offset: 3px;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .ask-fab__text {
@@ -79,7 +79,7 @@
   bottom: 0;
   z-index: 40;
   width: min(420px, 100vw);
-  background: var(--paper-raised);
+  background: var(--panel);
   border-left: 3px solid var(--guide-border);
   box-shadow: -8px 0 28px rgba(60, 45, 20, 0.14);
 }
@@ -136,7 +136,7 @@
   flex: none;
   border: 1px solid var(--guide-border);
   border-radius: 50%;
-  background: var(--paper-raised);
+  background: var(--panel);
   color: var(--guide-ink);
   font-size: 1.4rem;
   line-height: 1;
@@ -147,9 +147,9 @@
   margin: 0;
   padding: var(--space-2) var(--space-4);
   font-size: var(--text-xs);
-  color: var(--ink-muted);
-  background: var(--paper);
-  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
 
@@ -159,7 +159,7 @@
   display: flex;
   gap: var(--space-1);
   padding: var(--space-2) var(--space-3) 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 
 .ask-tab {
@@ -167,7 +167,7 @@
   border: 0;
   border-bottom: 3px solid transparent;
   background: none;
-  color: var(--ink-muted);
+  color: var(--muted);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -213,8 +213,8 @@
 
 .ask-msg--user {
   align-self: flex-end;
-  background: var(--paper-sunken);
-  border: 1px solid var(--border);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
   white-space: pre-wrap;
 }
 
@@ -223,23 +223,23 @@
   background: var(--guide-bg);
   border: 1px solid color-mix(in srgb, var(--guide-border) 55%, transparent);
   border-left: 3px solid var(--guide-border);
-  color: var(--ink-text);
+  color: var(--text);
 }
 
 .ask-msg--fallback {
   align-self: stretch;
   max-width: none;
-  background: var(--paper);
-  border: 1px dashed var(--border-strong);
+  background: var(--bg);
+  border: 1px dashed var(--line-2);
 }
 
 .ask-msg--notice,
 .ask-msg--error {
   align-self: stretch;
   max-width: none;
-  background: var(--error-bg, #fdecea);
+  background: var(--error-bg);
   border: 1px solid var(--error-border);
-  color: var(--ink-text);
+  color: var(--text);
 }
 
 .ask-msg__context {
@@ -247,16 +247,16 @@
   padding-top: var(--space-1);
   border-top: 1px dashed var(--review-border);
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .ask-retry {
   margin-top: var(--space-2);
   min-height: 36px;
   padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-pill);
-  background: var(--paper-raised);
+  background: var(--panel);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -287,7 +287,7 @@
   font-size: 0.92em;
   padding: 0 3px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--paper-raised) 70%, transparent);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
 }
 
 .chat-md a {
@@ -299,9 +299,9 @@
   margin: 0;
   padding: var(--space-2) var(--space-3);
   overflow-x: auto;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--paper-raised);
+  background: var(--panel);
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   line-height: 1.45;
@@ -369,15 +369,15 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--guide-ink);
-  color: #fff;
+  color: var(--on-accent);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 .ask-input__send:disabled {
-  background: var(--border-strong);
-  color: var(--ink-text);
+  background: var(--line-2);
+  color: var(--text);
   cursor: not-allowed;
 }
 
@@ -391,7 +391,7 @@
   width: 100%;
   margin: 0;
   font-size: var(--text-sm);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .ask-chip {
@@ -413,8 +413,8 @@
 /* Input */
 .ask-input {
   padding: var(--space-2) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--border);
-  background: var(--paper);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
 }
 
 .ask-input__box {
@@ -424,10 +424,10 @@
   max-height: 160px;
   resize: vertical;
   padding: var(--space-2);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-md);
-  background: var(--paper-raised);
-  color: var(--ink-text);
+  background: var(--panel);
+  color: var(--text);
   font: inherit;
   font-size: 1rem; /* 16px: no zoom-in on iPhone */
 }
@@ -441,7 +441,7 @@
 
 .ask-input__count {
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 /* ----- Search the notes ----- */
@@ -464,10 +464,10 @@
   width: 100%;
   min-height: 44px;
   padding: var(--space-2);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-md);
-  background: var(--paper-raised);
-  color: var(--ink-text);
+  background: var(--panel);
+  color: var(--text);
   font: inherit;
   font-size: 1rem;
 }
@@ -487,9 +487,9 @@
 
 .note-results li {
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--paper-raised);
+  background: var(--panel);
 }
 
 .note-results__link {
@@ -505,7 +505,7 @@
 
 .note-results__where {
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .note-results__title {
@@ -515,12 +515,12 @@
 .note-results__snippet {
   margin: 2px 0 0 !important;
   font-size: var(--text-xs);
-  color: var(--ink-text);
+  color: var(--text);
 }
 
 .note-results__empty {
   font-size: var(--text-sm);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 /* ----- Bring your own key ----- */
@@ -537,7 +537,7 @@
   margin: 4px 0 0;
   padding: 1px 8px;
   border-radius: var(--radius-pill);
-  background: var(--paper-raised);
+  background: var(--panel);
   border: 1px solid var(--guide-border);
   color: var(--guide-ink);
   font-size: var(--text-xs);
@@ -596,7 +596,7 @@
 
 .own-key__why {
   margin: 0 0 var(--space-2);
-  color: var(--ink-text);
+  color: var(--text);
 }
 
 .own-key__guide {
@@ -625,10 +625,10 @@
   width: 100%;
   min-height: 44px;
   padding: var(--space-2);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-md);
-  background: var(--paper-raised);
-  color: var(--ink-text);
+  background: var(--panel);
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: 1rem;
 }
@@ -636,7 +636,7 @@
 .own-key__hint {
   margin: 0;
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .own-key__remember {
@@ -675,7 +675,7 @@
   padding: var(--space-1) var(--space-4);
   border: 1px solid var(--guide-border);
   border-radius: var(--radius-pill);
-  background: var(--paper-raised);
+  background: var(--panel);
   color: var(--guide-ink);
   font: inherit;
   font-weight: 700;
@@ -685,13 +685,13 @@
 .own-key__btn--primary {
   border-color: var(--guide-ink);
   background: var(--guide-ink);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .own-key__btn:disabled {
-  border-color: var(--border-strong);
-  background: var(--border-strong);
-  color: var(--ink-text);
+  border-color: var(--line-2);
+  background: var(--line-2);
+  color: var(--text);
   cursor: not-allowed;
 }
 
@@ -723,7 +723,7 @@
 }
 
 .own-key__status.is-info {
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 /* ----- Ask about a selection, my code, or an error ----- */
@@ -740,7 +740,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--guide-ink);
-  color: #fff;
+  color: var(--on-accent);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 700;
@@ -749,9 +749,9 @@
 }
 
 .ask-float:disabled {
-  background: var(--paper-raised);
-  color: var(--ink-text);
-  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line-2);
   cursor: default;
 }
 
@@ -779,7 +779,7 @@
   height: 28px;
   border: 1px solid var(--guide-border);
   border-radius: 50%;
-  background: var(--paper-raised);
+  background: var(--panel);
   color: var(--guide-ink);
   font-size: 1.1rem;
   line-height: 1;
@@ -794,7 +794,7 @@
   margin: 0 0 4px !important;
   font-size: var(--text-xs);
   font-weight: 700;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .ask-quote .chat-code {

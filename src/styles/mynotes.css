@@ -1,14 +1,7 @@
 /* My Notes, Bookmarks & Review (docs/MY_NOTES.md).
    "Your notes" style: handwriting-blue ink on a sticky-note yellow card with a pencil, so a
    student's own words never look like the mentor's notes (blue on paper), the Extra box (amber,
-   dashed) or the guide (teal). */
-
-:root {
-  --yn-bg: #fff8c4;
-  --yn-edge: #e9d65a;
-  --yn-ink: #1c3d93;
-  --yn-bar: #3f63c9;
-}
+   dashed) or the guide (purple). Colours: --yn-* in tokens.css. */
 
 /* ----- header ----- */
 
@@ -27,7 +20,7 @@
   padding: 0 5px;
   border-radius: var(--radius-pill);
   background: var(--ink-red);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.6875rem;
   font-weight: 700;
   line-height: 18px;
@@ -98,7 +91,7 @@
 .yn-when {
   margin-left: auto;
   font-size: var(--text-xs);
-  color: #4a5a8a;
+  color: var(--muted);
 }
 
 .yn-title {
@@ -121,13 +114,13 @@
   padding: var(--space-2);
   border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.65);
-  color: var(--ink-text);
+  color: var(--text);
 }
 
 .yn-quote blockquote {
   margin: 0;
   padding-left: var(--space-2);
-  border-left: 3px solid var(--border-strong);
+  border-left: 3px solid var(--line-2);
   white-space: pre-wrap;
 }
 
@@ -139,7 +132,7 @@
   margin-top: 4px;
   font-size: var(--text-xs);
   font-weight: 600;
-  color: #4a5a8a;
+  color: var(--muted);
 }
 
 .yn-quote.is-ai figcaption {
@@ -175,7 +168,7 @@
 
 .yn-tag.is-filter.is-on {
   background: var(--yn-bar);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .yn-tag__remove {
@@ -196,7 +189,7 @@
   padding: 2px var(--space-3);
   border: 1px solid var(--yn-bar);
   border-radius: var(--radius-pill);
-  background: var(--paper-raised);
+  background: var(--panel);
   color: var(--yn-ink);
   font: inherit;
   font-size: var(--text-sm);
@@ -207,7 +200,7 @@
 
 .yn-btn.is-primary {
   background: var(--yn-bar);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .yn-btn.is-quiet {
@@ -219,7 +212,7 @@
 .yn-btn.is-danger {
   border-color: var(--ink-red);
   background: var(--ink-red);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* ----- the editor ----- */
@@ -231,7 +224,7 @@
   padding: var(--space-2);
   border: 1px solid var(--yn-edge);
   border-radius: var(--radius-sm);
-  background: #fffdf0;
+  background: var(--panel-2);
   color: var(--yn-ink);
   font: inherit;
   font-size: 1rem;
@@ -262,7 +255,7 @@
   padding: 0 var(--space-2);
   border: 1px solid var(--yn-edge);
   border-radius: var(--radius-sm);
-  background: #fffdf0;
+  background: var(--panel-2);
   color: var(--yn-ink);
   font: inherit;
   font-weight: 700;
@@ -306,7 +299,7 @@
 .yn-private {
   margin: var(--space-2) 0;
   font-size: var(--text-sm);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .yn-toast {
@@ -321,14 +314,14 @@
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
-  background: var(--ink-text);
-  color: #fff;
+  background: var(--text);
+  color: var(--on-accent);
   font-size: var(--text-sm);
   box-shadow: var(--shadow-md);
 }
 
 .yn-toast a {
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* ----- the drawer: side panel on desktop, bottom sheet on phones ----- */
@@ -342,7 +335,7 @@
   display: flex;
   flex-direction: column;
   width: min(440px, 100vw);
-  background: var(--paper-raised);
+  background: var(--panel);
   border-left: 4px solid var(--yn-bar);
   box-shadow: -8px 0 28px rgba(60, 45, 20, 0.16);
 }
@@ -391,7 +384,7 @@
   flex: none;
   border: 1px solid var(--yn-edge);
   border-radius: 50%;
-  background: var(--paper-raised);
+  background: var(--panel);
   color: var(--yn-ink);
   font-size: 1.4rem;
   cursor: pointer;
@@ -422,10 +415,10 @@
   gap: 5px;
   min-height: 34px;
   padding: 2px var(--space-3);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-pill);
-  background: var(--paper-raised);
-  color: var(--ink-text);
+  background: var(--panel);
+  color: var(--text);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -451,9 +444,9 @@
   flex-direction: column;
   min-width: 210px;
   padding: 4px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-md);
-  background: var(--paper-raised);
+  background: var(--panel);
   box-shadow: var(--shadow-md);
 }
 
@@ -462,7 +455,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  color: var(--ink-text);
+  color: var(--text);
   font: inherit;
   font-size: var(--text-sm);
   text-align: left;
@@ -471,11 +464,11 @@
 
 .step-tool__item:hover,
 .step-tool__item:focus-visible {
-  background: var(--paper-sunken);
+  background: var(--panel-2);
 }
 
 .step-tool__item.is-remove {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
   color: var(--ink-red);
 }
 
@@ -512,7 +505,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--guide-ink);
-  color: #fff;
+  color: var(--on-accent);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 700;
@@ -526,9 +519,9 @@
 }
 
 .sel-chip:disabled {
-  background: var(--paper-raised);
-  color: var(--ink-text);
-  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line-2);
 }
 
 .ask-save {
@@ -536,7 +529,7 @@
   padding: 2px var(--space-2);
   border: 1px solid var(--yn-bar);
   border-radius: var(--radius-pill);
-  background: var(--paper-raised);
+  background: var(--panel);
   color: var(--yn-ink);
   font: inherit;
   font-size: var(--text-xs);
@@ -572,7 +565,7 @@
 .yn-banner.is-error {
   background: var(--error-bg);
   border-color: var(--error-border);
-  color: var(--ink-text);
+  color: var(--text);
 }
 
 /* ----- the My Notes page ----- */
@@ -596,7 +589,7 @@
   flex-wrap: wrap;
   gap: var(--space-1);
   margin-top: var(--space-3);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 
 .my-tab {
@@ -607,7 +600,7 @@
   border: 0;
   border-bottom: 3px solid transparent;
   background: none;
-  color: var(--ink-muted);
+  color: var(--muted);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -623,7 +616,7 @@
   padding: 0 5px;
   border-radius: var(--radius-pill);
   background: var(--ink-red);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.6875rem;
   line-height: 18px;
 }
@@ -648,10 +641,10 @@
   width: 100%;
   min-height: 40px;
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-sm);
-  background: var(--paper-raised);
-  color: var(--ink-text);
+  background: var(--panel);
+  color: var(--text);
   font: inherit;
   font-size: 1rem;
 }
@@ -661,7 +654,7 @@
   flex-direction: column;
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .my-tagfilter {
@@ -694,9 +687,9 @@
   display: flex;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--paper-raised);
+  background: var(--panel);
 }
 
 .my-item__main {
@@ -717,7 +710,7 @@
 .my-item__due {
   margin: 2px 0 var(--space-1);
   font-size: var(--text-sm);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .my-item__buttons {
@@ -737,18 +730,18 @@
 }
 
 .my-chip.is-revise {
-  background: #e3ecff;
-  color: #1c3d93;
+  background: var(--yn-chip-blue-bg);
+  color: var(--yn-chip-blue);
 }
 
 .my-chip.is-doubt {
-  background: #fde7e4;
-  color: #8a1c13;
+  background: var(--yn-chip-red-bg);
+  color: var(--yn-chip-red);
 }
 
 .my-chip.is-important {
-  background: #fff1c9;
-  color: #6b4a00;
+  background: var(--yn-chip-amber-bg);
+  color: var(--yn-chip-amber);
 }
 
 /* ----- printing: only the notes, notebook style, one class per page ----- */
@@ -772,12 +765,12 @@
     left: 0;
     width: 100%;
     padding: 0 12mm;
-    color: #1c3d93;
+    color: var(--print-ink);
     font-size: 11pt;
-    background: repeating-linear-gradient(#fff, #fff 23px, #dfe6f5 24px);
+    background: repeating-linear-gradient(var(--print-paper), var(--print-paper) 23px, var(--print-rule) 24px);
   }
   .print-notes h1 {
-    color: #5a3d9a;
+    color: var(--print-head);
   }
   .print-notes__class {
     break-before: page;
@@ -786,17 +779,17 @@
     break-before: auto;
   }
   .print-notes__class h2 {
-    color: #5a3d9a;
-    border-bottom: 2px solid #5a3d9a;
+    color: var(--print-head);
+    border-bottom: 2px solid var(--print-head);
   }
   .print-notes__note {
     break-inside: avoid;
     margin-bottom: 10mm;
     padding-left: 4mm;
-    border-left: 3px solid #3f63c9;
+    border-left: 3px solid var(--print-quote);
   }
   .print-notes .yn-quote {
-    background: #f7f7f7;
+    background: var(--print-code);
   }
   .yn-toast,
   .ask-fab,

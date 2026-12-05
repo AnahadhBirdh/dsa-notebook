@@ -19,7 +19,7 @@
 }
 
 .header-link:hover {
-  background: var(--paper-sunken);
+  background: var(--panel-2);
 }
 
 @media (max-width: 560px) {
@@ -59,7 +59,7 @@
 .pg-loading {
   padding: var(--space-6);
   text-align: center;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .pg-label {
@@ -92,13 +92,13 @@
 .pg-title__where {
   display: inline-block;
   font-size: var(--text-sm);
-  color: var(--ink-muted);
+  color: var(--muted);
   font-weight: 500;
 }
 
 .pg-sub {
   margin: 0;
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: var(--text-sm);
 }
 
@@ -128,10 +128,10 @@
 
 /* the editor */
 .pg-editor {
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-md);
   overflow: hidden;
-  background: var(--paper-raised);
+  background: var(--panel);
 }
 
 .pg-editor .cm-editor {
@@ -189,17 +189,17 @@
   gap: 2px;
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .pg-field select,
 .pg-field input {
   min-height: 40px;
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-sm);
-  background: var(--paper-raised);
-  color: var(--ink-text);
+  background: var(--panel);
+  color: var(--text);
   font: inherit;
   font-size: 1rem;
   font-weight: 400;
@@ -216,7 +216,7 @@
   padding: var(--space-1) var(--space-4);
   border: 1px solid var(--guide-ink);
   border-radius: var(--radius-pill);
-  background: var(--paper-raised);
+  background: var(--panel);
   color: var(--guide-ink);
   font: inherit;
   font-weight: 700;
@@ -225,22 +225,22 @@
 
 .pg-btn--run {
   background: var(--guide-ink);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .pg-btn--quiet {
   min-height: 34px;
   padding: 2px var(--space-3);
-  border-color: var(--border-strong);
-  color: var(--ink-text);
+  border-color: var(--line-2);
+  color: var(--text);
   font-weight: 600;
   font-size: var(--text-sm);
 }
 
 .pg-btn:disabled {
-  border-color: var(--border-strong);
-  background: var(--paper-sunken);
-  color: var(--ink-muted);
+  border-color: var(--line-2);
+  background: var(--panel-2);
+  color: var(--muted);
   cursor: not-allowed;
 }
 
@@ -261,7 +261,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 
 .pg-tab {
@@ -269,7 +269,7 @@
   border: 0;
   border-bottom: 3px solid transparent;
   background: none;
-  color: var(--ink-muted);
+  color: var(--muted);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -289,7 +289,7 @@
 
 .pg-empty,
 .pg-muted {
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .pg-error {
@@ -298,7 +298,7 @@
   border: 1px solid var(--error-border);
   border-radius: var(--radius-sm);
   background: var(--error-bg);
-  color: var(--ink-text);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -316,7 +316,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .pg-output__text {
@@ -324,9 +324,9 @@
   max-height: 260px;
   overflow: auto;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--paper-raised);
+  background: var(--panel);
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   white-space: pre-wrap;
@@ -352,9 +352,9 @@
 
 .pg-iter__list li {
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--paper-raised);
+  background: var(--panel);
   overflow-wrap: anywhere;
 }
 
@@ -363,14 +363,14 @@
 }
 
 .pg-iter__where {
-  color: var(--ink-muted);
+  color: var(--muted);
   font-weight: 600;
 }
 
 .pg-iter__runs {
   margin: var(--space-1) 0 0;
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .pg-iter__total {
@@ -414,20 +414,20 @@
   width: 100%;
   max-width: 420px;
   height: auto;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--paper-raised);
+  background: var(--panel);
 }
 
 .pg-chart__grid {
-  stroke: var(--border);
+  stroke: var(--line);
   stroke-width: 1;
 }
 
 .pg-chart__tick,
 .pg-chart__axis {
   font-size: 10px;
-  fill: var(--ink-muted);
+  fill: var(--muted);
 }
 
 .pg-chart__curve {
@@ -449,7 +449,7 @@
 .pg-cx__table th,
 .pg-cx__table td {
   padding: 2px var(--space-3);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   text-align: right;
 }
 
@@ -461,20 +461,20 @@
 
 .pg-trace__count {
   margin: 0;
-  color: var(--ink-muted);
+  color: var(--muted);
   font-weight: 600;
 }
 
 /* CodeMirror's gutter: readable line numbers */
 .pg-editor .cm-gutters {
-  background: var(--paper);
-  color: var(--ink-muted);
-  border-right: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  border-right: 1px solid var(--line);
 }
 
 .pg-editor .cm-activeLineGutter,
 .pg-editor .cm-activeLine {
-  background: color-mix(in srgb, var(--paper-sunken) 60%, transparent);
+  background: color-mix(in srgb, var(--panel-2) 60%, transparent);
 }
 
 .pg-ask {
@@ -500,7 +500,7 @@
   border: 1px solid var(--error-border);
   border-radius: var(--radius-sm);
   background: var(--error-bg);
-  color: var(--ink-text);
+  color: var(--text);
 }
 
 .pg-verdict {
@@ -518,7 +518,7 @@
 
 .pg-verdict dt {
   font-weight: 700;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .pg-verdict dd {
@@ -539,9 +539,9 @@
 .pg-target {
   margin: var(--space-3) 0;
   padding: var(--space-3);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-md);
-  background: var(--paper-raised);
+  background: var(--panel);
 }
 
 .pg-target p {
@@ -549,7 +549,7 @@
 }
 
 .pg-target__src {
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: var(--text-xs);
 }
 
@@ -620,9 +620,9 @@
   margin: 0;
   padding: var(--space-2);
   overflow-x: auto;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--paper-raised);
+  background: var(--panel);
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   line-height: 1.5;
@@ -644,7 +644,7 @@
 .runas__code .code-line__num {
   display: inline-block;
   width: 2em;
-  color: var(--ink-muted);
+  color: var(--muted);
   user-select: none;
 }
 
@@ -653,9 +653,9 @@
 .predict {
   margin-bottom: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-md);
-  background: var(--paper-raised);
+  background: var(--panel);
 }
 
 .predict__q {
@@ -670,7 +670,7 @@
   padding: 0 8px;
   border-radius: var(--radius-pill);
   background: var(--ink-purple);
-  color: #fff;
+  color: var(--on-accent);
   font-size: var(--text-xs);
   vertical-align: 2px;
 }
@@ -687,10 +687,10 @@
   gap: var(--space-2);
   min-height: 52px;
   padding: var(--space-2) var(--space-3);
-  border: 2px solid var(--border-strong);
+  border: 2px solid var(--line-2);
   border-radius: var(--radius-md);
-  background: var(--paper);
-  color: var(--ink-text);
+  background: var(--bg);
+  color: var(--text);
   font: inherit;
   font-size: var(--text-md);
   text-align: left;
@@ -707,7 +707,7 @@
 
 .predict__option.is-right {
   border-color: var(--ink-green);
-  background: #e7f6ea;
+  background: var(--hl-soft);
 }
 
 .predict__option.is-wrong {
@@ -722,7 +722,7 @@
   height: 26px;
   flex: none;
   border-radius: 50%;
-  background: var(--paper-sunken);
+  background: var(--panel-2);
   font-weight: 700;
   font-size: var(--text-sm);
 }
@@ -752,7 +752,7 @@
   margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .answer-hidden {
@@ -760,7 +760,7 @@
   padding: var(--space-2) var(--space-3);
   border: 1px dashed var(--extra-border);
   border-radius: var(--radius-md);
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: var(--text-sm);
 }
 
@@ -775,19 +775,19 @@
   margin: 0 0 4px;
   font-size: var(--text-xs);
   font-weight: 700;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .lrun__slot-hint {
   margin: 4px 0 0;
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .try-it.is-soon {
   border-style: dashed;
-  background: var(--paper);
-  color: var(--ink-muted);
+  background: var(--bg);
+  color: var(--muted);
   font-weight: 600;
 }
 
@@ -893,7 +893,7 @@
   margin-bottom: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-left: 4px solid var(--ink-purple);
-  background: var(--paper-sunken);
+  background: var(--panel-2);
   border-radius: var(--radius-sm);
 }
 
@@ -971,17 +971,17 @@
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   padding: var(--space-2);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-sm);
-  background: var(--paper-raised);
-  color: var(--ink-text);
+  background: var(--panel);
+  color: var(--text);
 }
 
 /* verdict kinds (docs/ROBUSTNESS.md) */
 .pg-kind {
   display: inline-block;
   padding: 0 6px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-pill);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -1010,7 +1010,7 @@
 .pg-report-box {
   margin: var(--space-2) 0;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius-md);
 }
 
@@ -1055,9 +1055,9 @@
   gap: var(--space-1) var(--space-3);
   align-items: baseline;
   padding: var(--space-1) var(--space-2);
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--line-2);
   border-radius: var(--radius-sm);
-  background: var(--paper-raised);
+  background: var(--panel);
 }
 
 .crun-stack__box.is-top {
@@ -1083,8 +1083,8 @@
 .crun-locked {
   margin: 0;
   padding: var(--space-3);
-  border: 1.5px dashed var(--border-strong);
+  border: 1.5px dashed var(--line-2);
   border-radius: var(--radius-sm);
-  color: var(--ink-muted);
+  color: var(--muted);
   text-align: center;
 }

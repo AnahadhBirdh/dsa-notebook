@@ -10,10 +10,10 @@
 .gc-tab {
   min-height: 40px;
   padding: var(--space-2) var(--space-3);
-  border: 1.5px solid var(--ink-muted);
+  border: 1.5px solid var(--muted);
   border-radius: 999px;
-  background: var(--paper-raised);
-  color: var(--ink-text);
+  background: var(--panel);
+  color: var(--text);
   font: inherit;
   font-size: var(--text-sm);
   cursor: pointer;
@@ -22,12 +22,12 @@
 .gc-tab.is-active {
   border-color: var(--ink-purple);
   background: var(--ink-purple);
-  color: var(--paper-raised);
+  color: var(--panel);
   font-weight: 700;
 }
 
 .gc-tab:focus-visible {
-  outline: 3px solid var(--focus-ring, var(--ink-blue));
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -44,12 +44,12 @@
 }
 
 .gc-axis text {
-  fill: var(--ink-muted);
+  fill: var(--muted);
   font-size: 11px;
 }
 
 .gc-axis .gc-axis-name {
-  fill: var(--ink-text);
+  fill: var(--text);
   font-weight: 600;
 }
 
@@ -59,7 +59,7 @@
 }
 
 .gc-axis-line {
-  stroke: var(--ink-muted);
+  stroke: var(--muted);
   stroke-width: 1.5;
 }
 
@@ -67,13 +67,13 @@
   font-size: 13px;
   font-weight: 700;
   paint-order: stroke;
-  stroke: var(--paper);
+  stroke: var(--bg);
   stroke-width: 4px;
 }
 
 .gc-dash,
 .gc-probe-line {
-  stroke: var(--ink-text);
+  stroke: var(--text);
   stroke-width: 1.5;
   stroke-dasharray: 5 4;
 }
@@ -83,8 +83,8 @@
 }
 
 .gc-cross-dot {
-  fill: var(--paper-raised);
-  stroke: var(--ink-text);
+  fill: var(--panel);
+  stroke: var(--text);
   stroke-width: 2.5;
 }
 
@@ -94,13 +94,13 @@
   font-size: 12px;
   font-weight: 700;
   paint-order: stroke;
-  stroke: var(--paper);
+  stroke: var(--bg);
   stroke-width: 4px;
 }
 
 .gc-cross-label,
 .gc-probe-label {
-  fill: var(--ink-text);
+  fill: var(--text);
 }
 
 .gc-ring {
@@ -146,7 +146,7 @@
 }
 
 .oladder__scale {
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: var(--text-sm);
 }
 
@@ -197,7 +197,7 @@
   grid-area: bar;
   height: 10px;
   border-radius: 999px;
-  background: var(--paper-sunken);
+  background: var(--panel-2);
   overflow: hidden;
 }
 
@@ -210,7 +210,7 @@
 
 .oladder__expand {
   grid-area: expand;
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: var(--text-sm);
 }
 
@@ -250,8 +250,8 @@
   height: 40px;
   border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1.5px solid var(--ink-muted);
-  background: var(--paper-sunken);
+  border: 1.5px solid var(--muted);
+  background: var(--panel-2);
 }
 
 .tshare__seg {
@@ -343,7 +343,7 @@
 
 .stally__decl {
   grid-area: decl;
-  color: var(--ink-text);
+  color: var(--text);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -388,7 +388,7 @@
 }
 
 .stally__at {
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: var(--text-sm);
 }
 
@@ -415,7 +415,7 @@
 
 .stally__key {
   margin: var(--space-3) 0 0;
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: var(--text-xs);
   display: flex;
   flex-wrap: wrap;
@@ -452,7 +452,7 @@
 .tle__table th,
 .tle__table td {
   padding: var(--space-1) var(--space-2);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   text-align: left;
 }
 
@@ -479,7 +479,7 @@
 }
 
 .tle__chip.is-tle {
-  color: var(--paper-raised);
+  color: var(--panel);
   background: var(--ink-red);
   border-color: var(--ink-red);
 }
@@ -487,7 +487,7 @@
 .tle__band {
   margin: var(--space-2) 0 0;
   font-size: var(--text-xs);
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .tle__band .extra-box__label {
@@ -523,7 +523,7 @@
 
 .iobox__arrow {
   font-size: 1.6em;
-  color: var(--ink-text);
+  color: var(--text);
 }
 
 .iobox__box {
@@ -532,9 +532,9 @@
   align-items: center;
   gap: 2px;
   padding: var(--space-3) var(--space-4);
-  border: 2px solid var(--ink-text);
+  border: 2px solid var(--text);
   border-radius: var(--radius-md);
-  background: var(--paper-raised);
+  background: var(--panel);
 }
 
 .iobox__title {
