@@ -56,6 +56,11 @@
   --on-paper: #1e1b2e;
   --cell-read: #dcd6ff;
   --cell-write: #d9f5c4;
+  /* the home page's dark Playground card: dark in both themes */
+  --feature-dark: #1e1b2e;
+  --feature-dark-text: #ffffff;
+  --feature-dark-muted: #d6d2e2;
+  --feature-dark-eyebrow: #c6f59a;
   --paper: #f6f4ff;
   --paper-2: #ece9fa;
   --paper-grid: #d3ccf4;
@@ -269,6 +274,11 @@
   --on-paper: #1e1b2e;
   --cell-read: #dcd6ff;
   --cell-write: #d9f5c4;
+  /* the home page's dark Playground card: dark in both themes */
+  --feature-dark: #1e1b2e;
+  --feature-dark-text: #ffffff;
+  --feature-dark-muted: #d6d2e2;
+  --feature-dark-eyebrow: #c6f59a;
   --paper: #f6f4ff;
   --paper-2: #ece9fa;
   --paper-grid: #d3ccf4;

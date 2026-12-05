@@ -6,20 +6,29 @@ export const APP_TAGLINE =
   'Data Structures & Algorithms, step by step, exactly as taught in class.';
 
 /**
- * Who the notes are by. Placeholder until the mentor confirms how they want to be named
- * (see the review flag on Class 0, "About the mentor"). Change it here only.
+ * Who the notes are by (the home page footer, docs/HOME_V2_2.md section 7). Change it here only.
  */
-export const MENTOR_NAME = 'our mentor';
+export const MENTOR_NAME = 'N. Satya Sai Siva Rama Krishna';
 
 /**
- * Course sidebar (docs/UI_V2.md section 2): how many items of the roadmap's first module the
- * classes so far teach (DSA 1: 1. Intro, 2. TC). "Coming next" lists the roadmap items after them.
- * Update it here when a class starts the next roadmap item.
+ * The home page's journey (docs/HOME_V2_2.md section 5): which item of the Class 0 course roadmap
+ * (the first module, numbered from 1) each class teaches. Classes 0–2 are "Intro", 3–6.5 are "TC"
+ * (as in design/home-v2-2.dc.html). Add a line here when a new class is added.
  */
-export const ROADMAP_ITEMS_TAUGHT = 2;
+export const CLASS_MODULE: Record<string, number> = {
+  'class-00': 1,
+  'class-01': 1,
+  'class-02': 1,
+  'class-03': 2,
+  'class-03-5': 2,
+  'class-04': 2,
+  'class-05': 2,
+  'class-06': 2,
+  'class-06-5': 2,
+};
 
 /** Footer line shown on every page. */
-export const FOOTER_TEXT = `Content from class notes by ${MENTOR_NAME}. Extras are marked.`;
+export const FOOTER_TEXT = `Content from the class notes of our mentor, ${MENTOR_NAME}. Everything added is marked Extra.`;
 
 /**
  * The AI assistant's name (docs/AI_ASSISTANT.md). It matches the mentor's name: confirm with the

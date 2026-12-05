@@ -17,6 +17,7 @@ import { usePlayerState } from '../../lib/playerBus';
 import { countSeen, getLessonProgress, useProgressVersion } from '../../lib/progress';
 import { flattenSteps, stepPath, type FlatStep } from '../../lib/steps';
 import { MathText } from '../lesson/MathText';
+import { takeOpenMapFlag } from '../../lib/openMap';
 
 interface Props {
   currentLessonId: string;
@@ -85,6 +86,11 @@ export function CourseRail({ currentLessonId, currentStep, search, markers }: Pr
     requestAnimationFrame(() => back?.focus({ preventScroll: true }));
   };
   useMKey(() => (shown ? close() : open(currentLessonId, rail.current?.querySelector<HTMLElement>('.rail-tab.is-current') ?? null)));
+  // "Press M anywhere": arriving from another page with the flag set opens the map once
+  useEffect(() => {
+    if (takeOpenMapFlag()) open(currentLessonId, rail.current?.querySelector<HTMLElement>('.rail-tab.is-current') ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on arrival
+  }, []);
 
   // the current tab in view inside the rail when the rail scrolls (never the page)
   useLayoutEffect(() => {
