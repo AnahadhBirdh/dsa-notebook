@@ -30,9 +30,8 @@ export function PredictBox({ state }: { state: PredictState }) {
               <span className="predict__letter" aria-hidden="true">
                 {String.fromCharCode(65 + k)}
               </span>
-              <MathText text={o} />
-              {isRight && <span className="predict__mark"> ✓ right answer</span>}
-              {isWrongPick && <span className="predict__mark"> ✗ your guess</span>}
+              <MathText text={o} className="predict__text" />
+              <span className="predict__mark">{isRight ? (choice === k ? '✓ Your answer' : '✓ Answer') : isWrongPick ? '✗ Your pick' : ''}</span>
             </button>
           );
         })}

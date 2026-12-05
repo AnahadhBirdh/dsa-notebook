@@ -13,7 +13,7 @@ export function VariablesPanel({ rows }: { rows: VariableRow[] }) {
     <div className={`guide vars${review ? ' is-review' : ''}`}>
       <p className="guide__label">
         <GuideIcon />
-        Variables
+        <span>Variables</span>
       </p>
       <table className="vars__table">
         <tbody>

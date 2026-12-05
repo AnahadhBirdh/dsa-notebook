@@ -30,7 +30,7 @@ export function PairsFoundRow({ pairs, instant = false }: PairsFoundRowProps) {
               <span className="pair-badge" aria-hidden="true">
                 {pair.index + 1}
               </span>
-              {pairLabel(pair)}
+              <span>{pairLabel(pair)}</span>
             </motion.li>
           ))}
         </AnimatePresence>

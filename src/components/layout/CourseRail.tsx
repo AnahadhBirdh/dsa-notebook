@@ -114,14 +114,14 @@ export function CourseRail({ currentLessonId, currentStep, search, markers }: Pr
 
   return (
     <>
-      <nav className="rail" aria-label="Course map">
+      <nav className="rail" aria-label="Course map" data-overflow-ok>
         <div ref={rail} className="rail__scroll">
           <button type="button" className={`rail-map${shown ? ' is-open' : ''}`} aria-expanded={shown !== null} aria-controls="map-card" aria-label="Course map" onClick={(e) => (shown ? close() : open(currentLessonId, e.currentTarget))}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" strokeWidth="2" aria-hidden="true">
               <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" />
               <path d="M9 4v14M15 6v14" />
             </svg>
-            MAP
+            <span>MAP</span>
           </button>
           <span className="rail__rule" aria-hidden="true" />
           {rows.map((r) => (

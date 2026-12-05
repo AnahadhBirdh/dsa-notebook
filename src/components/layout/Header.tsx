@@ -33,7 +33,7 @@ export function Header() {
           </span>
         </NavLink>
         <span className="app-header__spacer" />
-        <nav className="main-nav" aria-label="Main">
+        <nav className="main-nav" aria-label="Main" data-scroll-x>
           <NavLink to="/" end className={({ isActive }) => pill({ isActive: isActive || onLesson })}>
             Lessons
           </NavLink>

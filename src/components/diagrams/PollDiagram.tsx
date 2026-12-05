@@ -125,12 +125,12 @@ function PollReveal({ lesson, poll, reveal }: PollRevealProps) {
               <span className="poll-card__tags">
                 {isCorrect && (
                   <span className="poll-tag is-correct">
-                    <CheckIcon /> Correct answer
+                    <CheckIcon /> <span>Correct answer</span>
                   </span>
                 )}
                 {isChosen && (
                   <span className={`poll-tag${isCorrect ? '' : ' is-wrong'}`}>
-                    {!isCorrect && <CrossIcon />} Your answer
+                    {!isCorrect && <CrossIcon />} <span>Your answer</span>
                   </span>
                 )}
               </span>

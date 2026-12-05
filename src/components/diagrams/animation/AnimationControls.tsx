@@ -28,18 +28,18 @@ export function AnimationControls({ frames }: { frames: Frames }) {
               </svg>
             )}
           </span>
-          {frames.playing ? 'Pause' : 'Play'}
+          <span>{frames.playing ? 'Pause' : 'Play'}</span>
         </button>
         <span className="anim-divider" aria-hidden="true" />
         <div className="anim-stepper" role="group" aria-label="Step through beats">
           <button type="button" className="anim-stepper__btn" onClick={frames.prev} disabled={frames.isFirst || frames.locked} aria-label="Back one beat">
-            <Chevron left /> Back
+            <Chevron left /> <span>Back</span>
           </button>
           <span className="anim-counter" aria-label={`Beat ${frames.frame + 1} of ${frames.count}`}>
             beat {frames.frame + 1} / {frames.count}
           </span>
           <button type="button" className="anim-stepper__btn" onClick={frames.next} disabled={frames.isLast || frames.locked} aria-label="Next beat">
-            Next <Chevron />
+            <span>Next</span> <Chevron />
           </button>
         </div>
         <button type="button" className="anim-restart" onClick={frames.restart} disabled={frames.locked}>
@@ -47,7 +47,7 @@ export function AnimationControls({ frames }: { frames: Frames }) {
             <path d="M4 12a8 8 0 1 0 3-6.2" />
             <path d="M4 4v5h5" />
           </svg>
-          Restart
+          <span>Restart</span>
         </button>
       </div>
       {frames.locked && <p className="anim-locked">🔒 Make your guess (or press "Show answer") to unlock Play</p>}
@@ -61,7 +61,7 @@ export function AnimationControls({ frames }: { frames: Frames }) {
           title="Step by step: no autoplay, press Next for each beat"
         >
           <span className="switch" aria-hidden="true" />
-          Step by step
+          <span>Step by step</span>
         </button>
         <span id={speedLabelId} className="anim-speed__label">
           Speed

@@ -41,7 +41,7 @@ export function PractiseThisChip({ lessonId, stepId, count }: { lessonId: string
   if (count === 0) return null;
   return (
     <Link className="pr-practise-chip" to={`/practice?topic=${encodeURIComponent(`${lessonId}/${stepId}`)}`}>
-      <span aria-hidden="true">🎯</span> Practise this: {count} question{count === 1 ? '' : 's'}
+      <span aria-hidden="true">🎯</span> <span>Practise this: {count} question{count === 1 ? '' : 's'}</span>
     </Link>
   );
 }

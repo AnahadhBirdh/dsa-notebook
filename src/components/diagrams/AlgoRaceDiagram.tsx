@@ -188,7 +188,7 @@ function Lane({ title, n, step, done, mode, winner = false }: LaneProps) {
           const pair = pairOf.get(k);
           return (
             <li key={k} className={`race-cell${lit.has(k) ? ' is-lit' : ''}${current ? ' is-current' : ''}${faded ? ' is-faded' : ''}`}>
-              {k}
+              <span className="race-cell__n">{k}</span>
               {pair && <span className={`race-badge ${pairClass(pair.index)}`}>{pair.index + 1}</span>}
             </li>
           );

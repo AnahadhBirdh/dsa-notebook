@@ -676,13 +676,16 @@
 }
 
 .predict__options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: var(--space-2);
 }
 
+/* one card per line: letter chip | text | result label (docs/UI_V2_4.md section 1) */
 .predict__option {
-  display: flex;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
   min-height: 52px;
@@ -727,9 +730,23 @@
   font-size: var(--text-sm);
 }
 
+.predict__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .predict__mark {
   font-size: var(--text-xs);
   font-weight: 700;
+  white-space: nowrap;
+}
+
+.predict__option.is-right .predict__mark {
+  color: var(--hl-text);
+}
+
+.predict__option.is-wrong .predict__mark {
+  color: var(--bad-text);
 }
 
 .predict__show {

@@ -3,6 +3,7 @@
 // Auto-play pauses with the button (WCAG 2.2.2), while the page is hidden and while the card is off
 // screen; reduced motion turns it off, shows each scene's last beat and adds ‹ beat › buttons.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCaveat } from '../../lib/fonts';
 import { Link } from 'react-router';
 import { stageBeat, trayAt, trayBeat, trayCodeLines, type BeatInfo, type TrayPick } from '../../home/beats';
 import { TRAY_NS, trayCases } from '../../home/tray';
@@ -18,19 +19,6 @@ const VIEWS: { id: NotesView; label: string }[] = [
   { id: 'code', label: 'Code' },
   { id: 'plain', label: 'Plain' },
 ];
-
-const CAVEAT_HREF = 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap';
-
-/** Caveat is only for the Notes panel, so it is loaded when the showcase first appears. */
-function useCaveat() {
-  useEffect(() => {
-    if (document.querySelector(`link[href="${CAVEAT_HREF}"]`)) return;
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = CAVEAT_HREF;
-    document.head.appendChild(link);
-  }, []);
-}
 
 interface Pos {
   scene: number;
@@ -180,7 +168,7 @@ export function Showcase() {
       </div>
 
       <div className="showcase__body" id="showcase-panel" role="tabpanel" aria-labelledby={`showcase-tab-${scene.id}`}>
-        <div className={`showcase__notes is-${view}`} tabIndex={0} aria-label={`${scene.tab}: ${VIEWS.find((v) => v.id === view)?.label}`}>
+        <div className={`showcase__notes is-${view}`} data-scroll-x={view === 'code' ? '' : undefined} tabIndex={0} aria-label={`${scene.tab}: ${VIEWS.find((v) => v.id === view)?.label}`}>
           {view === 'notes' && (
             <div className="showcase__paper" key={scene.id}>
               <span className="showcase__margin" aria-hidden="true" />
@@ -226,7 +214,7 @@ export function Showcase() {
 
         <div className="showcase__stage">
           {isTray ? <HomeTray algo={pick.algo} n={pick.n} /> : <ShowcaseStage kind={scene.kind} state={scene.scene?.states[pos.beat]} params={scene.scene?.def.params ?? {}} />}
-          <div className="showcase__controls">
+          <div className="showcase__controls" data-scroll-x>
             {isTray && (
               <>
                 <div className="home-seg" role="group" aria-label="Algorithm">

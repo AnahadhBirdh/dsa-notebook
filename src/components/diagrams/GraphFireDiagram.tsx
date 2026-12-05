@@ -511,17 +511,18 @@ function Legend() {
         <svg width="22" height="22" aria-hidden="true">
           <circle cx="11" cy="11" r="8" className="gf-bunk" />
         </svg>
-        petrol pump (bunk)
+        <span>petrol pump (bunk)</span>
       </li>
       <li>
         <svg width="40" height="16" aria-hidden="true">
           <line x1="2" y1="8" x2="38" y2="8" className="gf-pipe" strokeWidth="8" />
           <line x1="2" y1="8" x2="38" y2="8" className="gf-pipe-core" strokeWidth="3.4" />
         </svg>
-        petrol pipe
+        <span>petrol pipe</span>
       </li>
       <li>
-        <span className="gf-legend__speed">🔥</span>1 km / min
+        <span className="gf-legend__speed">🔥</span>
+        <span>1 km / min</span>
       </li>
     </ul>
   );

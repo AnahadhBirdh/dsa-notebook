@@ -777,6 +777,7 @@
   }
 
   .home2-line__stations {
+    width: max-content;
     min-width: 640px;
   }
 }

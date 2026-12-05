@@ -43,11 +43,11 @@ export function PowerLadderDiagram({ diagram }: { diagram: PowerLadderData }) {
             animate={{ width: `${(value / max) * 100}%` }}
             transition={transitionFor(frames, { duration: 0.5, ease: 'easeOut' })}
           />
-          <span className="ladder__target" style={{ left: `${(target / max) * 100}%` }}>
+          <span className="ladder__target" style={{ left: `calc(${Math.min(1, target / max) * 100}% - ${Math.min(1, target / max) * 3}px)` }}>
             {/* Near an end of the bar the label hangs inwards, so it never leaves the screen. */}
             <span
               className="ladder__target-label"
-              style={{ transform: target / max > 0.85 ? 'translateX(-100%)' : target / max < 0.15 ? 'none' : 'translateX(-50%)' }}
+              style={{ transform: `translateX(-${Math.round(Math.min(1, Math.max(0, target / max)) * 100)}%)` }}
             >
               target {target}
             </span>

@@ -25,7 +25,7 @@ export function NarrationBox({ text, opening, flashKey, live = true }: Narration
     <div className={`guide narration${review ? ' is-review' : ''}`} aria-live={live ? 'polite' : 'off'}>
       <p className="guide__label">
         <GuideIcon />
-        Guide
+        <span>Guide</span>
       </p>
       {opening && (
         <p className="narration__opening">

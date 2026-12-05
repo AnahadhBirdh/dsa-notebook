@@ -53,7 +53,7 @@ export function TraceBoard({ rows }: { rows: VariableRow[] }) {
                     {r.old}
                   </s>
                 )}
-                {r.value ?? '—'}
+                <span>{r.value ?? '—'}</span>
               </span>
               {r.tested && <span className="trace-var__tag">tested now</span>}
             </div>

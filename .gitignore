@@ -20,3 +20,6 @@ dist-layout/
 tests/layout/.out/
 tests/layout/.results/
 tests/layout/report.txt
+dist-overflow/
+tests/overflow/.out/
+tests/overflow/.results/

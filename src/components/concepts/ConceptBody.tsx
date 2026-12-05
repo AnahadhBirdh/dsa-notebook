@@ -201,7 +201,7 @@ export function ConceptBody({ blocks }: { blocks: ConceptBlock[] }) {
             return ref ? (
               <p key={k}>
                 <Link className="try-it" to={`/playground/${b.lesson}/${ref.number}`}>
-                  ✏️ Try it in the playground
+                  <span>✏️ Try it in the playground</span>
                 </Link>
               </p>
             ) : null;

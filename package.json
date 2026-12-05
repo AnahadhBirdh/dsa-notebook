@@ -16,7 +16,8 @@
     "check:robustness": "vitest run tests/complexity-robustness.test.ts",
     "check:learn": "tsx scripts/check-learn.ts && vitest run tests/scene-golden.test.ts",
     "check:concepts": "tsx scripts/check-concepts.ts",
-    "check:layout": "playwright test -c playwright.layout.config.ts"
+    "check:layout": "playwright test -c playwright.layout.config.ts",
+    "check:overflow": "playwright test -c playwright.overflow.config.ts"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",

@@ -104,8 +104,8 @@ export function SpaceTallyDiagram({ diagram }: { diagram: SpaceTallyData }) {
           </motion.p>
         )}
         <p className="stally__key">
-          <span className="stally__swatch is-red" aria-hidden="true" /> input / output{' '}
-          <span className="stally__swatch is-blue" aria-hidden="true" /> auxiliary (extra) · 1 cell = 4 B
+          <span className="stally__swatch is-red" aria-hidden="true" /> <span>input / output</span>{' '}
+          <span className="stally__swatch is-blue" aria-hidden="true" /> <span>auxiliary (extra) · 1 cell = 4 B</span>
         </p>
       </div>
     </AnimatedDiagram>

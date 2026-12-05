@@ -257,7 +257,9 @@ function GrowthChartView({ diagram, variant }: { diagram: GrowthChartData; varia
               <svg width="26" height="10" aria-hidden="true">
                 <line x1="1" x2="25" y1="5" y2="5" stroke={INK[colorOf(f, k)]} strokeWidth="3" strokeDasharray={DASH[k]} />
               </svg>
-              <strong>{f.label}</strong>: {pretty(f.expr)}
+              <span>
+                <strong>{f.label}</strong>: {pretty(f.expr)}
+              </span>
             </li>
           ))}
         </ul>

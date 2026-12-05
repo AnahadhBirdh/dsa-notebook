@@ -63,7 +63,7 @@ export function HomePage() {
         <div className="home2-hero__text">
           <p className="home2-pill">
             <span className="home2-pill__dot" aria-hidden="true" />
-            YOUR MENTOR&apos;S NOTES, ANIMATED
+            <span>YOUR MENTOR&apos;S NOTES, ANIMATED</span>
           </p>
           <h1 className="home2-hero__title">
             See what your code <mark className="home2-mark">really does.</mark>
@@ -74,14 +74,16 @@ export function HomePage() {
           <div className="home2-hero__buttons">
             {resume ? (
               <Link className="home2-btn is-dark" to={stepPath(resume.lesson.id, resume.step.number)}>
-                Continue Class {resume.lesson.classNumber} · step {resume.step.number}
+                <span>
+                  Continue Class {resume.lesson.classNumber} · step {resume.step.number}
+                </span>
                 <span className="home2-btn__arrow" aria-hidden="true">
                   →
                 </span>
               </Link>
             ) : (
               <Link className="home2-btn is-dark" to={lessons[0] ? stepPath(lessons[0].id, 1) : '/'}>
-                Start Class 0
+                <span>Start Class 0</span>
                 <span className="home2-btn__arrow" aria-hidden="true">
                   →
                 </span>
@@ -155,7 +157,7 @@ export function HomePage() {
               </div>
               <h3 className="home2-how__title">
                 <span className="home2-how__n">{h.n}</span>
-                {h.t}
+                <span>{h.t}</span>
               </h3>
               <p className="home2-how__text">{h.d}</p>
             </article>
@@ -185,7 +187,7 @@ export function HomePage() {
             {groups.map((g, gi) => (
               <div key={g.name} className="home2-line">
                 <p className="home2-line__name">{g.name}</p>
-                <div className="home2-line__scroll">
+                <div className="home2-line__scroll" data-scroll-x>
                   <ol className="home2-line__stations" style={{ gridTemplateColumns: `repeat(${g.items.length}, minmax(76px, 1fr))` }}>
                     <span className="home2-line__track" aria-hidden="true" />
                     {gi === 0 && doneCount > 0 && <span className="home2-line__done" aria-hidden="true" style={{ width: `${((doneCount - 0.5) / g.items.length) * 100}%` }} />}

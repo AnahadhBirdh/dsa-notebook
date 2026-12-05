@@ -82,11 +82,8 @@ function McqAnswer({ q, onAnswer, solved }: AnswerProps & { q: Question & { kind
             <li key={k}>
               <button type="button" className={`pr-option ${state}`} onClick={() => choose(k)} aria-pressed={picked.includes(k)} disabled={right && k !== q.correct}>
                 <span className="pr-option__key">{k + 1}</span>
-                <span>
-                  <MathText text={o} />
-                </span>
-                {state === 'is-right' && <span className="sr-only"> (correct)</span>}
-                {state === 'is-wrong' && <span className="sr-only"> (wrong)</span>}
+                <MathText text={o} className="pr-option__text" />
+                <span className="pr-option__mark">{state === 'is-right' ? (picked.includes(k) ? '✓ Your answer' : '✓ Answer') : state === 'is-wrong' ? '✗ Your pick' : ''}</span>
               </button>
             </li>
           );

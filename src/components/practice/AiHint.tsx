@@ -118,7 +118,7 @@ export function AiHint({ q, onFallback }: { q: Question; lessonTitle: string; on
         </div>
       ) : (
         <button type="button" className="pr-btn is-ai" onClick={() => (privacy ? void ask() : setNotice(true))} disabled={asking || left <= 0}>
-          {asking ? 'Asking…' : `✦ Ask ${ASSISTANT_NAME} for a hint`} <span className="pr-ai__left">({Math.max(0, left)} of {AI_HINTS_PER_DAY} left today)</span>
+          <span>{asking ? 'Asking…' : `✦ Ask ${ASSISTANT_NAME} for a hint`}</span> <span className="pr-ai__left">({Math.max(0, left)} of {AI_HINTS_PER_DAY} left today)</span>
         </button>
       )}
       <p className="pr-muted" role="status" aria-live="polite">

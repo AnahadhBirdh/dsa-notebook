@@ -29,6 +29,7 @@
 }
 
 .showcase__tab {
+  flex: 0 0 auto;
   position: relative;
   overflow: hidden;
   border: 1px solid var(--line);

@@ -46,7 +46,9 @@ export function TermShareDiagram({ diagram }: { diagram: TermShareData }) {
           {parts.map((p, k) => (
             <li key={k}>
               <span className={`tshare__swatch ${TONES[k % TONES.length]}`} aria-hidden="true" />
-              <MathText text={p.label} /> = {formatNumber(p.value)} · <strong className="flash" key={`${n}-${k}`}>{shareText(p.share)}</strong>
+              <span>
+                <MathText text={p.label} /> = {formatNumber(p.value)} · <strong className="flash" key={`${n}-${k}`}>{shareText(p.share)}</strong>
+              </span>
             </li>
           ))}
         </ul>

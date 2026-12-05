@@ -434,7 +434,8 @@
 
 .pr-option {
   width: 100%;
-  display: flex;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
   min-height: 48px;
@@ -464,11 +465,23 @@
   background: color-mix(in srgb, var(--ink-green) 12%, var(--panel));
 }
 
-.pr-option.is-right::after {
-  content: '✓';
-  margin-left: auto;
-  color: var(--ink-green);
+.pr-option__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pr-option__mark {
+  font-size: var(--text-xs);
   font-weight: 800;
+  white-space: nowrap;
+}
+
+.pr-option.is-right .pr-option__mark {
+  color: var(--ink-green);
+}
+
+.pr-option.is-wrong .pr-option__mark {
+  color: var(--ink-red);
 }
 
 .pr-option.is-wrong {
@@ -476,12 +489,6 @@
   background: color-mix(in srgb, var(--ink-red) 10%, var(--panel));
 }
 
-.pr-option.is-wrong::after {
-  content: '✗';
-  margin-left: auto;
-  color: var(--ink-red);
-  font-weight: 800;
-}
 
 .pr-feedback {
   min-height: 1.4em;

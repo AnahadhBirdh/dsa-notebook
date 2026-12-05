@@ -243,7 +243,7 @@ function ClassRow({ item, subtopics, words, lessonId, search, review }: ClassRow
         </span>
         {master && (
           <span className="syl-master" title="Master Class">
-            <span aria-hidden="true">★</span> Master Class
+            <span aria-hidden="true">★</span> <span>Master Class</span>
           </span>
         )}
         {lessonId && (

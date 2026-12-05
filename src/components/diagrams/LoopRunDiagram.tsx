@@ -211,7 +211,7 @@ export function SummarySlots({ summary, filled }: { summary: LoopSummary; filled
         ) : (
           <p className="guide__label">
             <GuideIcon />
-            Answer
+            <span>Answer</span>
           </p>
         ))}
       {slots.map(([label, value]) => (
