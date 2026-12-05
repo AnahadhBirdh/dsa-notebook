@@ -62,7 +62,24 @@ async function check(page: Page, phone: boolean, lane = true): Promise<string[]>
       ['Variables', inLane ? null : q('.lesson-stage .code-dock .vars')],
     ];
     if (!q(S.code)) problems.push(inLane ? 'no code panel in the lane' : 'no code stage');
-    const boxes = parts.filter(([, el]) => el && el.getBoundingClientRect().height > 0).map(([name, el]) => [name, (el as HTMLElement).getBoundingClientRect()] as const);
+    // the part of an element that is on screen: clipped by every ancestor that scrolls or hides
+    // overflow (UI v2.1: the lane and the scene scroll inside a stage that fits the screen)
+    const visibleBox = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      let { left, top, right, bottom } = r;
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        if (getComputedStyle(p).overflowY === 'visible' && getComputedStyle(p).overflowX === 'visible') continue;
+        const c = p.getBoundingClientRect();
+        left = Math.max(left, c.left);
+        top = Math.max(top, c.top);
+        right = Math.min(right, c.right);
+        bottom = Math.min(bottom, c.bottom);
+      }
+      return { left, top, right, bottom, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
+    };
+    // a sticky control bar (lane under the scene) stays on screen on purpose, over what scrolls by
+    const sticky = inLane && getComputedStyle(q('.diagram-panel .anim__dock') ?? document.body).position === 'sticky';
+    const boxes = parts.filter(([name, el]) => el && el.getBoundingClientRect().height > 0 && !(sticky && name === 'controls')).map(([name, el]) => [name, visibleBox(el as HTMLElement)] as const);
     for (let a = 0; a < boxes.length; a++) {
       for (let b = a + 1; b < boxes.length; b++) {
         const [na, ra] = boxes[a] as (typeof boxes)[number];

@@ -7,8 +7,8 @@
 // and the lane), in stage-local coordinates (element rect − host rect: both move together when the
 // page scrolls, so scrolling never changes the path). It is recomputed only when something really
 // moves: a new beat, a ResizeObserver on host / scene / lane / bubble, fonts ready, a transition or
-// animation ending in the host, and once after the beat's motion settles (600 ms). Never on scroll,
-// never in a continuous animation-frame loop. Coordinates are rounded to 0.5 px; a new anchor fades
+// animation ending in the host, the scene or lane scrolling inside the stage, and once after the
+// beat's motion settles (600 ms). Never on the page's scroll, never in a continuous loop. Coordinates are rounded to 0.5 px; a new anchor fades
 // its line in (150 ms). The route avoids text boxes (lib/pointerPath.ts).
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
@@ -111,8 +111,13 @@ export function Bubble({ stage, host, who, text, opening, flashKey, live = true,
   // a new beat: measure now, and once more when its motion has settled (transitions ≤ 600 ms)
   useLayoutEffect(() => {
     measureRef.current();
+    // once on the next frame (on mount the stage body's ref is attached only after this effect)
+    const first = requestAnimationFrame(() => measureRef.current());
     const settle = window.setTimeout(() => measureRef.current(), 650);
-    return () => window.clearTimeout(settle);
+    return () => {
+      cancelAnimationFrame(first);
+      window.clearTimeout(settle);
+    };
   }, [flashKey, text, anchorId, noAnchor]);
 
   // something really moved: sizes, fonts, a transition or animation ending (one measure per frame)
@@ -132,11 +137,16 @@ export function Bubble({ stage, host, who, text, opening, flashKey, live = true,
     for (const el of [h, s, h.querySelector('.bubble-lane'), bubble.current]) if (el) ro.observe(el);
     h.addEventListener('transitionend', soon);
     h.addEventListener('animationend', soon);
+    // the scene and the lane scroll inside the stage when it fits the screen: that moves the
+    // anchor or the tail relative to the stage (the page's own scroll never does)
+    const inner = [s, h.querySelector('.bubble-lane')].filter((x): x is HTMLElement => x instanceof HTMLElement);
+    for (const el of inner) el.addEventListener('scroll', soon, { passive: true });
     void document.fonts?.ready.then(soon);
     return () => {
       ro.disconnect();
       h.removeEventListener('transitionend', soon);
       h.removeEventListener('animationend', soon);
+      for (const el of inner) el.removeEventListener('scroll', soon);
       cancelAnimationFrame(pending);
     };
   }, [host, stage]);

@@ -27,7 +27,8 @@ import { LaneCodeContext } from '../lib/laneCode';
 import { runnableCode } from '../lib/runnableCode';
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
 import { StepPanel } from '../components/lesson/StepPanel';
-import { StageCard } from '../components/lesson/StageCard';
+import { StageCard, StepColumn } from '../components/lesson/StageCard';
+import { useNoShrink } from '../lib/useNoShrink';
 import { StatePanel } from '../components/lesson/StatePanel';
 import { MathText } from '../components/lesson/MathText';
 import { CourseSidebar } from '../components/layout/CourseSidebar';
@@ -159,6 +160,8 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     [stepForCode, lesson.id, current, search],
   );
   const laneCode = useMemo(() => ({ code: codePanel, claim }), [codePanel, claim]);
+  const pageRef = useRef<HTMLDivElement>(null);
+  useNoShrink(pageRef, `${lesson.id}/${flat?.step.id ?? ''}`);
 
   // Keys (docs/UI_V2_1.md section 6): Space play / pause · ← → previous / next beat · Shift + ← →
   // previous / next step (a step without an animation: ← → move steps too) · R restart. Ignored
@@ -249,7 +252,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const eyebrow = `Class ${lesson.classNumber} · ${lesson.title.split(':')[0]}`.toUpperCase();
 
   return (
-    <div className={`lesson-page lesson-v2${flat.step.code ? ' has-code' : ''}`}>
+    <div ref={pageRef} className={`lesson-page lesson-v2${flat.step.code ? ' has-code' : ''}`}>
       <CourseSidebar currentLessonId={lesson.id} currentStep={current} search={search} markers={mentorReview ? undefined : markers} />
 
       <div className="lesson-main">
@@ -283,7 +286,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         </StageCard>
       </div>
 
-      <aside className="step-col" aria-label="Step">
+      <StepColumn stepKey={`${lesson.id}/${flat.step.id}`}>
         <CodeHighlightContext.Provider value={codeHighlight}>{stepPanel(flat.step.code !== undefined)}</CodeHighlightContext.Provider>
         {/* the live state panel: a code step's Variables, else what the diagram supplies */}
         {codeHighlight.variables ? (
@@ -293,7 +296,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         ) : (
           <StatePanel />
         )}
-      </aside>
+      </StepColumn>
 
       <div className="lesson-after">
       {isLast && (practiceFile ? <PracticeClassCard file={practiceFile} classNumber={lesson.classNumber} /> : lesson.practice && <PracticeSection practice={lesson.practice} />)}

@@ -707,7 +707,9 @@ svg .bubble-anchor {
 
 .stage-card > .diagram-panel > .anim,
 .stage-card > .diagram-panel > .scene,
-.stage-card > .diagram-panel > .scene > .anim {
+.stage-card > .diagram-panel > .scene > .anim,
+.stage-card > .diagram-panel > .diagram-frame,
+.stage-card > .diagram-panel > .diagram-frame > .anim {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -864,4 +866,71 @@ svg .bubble-anchor {
   min-height: 120px;
   font-size: 16px;
   line-height: 1.6;
+}
+
+/* ----- the playback controls are always on screen (laptops and desktops; keep the media query in
+   step with FIT in StageCard.tsx):
+   · lane beside the scene: the stage card has exactly the screen's height; the scene and the lane
+     fit inside it and scroll by themselves if they have to
+   · lane under the scene (a narrower stage): the card keeps its natural height and the control bar
+     sticks to the bottom of the screen ----- */
+@media (min-width: 760px) and (min-height: 560px) {
+  .stage-card:has(.anim__body.has-side-lane) {
+    height: calc(100vh - var(--header-height) - 40px);
+    min-height: 0;
+  }
+
+  .stage-card:has(.anim__body.has-side-lane) > .diagram-panel,
+  .stage-card:has(.anim__body.has-side-lane) > .diagram-panel > .anim,
+  .stage-card:has(.anim__body.has-side-lane) > .diagram-panel > .scene,
+  .stage-card:has(.anim__body.has-side-lane) > .diagram-panel > .scene > .anim,
+  .stage-card:has(.anim__body.has-side-lane) > .diagram-panel > .diagram-frame,
+  .stage-card:has(.anim__body.has-side-lane) > .diagram-panel > .diagram-frame > .anim {
+    min-height: 0;
+  }
+
+  .stage-card .anim__body.has-side-lane {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .stage-card .anim__body.has-side-lane > .anim__stage,
+  .stage-card .anim__body.has-side-lane > .bubble-lane {
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .stage-card .anim__body.has-side-lane > .anim__stage {
+    height: 100%;
+  }
+
+  /* a 3D scene shrinks to fit its column (letterboxed) */
+  .stage-card .anim__body.has-side-lane > .anim__stage .iso-svg {
+    height: 100%;
+    max-height: 100%;
+  }
+
+  .stage-card:has(.anim__body.has-side-lane) .anim__dock {
+    flex: none;
+    margin-top: 0;
+  }
+
+  /* lane under the scene: the control bar sticks to the bottom of the screen */
+  .stage-card:not(:has(.anim__body.has-side-lane)) .anim__dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background: var(--panel);
+    padding-bottom: 14px;
+  }
+}
+
+@media (min-width: 760px) and (min-height: 560px) {
+  /* the picture starts at the top of its column (a 3D scene centres itself inside its own SVG) */
+  .stage-card .anim__body.has-side-lane > .anim__stage {
+    justify-content: flex-start;
+  }
 }
