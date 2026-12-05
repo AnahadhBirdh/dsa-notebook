@@ -86,15 +86,17 @@ function ScriptedNumberLine({ diagram }: { diagram: NumberLineData }) {
   const stepId = useDiagramContext()?.step.id;
   const frames = useFrames(narration.length, diagram.animation, { resetKey: stepId });
   const shown = new Set((diagram.script ?? []).slice(0, frames.frame + 1).flatMap((e) => e.show));
+  // what this frame adds: the bubble points at it
+  const now = new Set(diagram.script?.[frames.frame]?.show ?? []);
   return (
     <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
-      <NumberLineDrawing diagram={diagram} shown={shown} />
+      <NumberLineDrawing diagram={diagram} shown={shown} now={now} />
     </AnimatedDiagram>
   );
 }
 
 /** `shown` = the script keys revealed so far (null = no script: show everything). */
-function NumberLineDrawing({ diagram, shown }: { diagram: NumberLineData; shown: Set<string> | null }): ReactNode {
+function NumberLineDrawing({ diagram, shown, now = new Set<string>() }: { diagram: NumberLineData; shown: Set<string> | null; now?: Set<string> }): ReactNode {
   const { items, pairLabel } = diagram;
   const has = (key: string) => shown === null || shown.has(key);
   const highlightRange = has('band') ? diagram.highlightRange : undefined;
@@ -183,6 +185,7 @@ function NumberLineDrawing({ diagram, shown }: { diagram: NumberLineData; shown:
           {items.map((item, i) => has(`item:${i}`) && (
             <motion.g
               key={keys[i]}
+              {...(now.has(`item:${i}`) || now.has(`highlight:${i}`) ? { 'data-bubble-anchor': '' } : {})}
               initial={{ opacity: 0, x: xAt(i), y: -12 }}
               animate={{ opacity: 1, x: xAt(i), y: 0 }}
               exit={{ opacity: 0, transition: { duration: 0.15 } }}

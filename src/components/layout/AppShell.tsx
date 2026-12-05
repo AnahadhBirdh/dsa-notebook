@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react';
 import { Outlet } from 'react-router';
 import { Footer } from './Footer';
 import { Header } from './Header';
+import { ScrollMemory } from './ScrollMemory';
 import { ReviewBanner } from './ReviewBanner';
 import { BackupBanner } from '../user/BackupBanner';
 
@@ -18,6 +19,7 @@ export function AppShell() {
       <a className="skip-link" href="#main" onClick={skipToContent}>
         Skip to content
       </a>
+      <ScrollMemory />
       <Header />
       <ReviewBanner />
       <BackupBanner />

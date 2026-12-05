@@ -21,7 +21,10 @@ describe('tle-check', () => {
     expect(tleFrames(d)[3]).toBe('O(N²) with N = 100,000: about **10¹⁰** iterations ≈ 1.7 min → **TLE**.');
   });
   it('the bands and times', () => {
+    expect(verdictOf(4.9e7)).toBe('works');
+    expect(verdictOf(5e7)).toBe('might fail or pass');
     expect(verdictOf(1e8)).toBe('might fail or pass');
+    expect(verdictOf(1.5e8)).toBe('TLE'); // the band now ends at 10⁸, like the machine scene
     expect(verdictOf(2e9)).toBe('TLE');
     expect(timeText(1e5 / 1e8)).toBe('0.001 sec');
     expect(timeText(1e18 / 1e8)).toBe('317 years');

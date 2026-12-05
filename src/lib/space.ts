@@ -60,10 +60,14 @@ export function spaceSumErrors(d: SpaceTallyDiagram): string[] {
 export const PER_SECOND = 1e8;
 export type Verdict = 'works' | 'might fail or pass' | 'TLE';
 
-/** works < 5×10⁷ · might fail or pass 5×10⁷ … 2×10⁸ · TLE > 2×10⁸ (the band is Extra; the words are the notes'). */
+/**
+ * works < 5×10⁷ · might fail or pass 5×10⁷ … 10⁸ · TLE > 10⁸ (the band is Extra; the words are the
+ * notes'). The same rule as the Learn-mode `machine` scene (10 instructions per iteration, 10⁹ per
+ * second, 1 s), so the two never disagree.
+ */
 export function verdictOf(iterations: number): Verdict {
   if (iterations < 5e7) return 'works';
-  if (iterations <= 2e8) return 'might fail or pass';
+  if (iterations <= 1e8) return 'might fail or pass';
   return 'TLE';
 }
 

@@ -53,6 +53,8 @@ export interface CodeRunFrame {
   stack?: CallBox[] | null;
   /** `line` is a line of the notes' code even when the runnable copy runs (the notes' own error). */
   notesLine?: boolean;
+  /** This frame printed something (the bubble points at the output). */
+  printed?: boolean;
 }
 
 /** One call's box, as the notes draw it: the function's name on top, its own variables inside. */
@@ -126,6 +128,7 @@ function traceFrames(run: RunLike, infinite: boolean, boxes = false): CodeRunFra
     output: e.output,
     table: null,
     ...(stacks ? { stack: stacks[k] ?? null } : {}),
+    ...(e.detail.kind === 'print' ? { printed: true } : {}),
   });
   const runaway = run.error?.kind === 'runaway';
   if (runaway || infinite) {

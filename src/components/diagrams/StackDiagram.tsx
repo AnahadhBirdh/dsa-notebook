@@ -62,6 +62,7 @@ export function StackDiagram({ diagram }: { diagram: StackData }) {
           {/* Container: open at the top (no lid), like the notes' drawing */}
           <path
             className="stack-box"
+            {...(positions.every((q) => !q.inStack) ? { 'data-bubble-anchor': '' } : {})}
             d={`M ${BOX_X} ${rimY} V ${floorY} H ${BOX_X + BOX_W} V ${rimY}`}
           />
           {diagram.topLabel && (
@@ -82,9 +83,12 @@ export function StackDiagram({ diagram }: { diagram: StackData }) {
           <AnimatePresence>
             {positions.map(({ label, x, y, inStack }) => {
               const pushing = frame.action === 'push' && frame.actionItem === label && inStack;
+              // the bubble points at the top plate
+              const isTop = inStack && label === positions.filter((q) => q.inStack).at(-1)?.label;
               return (
                 <motion.g
                   key={label}
+                  {...(isTop ? { 'data-bubble-anchor': '' } : {})}
                   initial={{ opacity: 0, x, y: y - 30 }}
                   // Push: up over the rim first, then straight down onto the top.
                   animate={

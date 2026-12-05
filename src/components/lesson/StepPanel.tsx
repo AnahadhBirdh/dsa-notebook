@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useCodeHighlight } from '../../lib/codeHighlight';
 import { runnableCode } from '../../lib/runnableCode';
+import { useLearnMode } from '../../lib/learnMode';
 import { useReviewMode } from '../../lib/reviewMode';
 import type { Step } from '../../types/lesson';
 import { GuideIcon } from '../guide/GuideIcon';
@@ -15,7 +16,17 @@ import { TagChip } from './TagChip';
 import { VariablesPanel } from './VariablesPanel';
 import { PractiseThisChip } from '../practice/PracticeClassCard';
 
+/** A theory page for this step (docs/LEARN_MODE.md "Read the theory"). */
+export interface TheoryLink {
+  id: string;
+  title: string;
+  minutes: number;
+  path: string;
+}
+
 interface StepPanelProps {
+  /** Theory pages for this step: a card under the title (Learn), a chip at the bottom (Revise). */
+  theory?: TheoryLink[];
   step: Step;
   classNumber: number;
   prevPath: string | null;
@@ -37,8 +48,9 @@ interface StepPanelProps {
  * The text side of a step: tag · title · notes · Extra · source · Back / Next.
  * Review mode: the source badge moves to the top and grows, the review flag (if any) is shown.
  */
-export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath, tools, answerShown = true, codeInStage = false, practiseThis = null }: StepPanelProps) {
+export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath, tools, answerShown = true, codeInStage = false, practiseThis = null, theory = [] }: StepPanelProps) {
   const review = useReviewMode();
+  const mode = useLearnMode();
   const { line: codeLine, variables } = useCodeHighlight();
   const extraOnly = step.extraOnly === true;
 
@@ -58,6 +70,12 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
         <MathText text={step.title} />
       </h2>
       {tools}
+      {mode === 'learn' &&
+        theory.map((t) => (
+          <Link key={t.id} to={t.path} className="theory-card">
+            <span aria-hidden="true">📖</span> Read the theory: <strong>{t.title}</strong> <span className="theory-card__min">({t.minutes} min)</span>
+          </Link>
+        ))}
 
       {/* Guide layer: what this step is about (not the notes: guide style). */}
       {step.intro && (
@@ -103,6 +121,15 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
         );
       })()}
 
+      {mode === 'revise' && theory.length > 0 && (
+        <p className="theory-chips">
+          {theory.map((t) => (
+            <Link key={t.id} to={t.path} className="theory-chip">
+              📖 {t.title}
+            </Link>
+          ))}
+        </p>
+      )}
       {step.extra && <ExtraBox lines={step.extra} review={review} />}
       {step.answer &&
         (answerShown ? (

@@ -942,6 +942,20 @@ class Parser {
           name = this.ident('a name after std::');
         }
         if (this.d.lang === 'c' && (name.text === 'cout' || name.text === 'cin' || name.text === 'endl')) this.cOnly(name.text, name);
+        // sizeof(type) is a number known at compile time; sizeof(variable) is worked out when it runs
+        if (name.text === 'sizeof' && this.is('(')) {
+          if (this.atType(1)) {
+            this.next();
+            const v = this.valType();
+            this.expect(')', 'the type');
+            const bytes = v.stl ? 24 : ({ int: 4, ll: 8, double: 8, bool: 1, char: 1, void: 1 } as const)[v.type];
+            return { ...this.pos(t), kind: 'num', value: bytes, isFloat: false, long: false, raw: String(bytes) };
+          }
+          this.next();
+          const arg = this.expression();
+          this.expect(')', this.textOf(arg));
+          return { ...this.pos(t), kind: 'call', name: '__sizeof', args: [arg] };
+        }
         if (this.d.lang === 'cpp' && this.is('<') && (STL_NAMES.has(name.text) || name.text === 'greater' || name.text === 'less')) {
           this.p--;
           return this.construct(t);

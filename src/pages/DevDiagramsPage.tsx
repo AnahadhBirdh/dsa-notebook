@@ -13,6 +13,8 @@ import type { VariableRow } from '../lib/variables';
 import { VariablesPanel } from '../components/lesson/VariablesPanel';
 import { KNOWN_DIAGRAM_TYPES, validateLessonData } from '../lib/lessonSchema';
 import type { Lesson, Step } from '../types/lesson';
+import { learnFiles } from '../lib/learn';
+import { SceneView } from '../components/scenes/SceneView';
 
 const files = {
   ...import.meta.glob<unknown>('../lessons/*.json', { eager: true, import: 'default' }),
@@ -63,6 +65,9 @@ const typeOf = (step: Step) => step.diagram.type;
 
 /** Class 6.5 code-run features: a whole program (main, stdin), call-stack boxes, an expected error + runAs. */
 const WHOLE = 'whole programs';
+const SCENES = 'scenes';
+/** Every Learn-mode scene (src/learn). */
+const sceneSamples = learnFiles().flatMap((f) => Object.entries(f.steps).flatMap(([stepId, s]) => (s.scene ? [{ key: `${f.lesson}/${stepId}`, kind: s.scene.kind, scene: s.scene }] : [])));
 const isWhole = (step: Step) => step.diagram.type === 'code-run' && (step.diagram.entry === 'main' || step.diagram.stdin !== undefined || step.diagram.callStack !== undefined || step.diagram.expectError !== undefined);
 
 export default function DevDiagramsPage() {
@@ -94,6 +99,9 @@ export default function DevDiagramsPage() {
         <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
           All ({samples.length})
         </button>
+        <button type="button" aria-pressed={filter === SCENES} onClick={() => setFilter(SCENES)}>
+          {SCENES} (Learn mode, {sceneSamples.length})
+        </button>
         <button type="button" aria-pressed={filter === WHOLE} onClick={() => setFilter(WHOLE)}>
           {WHOLE}: main + stdin, call-stack boxes, error + runAs ({samples.filter((s) => isWhole(s.step)).length})
         </button>
@@ -107,8 +115,20 @@ export default function DevDiagramsPage() {
         })}
       </div>
 
+      {filter === SCENES && (
+        <div className="dev-grid">
+          {sceneSamples.map((x) => (
+            <section key={x.key} className="lesson-card dev-sample">
+              <p className="scene-label">
+                {x.key} · {x.kind}
+              </p>
+              <SceneView scene={x.scene} storeKey={`dev/${x.key}`} />
+            </section>
+          ))}
+        </div>
+      )}
       <div className="dev-grid">
-        {shown.map((sample) => (
+        {filter !== SCENES && shown.map((sample) => (
           <SampleCard key={`${sample.lesson.id}/${sample.step.id}`} sample={sample} />
         ))}
       </div>

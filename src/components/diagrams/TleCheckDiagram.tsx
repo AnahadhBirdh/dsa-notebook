@@ -54,7 +54,7 @@ export function TleCheckDiagram({ diagram }: { diagram: TleCheckData }) {
           </tbody>
         </table>
         <p className="tle__band">
-          <ExtraLabel title="Bands" /> works &lt; 5 × 10⁷ · might fail or pass 5 × 10⁷ … 2 × 10⁸ · TLE &gt; 2 × 10⁸ iterations
+          <ExtraLabel title="Bands" /> works &lt; 5 × 10⁷ · might fail or pass 5 × 10⁷ … 10⁸ · TLE &gt; 10⁸ iterations
         </p>
         {diagram.interactive && frames.isLast && (
           <div className="extra-box tle__try">

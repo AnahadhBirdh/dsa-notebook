@@ -447,7 +447,7 @@
           "notes": [],
           "extraOnly": true,
           "extra": [
-            "Uses the notes' rule (10⁸ iterations per second, 1 second limit). The \"≈ 10⁸\" band shown here is 5×10⁷ to 2×10⁸, our choice for the demo.",
+            "Uses the notes' rule (10⁸ iterations per second, 1 second limit). Verdicts: under 5×10⁷ iterations works, 5×10⁷ … 10⁸ might fail or pass, over 10⁸ TLE (the \"≈ 10⁸\" band is our choice; the scenes in Learn mode use the same rule).",
             "This is why constraints matter (next section): N = 10⁵ allows O(N log N) but not O(N²)."
           ],
           "diagram": {

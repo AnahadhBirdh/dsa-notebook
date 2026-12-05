@@ -45,6 +45,8 @@ export interface FramesOptions {
   resetKey?: string;
   /** Start in step-by-step mode (default: on for steps with code). The playground's trace uses it. */
   initialStepByStep?: boolean;
+  /** Start on the first frame even with reduced motion (a scene: its checkpoints must not be skipped). */
+  startFirst?: boolean;
 }
 
 export interface Frames {
@@ -82,7 +84,7 @@ interface PlayState {
 }
 
 export function useFrames(frameCount: number, animation?: AnimationSettings, options: FramesOptions = {}): Frames {
-  const { durations, resetKey, initialStepByStep } = options;
+  const { durations, resetKey, initialStepByStep, startFirst } = options;
   const count = Math.max(1, Math.floor(frameCount));
   const last = count - 1;
   const reducedMotion = usePrefersReducedMotion();
@@ -95,7 +97,7 @@ export function useFrames(frameCount: number, animation?: AnimationSettings, opt
   // Decided when the diagram appears (i.e. when the step opens), and again on a new resetKey.
   // (while a "guess first" question is open, never jump to the last frame: it would give the answer away)
   const start = (): PlayState =>
-    reducedMotion && !locked ? { frame: last, playing: false, key: resetKey } : { frame: 0, playing: autoplays, key: resetKey };
+    reducedMotion && !locked && !startFirst ? { frame: last, playing: false, key: resetKey } : { frame: 0, playing: autoplays, key: resetKey };
   const [state, setState] = useState<PlayState>(start);
   if (state.key !== resetKey) setState(start()); // a new step for a kept component: start over
   const [speed, setSpeed] = useState<Speed>(1);

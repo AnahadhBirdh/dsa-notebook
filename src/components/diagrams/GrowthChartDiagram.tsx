@@ -167,6 +167,7 @@ function GrowthChartView({ diagram, variant }: { diagram: GrowthChartData; varia
               k < curvesShown ? (
                 <motion.path
                   key={`${variant}-${k}`}
+                  {...(drawing === k ? { 'data-bubble-anchor': '' } : {})}
                   d={paths[k]}
                   fill="none"
                   stroke={INK[colorOf(f, k)]}
@@ -195,7 +196,7 @@ function GrowthChartView({ diagram, variant }: { diagram: GrowthChartData; varia
             const y = evaluate((fs[0] as GrowthFunction).expr, c.x);
             const isNew = plan[frames.frame] === c;
             return (
-              <motion.g key={`c${k}`} initial={isNew ? { opacity: 0, scale: 0.6 } : false} animate={{ opacity: 1, scale: 1 }} transition={t(0.4)} style={{ transformOrigin: `${X(c.x)}px ${Y(y)}px` }}>
+              <motion.g key={`c${k}`} {...(isNew ? { 'data-bubble-anchor': '' } : {})} initial={isNew ? { opacity: 0, scale: 0.6 } : false} animate={{ opacity: 1, scale: 1 }} transition={t(0.4)} style={{ transformOrigin: `${X(c.x)}px ${Y(y)}px` }}>
                 <line x1={X(c.x)} x2={X(c.x)} y1={Y(y)} y2={H - pad.b} className="gc-dash" />
                 <circle cx={X(c.x)} cy={Y(y)} r={6} className="gc-cross-dot" />
                 <text x={Math.min(W - pad.r - 50, Math.max(pad.l + 50, X(c.x)))} y={H - pad.b - 8} textAnchor="middle" className="gc-cross-label">
@@ -215,7 +216,7 @@ function GrowthChartView({ diagram, variant }: { diagram: GrowthChartData; varia
                 const right = X(probe) < W * 0.6;
                 return (
                   <g key={k}>
-                    {k === lowest && <circle cx={X(probe)} cy={cy} r={11} className="gc-ring" />}
+                    {k === lowest && <circle cx={X(probe)} cy={cy} r={11} className="gc-ring" data-bubble-anchor="" />}
                     <circle cx={X(probe)} cy={cy} r={5} fill={INK[colorOf(f, k)]} />
                     <text x={X(probe) + (right ? 10 : -10)} y={cy + (k === 0 ? -8 : 16)} textAnchor={right ? 'start' : 'end'} className="gc-probe-label">
                       {f.label} = {formatNumber(v)}

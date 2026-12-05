@@ -14,6 +14,8 @@ const MyNotesPage = lazy(() => import('./pages/MyNotesPage'));
 const PracticePage = lazy(() => import('./pages/PracticePage'));
 const PracticeQuestionPage = lazy(() => import('./pages/PracticeQuestionPage'));
 const ExplainPage = lazy(() => import('./pages/ExplainPage'));
+const ConceptPage = lazy(() => import('./pages/ConceptPage'));
+const ConceptsIndexPage = lazy(() => import('./pages/ConceptsIndexPage'));
 const practiceLoading = <p className="pg-loading">Loading practice…</p>;
 const playground = (
   <Suspense fallback={<p className="pg-loading">Loading the playground…</p>}>
@@ -71,6 +73,22 @@ export default function App() {
             }
           />
         )}
+        <Route
+          path="concept/:id"
+          element={
+            <Suspense fallback={<p className="page">Loading…</p>}>
+              <ConceptPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="concepts"
+          element={
+            <Suspense fallback={<p className="page">Loading…</p>}>
+              <ConceptsIndexPage />
+            </Suspense>
+          }
+        />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

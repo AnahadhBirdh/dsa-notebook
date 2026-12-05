@@ -1618,6 +1618,7 @@ class Compiler {
       if (e.name === 'printf') return this.printf(e, scope);
       if (e.name === 'scanf' || e.name === '__cin') return this.readInput(e, scope);
       if (e.name === '__input') return this.inputValue(e, scope);
+      if (e.name === '__sizeof') return this.sizeofValue(e, scope);
     }
     const userFn = this.fns.get(e.name);
     if (!userFn && this.program.lang === 'cpp' && LIBRARY.has(e.name)) return this.library(e, scope);
@@ -1785,6 +1786,23 @@ class Compiler {
       pure: false,
       node: e,
     };
+  }
+
+  /** sizeof(x): the bytes of a variable (an array: its elements × the element's size), like g++ on 64-bit. */
+  private sizeofValue(e: Expr & { kind: 'call' }, scope: Scope): CExpr {
+    const arg = e.args[0] as Expr;
+    if (arg.kind === 'var') {
+      const v = scope.lookup(arg.name);
+      if (v && v.dims > 0) {
+        const read = this.reader(v);
+        const each = TYPE_BYTES[v.type];
+        return { ty: 'int', ev: (env) => ((read(env) as ArrayValue).data.length * each) | 0, pure: true, node: e };
+      }
+      if (v?.vt) return { ty: 'int', ev: () => 24, pure: true, node: e };
+    }
+    const c = this.expr(arg, scope);
+    const bytes = TYPE_BYTES[this.num(c) as TypeName];
+    return { ty: 'int', ev: () => bytes, pure: true, node: e };
   }
 
   /** The next value from the Input box, for a target of this type. */

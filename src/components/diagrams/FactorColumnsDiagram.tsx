@@ -63,6 +63,7 @@ export function FactorColumnsDiagram({ diagram }: { diagram: FactorColumnsData }
           {['a', 'b'].map((name, c) => (
             <motion.g
               key={name}
+              {...(c === 0 ? { 'data-bubble-anchor': '' } : {})}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={transitionFor(frames, { duration: 0.25, delay: c * 0.08 })}
@@ -159,6 +160,7 @@ function Token({ factor, cx, y, shown, delay, highlighted, crossed, frames }: To
       {highlighted && (
         <motion.rect
           className="d-hl"
+          data-bubble-anchor=""
           x={cx - TOKEN_W / 2 - 10}
           y={y - 5}
           width={TOKEN_W + 20}
@@ -191,6 +193,7 @@ function Token({ factor, cx, y, shown, delay, highlighted, crossed, frames }: To
       {crossed && (
         <motion.line
           className="d-strike"
+          data-bubble-anchor=""
           x1={cx - TOKEN_W / 2 + 6}
           y1={y + TOKEN_H / 2 + 7}
           x2={cx + TOKEN_W / 2 - 6}

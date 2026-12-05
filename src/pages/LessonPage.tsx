@@ -39,6 +39,8 @@ import { flattenSteps, parseStepNumber, stepPath } from '../lib/steps';
 import type { Lesson } from '../types/lesson';
 import { InvalidLessonPage } from './InvalidLessonPage';
 import { NotFound } from './NotFound';
+import { learnStep } from '../lib/learn';
+import { conceptPage } from '../lib/concepts';
 
 export function LessonPage() {
   const { lessonId = '', stepNumber } = useParams();
@@ -203,6 +205,10 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       answerShown={predictState.answered}
       codeInStage={codeInStage}
       practiseThis={practiseCount > 0 ? { lessonId: lesson.id, stepId: flat.step.id, count: practiseCount } : null}
+      theory={(learnStep(lesson.id, flat.step.id)?.concepts ?? []).flatMap((id) => {
+        const page = conceptPage(id);
+        return page ? [{ id, title: page.meta.title, minutes: page.minutes, path: `/concept/${id}?from=${lesson.id}/${current}` }] : [];
+      })}
     />
   );
   const stepList = (

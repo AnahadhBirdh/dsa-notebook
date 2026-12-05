@@ -31,6 +31,7 @@ export function TimeCompareDiagram({ diagram }: { diagram: TimeCompareData }) {
               key={r}
               className="tc-row"
               aria-hidden={!visible}
+              {...(r === frames.frame ? { 'data-bubble-anchor': '' } : {})}
               initial={false}
               animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : 6 }}
               transition={transitionFor(frames, { duration: 0.3 })}

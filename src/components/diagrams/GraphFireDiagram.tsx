@@ -206,7 +206,7 @@ function GraphFireView({ diagram, source, onPickSource }: ViewProps) {
               const cx = px(node.x), cy = py(node.y);
               const waiting = mode === 'steps' && s && !s.blasted && s.values.length === 0;
               return (
-                <g key={node.id} className={`gf-node${s?.blasted ? ' is-blasted' : ''}${s?.current ? ' is-current' : ''}${s?.checking ? ' is-checking' : ''}${waiting ? ' is-waiting' : ''}${s?.hidden ? ' is-hidden' : ''}`}>
+                <g key={node.id} {...((mode === 'distances' && result.order[frames.frame] === node.id) || (mode === 'steps' && stepFrame?.blasting === node.id) ? { 'data-bubble-anchor': '' } : {})} className={`gf-node${s?.blasted ? ' is-blasted' : ''}${s?.current ? ' is-current' : ''}${s?.checking ? ' is-checking' : ''}${waiting ? ' is-waiting' : ''}${s?.hidden ? ' is-hidden' : ''}`}>
                   {s?.checking && <circle className="gf-check-ring" cx={cx} cy={cy} r={r + pipe * 0.9} />}
                   {s?.blasted && mode !== 'distances' && <circle className="gf-halo" cx={cx} cy={cy} r={r + pipe * 0.7} />}
                   {s?.blasted && mode === 'fire' && !frames.reducedMotion && (

@@ -72,7 +72,7 @@ function Arcs({ n, all, pairs, focus, frames }: ViewProps & { pairs: [number, nu
             ? `M ${x1 - 8} ${lineY - 10} C ${x1 - 26} ${lineY - 52}, ${x1 + 26} ${lineY - 52}, ${x1 + 8} ${lineY - 10}`
             : `M ${x1} ${lineY - 10} C ${x1} ${lineY - 10 - height}, ${x2} ${lineY - 10 - height}, ${x2} ${lineY - 10}`;
         return (
-          <g key={a}>
+          <g key={a} {...(k === shown.length - 1 ? { 'data-bubble-anchor': '' } : {})}>
             <motion.path
               className={`fpairs-arc${isFocus ? ' is-focus' : ''}`}
               d={d}
@@ -155,6 +155,7 @@ function Table({ n, all, focus, frames }: ViewProps) {
         return (
           <motion.g
             key={i}
+            {...(!joinFrame && r === shownRows - 1 ? { 'data-bubble-anchor': '' } : {})}
             className={`fpairs-row ${green ? 'is-green' : 'is-red'}${isFocus ? ' is-focus' : ''}`}
             initial={false}
             animate={{ opacity: visible ? 1 : 0 }}
@@ -193,6 +194,7 @@ function Table({ n, all, focus, frames }: ViewProps) {
             <motion.path
               key={i}
               className="fpairs-join"
+              {...(joinFrame ? { 'data-bubble-anchor': '' } : {})}
               d={`M ${COL_J + 24} ${y1} C ${reach} ${y1}, ${reach} ${y2}, ${COL_J + 24} ${y2}`}
               initial={{ pathLength: 0 }}
               animate={{ pathLength: 1 }}

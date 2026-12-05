@@ -4,6 +4,10 @@ import { stepKey } from '../../user/model';
 import { PredictGateContext, usePredict } from '../../user/predict';
 import { DiagramRenderer } from '../diagrams/DiagramRenderer';
 import { PredictBox } from './PredictBox';
+import { useState } from 'react';
+import { learnStep } from '../../lib/learn';
+import { useLearnMode } from '../../lib/learnMode';
+import { SceneView } from '../scenes/SceneView';
 
 /**
  * The diagram side of a step. A whole-Extra step (`extraOnly`) is treated like `filledByExtra`.
@@ -24,15 +28,38 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
   const extraOnly = step.extraOnly === true;
   const fromExtra = step.diagram.filledByExtra === true || extraOnly;
   const predict = usePredict(stepKey(lesson.id, step.id), step.interaction);
+  // Learn mode (docs/LEARN_MODE.md): a step with a scene opens on See it (Learn) or Notes view (Revise)
+  const mode = useLearnMode();
+  const scene = learnStep(lesson.id, step.id)?.scene ?? null;
+  // the reader's own pick holds for this step and mode; a new step or mode opens on the default
+  const viewKey = `${mode}:${lesson.id}/${step.id}`;
+  const [picked, setPicked] = useState<{ key: string; view: 'scene' | 'notes' } | null>(null);
+  const view = picked?.key === viewKey ? picked.view : mode === 'learn' ? 'scene' : 'notes';
+  const setView = (v: 'scene' | 'notes') => setPicked({ key: viewKey, view: v });
+  const showScene = scene !== null && view === 'scene';
 
   return (
     <section
       className={`diagram-panel${fromExtra && review ? ' is-extra-review' : ''}`}
       aria-label="Diagram"
     >
+      {scene && (
+        <div className="view-switch" role="group" aria-label="View">
+          <button type="button" className={`view-switch__btn${view === 'scene' ? ' is-on' : ''}`} aria-pressed={view === 'scene'} onClick={() => setView('scene')}>
+            See it
+          </button>
+          <button type="button" className={`view-switch__btn${view === 'notes' ? ' is-on' : ''}`} aria-pressed={view === 'notes'} onClick={() => setView('notes')}>
+            Notes view
+          </button>
+        </div>
+      )}
       <PredictBox state={predict} />
       <PredictGateContext.Provider value={{ locked: !predict.answered, answered: predict.answered }}>
-        <DiagramRenderer key={predict.answered ? 'open' : 'locked'} lesson={lesson} step={step} />
+        {showScene ? (
+          <SceneView key={`${lesson.id}/${step.id}`} scene={scene} storeKey={`${lesson.id}/${step.id}`} />
+        ) : (
+          <DiagramRenderer key={predict.answered ? 'open' : 'locked'} lesson={lesson} step={step} />
+        )}
       </PredictGateContext.Provider>
       {fromExtra && (
         <p className={`diagram-extra-label${review ? ' is-review' : ''}`}>

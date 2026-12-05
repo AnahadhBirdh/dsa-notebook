@@ -85,7 +85,7 @@ export function SpaceTallyDiagram({ diagram }: { diagram: SpaceTallyData }) {
           Auxiliary so far: <strong>{formatNumber(auxSoFar)} B</strong> <span className="stally__at">(N = {formatNumber(n)})</span>
         </p>
         {showAux && (
-          <motion.p className="stally__total is-blue" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={t}>
+          <motion.p className="stally__total is-blue" data-bubble-anchor="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={t}>
             <span>Auxiliary =</span>{' '}
             {aux.terms.map((term, k) => (
               <span key={k}>
@@ -99,7 +99,7 @@ export function SpaceTallyDiagram({ diagram }: { diagram: SpaceTallyData }) {
           </motion.p>
         )}
         {showTotal && diagram.total && (
-          <motion.p className="stally__total is-red" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={t}>
+          <motion.p className="stally__total is-red" data-bubble-anchor="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={t}>
             Total = <MathText text={diagram.total.text} /> → <strong>{diagram.total.bigO}</strong>
           </motion.p>
         )}

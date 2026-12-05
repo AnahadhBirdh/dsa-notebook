@@ -57,7 +57,7 @@ export function EnvCompareDiagram({ diagram }: { diagram: EnvCompareData }) {
                       {cell.change && <span className="env__change">{cell.change}</span>}
                     </div>
                   )}
-                  <div className={`env__cell${isWinner ? ' is-winner' : ''}`}>
+                  <div className={`env__cell${isWinner ? ' is-winner' : ''}`} {...(r === frames.frame && c === 0 ? { 'data-bubble-anchor': '' } : {})}>
                     <span key={changed && r === frames.frame ? `t-${frames.frame}` : 't'} className={`env__time${changed && r === frames.frame ? ' flash' : ''}`}>
                       <MathText text={cell.time} />
                     </span>

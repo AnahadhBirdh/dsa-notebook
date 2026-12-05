@@ -102,6 +102,7 @@ export function TraceTableDiagram({ diagram }: { diagram: TraceTableData }) {
           <motion.p
             className="trace__footer"
             aria-hidden={frames.frame < footerFrame}
+            {...(frames.frame === footerFrame ? { 'data-bubble-anchor': '' } : {})}
             initial={false}
             animate={{ opacity: frames.frame >= footerFrame ? 1 : 0 }}
             transition={fade}
@@ -113,6 +114,7 @@ export function TraceTableDiagram({ diagram }: { diagram: TraceTableData }) {
           <motion.p
             className="trace__fix"
             aria-hidden={frames.frame < fixFrame}
+            {...(frames.frame === fixFrame ? { 'data-bubble-anchor': '' } : {})}
             initial={false}
             animate={{ opacity: frames.frame >= fixFrame ? 1 : 0, y: frames.frame >= fixFrame ? 0 : 6 }}
             transition={fade}

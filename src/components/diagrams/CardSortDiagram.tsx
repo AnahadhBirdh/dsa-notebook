@@ -198,7 +198,7 @@ function SortedCards({ diagram }: { diagram: CardSortData }) {
               <p className="card-sort__area-label">In order</p>
               <ol className="card-sort__column">
                 {order.map((text, k) => (
-                  <li key={k} className="card-slot is-numbered">
+                  <li key={k} className="card-slot is-numbered" {...(k === movedCount - 1 ? { 'data-bubble-anchor': '' } : {})}>
                     <span className="card-slot__num" aria-hidden="true">
                       {k + 1}
                     </span>

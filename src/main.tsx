@@ -13,6 +13,7 @@ import './styles/review.css';
 import './styles/animated.css';
 import './styles/assistant.css';
 import './styles/playground.css';
+import './styles/scenes.css';
 import './styles/mynotes.css';
 import './styles/growth.css';
 import './styles/stage.css';

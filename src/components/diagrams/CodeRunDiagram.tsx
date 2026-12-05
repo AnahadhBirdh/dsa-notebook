@@ -150,9 +150,9 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
 
   return (
     <AnimatedDiagram frames={frames} narration={narration}>
-      <div className="crun">
+      <div className="crun" {...(frame && (frame.kind === 'loops' || frame.kind === 'empty') ? { 'data-bubble-anchor': '' } : {})}>
         {frame?.kind === 'error' && (
-          <p className="pg-error" role="alert">
+          <p className="pg-error" role="alert" data-bubble-anchor="">
             {plan?.notesError ?? frame.say}
           </p>
         )}
@@ -203,7 +203,7 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
         {frame && (frame.kind === 'event' || frame.kind === 'gap' || frame.kind === 'infinite' || (frame.kind === 'error' && frame.output !== '')) && (
           <div>
             <p className="pg-output__label">Output so far</p>
-            <pre className="pg-output__text is-small" tabIndex={0}>
+            <pre className="pg-output__text is-small" tabIndex={0} {...(frame.printed ? { 'data-bubble-anchor': '' } : {})}>
               {frame.output === '' ? <span className="pg-muted">(nothing yet)</span> : frame.output}
             </pre>
           </div>

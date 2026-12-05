@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { APP_NAME } from '../../config';
 import { useUser } from '../../user/context';
 import { dueCount, today } from '../../user/model';
+import { ModeSwitch } from './ModeSwitch';
 
 export function Header() {
   const { data } = useUser();
@@ -13,6 +14,7 @@ export function Header() {
           <BrandMark />
           <span>{APP_NAME}</span>
         </Link>
+        <ModeSwitch />
         <Link to="/playground" className="header-link" aria-label="Playground: edit and run code">
           <span aria-hidden="true">✏️</span>
           <span className="header-link__text">Playground</span>
