@@ -14,7 +14,8 @@ interface GoldenBeat {
   do: string;
   at?: string;
   say: string;
-  state: Record<string, unknown>;
+  /** null: a beat that changes nothing (a pause) */
+  state: Record<string, unknown> | null;
 }
 
 const golden = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'scene-golden.json'), 'utf8')) as Record<string, GoldenBeat[]>;
@@ -38,7 +39,7 @@ describe('scene golden', () => {
     want.forEach((g, k) => {
       beats++;
       const state = plainState(run.states[k] ?? {});
-      for (const [name, value] of Object.entries(g.state)) {
+      for (const [name, value] of Object.entries(g.state ?? {})) {
         if (JSON.stringify(state[name]) !== JSON.stringify(value)) problems.push(`beat ${k} ${name}: ${JSON.stringify(state[name])} (golden ${JSON.stringify(value)})`);
       }
       if (run.says[k] !== g.say) problems.push(`beat ${k} say: ${JSON.stringify(run.says[k])} (golden ${JSON.stringify(g.say)})`);

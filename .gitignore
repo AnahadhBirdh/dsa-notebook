@@ -16,6 +16,3 @@ tests/e2e/screenshots/
 playwright-report/
 tests/e2e/.layout/
 
-# local screenshot helper (not part of the app)
-.shots/
-pw-shots.config.ts

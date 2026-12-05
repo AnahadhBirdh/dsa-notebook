@@ -1,9 +1,11 @@
-// The "Ask {ASSISTANT_NAME}" button, in the top-right corner of the header on lesson pages. The header
-// stays at the top while the page scrolls, so the button never covers the lesson or Back / Next.
+// The "Ask {ASSISTANT_NAME}" button, at the right end of the header row on lesson pages (UI v2: it is
+// rendered into the header's slot, so it takes part in the header's layout and never covers the nav).
 // On phones it shrinks to the spark icon + "Ask AI" (the full name and tagline stay in its
 // accessible name and in the panel's header).
 
 import { forwardRef } from 'react';
+import { createPortal } from 'react-dom';
+import { useSlot } from '../../lib/useSlot';
 import { ASSISTANT_NAME, ASSISTANT_TAGLINE } from '../../config';
 import { SparkIcon } from './SparkIcon';
 
@@ -13,7 +15,9 @@ interface AskButtonProps {
 }
 
 export const AskButton = forwardRef<HTMLButtonElement, AskButtonProps>(function AskButton({ hidden, onClick }, ref) {
-  return (
+  // the header's slot (Header renders it); found after the first commit
+  const slot = useSlot('header-ask-slot');
+  const button = (
     <button
       ref={ref}
       type="button"
@@ -34,4 +38,5 @@ export const AskButton = forwardRef<HTMLButtonElement, AskButtonProps>(function 
       </span>
     </button>
   );
+  return slot ? createPortal(button, slot) : button;
 });

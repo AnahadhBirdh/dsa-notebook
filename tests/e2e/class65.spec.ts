@@ -7,7 +7,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const url = (n: number) => `/#/lesson/class-06-5/${n}`;
-const next = (page: Page) => page.getByRole('button', { name: 'Next frame' }).first().click();
+const next = (page: Page) => page.getByRole('button', { name: 'Next beat' }).first().click();
 
 /** Presses ▶| until the narration says `text` (at most `max` frames). */
 async function stepUntil(page: Page, text: string, max = 80) {
@@ -16,7 +16,7 @@ async function stepUntil(page: Page, text: string, max = 80) {
   const pause = page.getByRole('button', { name: 'Pause' }).first();
   if (await pause.isVisible()) await pause.click();
   const seen: string[] = [];
-  const nextBtn = page.getByRole('button', { name: 'Next frame' }).first();
+  const nextBtn = page.getByRole('button', { name: 'Next beat' }).first();
   for (let k = 0; k < max; k++) {
     const now = (await narration.textContent()) ?? '';
     seen.push(now);
@@ -104,7 +104,7 @@ for (const vp of [
 
     test('Try it on factorial opens the playground in C with Input 4', async ({ page }) => {
       await page.goto(url(3));
-      await page.getByRole('link', { name: /Try it/ }).first().click();
+      await page.locator('.step-panel').getByRole('link', { name: /Try it/ }).first().click();
       await expect(page.getByRole('combobox', { name: 'Language' })).toHaveValue('c');
       await page.getByRole('button', { name: '▶ Run' }).click();
       await expect(page.locator('.pg-output__text').first()).toHaveText('24');

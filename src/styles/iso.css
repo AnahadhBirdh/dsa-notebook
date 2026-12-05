@@ -1,0 +1,558 @@
+/* The 3D scene kit (docs/UI_V2.md section 6): colours and motion of src/components/scenes/iso.
+   Motion is transform / opacity only: drop (550 ms, small bounce, staggered by the component),
+   rise (600 ms), pulse (1.6 s loop), the stopwatch ring and bars ease over 900 ms.
+   prefers-reduced-motion: no drop, rise or pulse; the end state is shown. */
+
+.iso-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.iso-svg text {
+  font-family: var(--font-ui);
+}
+
+/* cubes */
+.iso-cube polygon {
+  stroke-width: 0.8;
+  stroke: var(--ruled-2-line);
+}
+
+.iso-cube__top {
+  fill: var(--paper);
+}
+
+.iso-cube.is-bad .iso-cube__top {
+  fill: var(--bad-cube-top);
+}
+
+.iso-cube.is-bad .iso-cube__left {
+  fill: var(--bad-cube-left);
+}
+
+.iso-cube.is-bad .iso-cube__right {
+  fill: var(--bad-cube-right);
+}
+
+.iso-cube.is-bad polygon {
+  stroke: var(--bad-cube-edge);
+}
+
+.iso-cube.is-ink .iso-cube__top {
+  fill: var(--ink-text);
+}
+
+.iso-cube.is-ink .iso-cube__left {
+  fill: var(--ink);
+}
+
+.iso-cube.is-ink .iso-cube__right {
+  fill: var(--ruled-2-line);
+}
+
+.iso-cube.is-ink polygon {
+  stroke: var(--ink-soft);
+}
+
+/* slabs */
+.iso-shadow {
+  fill: var(--shadow-ellipse);
+  opacity: 0.7;
+}
+
+.iso-slab__side {
+  stroke: var(--slab-edge);
+  stroke-width: 1;
+}
+
+.iso-slab__top {
+  fill: var(--paper-2);
+  stroke: var(--ruled-1);
+  stroke-width: 2;
+  transition: stroke 400ms ease;
+}
+
+.iso-slab.is-bad .iso-slab__top {
+  stroke: var(--bad);
+}
+
+.iso-slab__grid {
+  stroke: var(--paper-grid);
+  stroke-width: 1;
+}
+
+.iso-label {
+  fill: var(--muted);
+  font-family: var(--font-mono) !important;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.iso-value {
+  font-family: var(--font-mono) !important;
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--hl-text);
+}
+
+.iso-value.is-bad {
+  fill: var(--bad-text-2);
+}
+
+.iso-text {
+  fill: var(--text-strong);
+  font-size: 15px;
+}
+
+.iso-text.is-mono {
+  font-family: var(--font-mono) !important;
+}
+
+.iso-text.is-dim {
+  fill: var(--text-3);
+}
+
+.iso-big {
+  fill: var(--text-strong);
+  font-family: var(--font-display) !important;
+  font-weight: 700;
+}
+
+/* ghosts (dashed outlines that rise) */
+.iso-ghost {
+  fill: none;
+  stroke: var(--bad);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+/* leader chips */
+.iso-chip__pill {
+  fill: var(--panel-2);
+  stroke: var(--hl);
+}
+
+.iso-chip__dot,
+.iso-chip__end {
+  fill: var(--hl);
+}
+
+.iso-chip__line {
+  fill: none;
+  stroke: var(--hl);
+  stroke-width: 1.5;
+}
+
+.iso-chip__text {
+  fill: var(--text-strong);
+  font-family: var(--font-mono) !important;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.iso-chip.is-bad .iso-chip__pill,
+.iso-chip.is-bad .iso-chip__line {
+  stroke: var(--bad);
+}
+
+.iso-chip.is-bad .iso-chip__dot,
+.iso-chip.is-bad .iso-chip__end {
+  fill: var(--bad);
+}
+
+.iso-chip.is-ink .iso-chip__pill,
+.iso-chip.is-ink .iso-chip__line {
+  stroke: var(--ink);
+}
+
+.iso-chip.is-ink .iso-chip__dot,
+.iso-chip.is-ink .iso-chip__end {
+  fill: var(--ink);
+}
+
+/* the overflow tag ("× 100 trays") */
+.iso-tag__box {
+  fill: var(--bad-soft);
+  stroke: var(--bad);
+}
+
+.iso-tag__big {
+  fill: var(--bad-text);
+  font-family: var(--font-display) !important;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.iso-tag__small {
+  fill: var(--bad-text);
+  font-size: 11px;
+}
+
+.iso-tag__line {
+  fill: none;
+  stroke: var(--bad);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+/* stopwatch */
+.iso-watch__track {
+  fill: var(--panel);
+  stroke: var(--line-3);
+  stroke-width: 8;
+}
+
+.iso-watch__ring {
+  fill: none;
+  stroke: var(--hl);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dasharray 900ms ease, stroke 400ms ease;
+}
+
+.iso-watch.is-over .iso-watch__ring {
+  stroke: var(--bad);
+}
+
+.iso-watch__crown {
+  fill: var(--slab-edge);
+}
+
+.iso-watch__value {
+  fill: var(--text-strong);
+  font-family: var(--font-display) !important;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.iso-watch__under {
+  fill: var(--muted);
+  font-size: 10px;
+}
+
+.iso-watch__caption {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+/* key */
+.iso-key__edge {
+  stroke: var(--ruled-2-line);
+  stroke-width: 0.8;
+}
+
+.iso-key .iso-cube__top {
+  stroke: var(--ruled-2-line);
+  stroke-width: 0.8;
+}
+
+.iso-key__text {
+  fill: var(--text-3);
+  font-size: 12px;
+}
+
+/* bars that ease (scene meters) */
+.iso-bar {
+  transition: transform 900ms ease, width 900ms ease;
+}
+
+/* an anchor group the bubble points at: an outline box drawn by the scene */
+.iso-anchor-box {
+  fill: none;
+  stroke: none;
+}
+
+/* motion */
+.iso-drop {
+  animation: iso-drop 550ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+
+.iso-rise {
+  animation: iso-rise 600ms ease-out both;
+}
+
+.iso-pulse {
+  animation: iso-pulse 1.6s ease-in-out infinite;
+}
+
+.iso-stamp {
+  animation: iso-stamp 400ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+
+@keyframes iso-drop {
+  from {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes iso-rise {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes iso-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes iso-stamp {
+  from {
+    transform: translateY(-14px);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-drop,
+  .iso-rise,
+  .iso-pulse,
+  .iso-stamp {
+    animation: none;
+  }
+
+  .iso-watch__ring,
+  .iso-slab__top,
+  .iso-bar {
+    transition: none;
+  }
+}
+
+/* ----- loop-machine ----- */
+.lm3__tile {
+  fill: var(--paper);
+  stroke: var(--paper-grid);
+}
+
+.lm3__tile.is-seen {
+  fill: var(--ruled-1);
+}
+
+.lm3__tile.is-bound {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.lm3__num {
+  fill: var(--on-accent);
+  font-family: var(--font-mono) !important;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.lm3__token {
+  transition: transform 400ms ease-out;
+}
+
+.lm3__token-name {
+  fill: var(--ink-text-3);
+  font-family: var(--font-mono) !important;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lm3__gate-side {
+  fill: var(--slab-1);
+  stroke: var(--slab-edge);
+}
+
+.lm3__gate-side.is-r {
+  fill: var(--slab-2);
+}
+
+.lm3__gate-top {
+  fill: var(--line-2);
+  stroke: var(--slab-edge);
+  transition: fill 300ms ease;
+}
+
+.lm3__gate.is-yes .lm3__gate-top,
+.lm3__gate.is-yes .lm3__gate-side {
+  fill: var(--hl);
+  stroke: var(--hl-border);
+}
+
+.lm3__gate.is-no .lm3__gate-top,
+.lm3__gate.is-no .lm3__gate-side {
+  fill: var(--bad);
+  stroke: var(--bad-border);
+}
+
+.lm3__body:not(.is-on) .iso-cube {
+  opacity: 0.55;
+}
+
+.lm3__empty {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-dasharray: 3 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lm3__token {
+    transition: none;
+  }
+}
+
+/* ----- memory: input / output cubes in red-tinted paper ----- */
+.iso-cube.is-bad.is-tint .iso-cube__top {
+  fill: var(--bad-cube-top);
+}
+
+.iso-cube.is-bad.is-tint .iso-cube__left {
+  fill: var(--bad-text);
+}
+
+.iso-cube.is-bad.is-tint .iso-cube__right {
+  fill: var(--bad-text-2);
+}
+
+.mem3__decl {
+  font-size: 13px;
+}
+
+/* ----- machine ----- */
+.mach3__clock {
+  fill: var(--panel);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.mach3__hand {
+  stroke: var(--hl);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.mach3__ins:not(.is-lit) {
+  opacity: 0.35;
+}
+
+.mach3__names tspan.is-lit {
+  fill: var(--hl-text);
+}
+
+.mach3__verdict rect {
+  stroke-width: 1.5;
+}
+
+.mach3__verdict text {
+  font-family: var(--font-display) !important;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.mach3__verdict.is-good rect {
+  fill: var(--hl-soft);
+  stroke: var(--hl-border);
+}
+
+.mach3__verdict.is-good text {
+  fill: var(--hl-text);
+}
+
+.mach3__verdict.is-warn rect {
+  fill: var(--warn-soft);
+  stroke: var(--warn-border);
+}
+
+.mach3__verdict.is-warn text {
+  fill: var(--warn-text);
+}
+
+.mach3__verdict.is-bad rect {
+  fill: var(--bad-soft);
+  stroke: var(--bad-border);
+}
+
+.mach3__verdict.is-bad text {
+  fill: var(--bad-text);
+}
+
+.mach3__verdict.is-none rect {
+  fill: var(--panel-2);
+  stroke: var(--line-2);
+}
+
+.mach3__verdict.is-none text {
+  fill: var(--muted);
+  font-family: var(--font-ui) !important;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+/* ----- range-meter ----- */
+.range3__rim {
+  fill: none;
+  stroke: var(--ruled-1);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+
+.range3__rim.is-bad {
+  stroke: var(--bad);
+}
+
+.range3__tray:not(.is-used) .iso-slab {
+  opacity: 0.7;
+}
+
+.range3__digit {
+  fill: var(--on-accent);
+  font-family: var(--font-mono) !important;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ----- tray ----- */
+.tray3__edge {
+  fill: var(--muted);
+}
+
+.tray3__newest {
+  fill: transparent;
+}
+
+/* narrow stage cards (phones): the picture scales down, so its words are drawn larger */
+@container stage (max-width: 520px) {
+  .iso-svg .iso-text,
+  .iso-svg .iso-key__text {
+    font-size: 19px;
+  }
+
+  .iso-svg .iso-label,
+  .iso-svg .iso-watch__caption {
+    font-size: 15px;
+  }
+
+  .iso-svg .iso-value,
+  .iso-svg .iso-chip__text {
+    font-size: 18px;
+  }
+
+  .iso-svg .iso-watch__under {
+    font-size: 13px;
+  }
+}

@@ -1032,7 +1032,86 @@
       "concepts": [
         "instructions-and-tle",
         "constraints"
-      ]
+      ],
+      "scene": {
+        "kind": "tray",
+        "params": {
+          "n": 100000,
+          "cases": [
+            {
+              "label": "O(N)",
+              "expr": "N"
+            },
+            {
+              "label": "O(N log N)",
+              "expr": "N*log2(N)"
+            },
+            {
+              "label": "O(N√N)",
+              "expr": "N*sqrt(N)"
+            },
+            {
+              "label": "O(N²)",
+              "expr": "N^2"
+            }
+          ]
+        },
+        "beats": [
+          {
+            "do": "load",
+            "args": {
+              "case": 0
+            },
+            "at": "newest",
+            "who": "The tray",
+            "say": "{label} with N = 10⁵ is **{iterations}** iterations: {fill}. **{seconds} s**, easily inside the second."
+          },
+          {
+            "do": "load",
+            "args": {
+              "case": 1
+            },
+            "at": "newest",
+            "who": "The tray",
+            "say": "{label}: about **{iterations}** iterations, {cubes} cubes ({fill}). **{seconds} s**."
+          },
+          {
+            "do": "load",
+            "args": {
+              "case": 2
+            },
+            "at": "newest",
+            "who": "The tray",
+            "say": "{label}: **{iterations}** iterations fill {cubes} of the 100 places ({fill}). **{seconds} s**: {verdict}."
+          },
+          {
+            "do": "pause",
+            "at": "tray",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "O(N²) with N = 10⁵: how many trays would it need?",
+              "options": [
+                "100",
+                "2",
+                "1",
+                "10"
+              ],
+              "correct": 0,
+              "why": "(10⁵)² = 10¹⁰ iterations ÷ 10⁸ per tray = 100 trays = 100 seconds.",
+              "replayFrom": 0
+            }
+          },
+          {
+            "do": "load",
+            "args": {
+              "case": 3
+            },
+            "at": "overflow",
+            "who": "Overflow",
+            "say": "{label}: **{iterations}** iterations. The tray is full **{trays}** times over: {seconds} s, but only 1 s is allowed → **{verdict}**."
+          }
+        ]
+      }
     },
     "con-code": {
       "concepts": [

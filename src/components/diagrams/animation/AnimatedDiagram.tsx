@@ -4,6 +4,7 @@ import { Bubble } from '../../guide/Bubble';
 import { useDiagramContext } from '../diagramContext';
 import { AnimationControls } from './AnimationControls';
 import type { Frames } from './useFrames';
+import { registerPlayer, unregisterPlayer, updatePlayer } from '../../../lib/playerBus';
 
 interface AnimatedDiagramProps {
   frames: Frames;
@@ -16,12 +17,14 @@ interface AnimatedDiagramProps {
   anchorId?: string | null;
   /** Replaces the bubble's text (a checkpoint question). */
   bubbleContent?: ReactNode;
+  /** Under the bubble in the narration lane: a result card and figure tiles. */
+  laneExtras?: ReactNode;
 }
 
 const START_HINT = 'Press ▶ to start, or use ▶| to go one step at a time.';
 
 /** Stage + dialog bubble (in its own lane) + control bar: the same frame for every animated diagram type. */
-export function AnimatedDiagram({ frames, narration, children, who, anchorId, bubbleContent }: AnimatedDiagramProps) {
+export function AnimatedDiagram({ frames, narration, children, who, anchorId, bubbleContent, laneExtras }: AnimatedDiagramProps) {
   const context = useDiagramContext();
   // A picture taller than its box (long tables on code steps) scrolls inside itself: keep the
   // current row / cell in view. Only the picture box scrolls, never the page.
@@ -33,6 +36,18 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
     const target = marked[marked.length - 1] ?? box.querySelector<HTMLElement>('tbody tr:last-child');
     if (target) scrollWithin(target, box);
   }, [frames.frame]);
+  // the lesson page's Space key and step strip follow this animation (lib/playerBus.ts)
+  const playerId = useRef<number | null>(null);
+  const { togglePlay, frame, count, playing } = frames;
+  useEffect(() => {
+    const id = registerPlayer(togglePlay, { frame, count, playing });
+    playerId.current = id;
+    return () => unregisterPlayer(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- registered once; kept current below
+  }, []);
+  useEffect(() => {
+    if (playerId.current !== null) updatePlayer(playerId.current, togglePlay, { frame, count, playing });
+  }, [togglePlay, frame, count, playing]);
   const diagram = context?.step.diagram;
   const intro = diagram !== undefined && 'animation' in diagram ? diagram.animation?.intro : undefined;
   // Frame 1: animation.intro is its own opening line (narrationFrames put it first, on its own line).
@@ -52,7 +67,7 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
           {children}
         </div>
         {(text || opening || bubbleContent) && (
-          <Bubble stage={stage} who={who ?? (/^Line (\d+)\b/.exec(text)?.[0] ?? `Step ${frames.frame + 1}`)} text={text} opening={opening} flashKey={frames.frame} anchorId={anchorId} noAnchor={frames.frame === 0 && opening !== undefined && text === ''}>
+          <Bubble stage={stage} who={who ?? (/^Line (\d+)\b/.exec(text)?.[0] ?? `Step ${frames.frame + 1}`)} text={text} opening={opening} flashKey={frames.frame} anchorId={anchorId} noAnchor={frames.frame === 0 && opening !== undefined && text === ''} beat={{ index: frames.frame, count: frames.count }} extras={laneExtras}>
             {bubbleContent}
           </Bubble>
         )}

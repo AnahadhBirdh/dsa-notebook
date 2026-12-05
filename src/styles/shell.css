@@ -1,0 +1,1018 @@
+/* UI v2 shell (docs/UI_V2.md sections 2, 4, 5): header, course sidebar, the three lesson columns,
+   the stage card, the step strip, the step card and the live state panel. Tokens only. */
+
+/* ================= header ================= */
+
+.app-header {
+  background: var(--bg);
+  backdrop-filter: none;
+}
+
+.app-header__inner {
+  max-width: none;
+  min-height: var(--header-height);
+  padding: 14px 24px;
+  gap: 12px 16px;
+}
+
+/* the Ask button sits in this slot at the end of the header row */
+.header-ask {
+  display: contents;
+}
+
+.app-header__spacer {
+  flex: 1;
+}
+
+.brand {
+  gap: 10px;
+  margin-right: 12px;
+  color: var(--text-strong);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.2px;
+}
+
+.brand__tile {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  stroke: var(--on-accent);
+}
+
+.brand__accent {
+  color: var(--hl);
+}
+
+.main-nav {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  color: var(--text-3);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.nav-pill:hover {
+  color: var(--text-strong);
+  background: var(--panel-2);
+}
+
+.nav-pill.is-active {
+  background: var(--ink);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.nav-pill .header-badge {
+  margin-left: 2px;
+}
+
+.mode-switch {
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-3);
+  gap: 0;
+}
+
+.mode-switch__btn {
+  border: 0;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.mode-switch__btn.is-on {
+  background: var(--line-3);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Ask Satya Sir · AI helper: a green-outlined button at the right end of the header */
+.header-ask .ask-fab {
+  position: static;
+  transform: none;
+}
+
+.ask-fab {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--hl-border);
+  border-radius: 10px;
+  background: var(--hl-soft-2);
+  color: var(--hl-text-2);
+  box-shadow: none;
+}
+
+.ask-fab:hover {
+  background: var(--hl-soft);
+}
+
+.course-toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* ================= the lesson page: three columns ================= */
+
+.lesson-v2 {
+  max-width: none;
+  margin: 0;
+  padding: 20px 24px 48px;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 320px;
+  grid-template-areas:
+    'course main step'
+    'course after after';
+  gap: 20px;
+  align-items: start;
+}
+
+.lesson-v2 > .course {
+  grid-area: course;
+}
+
+.lesson-main {
+  grid-area: main;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.step-col {
+  grid-area: step;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lesson-after {
+  grid-area: after;
+  min-width: 0;
+}
+
+.lesson-after:empty {
+  display: none;
+}
+
+@media (max-width: 1399px) {
+  .lesson-v2 {
+    grid-template-columns: 220px minmax(0, 1fr) 290px;
+  }
+}
+
+/* < 1100px: the step column goes under the lesson column */
+@media (max-width: 1099px) {
+  .lesson-v2 {
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-areas:
+      'course main'
+      'course step'
+      'course after';
+  }
+}
+
+/* < 760px: one column; the course sidebar is a drawer (the ☰ button in the header) */
+@media (max-width: 759px) {
+  .lesson-v2 {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'main'
+      'step'
+      'after';
+    padding: 12px 12px 40px;
+    gap: 12px;
+  }
+
+  .course-toggle {
+    display: inline-flex;
+  }
+
+  .lesson-v2 > .course {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 45;
+    width: min(300px, 86vw);
+    max-width: none;
+    border-radius: 0 16px 16px 0;
+    overflow-y: auto;
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 250ms ease, visibility 0s linear 250ms;
+  }
+
+  .lesson-v2 > .course.is-open {
+    transform: none;
+    visibility: visible;
+    transition: transform 250ms ease;
+  }
+
+  .course-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    border: 0;
+    background: rgb(5 6 10 / 0.6);
+  }
+
+}
+
+/* phones: row 1 = ☰ · logo · Learn/Revise · Ask; row 2 = the nav, one row that scrolls sideways */
+@media (max-width: 759px) {
+  .app-header__inner {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .app-header__spacer {
+    order: 1;
+  }
+
+  .mode-switch,
+  .header-ask {
+    order: 2;
+  }
+
+  .main-nav {
+    order: 3;
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -12px;
+    padding: 0 12px;
+  }
+
+  .nav-pill {
+    flex: none;
+    padding: 7px 12px;
+  }
+
+  .mode-switch__btn {
+    padding: 6px 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand__name {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-v2 > .course {
+    transition: none;
+  }
+}
+
+/* ================= course sidebar ================= */
+
+.course {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  position: sticky;
+  top: calc(var(--header-height) + 16px);
+  max-height: calc(100vh - var(--header-height) - 32px);
+  overflow-y: auto;
+}
+
+.course__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.course__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--text-strong);
+}
+
+.course__count {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.course__label {
+  margin: 14px 0 8px;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.course__classes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.course__class {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-bottom: 2px;
+  border-radius: 9px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.course__class:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.course__class.is-done,
+.course__class.is-started {
+  color: var(--text-2);
+}
+
+.course__class.is-current {
+  background: var(--ink-soft);
+  color: var(--text-strong);
+}
+
+.course__dot {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--slab-edge);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--on-hl);
+}
+
+.is-done .course__dot {
+  border-color: var(--hl);
+  background: var(--hl);
+}
+
+.is-started .course__dot {
+  border-color: var(--hl);
+}
+
+.is-current .course__dot {
+  border-color: var(--ink);
+  border-width: 2px;
+}
+
+.course__coming {
+  margin: 0;
+  padding-left: 22px;
+  color: var(--faded);
+  font-size: 13px;
+  line-height: 2;
+}
+
+.course__source {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--faded);
+}
+
+.course__progress {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.course__progress-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+
+.course__bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.course__bar-fill {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--hl);
+}
+
+@media (min-width: 760px) and (max-width: 1099px) {
+  .course {
+    position: sticky;
+  }
+}
+
+/* ================= stage card ================= */
+
+.stage-card {
+  container: stage / inline-size;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-stage);
+  padding: 20px 22px 0;
+  min-width: 0;
+}
+
+.stage-card__head {
+  margin-bottom: 8px;
+}
+
+.stage-card__eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.stage-card__home {
+  color: var(--hl);
+  text-decoration: none;
+}
+
+.stage-card__home:hover {
+  color: var(--hl-text);
+  text-decoration: underline;
+}
+
+.stage-card__title {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  color: var(--text);
+}
+
+@media (max-width: 759px) {
+  .stage-card {
+    padding: 14px 12px 0;
+    border-radius: 14px;
+  }
+
+  .stage-card__title {
+    font-size: 24px;
+  }
+}
+
+/* the diagram lives inside the stage card: no card of its own */
+.stage-card .diagram-panel {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0 0 14px;
+  min-height: 0;
+}
+
+/* ================= step strip ================= */
+
+.strip {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 18px 18px;
+  min-width: 0;
+}
+
+.strip__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.strip__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+  letter-spacing: 0;
+}
+
+.strip__done {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--hl-soft);
+  color: var(--hl-text);
+}
+
+.strip__spacer {
+  flex: 1;
+}
+
+.strip__keys {
+  font-size: 12px;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (hover: none) {
+  .strip__keys {
+    display: none;
+  }
+}
+
+.strip__bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.strip__seg {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-3);
+  overflow: hidden;
+}
+
+.strip__seg-fill {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--hl);
+  transition: width 300ms ease;
+}
+
+.strip__seg.is-current .strip__seg-fill {
+  background: var(--ink);
+}
+
+.strip__cards {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 4px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(118px, 1fr);
+  gap: 6px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+
+.strip__cards > li {
+  scroll-snap-align: start;
+  display: flex;
+}
+
+.strip__card {
+  position: relative; /* keeps its screen-reader text inside the scrolling row */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 92px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-3);
+  color: var(--faded);
+  text-decoration: none;
+}
+
+.strip__card:hover {
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
+.strip__card.is-seen {
+  color: var(--text-3);
+}
+
+.strip__card.is-current {
+  background: var(--ink-soft);
+  border-color: var(--ink);
+  color: var(--text-strong);
+}
+
+.strip__card.is-next {
+  background: transparent;
+  border-style: dashed;
+}
+
+.strip__card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.strip__num {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--line-3);
+  color: var(--text-3);
+}
+
+.is-seen .strip__num {
+  background: var(--hl-soft);
+  color: var(--hl);
+}
+
+.is-current .strip__num {
+  background: var(--ink);
+  color: var(--on-accent);
+}
+
+.strip__tag {
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.is-seen .strip__tag {
+  color: var(--hl-dim);
+}
+
+.is-current .strip__tag {
+  color: var(--ink-text-2);
+}
+
+.strip__name {
+  font-size: 12.5px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+/* ================= step column: the step card ================= */
+
+.step-col .step-panel {
+  position: static;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: none;
+}
+
+.step-panel__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.step-panel__count {
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.step-col .tag-chip {
+  font-size: 11px;
+  letter-spacing: 1px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 0;
+  background: var(--ink-tint);
+  color: var(--ink-text-2);
+}
+
+.step-col .step-panel__title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--text);
+}
+
+/* callouts: Picture it (green) · Notice (purple) · Careful (red) */
+.callout {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid;
+}
+
+.callout p {
+  margin: 0;
+}
+
+.callout__icon {
+  flex: none;
+  width: 18px;
+  margin-top: 2px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.callout__label {
+  font-size: 11px;
+  letter-spacing: 1px;
+  font-weight: 600;
+  margin-bottom: 3px !important;
+}
+
+.callout__extra {
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  opacity: 0.85;
+}
+
+.callout__text {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.callout.is-picture {
+  background: var(--hl-soft-2);
+  border-color: var(--hl-border);
+  color: var(--hl);
+}
+
+.callout.is-picture .callout__text {
+  color: var(--hl-text-2);
+}
+
+.callout.is-notice {
+  background: var(--ink-soft);
+  border-color: var(--ink);
+  color: var(--ink-text-2);
+}
+
+.callout.is-notice .callout__text {
+  color: var(--ink-text-3);
+}
+
+.callout.is-careful {
+  background: var(--bad-soft);
+  border-color: var(--bad-border);
+  color: var(--bad);
+}
+
+.callout.is-careful .callout__text {
+  color: var(--bad-text);
+}
+
+.callout.is-review {
+  outline: 2px solid var(--review-outline);
+  outline-offset: 2px;
+}
+
+/* Back (outline) + wide green "Next: … →" */
+.step-col .nav-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.step-col .nav-btn {
+  height: 42px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  box-shadow: none;
+}
+
+.step-col .nav-btn--primary {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: var(--hl);
+  color: var(--on-hl);
+  font-weight: 600;
+  justify-content: space-between;
+  text-align: left;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.step-col .nav-btn--primary:hover {
+  background: var(--hl-text);
+}
+
+.nav-btn__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step-col .theory-card {
+  display: block;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  color: var(--ink-text);
+  text-decoration: none;
+}
+
+.step-col .theory-card:hover {
+  text-decoration: underline;
+}
+
+.step-col .theory-chips {
+  margin: 12px 0 0;
+}
+
+/* ================= live state panel ================= */
+
+.state-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 0 10px;
+}
+
+.state-panel__head {
+  padding: 0 18px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.state-panel__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--text);
+  letter-spacing: 0;
+}
+
+.state-panel__context {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.state-panel__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.state-panel__row {
+  width: 100%;
+  border: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+}
+
+button.state-panel__row {
+  cursor: pointer;
+}
+
+button.state-panel__row:hover {
+  background: var(--panel-2);
+}
+
+.state-panel__row.is-current {
+  background: var(--ink-soft);
+}
+
+.state-panel__label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  min-width: 92px;
+}
+
+.state-panel__value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-3);
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.state-panel__changed {
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  font-weight: 600;
+  color: var(--ink-text-2);
+  text-transform: uppercase;
+}
+
+.state-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.state-pill.is-good {
+  background: var(--hl-soft);
+  color: var(--hl-text);
+}
+
+.state-pill.is-bad {
+  background: var(--bad-soft);
+  color: var(--bad-text);
+}
+
+.state-pill.is-warn {
+  background: var(--warn-soft);
+  color: var(--warn-text);
+}
+
+.state-pill.is-neutral {
+  background: var(--line-3);
+  color: var(--text-2);
+}
+
+.state-panel__hint {
+  margin: 0;
+  padding: 8px 18px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* "All steps in this class": the full list, closed */
+.step-col .all-steps {
+  display: block;
+  margin: 0;
+  border-radius: 16px;
+}
+
+/* 760–1239px: the compact "Ask AI" form (as on phones; the full name and tagline stay in its
+   accessible name, its tooltip and the panel), and slimmer nav pills, so the header is one row */
+@media (max-width: 1239px) {
+  .ask-fab__long,
+  .ask-fab__tagline {
+    display: none;
+  }
+
+  .ask-fab__short {
+    display: inline;
+  }
+
+  .nav-pill {
+    padding: 9px 10px;
+  }
+}

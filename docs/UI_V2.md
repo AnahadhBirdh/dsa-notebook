@@ -194,3 +194,28 @@ same component for all of them. Code panels everywhere use the editor look from 
 
 Golden file: `tests/scene-golden.json` now also has `class-06/tle-try` (the tray scene, 5 beats,
 one checkpoint). `src/learn/class-06.json` gains that scene on step tle-try.
+
+## 10. How the app does it (implementation notes, Part 21)
+
+- **Tokens**: `src/styles/tokens.css` only. `npm run lint` runs `scripts/check-colors.ts`, which
+  fails on a raw hex colour anywhere in `src/` outside `tokens.css` and `src/scenes/**/palette.ts`.
+  The older token names (`--ink-blue` for the notes, `--extra-*`, `--guide-*`, `--yn-*`,
+  `--review-*`) are kept with dark values, so the notes, the guide, Extra and "Your notes" still
+  look different from each other.
+- **Callouts** (section 5) come only from `extra` lines, word for word, and keep the "Extra — not
+  from class notes" label: the first extra line of a step tagged `ANALOGY` → Picture it; an extra
+  line starting with "Notice" → Notice; one starting with "Careful" → Careful
+  (`src/lib/callouts.ts`). Everything else stays in the Extra box.
+- **Live state panel**: each scene kind supplies its rows (`src/scenes/panels.ts`); the tray's rows
+  load their case. Code steps keep their Variables panel next to the code (the Sync rule), not in
+  the step column.
+- **Result card + figure tiles** in the lane: scenes with a verdict (`machine`, `tray`).
+- **The tray's code panel**: the design shows a `fun.cpp` per case; that code is not in the class
+  notes for step tle-try, so the app does not show it (rule 3: no invented content).
+- **Sidebar**: "Coming next" lists the course roadmap's later items (Class 0 · page 5);
+  `ROADMAP_ITEMS_TAUGHT` in `src/config.ts` says how many the classes so far teach.
+- **Pointer**: starts at the centre of the bubble's tail (re-measured on resize, scroll, layout
+  changes and every beat); inside 3D scenes the dot marks the anchor (no outline box).
+- **3D kit**: `src/scenes/iso/iso.ts` (geometry, pure) + `src/components/scenes/iso/IsoKit.tsx`
+  (drawing) + `src/styles/iso.css` (colours, motion). Scene states are unchanged (the golden file);
+  polygons are computed from the state in each scene component (`useMemo`).

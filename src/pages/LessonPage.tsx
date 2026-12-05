@@ -22,11 +22,17 @@ import { useUser } from '../user/context';
 import { notesForStep, stepKey } from '../user/model';
 import { usePredict } from '../user/predict';
 import { CodeDock } from '../components/lesson/CodeDock';
+import { runnableCode } from '../lib/runnableCode';
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
 import { LessonStage } from '../components/lesson/LessonStage';
-import { ProgressBar } from '../components/lesson/ProgressBar';
 import { StepPanel } from '../components/lesson/StepPanel';
-import { StepList, StepPicker } from '../components/lesson/StepList';
+import { StepList } from '../components/lesson/StepList';
+import { StepStrip } from '../components/lesson/StepStrip';
+import { StageCard } from '../components/lesson/StageCard';
+import { StatePanel } from '../components/lesson/StatePanel';
+import { MathText } from '../components/lesson/MathText';
+import { CourseSidebar } from '../components/layout/CourseSidebar';
+import { togglePlayer } from '../lib/playerBus';
 import { PracticeSection } from '../components/practice/PracticeSection';
 import { PracticeClassCard } from '../components/practice/PracticeClassCard';
 import { practiceFileFor, questionsForStep } from '../lib/practice/load';
@@ -34,7 +40,7 @@ import { APP_NAME } from '../config';
 import { CodeHighlightContext, type CodeHighlight, type CodeLine } from '../lib/codeHighlight';
 import type { VariableRow } from '../lib/variables';
 import { loadLessons } from '../lib/loadLessons';
-import { countSeen, markStepSeen, useLessonProgress } from '../lib/progress';
+import { markStepSeen, useLessonProgress } from '../lib/progress';
 import { flattenSteps, parseStepNumber, stepPath } from '../lib/steps';
 import type { Lesson } from '../types/lesson';
 import { InvalidLessonPage } from './InvalidLessonPage';
@@ -152,6 +158,14 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   });
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      // Space: play / pause the step's animation (not while a button, link or field has focus:
+      // there Space presses that control)
+      if (event.key === ' ' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+        const t = event.target as HTMLElement | null;
+        if (t?.closest('input, textarea, select, button, a, summary, [contenteditable="true"], .cm-editor, [role="button"]')) return;
+        if (togglePlayer()) event.preventDefault();
+        return;
+      }
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const target = event.target as HTMLElement | null;
@@ -204,6 +218,9 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       tools={!mentorReview && key ? <StepTools stepKey={key} onOpenNotes={() => setNotesOpen(true)} /> : null}
       answerShown={predictState.answered}
       codeInStage={codeInStage}
+      stepNumber={current}
+      stepCount={steps.length}
+      nextTitle={nextStep?.step.title}
       practiseThis={practiseCount > 0 ? { lessonId: lesson.id, stepId: flat.step.id, count: practiseCount } : null}
       theory={(learnStep(lesson.id, flat.step.id)?.concepts ?? []).flatMap((id) => {
         const page = conceptPage(id);
@@ -211,71 +228,58 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       })}
     />
   );
-  const stepList = (
-    <>
-      <StepList steps={steps} current={current} pathFor={(n) => stepPath(lesson.id, n, search)} markers={mentorReview ? undefined : markers} />
-      <p className="keys-hint" aria-hidden="true">
-        Tip: use the <kbd>←</kbd> <kbd>→</kbd> keys to move between steps.
-      </p>
-    </>
-  );
+  const stepList = <StepList steps={steps} current={current} pathFor={(n) => stepPath(lesson.id, n, search)} markers={mentorReview ? undefined : markers} />;
+  const seenIds = new Set(progress.seen);
+  // eyebrow "CLASS 6 · TIME COMPLEXITY 4": the lesson title up to its colon
+  const eyebrow = `Class ${lesson.classNumber} · ${lesson.title.split(':')[0]}`.toUpperCase();
 
   return (
-    <div className={`lesson-page${flat.step.code ? ' has-code' : ''}`}>
-      <header className="lesson-head">
-        <Link to={homePath} className="lesson-head__back">
-          <span aria-hidden="true">←</span> All lessons
-        </Link>
-        <h1 className="lesson-head__title">
-          Class {lesson.classNumber} · {lesson.title}
-        </h1>
-        <p className="lesson-head__progress">
-          Step {current} of {steps.length} · {flat.section.title}
-        </p>
-        {/* Phones: the step list as a dropdown, right under the lesson title */}
-        <StepPicker
-          steps={steps}
-          current={current}
-          total={steps.length}
-          pathFor={(n) => stepPath(lesson.id, n, search)}
-          markers={mentorReview ? undefined : markers}
-        />
-        <ProgressBar
-          seen={countSeen(progress, steps.map((f) => f.step.id))}
-          total={steps.length}
-          completed={progress.completed}
-        />
-      </header>
+    <div className={`lesson-page lesson-v2${flat.step.code ? ' has-code' : ''}`}>
+      <CourseSidebar currentLessonId={lesson.id} />
 
-      <CodeHighlightContext.Provider value={codeHighlight}>
-      {flat.step.code ? (
-        // A step with code: the animation and the code + Variables stay together (the stage);
-        // the text and the step list ("All steps", closed) go on the right / below.
-        <div className="lesson-layout has-code">
-          <LessonStage>
-            <DiagramPanel lesson={lesson} step={flat.step} />
-            <CodeDock code={flat.step.code} />
-          </LessonStage>
-          <div className="lesson-side">
-            {stepPanel(true)}
-            <details className="all-steps">
-              <summary>All steps</summary>
-              {stepList}
-            </details>
+      <div className="lesson-main">
+        <StageCard stepKey={`${lesson.id}/${flat.step.id}`}>
+          <div className="stage-card__head">
+            <div>
+            <p className="stage-card__eyebrow">
+              <Link to={homePath} className="stage-card__home">
+                {eyebrow}
+              </Link>
+              <span className="sr-only"> · {lesson.title} · step {current} of {steps.length}</span>
+            </p>
+            <h1 id="lesson-h1" className="stage-card__title">
+              <MathText text={flat.section.title} />
+            </h1>
+            </div>
+            <span id="stage-switch-slot" className="stage-switch-slot" />
           </div>
-        </div>
-      ) : (
-      <div className="lesson-layout">
-        <DiagramPanel lesson={lesson} step={flat.step} />
-
-        {stepPanel(false)}
-
-        <div className="lesson-layout__timeline">{stepList}</div>
+          <CodeHighlightContext.Provider value={codeHighlight}>
+            {flat.step.code ? (
+              // A step with code: the animation and the code + Variables stay together (the stage)
+              <LessonStage>
+                <DiagramPanel lesson={lesson} step={flat.step} />
+                <CodeDock code={flat.step.code} playgroundPath={['notes', 'runAs'].includes(runnableCode(flat.step).kind) ? `/playground/${lesson.id}/${current}${search}` : null} />
+              </LessonStage>
+            ) : (
+              <DiagramPanel lesson={lesson} step={flat.step} />
+            )}
+          </CodeHighlightContext.Provider>
+        </StageCard>
+        <StepStrip steps={steps} current={current} seen={seenIds} pathFor={(n) => stepPath(lesson.id, n, search)} />
       </div>
-      )}
-      </CodeHighlightContext.Provider>
 
+      <aside className="step-col" aria-label="Step">
+        <CodeHighlightContext.Provider value={codeHighlight}>{stepPanel(flat.step.code !== undefined)}</CodeHighlightContext.Provider>
+        <StatePanel />
+        <details className="all-steps">
+          <summary>All steps in this class</summary>
+          {stepList}
+        </details>
+      </aside>
+
+      <div className="lesson-after">
       {isLast && (practiceFile ? <PracticeClassCard file={practiceFile} classNumber={lesson.classNumber} /> : lesson.practice && <PracticeSection practice={lesson.practice} />)}
+      </div>
 
       {/* Screen readers announce this whenever the step changes. */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">

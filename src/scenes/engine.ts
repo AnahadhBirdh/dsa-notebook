@@ -7,9 +7,10 @@ import { machine } from './machine/machine';
 import { memory } from './memory/machine';
 import { race } from './race/machine';
 import { rangeMeter } from './range-meter/machine';
+import { tray } from './tray/machine';
 import type { KindSpec, Scene, SceneState, SceneValue } from './types';
 
-export const KINDS: Record<string, KindSpec> = { 'loop-machine': loopMachine, race, machine, 'range-meter': rangeMeter, memory };
+export const KINDS: Record<string, KindSpec> = { 'loop-machine': loopMachine, race, machine, 'range-meter': rangeMeter, memory, tray };
 
 const PLACEHOLDER = /\{([A-Za-z_][\w]*(?::[\w]+)?)\}/g;
 

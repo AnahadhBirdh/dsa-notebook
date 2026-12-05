@@ -48,10 +48,10 @@ for (const vp of [
       await expect(page.locator('.ex-summary')).toContainText('O(N²)');
       // play a few frames, then jump to the end: Outer 4, Inner 10, Total 14
       await page.getByRole('button', { name: 'Play' }).click();
-      await expect.poll(async () => Number(((await counter(page).textContent()) ?? '0').split('/')[0]), { timeout: 10_000 }).toBeGreaterThanOrEqual(3);
+      await expect.poll(async () => Number(/Beat (\d+)/.exec((await counter(page).textContent()) ?? '')?.[1] ?? '0'), { timeout: 10_000 }).toBeGreaterThanOrEqual(3);
       await page.getByRole('button', { name: 'Pause' }).click();
-      const total = Number(((await counter(page).textContent()) ?? '0 / 0').split('/')[1]);
-      for (let k = 0; k < total && !(await page.getByRole('button', { name: 'Next frame' }).isDisabled()); k++) await page.getByRole('button', { name: 'Next frame' }).click();
+      const total = Number(/of (\d+)/.exec((await counter(page).textContent()) ?? '')?.[1] ?? '0');
+      for (let k = 0; k < total && !(await page.getByRole('button', { name: 'Next beat' }).isDisabled()); k++) await page.getByRole('button', { name: 'Next beat' }).click();
       await expect(page.locator('.ex-pic .lrun__counts')).toContainText('Outer: 4');
       await expect(page.locator('.ex-pic .lrun__counts')).toContainText('Inner: 10');
       await expect(page.locator('.ex-pic .lrun__counts')).toContainText('Total: 14');
@@ -86,7 +86,7 @@ for (const vp of [
       expect(await other.locator('.pg-editor .cm-content').evaluate((el) => (el as HTMLElement).innerText.replace(/\u200b/g, ''))).toBe(f.code);
       await expect(other.locator('.ex-summary')).toContainText('O(N)');
       // the recursion: 4 frames at the deepest point
-      const next = other.getByRole('button', { name: 'Next frame' });
+      const next = other.getByRole('button', { name: 'Next beat' });
       for (let k = 0; k < 6; k++) await next.click();
       await expect(other.locator('.ex-stack .lrun__counts')).toContainText('Deepest so far: 4');
     });

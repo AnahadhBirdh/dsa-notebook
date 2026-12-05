@@ -1,53 +1,77 @@
-import { Link } from 'react-router';
+// The app header (docs/UI_V2.md section 2): logo tile + "DSA Notebook", the main nav (Lessons ·
+// Practice · Playground · Theory · My Notes; the active one is a filled purple pill), the Learn /
+// Revise switch. The "Ask Satya Sir · AI helper" button sits at its right end on lesson pages
+// (AskAssistant). On a lesson page below 760px a "Course" button opens the course drawer.
+
+import { NavLink, useLocation } from 'react-router';
 import { APP_NAME } from '../../config';
 import { useUser } from '../../user/context';
 import { dueCount, today } from '../../user/model';
 import { ModeSwitch } from './ModeSwitch';
+import { toggleCourseDrawer, useCourseDrawer } from '../../lib/courseDrawer';
 
 export function Header() {
   const { data } = useUser();
   const due = dueCount(data, today());
+  const { pathname } = useLocation();
+  const onLesson = pathname.startsWith('/lesson/');
+  const drawerOpen = useCourseDrawer();
+  const [first, ...rest] = APP_NAME.split(' ');
+  const pill = ({ isActive }: { isActive: boolean }) => `nav-pill${isActive ? ' is-active' : ''}`;
+
   return (
     <header className="app-header">
       <div className="app-header__inner">
-        <Link to="/" className="brand">
-          <BrandMark />
-          <span>{APP_NAME}</span>
-        </Link>
+        {onLesson && (
+          <button type="button" className="course-toggle" aria-expanded={drawerOpen} aria-controls="course-sidebar" onClick={toggleCourseDrawer}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            <span className="sr-only">Course</span>
+          </button>
+        )}
+        <NavLink to="/" className="brand" end>
+          <span className="brand__tile" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" strokeWidth="2.2">
+              <path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z" />
+              <path d="M8 9h6M8 13h6" />
+            </svg>
+          </span>
+          <span className="brand__name">
+            {first} <span className="brand__accent">{rest.join(' ')}</span>
+          </span>
+        </NavLink>
+        <span className="app-header__spacer" />
+        <nav className="main-nav" aria-label="Main">
+          <NavLink to="/" end className={({ isActive }) => pill({ isActive: isActive || onLesson })}>
+            Lessons
+          </NavLink>
+          <NavLink to="/practice" className={pill}>
+            Practice
+          </NavLink>
+          <NavLink to="/playground" className={pill}>
+            Playground
+          </NavLink>
+          <NavLink to="/concepts" className={({ isActive }) => pill({ isActive: isActive || pathname.startsWith('/concept/') })}>
+            Theory
+          </NavLink>
+          <NavLink
+            to={due > 0 ? '/my?tab=review' : '/my'}
+            className={({ isActive }) => `${pill({ isActive })} is-notes`}
+            aria-label={`My Notes${due ? `: ${due} review${due === 1 ? '' : 's'} due today` : ''}`}
+          >
+            My Notes
+            {due > 0 && (
+              <span className="header-badge" aria-hidden="true">
+                {due}
+              </span>
+            )}
+          </NavLink>
+        </nav>
         <ModeSwitch />
-        <Link to="/playground" className="header-link" aria-label="Playground: edit and run code">
-          <span aria-hidden="true">✏️</span>
-          <span className="header-link__text">Playground</span>
-        </Link>
-        <Link to="/practice" className="header-link" aria-label="Practice: questions and coding problems">
-          <span aria-hidden="true">🎯</span>
-          <span className="header-link__text">Practice</span>
-        </Link>
-        <Link to={due > 0 ? '/my?tab=review' : '/my'} className="header-link is-notes" aria-label={`My Notes${due ? `: ${due} review${due === 1 ? '' : 's'} due today` : ''}`}>
-          <span aria-hidden="true">📒</span>
-          <span className="header-link__text">My Notes</span>
-          {due > 0 && (
-            <span className="header-badge" aria-hidden="true">
-              {due}
-            </span>
-          )}
-        </Link>
+        {/* the Ask button (AskAssistant, lesson pages) is rendered here */}
+        <span id="header-ask-slot" className="header-ask" />
       </div>
     </header>
-  );
-}
-
-/** A small notebook page with a green highlighter stroke. */
-function BrandMark() {
-  return (
-    <svg className="brand__mark" viewBox="0 0 28 28" aria-hidden="true">
-      {/* Colors via style (not attributes): CSS variables work reliably there in every browser. */}
-      <rect x="3" y="2" width="22" height="24" rx="4" strokeWidth="2"
-        style={{ fill: 'var(--panel)', stroke: 'var(--ink-purple)' }} />
-      <path d="M9 2v24" strokeWidth="2" style={{ stroke: 'var(--margin-line)' }} />
-      <rect x="11" y="9" width="11" height="4" rx="1.5" style={{ fill: 'var(--highlighter-strong)' }} />
-      <path d="M12 11h9M12 17h9M12 21h6" strokeWidth="1.6" strokeLinecap="round"
-        style={{ stroke: 'var(--ink-blue)' }} />
-    </svg>
   );
 }

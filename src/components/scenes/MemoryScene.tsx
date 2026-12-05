@@ -1,18 +1,24 @@
-// `memory`: RAM as rows of 4-byte cells. Each variable takes its cells in a zone coloured like the
-// notes: input and output red, extra (auxiliary) blue; a byte counter per zone, an N dial and the
-// total. An `alloc` with a `line` lights that line in the code panel.
-import { motion } from 'motion/react';
-import { useEffect } from 'react';
+// `memory` in the 3D kit (docs/UI_V2.md section 6): RAM as slabs of 4-byte cells, one per zone
+// (input, output, extra / auxiliary). Each variable drops in as cubes (int = 1, long = 2, an array
+// = N cells; at most 24 drawn per variable), input / output in red-tinted paper, extra in paper.
+// An `alloc` with a `line` lights that line in the code panel. Values come from the state.
+import { useEffect, useId, useMemo } from 'react';
 import { useCodeHighlight } from '../../lib/codeHighlight';
 import { formatSceneNumber } from '../../lib/formatSceneNumber';
 import type { MemoryItem } from '../../scenes/memory/machine';
-import { transitionFor } from '../diagrams/animation/useFrames';
+import { box, dropDelay, iso, slab } from '../../scenes/iso/iso';
+import { Cube, IsoDefs, Slab } from './iso/IsoKit';
 import type { SceneDrawProps } from './SceneView';
 
+const ZONES = ['input', 'output', 'aux'] as const;
 const ZONE_NAME = { input: 'input', output: 'output', aux: 'extra (auxiliary)' } as const;
-const MAX_CELLS = 24;
+const LEN = 12;
+const ROWS = 2;
+const MAX_CELLS = LEN * ROWS;
+const ZONE_H = 118;
 
-export function MemoryScene({ state, params, beat, frames }: SceneDrawProps) {
+export function MemoryScene({ state, params, beat }: SceneDrawProps) {
+  const id = useId().replace(/:/g, '');
   const items = params.items as MemoryItem[];
   const allocated = state.allocated as string[];
   const { setLine } = useCodeHighlight();
@@ -21,41 +27,70 @@ export function MemoryScene({ state, params, beat, frames }: SceneDrawProps) {
     setLine(line ?? null);
   }, [line, setLine]);
   useEffect(() => () => setLine(null), [setLine]);
-  const t = transitionFor(frames, { duration: 0.3 });
+
+  // one slab per zone (12 × 2 cells), each with its own origin, stacked down the picture; the text
+  // (zone, bytes, declarations) in a column on the left
+  const geo = useMemo(
+    () =>
+      ZONES.map((_, z) => {
+        const g = iso(300, 52 + z * ZONE_H, 0.75);
+        return { slab: slab(g, 0, 0, LEN, ROWS, 10), cell: (k: number) => box(g, k % LEN, Math.floor(k / LEN)), top: 52 + z * ZONE_H };
+      }),
+    [],
+  );
+
   return (
-    <div className="mem">
-      <p className="mem__dial" data-anchor="dial">
-        N = <strong>{formatSceneNumber(state.n as number)}</strong> · 1 cell = 4 B
-      </p>
-      <div className="mem__zones">
-        {(['input', 'output', 'aux'] as const).map((z) => (
-          <section key={z} className={`mem__zone is-${z}`} data-anchor={z} aria-label={`${ZONE_NAME[z]}: ${String(state[z])} bytes`}>
-            <p className="mem__zone-name">
-              {ZONE_NAME[z]} <strong>{formatSceneNumber(state[z] as number)} B</strong>
-            </p>
-            {items
-              .filter((it) => it.kind === z && allocated.includes(it.name))
-              .map((it) => {
-                const bytes = state[`bytes:${it.name}`] as number;
-                const cells = Math.ceil(bytes / 4);
-                return (
-                  <div key={it.name} className="mem__item" data-anchor={`item:${it.name}`}>
-                    <code>{it.decl}</code> <span className="mem__bytes">{formatSceneNumber(bytes)} B</span>
-                    <div className="mem__cells" aria-hidden="true">
-                      {Array.from({ length: Math.min(cells, MAX_CELLS) }, (_, k) => (
-                        <motion.span key={k} className="mem__cell" initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={transitionFor(frames, { duration: 0.2, delay: Math.min(k * 0.02, 0.5) })} />
-                      ))}
-                      {cells > MAX_CELLS && <span className="mem__more">… {formatSceneNumber(cells - MAX_CELLS)} more cells</span>}
-                    </div>
-                  </div>
-                );
-              })}
-          </section>
-        ))}
-      </div>
-      <motion.p className="mem__total" data-anchor="total" key={String(state.total)} initial={{ opacity: 0.5 }} animate={{ opacity: 1 }} transition={t}>
-        Extra (auxiliary): <strong>{formatSceneNumber(state.aux as number)} B</strong> → <strong>{String(state.auxBigO)}</strong> · everything: {formatSceneNumber(state.total as number)} B
-      </motion.p>
-    </div>
+    <svg className="iso-svg mem3" viewBox="0 0 520 420" role="img" aria-label={`Memory, N = ${formatSceneNumber(state.n as number)}: input ${String(state.input)} B, output ${String(state.output)} B, extra ${String(state.aux)} B (${String(state.auxBigO)})`}>
+      <IsoDefs id={id} />
+      <text className="iso-text is-dim" x={8} y={24} data-anchor="dial">
+        N = {formatSceneNumber(state.n as number)} · 1 cube = 1 cell = 4 B
+      </text>
+      {ZONES.map((z, zi) => {
+        const zg = geo[zi];
+        if (!zg) return null;
+        let next = 0;
+        const zoneItems = items.filter((it) => it.kind === z && allocated.includes(it.name));
+        return (
+          <g key={z} className={`mem3__zone is-${z}`} data-anchor={z}>
+            <Slab geo={zg.slab} id={id} />
+            {zoneItems.map((it) => {
+              const bytes = state[`bytes:${it.name}`] as number;
+              const cells = Math.ceil(bytes / 4);
+              const shown = Math.min(cells, MAX_CELLS, LEN - next);
+              const start = next;
+              next += shown;
+              return (
+                <g key={it.name} data-anchor={`item:${it.name}`}>
+                  {Array.from({ length: shown }, (_, k) => (
+                    <Cube key={k} geo={zg.cell(start + k)} id={id} tone={z === 'aux' ? 'paper' : 'bad'} dropDelay={dropDelay(k * 3)} className={z === 'aux' ? '' : 'is-tint'} />
+                  ))}
+                </g>
+              );
+            })}
+            <text className="iso-label" x={8} y={zg.top + 6}>
+              {ZONE_NAME[z].toUpperCase()}
+            </text>
+            <text className={`iso-value${z === 'aux' ? '' : ' is-bad'}`} x={8} y={zg.top + 24}>
+              {formatSceneNumber(state[z] as number)} B
+            </text>
+            {/* the declarations in this zone, as in the code */}
+            {zoneItems.map((it, k) => {
+              const bytes = state[`bytes:${it.name}`] as number;
+              const cells = Math.ceil(bytes / 4);
+              return (
+                <text key={it.name} className="iso-text is-mono mem3__decl" x={8} y={zg.top + 44 + k * 17}>
+                  {it.decl} {formatSceneNumber(bytes)} B{cells > MAX_CELLS ? ` (+${formatSceneNumber(cells - MAX_CELLS)} cells)` : ''}
+                </text>
+              );
+            })}
+          </g>
+        );
+      })}
+      <g data-anchor="total">
+        <text className="iso-text" x={8} y={410}>
+          Extra (auxiliary): <tspan className="iso-value">{formatSceneNumber(state.aux as number)} B</tspan> → <tspan className="iso-value">{String(state.auxBigO)}</tspan> · everything: {formatSceneNumber(state.total as number)} B
+        </text>
+      </g>
+    </svg>
   );
 }

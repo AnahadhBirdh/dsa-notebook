@@ -1,0 +1,44 @@
+/// <reference lib="dom" />
+// Contrast and accessibility (docs/UI_V2.md section 9, PROMPTS-PART21.md Phase 81): axe finds 0
+// colour-contrast problems (and no serious / critical issues) on the lesson screen (Class 6 step
+// tle-try at beats 1 and 5, Learn and Revise), a code step, the home page and a theory page.
+
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+async function audit(page: Page, label: string) {
+  await page.waitForTimeout(600);
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  const bad = result.violations.filter((v) => v.id === 'color-contrast' || v.impact === 'serious' || v.impact === 'critical');
+  const report = bad.map((v) => `${label}: ${v.id} (${v.impact}): ${v.nodes.slice(0, 4).map((n) => n.target.join(' ')).join(' | ')}`);
+  expect(report, report.join('\n')).toEqual([]);
+}
+
+test.use({ viewport: { width: 1440, height: 1080 } });
+
+test('lesson screen: tle-try beats 1 and 5 (Learn)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/lesson/class-06/8');
+  await page.locator('.diagram-panel .anim-counter').first().waitFor();
+  await audit(page, 'tle-try beat 1');
+  await page.locator('.state-panel__row', { hasText: 'O(N²)' }).click();
+  await expect(page.locator('.anim-counter').first()).toHaveAttribute('aria-label', /Beat 5 of 5/);
+  await audit(page, 'tle-try beat 5');
+});
+
+test('lesson screen in Revise, a code step, home, a theory page', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/');
+  await audit(page, 'home');
+  await page.getByRole('button', { name: 'Revise' }).click();
+  await page.goto('/#/lesson/class-06/8');
+  await page.locator('#step-title').waitFor();
+  await audit(page, 'tle-try (Revise)');
+  await page.getByRole('button', { name: 'Learn' }).click();
+  await page.goto('/#/lesson/class-03/15');
+  await page.locator('.code-block').first().waitFor();
+  await audit(page, 'class 3 step 15 (code)');
+  await page.goto('/#/concept/instructions-and-tle');
+  await page.locator('#concept-title').waitFor();
+  await audit(page, 'theory page');
+});

@@ -4,7 +4,9 @@ import { stepKey } from '../../user/model';
 import { PredictGateContext, usePredict } from '../../user/predict';
 import { DiagramRenderer } from '../diagrams/DiagramRenderer';
 import { PredictBox } from './PredictBox';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useSlot } from '../../lib/useSlot';
 import { learnStep } from '../../lib/learn';
 import { useLearnMode } from '../../lib/learnMode';
 import { SceneView } from '../scenes/SceneView';
@@ -37,13 +39,16 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
   const view = picked?.key === viewKey ? picked.view : mode === 'learn' ? 'scene' : 'notes';
   const setView = (v: 'scene' | 'notes') => setPicked({ key: viewKey, view: v });
   const showScene = scene !== null && view === 'scene';
+  // UI v2: the switch sits at the right of the stage card's head (LessonPage's slot), if there is one
+  const slot = useSlot('stage-switch-slot');
+  const inSlot = (node: ReactNode) => (slot ? createPortal(node, slot) : node);
 
   return (
     <section
       className={`diagram-panel${fromExtra && review ? ' is-extra-review' : ''}`}
       aria-label="Diagram"
     >
-      {scene && (
+      {scene && inSlot(
         <div className="view-switch" role="group" aria-label="View">
           <button type="button" className={`view-switch__btn${view === 'scene' ? ' is-on' : ''}`} aria-pressed={view === 'scene'} onClick={() => setView('scene')}>
             See it
@@ -51,7 +56,7 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
           <button type="button" className={`view-switch__btn${view === 'notes' ? ' is-on' : ''}`} aria-pressed={view === 'notes'} onClick={() => setView('notes')}>
             Notes view
           </button>
-        </div>
+        </div>,
       )}
       <PredictBox state={predict} />
       <PredictGateContext.Provider value={{ locked: !predict.answered, answered: predict.answered }}>

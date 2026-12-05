@@ -17,7 +17,7 @@ const learn = ['class-03', 'class-06'].flatMap((lesson) =>
 );
 
 const scene = (page: Page) => page.locator('.diagram-panel .scene');
-const counter = async (page: Page) => Number(/Frame (\d+)/.exec((await scene(page).locator('.anim-counter').getAttribute('aria-label')) ?? '')?.[1] ?? '0');
+const counter = async (page: Page) => Number(/Beat (\d+)/.exec((await scene(page).locator('.anim-counter').getAttribute('aria-label')) ?? '')?.[1] ?? '0');
 
 for (const vp of [
   { width: 1280, height: 800 },
@@ -63,7 +63,7 @@ for (const vp of [
       await page.getByRole('button', { name: 'See it' }).click();
       // Revise: the checkpoint beat shows its answer, no buttons
       expect(await counter(page)).toBe(1);
-      for (let k = 0; k < 5; k++) await scene(page).getByRole('button', { name: 'Next frame' }).click();
+      for (let k = 0; k < 5; k++) await scene(page).getByRole('button', { name: 'Next beat' }).click();
       await expect(scene(page).locator('.checkpoint__answer')).toContainText('2 <= 5 → yes');
       await expect(scene(page).locator('.checkpoint__options')).toHaveCount(0);
     });

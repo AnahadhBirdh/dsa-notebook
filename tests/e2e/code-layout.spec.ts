@@ -3,7 +3,7 @@
 // are never squeezed (every lesson, every step that has code, four screen sizes).
 // For each step, WITHOUT scrolling the page (buttons are pressed with DOM events, so the page never
 // moves; scrollY must stay where the test put it):
-//   open the step → check · press Play, wait 2 frames → check · Pause, press Next frame 3 times → check
+//   open the step → check · press Play, wait 2 frames → check · Pause, press Next beat 3 times → check
 // once at scrollY = 0 (first load) and once at scrollY = 300 (after scrolling).
 // "Check":
 //   · the boxes of picture, narration, controls, code panel and Variables panel don't overlap
@@ -13,7 +13,7 @@
 //     window by design, with "Show full code": not checked there)
 // Failures save tests/e2e/screenshots/{lesson}-{step}-{width}[-s300].png; the run goes on, and
 // tests/e2e/summary.ts prints the summary after all workers finish.
-// Steps WITHOUT code must keep the old layout (no code area, the step list beside the diagram).
+// Steps WITHOUT code have no code area (UI v2: the step strip under the stage, the step card beside).
 
 import { appendFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -66,8 +66,8 @@ async function check(page: Page, phone: boolean): Promise<string[]> {
         if (w > 1 && h > 1) problems.push(`${na} overlaps ${nb} (${Math.round(w)}×${Math.round(h)} px)`);
       }
     }
-    // desktop: ONE card, the code side beside the picture side
-    if (window.innerWidth >= 1100) {
+    // a wide stage card (≥ 640 px, UI v2): ONE card, the code side beside the picture side
+    if ((q('.stage-card')?.clientWidth ?? 0) >= 640 + 44) {
       const pictureSide = q('.lesson-stage > .diagram-panel')?.getBoundingClientRect();
       const codeSide = q('.lesson-stage > .code-dock')?.getBoundingClientRect();
       if (pictureSide && codeSide && !(codeSide.left >= pictureSide.right - 1 && codeSide.width >= 280)) {
@@ -119,7 +119,7 @@ async function press(page: Page, name: string): Promise<boolean> {
   }, name);
 }
 
-const frameNumber = (page: Page) => page.evaluate(() => Number((document.querySelector('.lesson-stage .anim-counter')?.textContent ?? '0').split('/')[0]));
+const frameNumber = (page: Page) => page.evaluate(() => Number((document.querySelector('.lesson-stage .anim-counter')?.textContent ?? '').match(/Beat (\d+)/)?.[1] ?? '0'));
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -162,7 +162,7 @@ for (const lesson of lessons) {
             await press(page, 'Pause');
           }
           for (let i = 0; i < 3; i++) {
-            await press(page, 'Next frame');
+            await press(page, 'Next beat');
             await page.waitForTimeout(250);
           }
           await page.waitForTimeout(500);
@@ -222,7 +222,7 @@ for (const vp of VIEWPORTS) {
           await press(page, 'Pause');
         }
         for (let i = 0; i < 3; i++) {
-          await press(page, 'Next frame');
+          await press(page, 'Next beat');
           await page.waitForTimeout(250);
         }
         await page.waitForTimeout(400);
@@ -241,7 +241,7 @@ for (const vp of VIEWPORTS) {
 
 for (const lesson of lessons) {
   const steps = lesson.sections.flatMap((s) => s.steps);
-  test(`${lesson.id} steps without code keep the old layout`, async ({ page }) => {
+  test(`${lesson.id} steps without code: no code area, the step strip under the stage`, async ({ page }) => {
     for (const vp of [VIEWPORTS[1], VIEWPORTS[3]]) {
       if (!vp) continue;
       await page.setViewportSize(vp);
@@ -252,10 +252,10 @@ for (const lesson of lessons) {
         const shape = await page.evaluate(() => ({
           stage: document.querySelectorAll('.lesson-stage, .code-dock, .has-code').length,
           codeArea: document.querySelectorAll('.code-block, .code-with-vars').length,
-          timeline: document.querySelector('.lesson-layout__timeline') !== null,
-          allSteps: document.querySelector('.all-steps') !== null,
+          strip: document.querySelector('.lesson-main > .strip [aria-current="step"]') !== null,
+          stepCard: document.querySelector('.step-col .step-panel') !== null,
         }));
-        expect(shape, `${lesson.id} step ${k + 1} at ${vp.width}`).toEqual({ stage: 0, codeArea: 0, timeline: true, allSteps: false });
+        expect(shape, `${lesson.id} step ${k + 1} at ${vp.width}`).toEqual({ stage: 0, codeArea: 0, strip: true, stepCard: true });
       }
     }
   });
@@ -268,7 +268,7 @@ test('playground Step through: the traced line stays in view inside the editor',
     await page.reload(); // a fresh playground at every size
     await page.getByRole('tab', { name: 'Trace' }).click();
     await page.getByRole('button', { name: 'Step through' }).click();
-    const next = page.getByRole('button', { name: 'Next frame' }).first();
+    const next = page.getByRole('button', { name: 'Next beat' }).first();
     await next.waitFor({ timeout: 10_000 });
     for (let i = 0; i < 12 && (await next.isEnabled()); i++) await next.click({ timeout: 5000 });
     await page.waitForTimeout(400);

@@ -2,8 +2,9 @@
 // The dialog bubble (docs/LEARN_MODE.md "The dialog bubble", PROMPTS-PART20.md Phase 71):
 //   1. every frame of every animated diagram in every lesson resolves its anchor to a real element
 //      (except a frame that is only the opening line)
-//   2. at 1280, 1024, 768 and 375 px, for every frame of four steps: the bubble's box does not
-//      intersect the picture's box at all, and the pointer line's end dot is on the anchor
+//   2. at 1440, 1280, 1024, 768 and 375 px, for every frame of four steps: the bubble's box does not
+//      intersect the picture's box at all, the pointer line's end dot is on the anchor, and (UI v2,
+//      PROMPTS-PART21.md Phase 79) the line starts within 2 px of the centre of the bubble's tail
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -45,7 +46,7 @@ async function open(page: Page, lessonId: string, n: number): Promise<number> {
 }
 
 async function nextFrame(page: Page) {
-  const next = page.locator('.diagram-panel').getByRole('button', { name: 'Next frame' }).first();
+  const next = page.locator('.diagram-panel').getByRole('button', { name: 'Next beat' }).first();
   if (await next.isEnabled()) await next.click();
   await page.waitForTimeout(120);
 }
@@ -90,7 +91,7 @@ const stepNumber = (lessonId: string, stepId: string) => {
   return lesson.sections.flatMap((s) => s.steps).findIndex((s) => s.id === stepId) + 1;
 };
 
-for (const width of [1280, 1024, 768, 375]) {
+for (const width of [1440, 1280, 1024, 768, 375]) {
   test(`the bubble never covers the picture, and points at its anchor (${width}px)`, async ({ page }) => {
     test.setTimeout(5 * 60_000);
     await page.setViewportSize({ width, height: 900 });
@@ -111,7 +112,11 @@ for (const width of [1280, 1024, 768, 375]) {
           const b = bubble.getBoundingClientRect();
           const dot = document.querySelector('.bubble-pointer__dot');
           const anchor = document.querySelector('.bubble-anchor');
+          const first = document.querySelector('.bubble-pointer polyline')?.getAttribute('points')?.split(' ')[0]?.split(',').map(Number) ?? null;
+          const tail = bubble.querySelector('.bubble__tail')?.getBoundingClientRect();
           return {
+            start: first,
+            tail: tail ? [(tail.left + tail.right) / 2, (tail.top + tail.bottom) / 2] : null,
             s: [s.left, s.top, s.right, s.bottom],
             b: [b.left, b.top, b.right, b.bottom],
             dot: dot ? [Number(dot.getAttribute('cx')), Number(dot.getAttribute('cy'))] : null,
@@ -122,6 +127,11 @@ for (const width of [1280, 1024, 768, 375]) {
         const [sl, st, sr, sb] = g.s as [number, number, number, number];
         const [bl, bt, br, bb] = g.b as [number, number, number, number];
         if (bl < sr && br > sl && bt < sb && bb > st) problems.push(`${where}: the bubble overlaps the picture`);
+        if (g.start && g.tail) {
+          const [sx, sy] = g.start as [number, number];
+          const [cx, cy] = g.tail as [number, number];
+          if (Math.hypot(sx - cx, sy - cy) > 2) problems.push(`${where}: the pointer starts at (${sx}, ${sy}), ${Math.round(Math.hypot(sx - cx, sy - cy))} px from the tail's centre (${cx}, ${cy})`);
+        }
         if (g.dot && g.anchor) {
           const [x, y] = g.dot as [number, number];
           const [al, at, ar, ab] = g.anchor as [number, number, number, number];

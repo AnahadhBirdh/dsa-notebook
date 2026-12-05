@@ -7,12 +7,14 @@ import { useCodeHighlight } from '../../lib/codeHighlight';
 import type { CodeBlock as CodeBlockData } from '../../types/lesson';
 import { CodeBlock } from './CodeBlock';
 import { VariablesPanel } from './VariablesPanel';
+import { usePlayerState } from '../../lib/playerBus';
 
-export function CodeDock({ code }: { code: CodeBlockData }) {
+export function CodeDock({ code, playgroundPath = null }: { code: CodeBlockData; playgroundPath?: string | null }) {
   const { line, variables } = useCodeHighlight();
+  const running = usePlayerState()?.playing === true;
   return (
     <div className={`code-dock${variables ? ' has-vars' : ''}`}>
-      <CodeBlock code={code} highlightLine={line} collapsible />
+      <CodeBlock code={code} highlightLine={line} collapsible running={running} playgroundPath={playgroundPath} />
       {variables && <VariablesPanel rows={variables} />}
     </div>
   );

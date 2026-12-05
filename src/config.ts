@@ -11,6 +11,13 @@ export const APP_TAGLINE =
  */
 export const MENTOR_NAME = 'our mentor';
 
+/**
+ * Course sidebar (docs/UI_V2.md section 2): how many items of the roadmap's first module the
+ * classes so far teach (DSA 1: 1. Intro, 2. TC). "Coming next" lists the roadmap items after them.
+ * Update it here when a class starts the next roadmap item.
+ */
+export const ROADMAP_ITEMS_TAUGHT = 2;
+
 /** Footer line shown on every page. */
 export const FOOTER_TEXT = `Content from class notes by ${MENTOR_NAME}. Extras are marked.`;
 

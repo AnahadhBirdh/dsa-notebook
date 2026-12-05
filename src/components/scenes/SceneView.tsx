@@ -9,6 +9,8 @@
 // shows the answer in the bubble directly. The code panel, step list and theory link stay usable.
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { laneResult, scenePanel } from '../../scenes/panels';
+import { useProvideStatePanel, type StatePanelData } from '../../lib/statePanel';
 import { readStorage, writeStorage } from '../../lib/storage';
 import { useLearnMode } from '../../lib/learnMode';
 import { runScene } from '../../scenes/engine';
@@ -21,6 +23,7 @@ import { MachineScene } from './MachineScene';
 import { MemoryScene } from './MemoryScene';
 import { RaceScene } from './RaceScene';
 import { RangeMeterScene } from './RangeMeterScene';
+import { TrayScene } from './TrayScene';
 
 export interface SceneDrawProps {
   state: SceneState;
@@ -36,8 +39,10 @@ const DRAW: Record<string, (p: SceneDrawProps) => ReactNode> = {
   machine: (p) => <MachineScene {...p} />,
   'range-meter': (p) => <RangeMeterScene {...p} />,
   memory: (p) => <MemoryScene {...p} />,
+  tray: (p) => <TrayScene {...p} />,
 };
 
+const EMPTY_STATE: SceneState = {};
 const ANSWERS_KEY = 'dsa-notebook:checkpoints:v1';
 
 type Answers = Record<string, number>;
@@ -66,7 +71,7 @@ export function SceneView({ scene, storeKey }: Props) {
   const frames = useFrames(scene.beats.length, { autoplay: true }, { durations, resetKey: storeKey, initialStepByStep: false, startFirst: true });
   const k = frames.frame;
   const beat = scene.beats[k] as Beat;
-  const state = run.states[k] ?? {};
+  const state = run.states[k] ?? EMPTY_STATE;
   const prev = k > 0 ? (run.states[k - 1] ?? null) : null;
 
   // checkpoint: this visit's answer (a new visit to the beat asks again, unless answered right before)
@@ -108,11 +113,46 @@ export function SceneView({ scene, storeKey }: Props) {
   // while a question is open, ▶ and ▶| wait for the answer
   const shown: Frames = held ? { ...frames, isLast: true, playing: false, next: () => undefined, play: () => undefined } : frames;
 
+  // the live state panel: this scene's state; a tray row loads its case (the first beat that does)
+  const { goTo } = frames;
+  const panelData = useMemo<StatePanelData | null>(() => {
+    const p = scenePanel(scene.kind, state, scene.params);
+    if (!p) return null;
+    return {
+      ...p,
+      rows: p.rows.map((r) => {
+        const target = r.loadCase === undefined ? -1 : scene.beats.findIndex((b) => b.do === 'load' && (b.args as { case?: number } | undefined)?.case === r.loadCase);
+        return { ...r, onPick: target >= 0 ? () => goTo(target) : undefined };
+      }),
+    };
+  }, [scene, state, goTo]);
+  useProvideStatePanel(panelData);
+
   const bubbleContent = cp ? <CheckpointBubble cp={cp} mode={mode} choice={choice} rightBefore={rightBefore} onPick={pick} onReplay={replay} onContinue={carryOn} /> : undefined;
   const draw = DRAW[scene.kind];
+  const result = laneResult(scene.kind, state, scene.params);
+  const laneExtras = result ? (
+    <>
+      <div className={`result-card is-${result.tone}`} data-anchor="verdict-card">
+        <span className="result-card__icon" aria-hidden="true">
+          {result.icon}
+        </span>
+        <div>
+          <p className="result-card__verdict">{result.verdict}</p>
+          <p className="result-card__small">{result.small}</p>
+        </div>
+      </div>
+      {result.tiles.map((t) => (
+        <div key={t.label} className="fig-tile">
+          <p className="fig-tile__label">{t.label}</p>
+          <p className="fig-tile__value">{t.value}</p>
+        </div>
+      ))}
+    </>
+  ) : undefined;
   return (
     <div className="scene" data-scene={scene.kind}>
-      <AnimatedDiagram frames={shown} narration={run.says[k] ?? ''} who={beat.who ?? ''} anchorId={beat.at ?? null} bubbleContent={bubbleContent}>
+      <AnimatedDiagram frames={shown} narration={run.says[k] ?? ''} who={beat.who ?? ''} anchorId={beat.at ?? null} bubbleContent={bubbleContent} laneExtras={laneExtras}>
         {draw ? draw({ state, prev, params: scene.params, beat, frames }) : null}
       </AnimatedDiagram>
     </div>

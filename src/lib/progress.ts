@@ -36,6 +36,7 @@ function parse(raw: string | null): LessonProgress {
 // --- a tiny store around localStorage ---
 
 const listeners = new Set<() => void>();
+let version = 0;
 const cache = new Map<string, { raw: string | null; value: LessonProgress }>();
 
 function subscribe(listener: () => void): () => void {
@@ -67,6 +68,7 @@ export function markStepSeen(lessonId: string, stepId: string, isLastStep: boole
     completed,
   };
   writeStorage(STORAGE_KEYS.progressPrefix + lessonId, JSON.stringify(next));
+  version++;
   listeners.forEach((listener) => listener());
 }
 
@@ -78,4 +80,9 @@ export function useLessonProgress(lessonId: string): LessonProgress {
 export function countSeen(progress: LessonProgress, stepIds: readonly string[]): number {
   const seen = new Set(progress.seen);
   return stepIds.filter((id) => seen.has(id)).length;
+}
+
+/** Changes whenever any lesson's progress changes (for views that read several lessons). */
+export function useProgressVersion(): number {
+  return useSyncExternalStore(subscribe, () => version);
 }

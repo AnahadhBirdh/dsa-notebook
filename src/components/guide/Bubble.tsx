@@ -29,6 +29,10 @@ export interface BubbleProps {
   noAnchor?: boolean;
   /** Replaces the text (a checkpoint question with its buttons). */
   children?: ReactNode;
+  /** Beat dots: the current beat (0-based) of how many. */
+  beat?: { index: number; count: number };
+  /** Under the bubble in the lane: a result card, figure tiles (docs/UI_V2.md section 3). */
+  extras?: ReactNode;
 }
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
@@ -42,7 +46,7 @@ interface Geometry {
   found: boolean;
 }
 
-export function Bubble({ stage, who, text, opening, flashKey, live = true, anchorId, noAnchor = false, children }: BubbleProps) {
+export function Bubble({ stage, who, text, opening, flashKey, live = true, anchorId, noAnchor = false, children, beat, extras }: BubbleProps) {
   const review = useReviewMode();
   const bubble = useRef<HTMLDivElement>(null);
   const lane = useRef<HTMLDivElement>(null);
@@ -57,7 +61,8 @@ export function Bubble({ stage, who, text, opening, flashKey, live = true, ancho
     const s = stage.current;
     const b = bubble.current;
     const l = lane.current;
-    if (!s || !b || !l) return;
+    const tail = b?.querySelector<HTMLElement>('.bubble__tail') ?? null;
+    if (!s || !b || !l || !tail) return;
     const anchor = noAnchor ? null : findAnchor(s, anchorId);
     if (outlined.current && outlined.current !== anchor) outlined.current.classList.remove('bubble-anchor');
     if (anchor) anchor.classList.add('bubble-anchor');
@@ -65,7 +70,8 @@ export function Bubble({ stage, who, text, opening, flashKey, live = true, ancho
     const side = l.classList.contains('is-side');
     const laneRect = l.getBoundingClientRect();
     let offset = 0;
-    if (anchor && side) {
+    // a lane with a result card under the bubble: the bubble stays put (it must never cover the card)
+    if (anchor && side && !l.querySelector('.lane-extras')) {
       const a = anchor.getBoundingClientRect();
       const want = a.top + a.height / 2 - laneRect.top - b.offsetHeight / 2;
       offset = Math.max(0, Math.min(want, laneRect.height - b.offsetHeight));
@@ -77,12 +83,7 @@ export function Bubble({ stage, who, text, opening, flashKey, live = true, ancho
       }
       return;
     }
-    // the bubble where it is going (its slide is a transform), and the anchor
-    const now = b.getBoundingClientRect();
-    const shift = offset - geoRef.current.offset;
-    const br = { left: now.left, right: now.right, top: now.top + (side ? shift : 0), bottom: now.bottom + (side ? shift : 0) };
     const a = anchor.getBoundingClientRect();
-    const st = s.getBoundingClientRect();
     // the sticky header covers the top of the page: the line is drawn only below it, and not at all
     // when the anchor has scrolled under it (or off the screen)
     const top = Math.max(0, document.querySelector('.app-header')?.getBoundingClientRect().bottom ?? 0);
@@ -93,32 +94,26 @@ export function Bubble({ stage, who, text, opening, flashKey, live = true, ancho
       }
       return;
     }
-    const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, hi));
+    // the tail where it is going (the bubble's slide is a transform): the line starts at its centre
+    const shift = side ? offset - geoRef.current.offset : 0;
+    const tr = tail.getBoundingClientRect();
+    const tx = (tr.left + tr.right) / 2;
+    const ty = (tr.top + tr.bottom) / 2 + shift;
+    const st = s.getBoundingClientRect();
     const ax = (a.left + a.right) / 2;
     const ay = (a.top + a.bottom) / 2;
     let points: [number, number][];
     if (ax >= st.left && ax <= st.right && ay >= st.top && ay <= st.bottom) {
       // inside the picture: an elbow that never runs through text: along the gutter beside the
-      // picture, then along the gap just above the anchor, ending on the anchor's top edge
+      // picture (side lane: the gap between picture and lane; under it: just left of the picture),
+      // then along the gap just above the anchor, ending on the anchor's top edge
       const above = a.top - 5;
-      if (side) {
-        const gx = (st.right + br.left) / 2;
-        const sy = clamp(ay, br.top + 8, br.bottom - 8);
-        points = [[br.left, sy], [gx, sy], [gx, above], [ax, above], [ax, a.top]];
-      } else {
-        // just outside the picture's edge (its panel's padding), so the line never touches its text
-        const gx = ax < (st.left + st.right) / 2 ? st.left - 6 : st.right + 6;
-        const sx = gx < st.left ? br.left : br.right;
-        const sy = br.top + 14;
-        points = [[sx, sy], [gx, sy], [gx, above], [ax, above], [ax, a.top]];
-      }
+      const gx = side ? (st.right + tx) / 2 : Math.min(st.left - 6, tx - 6);
+      points = [[tx, ty], [gx, ty], [gx, above], [ax, above], [ax, a.top]];
     } else {
-      // outside the picture (the code panel, the Variables): the shortest line to its nearest edge
-      const cx = (br.left + br.right) / 2;
-      const cy = (br.top + br.bottom) / 2;
-      const x2 = clamp(cx, a.left, a.right);
-      const y2 = clamp(cy, a.top, a.bottom);
-      points = [[clamp(x2, br.left, br.right), clamp(y2, br.top, br.bottom)], [x2, y2]];
+      // outside the picture (the code panel, the Variables): straight to its nearest edge
+      const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, hi));
+      points = [[tx, ty], [clamp(tx, a.left, a.right), clamp(ty, a.top, a.bottom)]];
     }
     const line = { points, top };
     const next = { line, offset, found: true };
@@ -136,8 +131,9 @@ export function Bubble({ stage, who, text, opening, flashKey, live = true, ancho
     const l = lane.current;
     const host = l?.parentElement;
     if (!l || !host) return;
+    // LEARN_MODE.md: beside the picture on screens ≥ 900px when the diagram has room for both
     const decide = () => {
-      const side = host.clientWidth >= 720;
+      const side = window.innerWidth >= 900 && host.clientWidth >= 600;
       l.classList.toggle('is-side', side);
       host.classList.toggle('has-side-lane', side);
     };
@@ -201,6 +197,7 @@ export function Bubble({ stage, who, text, opening, flashKey, live = true, ancho
   );
 
   const lines = text.split('\n').filter((x) => x.trim() !== '');
+  const dots = beat && beat.count > 1 && beat.count <= 12;
   return (
     <div ref={lane} className="bubble-lane">
       <div
@@ -209,7 +206,25 @@ export function Bubble({ stage, who, text, opening, flashKey, live = true, ancho
         style={{ transform: `translateY(${geo.offset}px)`, transition: reduced() ? 'none' : 'transform 250ms ease' }}
         data-anchor-found={geo.found ? 'yes' : 'no'}
       >
-        <p className="bubble__who">{who}</p>
+        <span className="bubble__tail" aria-hidden="true" />
+        <div className="bubble__head">
+          <span className="bubble__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" strokeWidth="2.4">
+              <path d="M4 5h16v11H9l-5 4z" />
+            </svg>
+          </span>
+          <p className="bubble__who">{who}</p>
+          {beat && beat.count > 1 && (
+            <span className="bubble__beats">
+              <span className="sr-only">
+                Beat {beat.index + 1} of {beat.count}
+              </span>
+              {dots
+                ? Array.from({ length: beat.count }, (_, k) => <span key={k} aria-hidden="true" className={`bubble__dot${k === beat.index ? ' is-now' : k < beat.index ? ' is-done' : ''}`} />)
+                : <span aria-hidden="true">{`${beat.index + 1}/${beat.count}`}</span>}
+            </span>
+          )}
+        </div>
         {children ?? (
           <div aria-live={live ? 'polite' : 'off'}>
             {opening && (
@@ -228,11 +243,12 @@ export function Bubble({ stage, who, text, opening, flashKey, live = true, ancho
           </div>
         )}
       </div>
+      {extras && <div className="lane-extras">{extras}</div>}
       {geo.line &&
         createPortal(
           <svg className="bubble-pointer" aria-hidden="true" width="100%" height="100%" style={{ clipPath: `inset(${geo.line.top}px 0 0 0)` }}>
             <polyline points={geo.line.points.map(([x, y]) => `${x},${y}`).join(' ')} />
-            <circle className="bubble-pointer__dot" cx={geo.line.points.at(-1)?.[0]} cy={geo.line.points.at(-1)?.[1]} r={3.5} />
+            <circle className="bubble-pointer__dot" cx={geo.line.points.at(-1)?.[0]} cy={geo.line.points.at(-1)?.[1]} r={4.5} />
           </svg>,
           document.body,
         )}

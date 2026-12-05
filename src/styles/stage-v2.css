@@ -1,0 +1,473 @@
+/* UI v2 stage (docs/UI_V2.md sections 3 and 8): the head's See it / Notes view switch, the picture on
+   graph paper, the narration lane (bubble with speaker icon, beat dots and tail; result card;
+   figure tiles), the editor-look code panel and the controls row. Tokens only. */
+
+/* ----- head: eyebrow + h1 on the left, the view switch on the right ----- */
+.stage-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.stage-switch-slot {
+  display: contents;
+}
+
+.stage-card .view-switch {
+  display: inline-flex;
+  margin: 0;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line-3);
+}
+
+.stage-card .view-switch__btn {
+  border: 0;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.stage-card .view-switch__btn.is-on {
+  background: var(--ink);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/* ----- the picture: graph paper ----- */
+.stage-card .anim__stage,
+.stage-card .diagram-panel > .diagram-static {
+  background-color: var(--panel);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 26px 26px;
+  background-position: -1px -1px;
+  border-radius: 12px;
+}
+
+/* ----- the narration lane ----- */
+.anim__body.has-side-lane > .bubble-lane {
+  width: 230px;
+  padding: 22px 0 22px 6px;
+}
+
+.bubble-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bubble {
+  background: var(--ink-soft);
+  border: 1px solid var(--ink);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: none;
+  color: var(--paper-2);
+}
+
+/* the tail on the bubble's left edge: the pointer line starts at its centre */
+.bubble__tail {
+  position: absolute;
+  left: -7px;
+  top: 22px;
+  width: 12px;
+  height: 12px;
+  background: var(--ink-soft);
+  border-left: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  transform: rotate(45deg);
+}
+
+.bubble__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.bubble__icon {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  stroke: var(--on-accent);
+}
+
+.bubble .bubble__who {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-text-3);
+}
+
+.bubble__beats {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-text);
+}
+
+.bubble__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ink-dot-later);
+  transition: width 200ms ease;
+}
+
+.bubble__dot.is-done {
+  background: var(--ink-text);
+}
+
+.bubble__dot.is-now {
+  width: 16px;
+  background: var(--ink-text);
+}
+
+.bubble .narration__line,
+.bubble .narration__opening {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--paper-2);
+}
+
+.bubble-pointer polyline {
+  stroke: var(--ink);
+  stroke-dasharray: 5 4;
+}
+
+.bubble-pointer__dot {
+  fill: var(--ink);
+}
+
+.bubble-anchor {
+  outline-color: var(--ink) !important;
+}
+
+/* result card + figure tiles under the bubble */
+.lane-extras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.result-card {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid;
+}
+
+.result-card__icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.result-card__verdict {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.result-card__small {
+  margin: 0;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.result-card.is-good {
+  background: var(--hl-soft);
+  border-color: var(--hl-border);
+  color: var(--hl-text);
+}
+
+.result-card.is-good .result-card__icon {
+  background: var(--hl-text);
+  color: var(--hl-soft);
+}
+
+.result-card.is-bad {
+  background: var(--bad-soft);
+  border-color: var(--bad-border);
+  color: var(--bad-text);
+}
+
+.result-card.is-bad .result-card__icon {
+  background: var(--bad-text);
+  color: var(--bad-soft);
+}
+
+.result-card.is-warn {
+  background: var(--warn-soft);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+}
+
+.result-card.is-warn .result-card__icon {
+  background: var(--warn-text);
+  color: var(--warn-soft);
+}
+
+.result-card.is-none {
+  background: var(--panel-2);
+  border-color: var(--tile-line);
+  color: var(--text-2);
+}
+
+.result-card.is-none .result-card__icon {
+  background: var(--line-3);
+  color: var(--text-2);
+}
+
+.fig-tile {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--tile-line);
+  min-width: 0;
+}
+
+.fig-tile__label {
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.fig-tile__value {
+  margin: 3px 0 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+/* ----- controls row at the bottom of the stage card ----- */
+.stage-card .anim__dock {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+
+.stage-card > .diagram-panel .anim__dock {
+  margin-left: -22px;
+  margin-right: -22px;
+  padding-left: 22px;
+  padding-right: 22px;
+}
+
+@media (max-width: 759px) {
+  .stage-card > .diagram-panel .anim__dock {
+    margin-left: -12px;
+    margin-right: -12px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+.anim-controls {
+  gap: 12px;
+}
+
+.anim-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.anim-btn:hover:not(:disabled) {
+  background: var(--line-3);
+}
+
+.anim-btn--play {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.anim-btn--next {
+  width: auto;
+  padding: 0 16px;
+  border: 0;
+  background: var(--ink);
+  color: var(--on-accent);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.anim-btn--next:hover:not(:disabled) {
+  background: var(--ink-text);
+}
+
+.anim-counter {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.anim-speed__label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.anim-speed {
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  overflow: hidden;
+  background: transparent;
+  gap: 0;
+}
+
+.anim-speed__btn {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.anim-speed__btn[aria-pressed='true'] {
+  background: var(--line-3);
+  color: var(--text);
+}
+
+/* ----- the editor-look code panel (docs/UI_V2.md section 3) ----- */
+.code-block {
+  background: var(--code-bg);
+  border: 1px solid var(--tile-line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.code-block__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--tile-line);
+}
+
+.code-block__tab {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-2);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--code-tab);
+}
+
+.code-block__running {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--hl);
+}
+
+.code-block__running::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hl);
+  animation: v2-pulse 1.6s ease-in-out infinite;
+}
+
+.code-block pre {
+  background: var(--code-bg);
+  color: var(--code-dim);
+}
+
+.code-line.is-active {
+  background: var(--ink-soft);
+  box-shadow: inset 3px 0 0 var(--ink);
+  color: var(--code-text);
+}
+
+.code-block__foot {
+  display: block;
+  padding: 8px 12px;
+  border-top: 1px solid var(--tile-line);
+  font-size: 12px;
+  text-decoration: none;
+  color: var(--ink-text);
+}
+
+.code-block__foot:hover {
+  color: var(--ink-text-3);
+}
+
+@keyframes v2-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-block__running::before {
+    animation: none;
+  }
+}
+
+/* inside the 3D scenes the pointer's dot marks the anchor: no outline box around SVG groups */
+svg .bubble-anchor {
+  outline: none !important;
+}
+
+/* "Next: {title} →" wraps onto two lines instead of being cut off */
+.step-col .nav-btn--primary {
+  height: auto;
+  min-height: 42px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  line-height: 1.25;
+}
+
+.step-col .nav-btn__text {
+  white-space: normal;
+  overflow: visible;
+}
+
+.step-col .nav-btn:not(.nav-btn--primary) {
+  flex: none;
+}

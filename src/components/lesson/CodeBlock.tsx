@@ -3,6 +3,7 @@ import type { CodeBlock as CodeBlockData } from '../../types/lesson';
 import { isLineActive, type CodeLine } from '../../lib/codeHighlight';
 import { scrollWithin } from '../../lib/scrollWithin';
 import { tokenizeCode } from './codeTokens';
+import { Link } from 'react-router';
 
 interface CodeBlockProps {
   code: CodeBlockData;
@@ -13,10 +14,14 @@ interface CodeBlockProps {
    * and a "Show full code" toggle (the toggle and the short window exist only on small screens).
    */
   collapsible?: boolean;
+  /** The step's animation is playing: a pulsing green "running" dot in the tab bar. */
+  running?: boolean;
+  /** "Open in Playground →" footer link (only for code the playground runs). */
+  playgroundPath?: string | null;
 }
 
-/** Code from the notes, exactly as written, with line numbers and simple colouring. */
-export function CodeBlock({ code, highlightLine, collapsible = false }: CodeBlockProps) {
+/** Code from the notes, exactly as written, with line numbers and simple colouring (UI v2: the editor look). */
+export function CodeBlock({ code, highlightLine, collapsible = false, running = false, playgroundPath = null }: CodeBlockProps) {
   const lines = useMemo(() => tokenizeCode(code.content), [code.content]);
   const pre = useRef<HTMLPreElement>(null);
   const [full, setFull] = useState(false);
@@ -53,8 +58,9 @@ export function CodeBlock({ code, highlightLine, collapsible = false }: CodeBloc
   return (
     <figure className={`code-block${compact ? ' is-compact' : ''}`}>
       <figcaption className="code-block__head">
-        <span>{code.language}</span>
+        <span className="code-block__tab">{code.language}</span>
         {code.source && <span className="code-block__source">{code.source}</span>}
+        {running && <span className="code-block__running">running</span>}
       </figcaption>
       {/* Focusable: a long line can scroll sideways, and keyboard users must be able to scroll it. */}
       <pre ref={pre} tabIndex={0} aria-label={`Code (${code.language})`}>
@@ -88,6 +94,11 @@ export function CodeBlock({ code, highlightLine, collapsible = false }: CodeBloc
         <button type="button" className="code-block__toggle" aria-expanded={full} onClick={() => setFull((f) => !f)}>
           {full ? 'Show less code' : `Show full code (${lines.length} lines)`}
         </button>
+      )}
+      {playgroundPath && (
+        <Link to={playgroundPath} className="code-block__foot">
+          Open in Playground →
+        </Link>
       )}
     </figure>
   );
