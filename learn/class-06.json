@@ -1,0 +1,1132 @@
+{
+  "schemaVersion": 1,
+  "lesson": "class-06",
+  "steps": {
+    "sum4": {
+      "concepts": [
+        "constant-time",
+        "iteration"
+      ],
+      "scene": {
+        "kind": "race",
+        "params": {
+          "lanes": [
+            {
+              "label": "Sum4: i < 4",
+              "expr": "4"
+            },
+            {
+              "label": "Loop to N: i < N",
+              "expr": "N"
+            }
+          ],
+          "ns": [
+            6,
+            100,
+            100000
+          ]
+        },
+        "beats": [
+          {
+            "do": "setN",
+            "at": "dial",
+            "who": "N",
+            "say": "Two loops race. Top: Sum4's loop `i < 4`. Bottom: a loop to N. Start with N = **{n}**.",
+            "args": {
+              "n": 6
+            }
+          },
+          {
+            "do": "run",
+            "at": "lane:0",
+            "who": "Sum4",
+            "say": "Sum4 stops after **{count:0}** iterations. The loop to N runs **{count:1}**."
+          },
+          {
+            "do": "setN",
+            "at": "dial",
+            "who": "N",
+            "say": "Make the array much bigger: N = **{n}**.",
+            "args": {
+              "n": 100
+            }
+          },
+          {
+            "do": "run",
+            "at": "lane:1",
+            "who": "Loop to N",
+            "say": "The loop to N now runs **{count:1}** times. Sum4? Still **{count:0}**."
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "N becomes 10⁵. How many iterations does Sum4 do?",
+              "options": [
+                "4",
+                "10⁵",
+                "10⁵ ÷ 4",
+                "Depends on the array"
+              ],
+              "correct": 0,
+              "why": "i < 4 does not mention N. The bound is fixed.",
+              "replayFrom": 2
+            },
+            "at": "lane:0"
+          },
+          {
+            "do": "setN",
+            "at": "lane:0",
+            "who": "Sum4",
+            "say": "N = **{n}**: Sum4 still does **{count:0}**, the other loop **{count:1}** ({ratio}× more). Work that does not grow with N is **constant: O(1)**.",
+            "args": {
+              "n": 100000
+            }
+          }
+        ]
+      }
+    },
+    "loop-1e5": {
+      "concepts": [
+        "constant-time"
+      ],
+      "scene": {
+        "kind": "race",
+        "params": {
+          "lanes": [
+            {
+              "label": "Loop to 10⁵ (fixed)",
+              "expr": "100000"
+            },
+            {
+              "label": "Loop to N",
+              "expr": "N"
+            }
+          ],
+          "ns": [
+            10,
+            1000000,
+            100000000
+          ]
+        },
+        "beats": [
+          {
+            "do": "setN",
+            "at": "dial",
+            "who": "N",
+            "say": "N = **{n}**. The fixed loop does **{count:0}** iterations, a lot more than the loop to N ({count:1}).",
+            "args": {
+              "n": 10
+            }
+          },
+          {
+            "do": "setN",
+            "at": "dial",
+            "who": "N",
+            "say": "N = **{n}**: the loop to N grows to **{count:1}**. The fixed loop: still **{count:0}**.",
+            "args": {
+              "n": 1000000
+            }
+          },
+          {
+            "do": "setN",
+            "at": "lane:0",
+            "who": "Fixed loop",
+            "say": "N = **{n}**: still **{count:0}**. Big, but it **never grows** → O(1). O(1) means constant, not small.",
+            "args": {
+              "n": 100000000
+            }
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "Is a loop that always runs 10⁹ times O(1)?",
+              "options": [
+                "Yes, but it is still too slow (about 10 s)",
+                "No, it is O(N)",
+                "No, O(1) means 1 iteration",
+                "Only if N is small"
+              ],
+              "correct": 0,
+              "why": "It does not grow with N, so it is O(1). Big O says nothing about how big the constant is.",
+              "replayFrom": 2
+            },
+            "at": "lane:0"
+          }
+        ]
+      }
+    },
+    "tle-power": {
+      "concepts": [
+        "instructions-and-tle"
+      ],
+      "scene": {
+        "kind": "machine",
+        "params": {
+          "hz": 1000000000,
+          "insPerIter": 10,
+          "instructions": [
+            "i<=N",
+            "N%i",
+            "==0",
+            "c++",
+            "i++",
+            "load N",
+            "load i",
+            "jump",
+            "cmp",
+            "store"
+          ]
+        },
+        "beats": [
+          {
+            "do": "focus",
+            "at": "cpu",
+            "who": "The CPU",
+            "say": "Your code is judged on this server's CPU. Its clock ticks **10⁹** times every second: 1 GHz."
+          },
+          {
+            "do": "focus",
+            "at": "cpu",
+            "who": "The CPU",
+            "say": "The notes assume one **instruction** per tick: create a variable, one `+`, one `%`, one `<=`, `i++`, a function call."
+          },
+          {
+            "do": "runFor",
+            "at": "counter",
+            "who": "One second",
+            "say": "Watch one second go by: **{ticks}** ticks = **{ticks}** instructions.",
+            "args": {
+              "seconds": 1
+            }
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "How many instructions does the server do in 2 seconds?",
+              "options": [
+                "2 × 10⁹",
+                "10⁹",
+                "2 × 10⁸",
+                "10¹⁸"
+              ],
+              "correct": 0,
+              "why": "10⁹ per second × 2 seconds.",
+              "replayFrom": 2
+            },
+            "at": "counter"
+          }
+        ]
+      }
+    },
+    "tle-count": {
+      "concepts": [
+        "instructions-and-tle"
+      ],
+      "scene": {
+        "kind": "machine",
+        "params": {
+          "hz": 1000000000,
+          "insPerIter": 5,
+          "instructions": [
+            "i<=N",
+            "i++",
+            "N%i",
+            "==0",
+            "c++"
+          ],
+          "code": "countfactor"
+        },
+        "beats": [
+          {
+            "do": "focus",
+            "at": "iteration",
+            "who": "One iteration",
+            "say": "One round of countfactor's loop. Count the instructions it does…"
+          },
+          {
+            "do": "buildIteration",
+            "at": "iteration",
+            "who": "One iteration",
+            "say": "`i<=N`, `i++`, `N%i`, `==0`, `c++`: **{insPerIter}** instructions per iteration (the notes' count)."
+          },
+          {
+            "do": "runCode",
+            "at": "counter",
+            "who": "N iterations",
+            "say": "With N = **{n}** the loop runs **{iterations}** times: {iterations} × {insPerIter} = **{ticks}** instructions. Plus 3 that run once (`int c=0`, `int i=1`, `return c`) → 5N + 3 = 53.",
+            "args": {
+              "label": "countfactor",
+              "expr": "N",
+              "n": 10
+            }
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "Total instructions for N = 100?",
+              "options": [
+                "503",
+                "500",
+                "103",
+                "5003"
+              ],
+              "correct": 0,
+              "why": "5 × 100 + 3 = 503.",
+              "replayFrom": 2
+            },
+            "at": "counter"
+          }
+        ]
+      }
+    },
+    "tle-assume": {
+      "concepts": [
+        "instructions-and-tle"
+      ],
+      "scene": {
+        "kind": "machine",
+        "params": {
+          "hz": 1000000000,
+          "insPerIter": 10,
+          "instructions": [
+            "i<=N",
+            "N%i",
+            "==0",
+            "c++",
+            "i++",
+            "load N",
+            "load i",
+            "jump",
+            "cmp",
+            "store"
+          ]
+        },
+        "beats": [
+          {
+            "do": "focus",
+            "at": "cpu",
+            "who": "The CPU",
+            "say": "This CPU does **10⁹** instructions per second (last step)."
+          },
+          {
+            "do": "buildIteration",
+            "at": "iteration",
+            "who": "One iteration",
+            "say": "Real loops also load values and jump, so the notes assume **{insPerIter} instructions = 1 iteration**. Watch one iteration being built: {ticks} ticks."
+          },
+          {
+            "do": "runFor",
+            "at": "timer",
+            "who": "The timer",
+            "say": "Now let 1 second run: **{ticks}** instructions ÷ {insPerIter} = **{iters}** iterations.",
+            "args": {
+              "seconds": 1
+            }
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "So how many iterations fit in 1 second?",
+              "options": [
+                "10⁸",
+                "10⁹",
+                "10",
+                "10¹⁰"
+              ],
+              "correct": 0,
+              "why": "10⁹ instructions in groups of 10 → 10⁸ iterations.",
+              "replayFrom": 2
+            },
+            "at": "timer"
+          },
+          {
+            "do": "focus",
+            "at": "timer",
+            "who": "The rule",
+            "say": "The judge's time limit is **1 second**, so your code can do about **{perSecond}** iterations. Remember this number."
+          },
+          {
+            "do": "tryIt",
+            "at": "controls",
+            "who": "Your turn",
+            "say": "Pick N and a complexity, then press Run. If the bar passes the red line, it is TLE.",
+            "args": {
+              "ns": [
+                1000,
+                100000,
+                1000000
+              ],
+              "exprs": [
+                {
+                  "label": "O(N)",
+                  "expr": "N"
+                },
+                {
+                  "label": "O(N log N)",
+                  "expr": "N*log2(N)"
+                },
+                {
+                  "label": "O(N²)",
+                  "expr": "N^2"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "tle-rule": {
+      "concepts": [
+        "instructions-and-tle"
+      ],
+      "scene": {
+        "kind": "machine",
+        "params": {
+          "hz": 1000000000,
+          "insPerIter": 10,
+          "instructions": [
+            "i<=N",
+            "N%i",
+            "==0",
+            "c++",
+            "i++",
+            "load N",
+            "load i",
+            "jump",
+            "cmp",
+            "store"
+          ]
+        },
+        "beats": [
+          {
+            "do": "runCode",
+            "at": "timer",
+            "who": "O(N), N = 10⁵",
+            "say": "O(N) with N = **{n}**: **{iterations}** iterations → **{seconds} s**.",
+            "args": {
+              "label": "O(N)",
+              "expr": "N",
+              "n": 100000
+            }
+          },
+          {
+            "do": "verdict",
+            "at": "verdict",
+            "who": "Verdict",
+            "say": "Far below 10⁸ iterations: **{verdict}**."
+          },
+          {
+            "do": "runCode",
+            "at": "timer",
+            "who": "O(N²), N = 10⁵",
+            "say": "Same N, but O(N²): **{iterations}** iterations → **{seconds} s**. The bar shoots past the 1 s line.",
+            "args": {
+              "label": "O(N²)",
+              "expr": "N^2",
+              "n": 100000
+            }
+          },
+          {
+            "do": "verdict",
+            "at": "verdict",
+            "who": "Verdict",
+            "say": "More than 10⁸ → **{verdict}**."
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "Exactly 10⁸ iterations of 10 instructions each: what happens?",
+              "options": [
+                "It might fail or pass: right at the limit",
+                "Always works",
+                "Always TLE",
+                "It crashes"
+              ],
+              "correct": 0,
+              "why": "10⁸ × 10 = 10⁹ instructions = 1 second: right on the limit.",
+              "replayFrom": 2
+            },
+            "at": "verdict"
+          },
+          {
+            "do": "runCode",
+            "at": "timer",
+            "who": "10⁸ iterations",
+            "say": "**{iterations}** iterations → **{seconds} s**: right on the line.",
+            "args": {
+              "label": "about 10⁸",
+              "expr": "N",
+              "n": 100000000
+            }
+          },
+          {
+            "do": "verdict",
+            "at": "verdict",
+            "who": "Verdict",
+            "say": "**{verdict}**: depends on how heavy each iteration is."
+          },
+          {
+            "do": "setInsPerIter",
+            "at": "iteration",
+            "who": "Heavier iterations",
+            "say": "Now each iteration does **{insPerIter}** instructions (the notes' example), so only **{perSecond}** iterations fit in a second.",
+            "args": {
+              "k": 20
+            }
+          },
+          {
+            "do": "runCode",
+            "at": "timer",
+            "who": "10⁸ heavy iterations",
+            "say": "10⁸ × 20 = **{ticks}** instructions → **{seconds} s**.",
+            "args": {
+              "label": "about 10⁸",
+              "expr": "N",
+              "n": 100000000
+            }
+          },
+          {
+            "do": "verdict",
+            "at": "verdict",
+            "who": "Verdict",
+            "say": "2 × 10⁹ ≫ 10⁹ → **{verdict}**. That is why \"≈ 10⁸\" is risky."
+          }
+        ]
+      }
+    },
+    "con-q": {
+      "concepts": [
+        "constraints"
+      ],
+      "scene": {
+        "kind": "range-meter",
+        "params": {
+          "n": [
+            1,
+            100000
+          ],
+          "value": [
+            1,
+            1000000000
+          ]
+        },
+        "beats": [
+          {
+            "do": "focus",
+            "at": "array",
+            "who": "Constraints",
+            "say": "The constraints promise: 1 ≤ N ≤ 10⁵ and 1 ≤ ar[i] ≤ 10⁹. The judge **will** test the extremes."
+          },
+          {
+            "do": "smallest",
+            "at": "sum",
+            "who": "Smallest sum",
+            "say": "Shortest array ({arrayLen} element), smallest value ({fill}) → sum = **{min}**."
+          },
+          {
+            "do": "largest",
+            "at": "array",
+            "who": "Largest sum",
+            "say": "Longest array ({arrayLen} elements), every value {fill} → sum = **{max}**."
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "Can an int (max 2,147,483,647) hold 10¹⁴?",
+              "options": [
+                "No",
+                "Yes",
+                "Only on fast computers",
+                "Only if N is small"
+              ],
+              "correct": 0,
+              "why": "10¹⁴ is about 50,000 times bigger than the int limit.",
+              "replayFrom": 2
+            },
+            "at": "int"
+          },
+          {
+            "do": "tryType",
+            "at": "int",
+            "who": "int box",
+            "say": "Put **{sum}** into an int (max {intMax}): it **{fits}**. It spills out.",
+            "args": {
+              "type": "int"
+            }
+          },
+          {
+            "do": "tryType",
+            "at": "long",
+            "who": "long long box",
+            "say": "Into a long long (max {longMax}): it **{fits}**. Use long long for this sum.",
+            "args": {
+              "type": "long"
+            }
+          }
+        ]
+      }
+    },
+    "con-try": {
+      "concepts": [
+        "constraints"
+      ],
+      "scene": {
+        "kind": "range-meter",
+        "params": {
+          "n": [
+            3,
+            3
+          ],
+          "value": [
+            1000000000,
+            1000000000
+          ],
+          "values": [
+            1000000000,
+            1000000000,
+            1000000000
+          ]
+        },
+        "beats": [
+          {
+            "do": "focus",
+            "at": "odometer",
+            "who": "int odometer",
+            "say": "An int is like an odometer with a fixed size: it can only show values up to **{intMax}**."
+          },
+          {
+            "do": "addValue",
+            "at": "odometer",
+            "who": "Add ar[0]",
+            "say": "s = 0 + 10⁹ → **{odometer}**. Fine."
+          },
+          {
+            "do": "addValue",
+            "at": "odometer",
+            "who": "Add ar[1]",
+            "say": "s = **{odometer}**. Still below the limit."
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "What will the int show after adding the third 10⁹?",
+              "options": [
+                "A negative number",
+                "3,000,000,000",
+                "An error message",
+                "2,147,483,647"
+              ],
+              "correct": 0,
+              "why": "3 × 10⁹ is past the limit, so the int wraps around to the negative side.",
+              "replayFrom": 2
+            },
+            "at": "odometer"
+          },
+          {
+            "do": "addValue",
+            "at": "odometer",
+            "who": "Add ar[2]",
+            "say": "The true sum is **{trueSum}**, but the int rolls past {intMax} and shows **{odometer}**. No error, just a wrong answer."
+          },
+          {
+            "do": "tryType",
+            "at": "long",
+            "who": "long long box",
+            "say": "A long long holds {trueSum} easily: it **{fits}**. That is why the notes change int to long.",
+            "args": {
+              "type": "long"
+            }
+          }
+        ]
+      }
+    },
+    "con-q2": {
+      "concepts": [
+        "constraints"
+      ],
+      "scene": {
+        "kind": "range-meter",
+        "params": {
+          "n": [
+            1,
+            100000
+          ],
+          "value": [
+            -1000000000,
+            1000000000
+          ]
+        },
+        "beats": [
+          {
+            "do": "smallest",
+            "at": "sum",
+            "who": "Smallest sum",
+            "say": "Values can be negative now. Smallest sum: the **longest** array ({arrayLen} elements), all {fill} → **{min}**."
+          },
+          {
+            "do": "largest",
+            "at": "sum",
+            "who": "Largest sum",
+            "say": "Largest: {arrayLen} elements, all {fill} → **{max}**."
+          },
+          {
+            "do": "tryType",
+            "at": "long",
+            "who": "long long box",
+            "say": "Both ends are far outside int; in a long long the range **{fits}**.",
+            "args": {
+              "type": "long"
+            }
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "Why is the smallest sum not 1 any more?",
+              "options": [
+                "Negative values make longer arrays smaller",
+                "Because N can be 0",
+                "Because int is too small",
+                "It is still 1"
+              ],
+              "correct": 0,
+              "why": "Each extra −10⁹ makes the sum smaller, so the most elements give the minimum.",
+              "replayFrom": 0
+            },
+            "at": "sum"
+          }
+        ]
+      }
+    },
+    "sc-1": {
+      "concepts": [
+        "space-complexity"
+      ],
+      "scene": {
+        "kind": "memory",
+        "params": {
+          "n": 10,
+          "auxBigO": "O(1)",
+          "items": [
+            {
+              "name": "N",
+              "decl": "int N",
+              "bytes": "4",
+              "kind": "input",
+              "line": 1
+            },
+            {
+              "name": "x",
+              "decl": "int x=N;",
+              "bytes": "4",
+              "kind": "aux",
+              "line": 2
+            },
+            {
+              "name": "y",
+              "decl": "int y=x*x;",
+              "bytes": "4",
+              "kind": "aux",
+              "line": 3
+            },
+            {
+              "name": "z",
+              "decl": "long z=x+y;",
+              "bytes": "8",
+              "kind": "aux",
+              "line": 4
+            }
+          ]
+        },
+        "beats": [
+          {
+            "do": "alloc",
+            "at": "input",
+            "who": "Memory",
+            "say": "Memory is a row of cells of 4 bytes. N arrives as **input** ({bytes:N} B, red): we did not create it.",
+            "args": {
+              "name": "N"
+            }
+          },
+          {
+            "do": "alloc",
+            "at": "item:x",
+            "who": "int x",
+            "say": "`int x` takes **{bytes:x} B** of extra (blue) memory.",
+            "args": {
+              "name": "x"
+            }
+          },
+          {
+            "do": "alloc",
+            "at": "item:y",
+            "who": "int y",
+            "say": "`int y`: another **{bytes:y} B**. Extra so far: {aux} B.",
+            "args": {
+              "name": "y"
+            }
+          },
+          {
+            "do": "alloc",
+            "at": "item:z",
+            "who": "long z",
+            "say": "`long z` is bigger: **{bytes:z} B** (2 cells). Extra: **{aux} B**.",
+            "args": {
+              "name": "z"
+            }
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "If N becomes 10⁶, how much extra memory?",
+              "options": [
+                "Still 16 B",
+                "4 × 10⁶ B",
+                "16 × 10⁶ B",
+                "It depends on x"
+              ],
+              "correct": 0,
+              "why": "x, y, z are three fixed variables. N's value changes, not the number of cells.",
+              "replayFrom": 3
+            },
+            "at": "aux"
+          },
+          {
+            "do": "setN",
+            "at": "dial",
+            "who": "N",
+            "say": "N = **{n}**: the extra memory is still **{aux} B** → **{auxBigO}**.",
+            "args": {
+              "n": 1000000
+            }
+          }
+        ]
+      }
+    },
+    "sc-2": {
+      "concepts": [
+        "space-complexity"
+      ],
+      "scene": {
+        "kind": "memory",
+        "params": {
+          "n": 10,
+          "auxBigO": "O(N)",
+          "items": [
+            {
+              "name": "N",
+              "decl": "int N",
+              "bytes": "4",
+              "kind": "input",
+              "line": 1
+            },
+            {
+              "name": "ar10",
+              "decl": "int ar[10];",
+              "bytes": "40",
+              "kind": "aux",
+              "line": 2
+            },
+            {
+              "name": "xy",
+              "decl": "int x,y;",
+              "bytes": "8",
+              "kind": "aux",
+              "line": 3
+            },
+            {
+              "name": "z",
+              "decl": "long z;",
+              "bytes": "8",
+              "kind": "aux",
+              "line": 4
+            },
+            {
+              "name": "arN",
+              "decl": "int ar[N];",
+              "bytes": "4*N",
+              "kind": "aux",
+              "line": 5
+            }
+          ]
+        },
+        "beats": [
+          {
+            "do": "alloc",
+            "at": "item:ar10",
+            "who": "int ar[10]",
+            "say": "`int ar[10]`: 10 cells = **{bytes:ar10} B**, whatever N is.",
+            "args": {
+              "name": "ar10"
+            }
+          },
+          {
+            "do": "alloc",
+            "at": "item:xy",
+            "who": "int x,y",
+            "say": "x and y: **{bytes:xy} B**.",
+            "args": {
+              "name": "xy"
+            }
+          },
+          {
+            "do": "alloc",
+            "at": "item:z",
+            "who": "long z",
+            "say": "z: **{bytes:z} B**. Fixed part so far: **{aux} B**.",
+            "args": {
+              "name": "z"
+            }
+          },
+          {
+            "do": "alloc",
+            "at": "item:arN",
+            "who": "int ar[N]",
+            "say": "`int ar[N]` with N = {n}: N cells = **{bytes:arN} B**. Extra total: **{aux} B** (56 + 4N).",
+            "args": {
+              "name": "arN"
+            }
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "Turn N up to 1000. Which part grows?",
+              "options": [
+                "Only ar[N]",
+                "Everything",
+                "Only ar[10]",
+                "Nothing"
+              ],
+              "correct": 0,
+              "why": "ar[10], x, y, z are fixed; ar[N] has one cell per element of N.",
+              "replayFrom": 3
+            },
+            "at": "dial"
+          },
+          {
+            "do": "setN",
+            "at": "item:arN",
+            "who": "int ar[N]",
+            "say": "N = **{n}**: ar[N] is now **{bytes:arN} B**; total extra **{aux} B**. The 4N part decides it → **{auxBigO}**.",
+            "args": {
+              "n": 1000
+            }
+          }
+        ]
+      }
+    },
+    "sc-maxarr": {
+      "concepts": [
+        "space-complexity"
+      ],
+      "scene": {
+        "kind": "memory",
+        "params": {
+          "n": 6,
+          "auxBigO": "O(1)",
+          "items": [
+            {
+              "name": "ar",
+              "decl": "int ar[]",
+              "bytes": "4*N",
+              "kind": "input",
+              "line": 1
+            },
+            {
+              "name": "N",
+              "decl": "int N",
+              "bytes": "4",
+              "kind": "input",
+              "line": 1
+            },
+            {
+              "name": "max",
+              "decl": "int max=ar[0];",
+              "bytes": "4",
+              "kind": "output",
+              "line": 2
+            },
+            {
+              "name": "i",
+              "decl": "int i=0",
+              "bytes": "4",
+              "kind": "aux",
+              "line": 3
+            }
+          ]
+        },
+        "beats": [
+          {
+            "do": "alloc",
+            "at": "input",
+            "who": "Input",
+            "say": "The array was **given** to us: {bytes:ar} B of **input** (N = {n}). Not extra.",
+            "args": {
+              "name": "ar"
+            }
+          },
+          {
+            "do": "alloc",
+            "at": "input",
+            "who": "Input",
+            "say": "N is input too: {bytes:N} B. Input total: **{input} B**.",
+            "args": {
+              "name": "N"
+            }
+          },
+          {
+            "do": "alloc",
+            "at": "output",
+            "who": "Output",
+            "say": "`max` is **returned**: it is the **output** ({bytes:max} B), not extra.",
+            "args": {
+              "name": "max"
+            }
+          },
+          {
+            "do": "pause",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "Which variable is the only extra (auxiliary) memory?",
+              "options": [
+                "i",
+                "max",
+                "ar",
+                "N"
+              ],
+              "correct": 0,
+              "why": "ar and N are input, max is output. Only the loop variable i was created just to do the work.",
+              "replayFrom": 2
+            },
+            "at": "aux"
+          },
+          {
+            "do": "alloc",
+            "at": "aux",
+            "who": "Extra",
+            "say": "The loop variable `i`: **{aux} B** of extra memory → **{auxBigO}** auxiliary.",
+            "args": {
+              "name": "i"
+            }
+          },
+          {
+            "do": "sum",
+            "at": "total",
+            "who": "Total",
+            "say": "Counting everything: {input} + {output} + {aux} = **{total} B** (4N + 12 with N = {n}) → O(N) total, but **O(1) auxiliary**."
+          }
+        ]
+      }
+    },
+    "tle-try": {
+      "concepts": [
+        "instructions-and-tle",
+        "constraints"
+      ],
+      "scene": {
+        "kind": "tray",
+        "params": {
+          "n": 100000,
+          "cases": [
+            {
+              "label": "O(N)",
+              "expr": "N"
+            },
+            {
+              "label": "O(N log N)",
+              "expr": "N*log2(N)"
+            },
+            {
+              "label": "O(N√N)",
+              "expr": "N*sqrt(N)"
+            },
+            {
+              "label": "O(N²)",
+              "expr": "N^2"
+            }
+          ]
+        },
+        "beats": [
+          {
+            "do": "load",
+            "args": {
+              "case": 0
+            },
+            "at": "newest",
+            "who": "The tray",
+            "say": "{label} with N = 10⁵ is **{iterations}** iterations: {fill}. **{seconds} s**, easily inside the second."
+          },
+          {
+            "do": "load",
+            "args": {
+              "case": 1
+            },
+            "at": "newest",
+            "who": "The tray",
+            "say": "{label}: about **{iterations}** iterations, {cubes} cubes ({fill}). **{seconds} s**."
+          },
+          {
+            "do": "load",
+            "args": {
+              "case": 2
+            },
+            "at": "newest",
+            "who": "The tray",
+            "say": "{label}: **{iterations}** iterations fill {cubes} of the 100 places ({fill}). **{seconds} s**: {verdict}."
+          },
+          {
+            "do": "pause",
+            "at": "tray",
+            "who": "Quick check",
+            "checkpoint": {
+              "q": "O(N²) with N = 10⁵: how many trays would it need?",
+              "options": [
+                "100",
+                "2",
+                "1",
+                "10"
+              ],
+              "correct": 0,
+              "why": "(10⁵)² = 10¹⁰ iterations ÷ 10⁸ per tray = 100 trays = 100 seconds.",
+              "replayFrom": 0
+            }
+          },
+          {
+            "do": "load",
+            "args": {
+              "case": 3
+            },
+            "at": "overflow",
+            "who": "Overflow",
+            "say": "{label}: **{iterations}** iterations. The tray is full **{trays}** times over: {seconds} s, but only 1 s is allowed → **{verdict}**."
+          }
+        ]
+      }
+    },
+    "con-code": {
+      "concepts": [
+        "constraints"
+      ]
+    },
+    "sc-def": {
+      "concepts": [
+        "space-complexity"
+      ]
+    },
+    "sc-3": {
+      "concepts": [
+        "space-complexity"
+      ]
+    }
+  }
+}

@@ -1609,5 +1609,78 @@
     "bytes:i": 4
    }
   }
+ ],
+ "class-06/tle-try": [
+  {
+   "beat": 0,
+   "do": "load",
+   "at": "newest",
+   "say": "O(N) with N = 10⁵ is **10⁵** iterations: 0.1% full. **0.001 s**, easily inside the second.",
+   "state": {
+    "label": "O(N)",
+    "iterations": "10⁵",
+    "cubes": 1,
+    "fill": "0.1% full",
+    "seconds": "0.001",
+    "verdict": "works",
+    "trays": "0.001",
+    "layers": 1
+   }
+  },
+  {
+   "beat": 1,
+   "do": "load",
+   "at": "newest",
+   "say": "O(N log N): about **1.66 × 10⁶** iterations, 2 cubes (1.7% full). **0.017 s**.",
+   "state": {
+    "label": "O(N log N)",
+    "iterations": "1.66 × 10⁶",
+    "cubes": 2,
+    "fill": "1.7% full",
+    "seconds": "0.017",
+    "verdict": "works",
+    "trays": "0.017",
+    "layers": 1
+   }
+  },
+  {
+   "beat": 2,
+   "do": "load",
+   "at": "newest",
+   "say": "O(N√N): **3.16 × 10⁷** iterations fill 32 of the 100 places (32% full). **0.32 s**: works.",
+   "state": {
+    "label": "O(N√N)",
+    "iterations": "3.16 × 10⁷",
+    "cubes": 32,
+    "fill": "32% full",
+    "seconds": "0.32",
+    "verdict": "works",
+    "trays": "0.32",
+    "layers": 1
+   }
+  },
+  {
+   "beat": 3,
+   "do": "pause",
+   "at": "tray",
+   "say": "",
+   "state": null
+  },
+  {
+   "beat": 4,
+   "do": "load",
+   "at": "overflow",
+   "say": "O(N²): **10¹⁰** iterations. The tray is full **100** times over: 100 s, but only 1 s is allowed → **TLE**.",
+   "state": {
+    "label": "O(N²)",
+    "iterations": "10¹⁰",
+    "cubes": 100,
+    "fill": "10,000% full",
+    "seconds": "100",
+    "verdict": "TLE",
+    "trays": "100",
+    "layers": 4
+   }
+  }
  ]
 }
