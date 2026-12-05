@@ -6,6 +6,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateLessonData } from '../src/lib/lessonSchema';
 import { checkLessonExpectations } from '../src/lib/lessonExpect';
+import { contentProblems } from '../src/lib/contentCheck';
+import type { Lesson } from '../src/types/lesson';
 
 const lessonsDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lessons');
 const files = readdirSync(lessonsDir)
@@ -48,6 +50,14 @@ for (const file of files) {
     failed++;
     console.log(`FAIL  ${relPath}`);
     for (const w of wrong) console.log(`      ${w}`);
+    continue;
+  }
+  // the content check (docs/UI_V2_4.md section 5): Extra text short enough to show as points
+  const long = contentProblems(lesson as Lesson);
+  if (long.length) {
+    failed++;
+    console.log(`FAIL  ${relPath}  (content check)`);
+    for (const w of long) console.log(`      ${w}`);
     continue;
   }
   const stepCount = lesson.sections.reduce((n, s) => n + s.steps.length, 0);

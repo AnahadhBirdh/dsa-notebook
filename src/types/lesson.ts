@@ -32,6 +32,10 @@ export interface Section {
   steps: Step[];
 }
 
+/** The callout card an extra item goes in (docs/UI_V2_4.md section 5). */
+export type ExtraKind = 'picture' | 'remember' | 'watch' | 'cpp' | 'extra';
+export type ExtraItem = string | { text: string; kind: ExtraKind };
+
 export interface StepSource {
   page: number;
   note?: string;
@@ -55,8 +59,8 @@ export interface Step {
   source: StepSource;
   /** Mentor's content. Render verbatim, one string per line. Empty if and only if `extraOnly`. */
   notes: string[];
-  /** Added content, NOT from the notes. Always render inside the labeled Extra box. */
-  extra?: string[];
+  /** Added content, NOT from the notes. Always labeled Extra. A string, or { text, kind } for its callout card. */
+  extra?: ExtraItem[];
   /** Added explanation that gives the answer away (Extra): hidden until the `predict` is answered. */
   answer?: string[];
   /** The whole step is added content (e.g. a "Try it" step). Labeled as Extra. */

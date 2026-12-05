@@ -165,8 +165,9 @@
             }
           },
           "extra": [
-            "O(1) does not mean \"1 iteration\" or \"fast\". It means the count does not grow with N: 10⁵ for N = 10 and still 10⁵ for N = 10⁸. On the chart, the green line is flat.",
-            "Careful in real C++: `^` is not \"to the power\", it is XOR (a bit operation, coming in the Bit Manipulation classes). Worse, C++ checks `<=` before `^`, so `i<=10^5` means `(i<=10)^5`, which is never 0: the loop never stops. Write `100000` (or `1e5`) instead.",
+            { "text": "O(1) does not mean \"1 iteration\" or \"fast\". It means the count does not grow with N: 10⁵ for N = 10 and still 10⁵ for N = 10⁸. On the chart, the green line is flat.", "kind": "watch" },
+            { "text": "Careful in real C++: `^` is not \"to the power\", it is XOR (a bit operation, coming in the Bit Manipulation classes).", "kind": "watch" },
+            { "text": "Worse, C++ checks `<=` before `^`, so `i<=10^5` means `(i<=10)^5`, which is never 0: the loop never stops. Write `100000` (or `1e5`) instead.", "kind": "cpp" },
             "The playground runs the code exactly as C++ would, so the notes' version stops with \"this looks like an infinite loop\". Change `10^5` to `100000` to see 100,000 iterations and O(1)."
           ],
           "diagram": {
@@ -303,7 +304,8 @@
             ]
           },
           "extra": [
-            "5N + 3 is a safe upper count. Exactly, `c++` runs only for factors, and there is one extra `i <= N` check at the end: 4N + (number of factors) + 4. For N = 10 that is 48 instead of 53. The Big O is the same: O(N).",
+            "5N + 3 is a safe upper count. Exactly, `c++` runs only for factors, and there is one extra `i <= N` check at the end: 4N + (number of factors) + 4.",
+            "For N = 10 that is 48 instead of 53. The Big O is the same: O(N).",
             "5N + 3 → drop the 3 and the 5 (Class 5 rules) → O(N)."
           ],
           "diagram": {
@@ -350,7 +352,7 @@
             "→ Code Iteration limit = 10⁸ iterations"
           ],
           "extra": [
-            "This is where the \"10⁸ iterations ≈ 1 second\" rule from earlier classes comes from."
+            { "text": "This is where the \"10⁸ iterations ≈ 1 second\" rule from earlier classes comes from.", "kind": "remember" }
           ],
           "diagram": {
             "type": "derivation",
@@ -447,7 +449,8 @@
           "notes": [],
           "extraOnly": true,
           "extra": [
-            "Uses the notes' rule (10⁸ iterations per second, 1 second limit). Verdicts: under 5×10⁷ iterations works, 5×10⁷ … 10⁸ might fail or pass, over 10⁸ TLE (the \"≈ 10⁸\" band is our choice; the scenes in Learn mode use the same rule).",
+            { "text": "Uses the notes' rule (10⁸ iterations per second, 1 second limit).", "kind": "remember" },
+            "Verdicts: under 5×10⁷ iterations works, 5×10⁷ … 10⁸ might fail or pass, over 10⁸ TLE (the \"≈ 10⁸\" band is our choice; the scenes in Learn mode use the same rule).",
             "This is why constraints matter (next section): N = 10⁵ allows O(N log N) but not O(N²)."
           ],
           "diagram": {
@@ -585,9 +588,9 @@
             ]
           },
           "extra": [
-            "With three values of 10⁹ the sum is 3,000,000,000, already more than an int can hold. As a long it prints correctly.",
-            "Exact limits: int is −2,147,483,648 … 2,147,483,647 (≈ ±2×10⁹, as in the notes); a 64-bit long is about ±9.2×10¹⁸ (the notes round to 8×10¹⁸).",
-            "On some compilers (e.g. Visual C++ on Windows) `long` is only 32 bits. `long long` is 64 bits everywhere, so it is the safe choice for 10¹⁴."
+            { "text": "With three values of 10⁹ the sum is 3,000,000,000, already more than an int can hold. As a long it prints correctly.", "kind": "watch" },
+            { "text": "Exact limits: int is −2,147,483,648 … 2,147,483,647 (≈ ±2×10⁹, as in the notes); a 64-bit long is about ±9.2×10¹⁸ (the notes round to 8×10¹⁸).", "kind": "cpp" },
+            { "text": "On some compilers (e.g. Visual C++ on Windows) `long` is only 32 bits. `long long` is 64 bits everywhere, so it is the safe choice for 10¹⁴.", "kind": "cpp" }
           ],
           "diagram": {
             "type": "code-run",
@@ -622,7 +625,7 @@
             "source": "Extra: the notes' pSum with int (crossed out in the notes)"
           },
           "extra": [
-            "3,000,000,000 does not fit in an int, so it wraps around and prints −1,294,967,296: a wrong answer with no error. The playground shows an overflow warning on the line `s=s+ar[i];`.",
+            { "text": "3,000,000,000 does not fit in an int, so it wraps around and prints −1,294,967,296: a wrong answer with no error. The playground shows an overflow warning on the line `s=s+ar[i];`.", "kind": "watch" },
             "That is exactly why the notes check the constraints first."
           ],
           "diagram": {
@@ -710,8 +713,8 @@
             "Input → [ Jeevan sathi: Extra space Used by Algo ] → Output"
           ],
           "extra": [
-            "Total space counts everything in memory: the input you were given, the output you return, and the extra variables the algorithm creates.",
-            "Auxiliary space counts only the extra. It is the \"SC\" (space complexity) usually asked for.",
+            { "text": "Total space counts everything in memory: the input you were given, the output you return, and the extra variables the algorithm creates.", "kind": "remember" },
+            { "text": "Auxiliary space counts only the extra. It is the \"SC\" (space complexity) usually asked for.", "kind": "remember" },
             "Colour code in the notes on the next pages: red = input / output (not auxiliary), blue = extra space (auxiliary)."
           ],
           "reviewFlag": "The box is labelled \"Jeevan sathi:\". Is this an example program (e.g. the Jeevansathi app: profile in → matches out)? The app shows the label as written with no explanation. Should we add one?",
@@ -759,7 +762,7 @@
             }
           },
           "extra": [
-            "int is 4 bytes and long is 8 bytes (the notes' sizes). N is the input (red in the notes), so it is not counted.",
+            { "text": "int is 4 bytes and long is 8 bytes (the notes' sizes). N is the input (red in the notes), so it is not counted.", "kind": "remember" },
             "16 B for every N: the memory does not grow → O(1)."
           ],
           "diagram": {
@@ -837,7 +840,7 @@
           },
           "extra": [
             "`int ar[10]` is fixed: 10 × 4 = 40 B for any N. `int ar[N]` grows: N × 4 = 4N B. The 4N term decides the Big O (circled in the notes).",
-            "In real C++ two arrays in one function cannot both be named `ar`. The playground will report that; rename the second one (e.g. `arr`) to run it. The bytes are the same."
+            { "text": "In real C++ two arrays in one function cannot both be named `ar`. The playground will report that; rename the second one (e.g. `arr`) to run it. The bytes are the same.", "kind": "cpp" }
           ],
           "reviewFlag": "The comment on this function says \"#Auxiliary space = 16B\" (copied from the first example?), but the result is 56 + 4N. Also both arrays are named ar. Keep as written?",
           "diagram": {
@@ -921,7 +924,7 @@
           },
           "extra": [
             "d[N][N] has N rows of N longs: N × N × 8 = 8N² bytes. With N = 1000 that is 8,000,000 bytes (8 MB) for this one table.",
-            "Same rules as time: keep the highest order term (8N²), drop the constant 8 → O(N²)."
+            { "text": "Same rules as time: keep the highest order term (8N²), drop the constant 8 → O(N²).", "kind": "remember" }
           ],
           "diagram": {
             "type": "space-tally",
@@ -1124,7 +1127,7 @@
           "answer": [
             "Outer loop: N iterations. Inner loop: p = i^k iterations for each i.",
             "Total inner: 1^k + 2^k + … + N^k ≈ N^(k+1)/(k+1). For k = 1 that is N(N+1)/2; for k = 2 it is N(N+1)(2N+1)/6 ≈ N³/3.",
-            "So the code is O(N^(k+1)). With k = 2 (the runnable copy): N = 5 → 55 inner iterations, O(N³).",
+            "Big O: the code is O(N^(k+1)). With k = 2 (the runnable copy): N = 5 → 55 inner iterations, O(N³).",
             "The trick: it looks like two loops = O(N²), but the inner loop's bound is i^k, not i."
           ],
           "complexity": {

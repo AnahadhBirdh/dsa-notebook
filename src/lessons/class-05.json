@@ -85,8 +85,8 @@
           },
           "answer": [
             "For small N, NSort wins: at N = 100, DSort does 100·log₂100 ≈ 664 iterations and NSort only 10.",
-            "But log₂N grows very slowly, while N/10 keeps growing. At N = 1,000,000: DSort ≈ 1,993, NSort = 100,000.",
-            "So the answer changes with N. The next step (the graph in the notes) shows where it changes."
+            "Large N: log₂N grows very slowly, while N/10 keeps growing. At N = 1,000,000: DSort ≈ 1,993, NSort = 100,000.",
+            "It depends on N: the answer changes with N. The next step (the graph in the notes) shows where it changes."
           ],
           "extra": [
             "\"DSort\" and \"NSort\" are just names for two made-up sorting codes. Only their iteration counts matter here: 100·log₂N and N/10."
@@ -137,7 +137,7 @@
           "extra": [
             "The lesson is the same with either log: for small inputs NSort is faster, for very large inputs DSort is faster, because log N grows much more slowly than N.",
             "Why 3550? The graph in the notes was drawn with log base 10. With log base 2 (as Code1 says) the crossing point is N ≈ 13,747. Use the tabs above the graph to see both.",
-            "Big O ignores the base of the log anyway: log₂N = 3.32 × log₁₀N, and constant multipliers are dropped (rule 3 on page 3)."
+            { "text": "Big O ignores the base of the log anyway: log₂N = 3.32 × log₁₀N, and constant multipliers are dropped (rule 3 on page 3).", "kind": "remember" }
           ],
           "reviewFlag": "Code1 says 100·log₂N, but the graph and the 3550 cut-off come from 100·log₁₀N (with log₂ the cut-off is 13,747). The app shows both, notes text unchanged. OK, or should the notes' numbers be changed?",
           "diagram": {
@@ -212,7 +212,7 @@
             "BigO → What? Why? How?"
           ],
           "extra": [
-            "\"Asymptotic\" means \"as N gets very large\". We stop asking \"exactly how many iterations?\" and ask \"how fast does the count grow when N grows?\".",
+            { "text": "\"Asymptotic\" means \"as N gets very large\". We stop asking \"exactly how many iterations?\" and ask \"how fast does the count grow when N grows?\".", "kind": "remember" },
             "That fixes the problem from the last step: no graph, no crossing point. For large inputs the faster-growing code always loses."
           ],
           "diagram": {
@@ -246,7 +246,7 @@
           ],
           "extra": [
             "A \"term\" is one piece of a sum: 4N + 3N log N + 1 has three terms. The \"coefficient\" is the number multiplied in front: 3 in 3N log N.",
-            "Big O is read \"order of\": O(N) = \"grows like N\"."
+            { "text": "Big O is read \"order of\": O(N) = \"grows like N\".", "kind": "remember" }
           ],
           "diagram": {
             "type": "derivation",
@@ -303,7 +303,7 @@
           "extra": [
             "The big ones in full: 2^64 = 18,446,744,073,709,551,616 (20 digits), 64! ≈ 1.27 × 10⁸⁹ (90 digits), 64^64 ≈ 3.94 × 10¹¹⁵ (116 digits).",
             "Why 64! < 64^64: both multiply 64 numbers, but 64! uses 64, 63, 62, … 1 while 64^64 uses 64 every time (the notes' arrows show this).",
-            "This order is for large N. For small N it can break: at N = 9, N³ = 729 is still bigger than 2^9 = 512; from N = 10 on, 2^N stays ahead (1,024 > 1,000). Move the N slider to see where the order holds."
+            { "text": "This order is for large N. For small N it can break: at N = 9, N³ = 729 is still bigger than 2^9 = 512; from N = 10 on, 2^N stays ahead (1,024 > 1,000). Move the N slider to see where the order holds.", "kind": "watch" }
           ],
           "reviewFlag": "The last value on the N = 64 line reads \"64^7\" in the notes; the line above has 64^64. The app shows 64^64. Correct?",
           "diagram": {
@@ -486,7 +486,7 @@
             }
           },
           "extra": [
-            "A bigger coefficient does not make a term \"higher order\": 5N log N has the bigger number, but N² grows faster. Only the order list decides."
+            { "text": "A bigger coefficient does not make a term \"higher order\": 5N log N has the bigger number, but N² grows faster. Only the order list decides.", "kind": "watch" }
           ]
         }
       ]
@@ -620,7 +620,7 @@
           ],
           "extra": [
             "\"Larger inputs\" starts at a different N in each row (found by trying every N): Q1 from N = 59, Q2 from N = 997, Q3 from N = 174,096, Q4 from N = 101 (at N = 100 they are equal: 1,000 each).",
-            "Bigger constants only move the crossing point to the right. They never stop the crossing from happening."
+            { "text": "Bigger constants only move the crossing point to the right. They never stop the crossing from happening.", "kind": "remember" }
           ],
           "diagram": {
             "type": "trace-table",
@@ -1051,7 +1051,7 @@
           },
           "extra": [
             "Best case: k is the very first element (1 iteration). Worst case: k is the last element or not there at all (N iterations).",
-            "Why always the worst case? It is a promise: the code never does more than this, whatever input the user (or the online judge) gives."
+            { "text": "Why always the worst case? It is a promise: the code never does more than this, whatever input the user (or the online judge) gives.", "kind": "remember" }
           ],
           "diagram": {
             "type": "code-run",
@@ -1126,8 +1126,8 @@
           },
           "answer": [
             "The loop runs i = 0, 1, 2, 3: **4 iterations**, whatever N is. (\"N > 4\" only makes sure the array has at least 4 elements.)",
-            "4 iterations that never grow with N = constant iterations → **O(1)**.",
-            "Class 6 (page 2) solves the same pattern (Sum4) the same way: \"# Iterations = 4 → O(1): constant iterations, fixed / not depending on input\"."
+            "Constant: 4 iterations that never grow with N = constant iterations → **O(1)**.",
+            "Same in Class 6: page 2 solves the same pattern (Sum4) the same way: \"# Iterations = 4 → O(1): constant iterations, fixed / not depending on input\"."
           ],
           "complexity": {
             "time": {
@@ -1171,7 +1171,7 @@
           },
           "extra": [
             "Watch the example: the array has 9 at index 4, but max4 returns 8. It only ever looks at the first 4 elements.",
-            "INT_MIN is the smallest int (−2,147,483,648, from <climits>). Any element is ≥ it, so the first comparison always updates max."
+            { "text": "INT_MIN is the smallest int (−2,147,483,648, from <climits>). Any element is ≥ it, so the first comparison always updates max.", "kind": "cpp" }
           ],
           "diagram": {
             "type": "code-run",

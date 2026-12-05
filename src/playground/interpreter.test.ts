@@ -51,7 +51,7 @@ describe('every code block in the lessons', () => {
     const result = run(r.code, { args, entry: d?.entry, stdin: d?.stdin ?? '', lang, maxWork: 2_000_000, runawayAt: 200_000 });
     // A compile error the notes contain on purpose and the step's Extra explains (Class 6: two
     // arrays named `ar`), or that the step expects (Class 6.5 expectError): reported, not run around.
-    const explained = result.error?.kind === 'name' && /already declared/.test(result.error.message) && (step.extra ?? []).some((x) => /playground will report/.test(x));
+    const explained = result.error?.kind === 'name' && /already declared/.test(result.error.message) && (step.extra ?? []).some((x) => /playground will report/.test(typeof x === 'string' ? x : x.text));
     const expected = d?.expectError !== undefined && result.error !== null;
     expect(result.error === null || result.error.kind === 'runaway' || result.error.kind === 'limit' || explained || expected, result.error?.message).toBe(true);
   });

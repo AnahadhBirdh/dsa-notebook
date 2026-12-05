@@ -81,10 +81,11 @@
           },
           "answer": [
             "i = 1, 3, 5, … up to N: every second number, so (N + 1)/2 iterations (integer division). N = 10 → 5.",
-            "About N/2 iterations. Dropping the constant 1/2, this is O(N)."
+            "Iterations: about N/2. Dropping the constant 1/2, this is O(N)."
           ],
           "extra": [
-            "Careful with the last line: print(i) is outside the for loop. In real C++, i only exists inside the loop, so this line does not compile. It does not change the number of iterations. The \"Runnable version\" declares i before the loop so the code can run."
+            { "text": "Careful with the last line: print(i) is outside the for loop. In real C++, i only exists inside the loop, so this line does not compile.", "kind": "watch" },
+            "It does not change the number of iterations. The \"Runnable version\" declares i before the loop so the code can run."
           ],
           "reviewFlag": "print(i) is written after the for loop, where i is out of scope (a compile error in C++). Mentor to confirm whether this is an intended trap or a slip; the app explains it as Extra and runs a corrected copy.",
           "diagram": {
@@ -144,8 +145,8 @@
             "why": "i halves each time, and the loop also runs once for i = 1."
           },
           "answer": [
-            "i = N, N/2, N/4, …, 1, then 1/2 = 0 and the loop stops. N = 16 → 16, 8, 4, 2, 1: 5 iterations.",
-            "That is log₂N + 1 (log₂N rounded down, plus 1). In Class 3 the condition was i > 1, which stopped one round earlier. Either way: O(log N)."
+            "Values of i: N, N/2, N/4, …, 1, then 1/2 = 0 and the loop stops. N = 16 → 16, 8, 4, 2, 1: 5 iterations.",
+            "Count: log₂N + 1 (log₂N rounded down, plus 1). In Class 3 the condition was i > 1, which stopped one round earlier. Either way: O(log N)."
           ],
           "diagram": {
             "type": "code-run",
@@ -203,7 +204,7 @@
           },
           "answer": [
             "N = 100 → 100, 20, 4, then 4/5 = 0: 3 iterations = log₅100 + 1 = 2 + 1.",
-            "log₅N + 1 iterations. The base of the log (2, 5, 10…) only changes a constant factor, so this is O(log N) too."
+            "Count: log₅N + 1 iterations. The base of the log (2, 5, 10…) only changes a constant factor, so this is O(log N) too."
           ],
           "diagram": {
             "type": "code-run",
@@ -260,9 +261,9 @@
             "why": "s = 1 + 2 + … + k grows like k²/2."
           },
           "answer": [
-            "After k rounds, s = 1 + 2 + … + k = k(k + 1)/2 (the sum formula from Class 3).",
-            "The loop stops once k(k + 1)/2 > N, so k² ≈ 2N and k ≈ √(2N). N = 20 → s goes 1, 3, 6, 10, 15, 21: 6 iterations.",
-            "√(2N) = √2 × √N, and √2 is a constant, so this is O(√N)."
+            "After k rounds: s = 1 + 2 + … + k = k(k + 1)/2 (the sum formula from Class 3).",
+            "When it stops: k(k + 1)/2 > N, so k² ≈ 2N and k ≈ √(2N). N = 20 → s goes 1, 3, 6, 10, 15, 21: 6 iterations.",
+            "Big O: √(2N) = √2 × √N, and √2 is a constant, so this is O(√N)."
           ],
           "diagram": {
             "type": "code-run",
@@ -319,8 +320,8 @@
             "why": "i starts at 1, and 1 × 1 = 1: i never changes."
           },
           "answer": [
-            "i starts at 1 and i = i × i = 1 × 1 = 1. i never grows, so for any N ≥ 1 the condition i <= N stays true forever: an infinite loop.",
-            "If i started at 2, it would go 2, 4, 16, 256, … (squaring each time), and the loop would run only about log₂(log₂N) times."
+            "i never grows: it starts at 1 and i = i × i = 1 × 1 = 1, so for any N ≥ 1 the condition i <= N stays true forever: an infinite loop.",
+            "If i started at 2: it would go 2, 4, 16, 256, … (squaring each time), and the loop would run only about log₂(log₂N) times."
           ],
           "diagram": {
             "type": "code-run",
@@ -437,7 +438,7 @@
           },
           "answer": [
             "s only changes when i is odd: 1, 1 + 3 = 4, 4 + 5 = 9, 9 + 7 = 16, … After k odd numbers, s = k² (the sum of the first k odd numbers is k²).",
-            "s passes N when k² > N, so after about √N odd numbers. But i also steps through the even numbers in between, so i reaches about 2√N.",
+            "When s passes N: k² > N, so after about √N odd numbers. But i also steps through the even numbers in between, so i reaches about 2√N.",
             "About 2√N iterations → O(√N). N = 16 → 9 iterations."
           ],
           "diagram": {

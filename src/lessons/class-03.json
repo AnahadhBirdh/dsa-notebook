@@ -280,7 +280,7 @@
             "log_b(a): To what value we need to raise b to get a."
           ],
           "extra": [
-            "Exponential asks: 2 raised to 3 is what? (8). Logarithm asks the opposite: 2 raised to what gives 8? (3). So log₂(8) = 3."
+            { "text": "Exponential asks: 2 raised to 3 is what? (8). Logarithm asks the opposite: 2 raised to what gives 8? (3). So log₂(8) = 3.", "kind": "remember" }
           ],
           "diagram": {
             "type": "derivation",
@@ -420,7 +420,7 @@
             "# N = 2^k, k = log₂(N)"
           ],
           "extra": [
-            "Remember this one: whenever we find N = 2^k, the number of steps k is log₂N."
+            { "text": "Remember this one: whenever we find N = 2^k, the number of steps k is log₂N.", "kind": "remember" }
           ],
           "diagram": {
             "type": "derivation",
@@ -738,7 +738,7 @@
             "# i = [3 50]: 50 − 3 + 1 = 48"
           ],
           "extra": [
-            "A common mistake is to say 50. The loop starts at 3, so 1 and 2 are never used."
+            { "text": "A common mistake is to say 50. The loop starts at 3, so 1 and 2 are never used.", "kind": "watch" }
           ],
           "code": {
             "language": "cpp",
@@ -852,7 +852,7 @@
             "# i = [0 N−1]: N − 1 − 0 + 1 = N."
           ],
           "extra": [
-            "i < N means N itself is not used, so the last value is N − 1. From 0 to N − 1 there are still N numbers."
+            { "text": "i < N means N itself is not used, so the last value is N − 1. From 0 to N − 1 there are still N numbers.", "kind": "watch" }
           ],
           "code": {
             "language": "cpp",
@@ -1082,7 +1082,7 @@
             "# i = 0 < N → i = i*2 → i = 0 < N → i = i*2 → i = 0 < N → …"
           ],
           "extra": [
-            "0 × 2 = 0. i stays 0 forever, so 0 < N stays true forever. The fix is to start at i = 1."
+            { "text": "0 × 2 = 0. i stays 0 forever, so 0 < N stays true forever. The fix is to start at i = 1.", "kind": "watch" }
           ],
           "code": {
             "language": "cpp",
@@ -1586,8 +1586,8 @@
           ],
           "extra": [
             "These answers are confirmed in the Class 4 notes (page 7), where the mentor fills in this exercise. Total = outer loop + inner loop iterations.",
-            "l starts at 1 once, before the outer loop. In the first round the while loop runs until l = 11. After that l stays 11, so l <= 10 is false in every later round.",
-            "Outer loop: N. Inner loop: 10 in total (all in the first round). Total: N + 10. It is not 10N!"
+            { "text": "l starts at 1 once, before the outer loop. In the first round the while loop runs until l = 11. After that l stays 11, so l <= 10 is false in every later round.", "kind": "watch" },
+            { "text": "Outer loop: N. Inner loop: 10 in total (all in the first round). Total: N + 10. It is not 10N!", "kind": "watch" }
           ],
           "code": {
             "language": "cpp",

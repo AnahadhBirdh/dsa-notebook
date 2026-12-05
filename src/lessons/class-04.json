@@ -455,7 +455,7 @@
           },
           "extra": [
             "1 + 2 + … + N = N(N + 1)/2 is the sum formula from Class 3.",
-            "The highlighted note: b − a + 1 only works when b >= a. If b < a, the range is empty: 0 numbers."
+            { "text": "The highlighted note: b − a + 1 only works when b >= a. If b < a, the range is empty: 0 numbers.", "kind": "remember" }
           ]
         },
         {
@@ -566,7 +566,7 @@
             "# Total: N + 10"
           ],
           "extra": [
-            "After the first round, l is 11 and nobody resets it. So \"l <= 10\" is false for every later i: the while loop runs 0 times.",
+            { "text": "After the first round, l is 11 and nobody resets it. So \"l <= 10\" is false for every later i: the while loop runs 0 times.", "kind": "watch" },
             "This is the same code as the last Class 3 exercise (with print(l) added): the notes confirm the answer N + 10, not 10N."
           ],
           "code": {
@@ -715,7 +715,8 @@
           },
           "extra": [
             "The inner loop dominates: N + N/2 + N/4 + … + 1 is less than 2N, so the whole code is O(N), even though it looks like \"log N times N\".",
-            "Exactly: for N = 16 (a power of 2) the outer loop runs 16, 8, 4, 2, 1 = 5 times (log₂N + 1) and the inner loop 31 = 2N − 1 times. For other N (e.g. 10) the inner total is a little less than 2N − 1 (18 instead of 19). The Big-O is the same."
+            "Exactly: for N = 16 (a power of 2) the outer loop runs 16, 8, 4, 2, 1 = 5 times (log₂N + 1) and the inner loop 31 = 2N − 1 times.",
+            "For other N (e.g. 10) the inner total is a little less than 2N − 1 (18 instead of 19). The Big-O is the same."
           ]
         },
         {
@@ -798,7 +799,7 @@
             "Outer loop: i from N/2 to N → N − N/2 + 1 ≈ N/2 iterations.",
             "Inner loop: j starts at N every time and halves until it reaches 1 → log₂N iterations (like the Class 3 halving loop).",
             "Total ≈ N/2 + (N/2)·log₂N → O(N log N). N = 16 → 9 outer, 9 × 4 = 36 inner.",
-            "This is the \"N/2 LogN\" tricky question listed in the course plan for TC 3."
+            "Course plan: this is the \"N/2 LogN\" tricky question listed for TC 3."
           ],
           "complexity": {
             "time": {
@@ -861,7 +862,7 @@
             "Outer loop: i from 1 to 2^N → 2^N iterations.",
             "Inner loop: j runs i times → 1 + 2 + … + 2^N = 2^N(2^N + 1)/2 (the Class 3 sum formula with 2^N instead of N).",
             "Total: 2^N + 2^N(2^N + 1)/2. Since (2^N)² = 4^N, this is O(4^N). N = 3 → 8 outer, 36 inner.",
-            "This is the \"4^N\" tricky question listed in the course plan for TC 3."
+            "Course plan: this is the \"4^N\" tricky question listed for TC 3."
           ],
           "complexity": {
             "time": {
@@ -874,7 +875,7 @@
             }
           },
           "extra": [
-            "In the notes, 2^N means \"2 to the power N\". In real C++ code you would write pow(2, N) or (1 << N): the ^ symbol is a different operation (XOR, coming in the Bit Manipulation classes)."
+            { "text": "In the notes, 2^N means \"2 to the power N\". In real C++ code you would write pow(2, N) or (1 << N): the ^ symbol is a different operation (XOR, coming in the Bit Manipulation classes).", "kind": "cpp" }
           ],
           "diagram": {
             "type": "code-run",
@@ -992,7 +993,7 @@
           "answer": [
             "Outer loop: N iterations. Inner loop: i^k iterations for each i.",
             "Total inner: 1^k + 2^k + … + N^k ≈ N^(k+1)/(k+1). For k = 1 that is the familiar N(N+1)/2; for k = 2 it is N(N+1)(2N+1)/6 ≈ N³/3.",
-            "So the code is O(N^(k+1)) for a fixed k. With k = 2 (the runnable copy): O(N³)."
+            "Big O: the code is O(N^(k+1)) for a fixed k. With k = 2 (the runnable copy): O(N³)."
           ],
           "complexity": {
             "time": {
@@ -1055,8 +1056,8 @@
             "why": "j only increases, so the while loop can run at most N times in total."
           },
           "answer": [
-            "j is created once, before both loops, and only ever goes up (j++).",
-            "However the while loop behaves for each i, j can go up at most N times in the whole run, because it stops at j = N.",
+            "j is shared: it is created once, before both loops, and only ever goes up (j++).",
+            "At most N rounds: however the while loop behaves for each i, j can go up at most N times in the whole run, because it stops at j = N.",
             "Outer N + inner at most N → at most 2N iterations → O(N). Same idea as l on page 7: a variable that is never reset makes it a sum, not a product."
           ],
           "complexity": {

@@ -123,7 +123,7 @@ export function StepDrawer({ found, onClose, backLabel = '← Back to the questi
             ))}
           </div>
         )}
-        {step.extra && <ExtraBox lines={step.extra} />}
+        {step.extra && <ExtraBox lines={step.extra.map((x) => (typeof x === 'string' ? x : x.text))} />}
         <p className="pr-muted">Class {lesson.classNumber} · page {step.source.page}</p>
       </aside>
     </div>

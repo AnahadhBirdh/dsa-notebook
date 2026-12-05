@@ -59,7 +59,7 @@
             "Prime N: it has 2 factors: 1 and N."
           ],
           "extra": [
-            "Exactly 2 factors, no more and no less. That is why 1 is NOT prime: it has only one factor (1 itself).",
+            { "text": "Exactly 2 factors, no more and no less. That is why 1 is NOT prime: it has only one factor (1 itself).", "kind": "remember" },
             "Examples: 2, 3, 5, 7, 11, 13 are prime. 6 is not prime: its factors are 1, 2, 3, 6."
           ],
           "diagram": {
@@ -286,7 +286,7 @@
             "Only common factor: 1"
           ],
           "extra": [
-            "Neither 15 nor 22 is prime, yet their gcd is still 1. gcd = 1 does not require prime numbers."
+            { "text": "Neither 15 nor 22 is prime, yet their gcd is still 1. gcd = 1 does not require prime numbers.", "kind": "remember" }
           ],
           "diagram": {
             "type": "factor-columns",
@@ -549,7 +549,7 @@
             "Assume primes = P1, P2, P3, …, PN"
           ],
           "extra": [
-            "This is proof by contradiction: assume the opposite of what we want, and show it leads to something impossible."
+            { "text": "This is proof by contradiction: assume the opposite of what we want, and show it leads to something impossible.", "kind": "remember" }
           ],
           "diagram": {
             "type": "number-line",
@@ -875,7 +875,7 @@
           "extra": [
             "Why P1…PN all divide X: X is their product.",
             "This case really happens. With primes 2, 3, 5, 7, 11, 13 → X = 30030, Y = 30031 = 59 × 509. Y is not prime, but its prime factors 59 and 509 are not in the list.",
-            "Common mistake: thinking 'X + 1 is always prime'. It is not (30031 is not). The proof only needs Y to have a prime factor outside the list."
+            { "text": "Common mistake: thinking 'X + 1 is always prime'. It is not (30031 is not). The proof only needs Y to have a prime factor outside the list.", "kind": "watch" }
           ],
           "diagram": {
             "type": "number-line",

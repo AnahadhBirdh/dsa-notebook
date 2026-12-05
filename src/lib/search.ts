@@ -102,7 +102,7 @@ export function buildSearchIndex(lessons: readonly Lesson[]): SearchDoc[] {
   return lessons.flatMap((lesson, lessonIndex) =>
     flattenSteps(lesson).map(({ number, step }) => {
       const intro = step.intro ? [step.intro] : [];
-      const other = [...(step.extra ?? []), ...sayLines(step.diagram), ...(step.code ? step.code.content.split('\n') : [])];
+      const other = [...(step.extra ?? []).map((x) => (typeof x === 'string' ? x : x.text)), ...sayLines(step.diagram), ...(step.code ? step.code.content.split('\n') : [])];
       return {
         lessonId: lesson.id,
         classNumber: lesson.classNumber,

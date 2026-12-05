@@ -418,7 +418,7 @@ export function buildContext(lessons: readonly Lesson[], lessonId: string, stepN
 
   // 1. trim the student's code around the selection; 2. cut extra lines from the end, one at a time;
   // 3. leave out the nearby steps. Never the notes.
-  const extra = step.extra ?? [];
+  const extra = (step.extra ?? []).map((x) => (typeof x === 'string' ? x : x.text));
   const trimmed = fitCode((c) => assemble(extra, true, false, c));
   for (let keep = extra.length; keep >= 0; keep--) {
     const text = assemble(extra.slice(0, keep), true, keep < extra.length, trimmed);

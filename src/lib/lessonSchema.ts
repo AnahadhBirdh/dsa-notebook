@@ -939,7 +939,8 @@ const StepSchema = z
   }),
   // Empty if and only if extraOnly (checked below).
   notes: z.array(z.string()),
-  extra: z.array(z.string()).min(1).optional(),
+  // a string, or { text, kind } (docs/UI_V2_4.md section 5): kind picks the callout card
+  extra: z.array(z.union([z.string(), z.object({ text: z.string(), kind: z.enum(['picture', 'remember', 'watch', 'cpp', 'extra']) }).strict()])).min(1).optional(),
   answer: z.array(z.string()).min(1).optional(),
   extraOnly: z.boolean().optional(),
   reviewFlag: nonEmptyString.optional(),

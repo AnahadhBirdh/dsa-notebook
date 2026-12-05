@@ -110,7 +110,7 @@
           ],
           "extra": [
             "Same steps, now in order. That is what makes it an algorithm: the right steps in the right order.",
-            "Order matters: you cannot enter the PIN before inserting the card. A program is the same: the right instructions in the wrong order give a wrong result."
+            { "text": "Order matters: you cannot enter the PIN before inserting the card. A program is the same: the right instructions in the wrong order give a wrong result.", "kind": "remember" }
           ],
           "diagram": {
             "type": "card-sort",
@@ -169,7 +169,7 @@
             "We arrange stuff based on our use case so we can use efficiently."
           ],
           "extra": [
-            "CB1 and CB2 are probably the children's bedrooms, and MB the master bedroom.",
+            { "text": "CB1 and CB2 are probably the children's bedrooms, and MB the master bedroom.", "kind": "picture" },
             "Watch the diagram: things start in one messy pile. Finding the spices in that pile is slow. Once each thing goes to the room where it is used, you know exactly where to look."
           ],
           "diagram": {
@@ -238,7 +238,7 @@
             "Data structure: We arrange data in memory in different structures based on our use case, so we can use efficiently."
           ],
           "extra": [
-            "The house is the computer's memory, the rooms are the different structures, and the stuff is our data.",
+            { "text": "The house is the computer's memory, the rooms are the different structures, and the stuff is our data.", "kind": "picture" },
             "Different arrangements make different jobs fast. You will meet many of them in this course: arrays, linked lists, stacks, queues, trees, hash maps."
           ],
           "diagram": {
@@ -322,7 +322,7 @@
             "Insert & Delete from same side {Top}: stack"
           ],
           "extra": [
-            "Like a pile of plates: you put a new plate on top, and you also take a plate from the top.",
+            { "text": "Like a pile of plates: you put a new plate on top, and you also take a plate from the top.", "kind": "picture" },
             "Press Play: plates 4 and 5 go on top, then the top plate comes out first. The last plate in is the first plate out (called LIFO: Last In, First Out)."
           ],
           "diagram": {
@@ -439,7 +439,7 @@
             "Check if i is a factor of N? if(N%i==0){ i is a factor of N }"
           ],
           "extra": [
-            "% gives the remainder after dividing. 24 % 4 = 0 because 24 = 4 × 6 exactly, so 4 is a factor.",
+            { "text": "% gives the remainder after dividing. 24 % 4 = 0 because 24 = 4 × 6 exactly, so 4 is a factor.", "kind": "remember" },
             "24 % 5 = 4 (24 = 5 × 4 + 4). The remainder is not 0, so 5 is not a factor."
           ],
           "diagram": {
@@ -510,7 +510,7 @@
             "Obs: Given N: {1, N}"
           ],
           "extra": [
-            "1 and N are always factors of N, for every N. In both examples they are the first and last factor (highlighted in the notes)."
+            { "text": "1 and N are always factors of N, for every N. In both examples they are the first and last factor (highlighted in the notes).", "kind": "remember" }
           ],
           "diagram": {
             "type": "factor-scan",
@@ -614,7 +614,7 @@
             "1 iteration = 1/10^8 sec"
           ],
           "extra": [
-            "We can't give time in seconds without knowing how fast the machine is. So we assume a typical server does about 10^8 (100,000,000) loop iterations per second.",
+            { "text": "We can't give time in seconds without knowing how fast the machine is. So we assume a typical server does about 10^8 (100,000,000) loop iterations per second.", "kind": "remember" },
             "Then time = number of iterations × 1/10^8 sec."
           ],
           "diagram": {
@@ -754,7 +754,7 @@
             "Ex: N = 24, i = 6, N/i = 24/6 = 4"
           ],
           "extra": [
-            "Factors come in pairs. The arcs join each factor i with its partner N/i. Find one, and you get the other for free."
+            { "text": "Factors come in pairs. The arcs join each factor i with its partner N/i. Find one, and you get the other for free.", "kind": "remember" }
           ],
           "diagram": {
             "type": "factor-pairs",
@@ -822,7 +822,7 @@
           ],
           "extra": [
             "Multiply both sides of i <= N/i by i (i is positive, so the sign stays the same): i × i <= N.",
-            "The notes highlight i*i <= N in green. It avoids computing √N, which uses decimals and can be slightly off for large numbers. For very large N, use long long so i*i does not overflow."
+            { "text": "The notes highlight i*i <= N in green. It avoids computing √N, which uses decimals and can be slightly off for large numbers. For very large N, use long long so i*i does not overflow.", "kind": "cpp" }
           ],
           "diagram": {
             "type": "derivation",
@@ -881,7 +881,7 @@
             "36 > 1"
           ],
           "extra": [
-            "Look at 6 <= 6: here i and N/i are the same number. Keep this in mind, it matters in the code."
+            { "text": "Look at 6 <= 6: here i and N/i are the same number. Keep this in mind, it matters in the code.", "kind": "watch" }
           ],
           "diagram": {
             "type": "factor-pairs",
@@ -1069,7 +1069,7 @@
             "if i == N/i : c = c+1"
           ],
           "extra": [
-            "The factors of 16 are 1, 2, 4, 8, 16: that is 5. Adding 2 for i = 4 would count 4 twice and give 6.",
+            { "text": "The factors of 16 are 1, 2, 4, 8, 16: that is 5. Adding 2 for i = 4 would count 4 twice and give 6.", "kind": "watch" },
             "With the fix: 2 + 2 + 1 = 5. Correct."
           ],
           "diagram": {
