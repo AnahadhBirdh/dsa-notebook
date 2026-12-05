@@ -22,17 +22,14 @@ import { useUser } from '../user/context';
 import { notesForStep, stepKey } from '../user/model';
 import { usePredict } from '../user/predict';
 import { CodeDock } from '../components/lesson/CodeDock';
-import { VariablesPanel } from '../components/lesson/VariablesPanel';
 import { LaneCodeContext } from '../lib/laneCode';
 import { runnableCode } from '../lib/runnableCode';
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
 import { StepPanel } from '../components/lesson/StepPanel';
 import { StageCard, StepColumn } from '../components/lesson/StageCard';
 import { useNoShrink } from '../lib/useNoShrink';
-import { StatePanel } from '../components/lesson/StatePanel';
 import { MathText } from '../components/lesson/MathText';
-import { CourseSidebar } from '../components/layout/CourseSidebar';
-import { toggleCourseDrawer } from '../lib/courseDrawer';
+import { CourseRail } from '../components/layout/CourseRail';
 import { playerAction, togglePlayer } from '../lib/playerBus';
 import { PracticeSection } from '../components/practice/PracticeSection';
 import { PracticeClassCard } from '../components/practice/PracticeClassCard';
@@ -253,7 +250,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
 
   return (
     <div ref={pageRef} className={`lesson-page lesson-v2${flat.step.code ? ' has-code' : ''}`}>
-      <CourseSidebar currentLessonId={lesson.id} currentStep={current} search={search} markers={mentorReview ? undefined : markers} />
+      <CourseRail currentLessonId={lesson.id} currentStep={current} search={search} markers={mentorReview ? undefined : markers} />
 
       <div className="lesson-main">
         <StageCard stepKey={`${lesson.id}/${flat.step.id}`}>
@@ -270,10 +267,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
             </h1>
             </div>
             <span id="stage-switch-slot" className="stage-switch-slot" />
-            {/* phones: the steps tree is a drawer */}
-            <button type="button" className="steps-button" aria-controls="course-sidebar" onClick={toggleCourseDrawer}>
-              <span aria-hidden="true">☰</span> Steps · {current} / {steps.length}
-            </button>
+
           </div>
           <CodeHighlightContext.Provider value={codeHighlight}>
             {/* UI v2.1: a code step's code panel goes into the narration lane (LaneCodeContext); a
@@ -288,14 +282,6 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
 
       <StepColumn stepKey={`${lesson.id}/${flat.step.id}`}>
         <CodeHighlightContext.Provider value={codeHighlight}>{stepPanel(flat.step.code !== undefined)}</CodeHighlightContext.Provider>
-        {/* the live state panel: a code step's Variables, else what the diagram supplies */}
-        {codeHighlight.variables ? (
-          <section className="state-panel is-vars" aria-label="Variables">
-            <VariablesPanel rows={codeHighlight.variables} />
-          </section>
-        ) : (
-          <StatePanel />
-        )}
       </StepColumn>
 
       <div className="lesson-after">

@@ -56,7 +56,7 @@ export function StepTools({ stepKey, onOpenNotes }: StepToolsProps) {
         title="Bookmark this step (b)"
         onClick={() => update((d) => toggleBookmark(d, stepKey))}
       >
-        <span aria-hidden="true">{bookmarked ? '★' : '☆'}</span> {bookmarked ? 'Bookmarked' : 'Bookmark'}
+        <span aria-hidden="true">{bookmarked ? '★' : '☆'}</span> <span className="step-tool__label">{bookmarked ? 'Bookmarked' : 'Bookmark'}</span>
       </button>
       <div className="step-tool__menu-wrap">
         <button
@@ -68,7 +68,7 @@ export function StepTools({ stepKey, onOpenNotes }: StepToolsProps) {
           title="Mark this step for review"
           onClick={() => setMenu(!menu)}
         >
-          <span aria-hidden="true">⟳</span> {review ? `Review: ${REVIEW_REASONS[review.reason].chip}` : 'Review'}
+          <span aria-hidden="true">⟳</span> <span className="step-tool__label">{review ? `Review: ${REVIEW_REASONS[review.reason].chip}` : 'Review'}</span>
         </button>
         {menu && (
           <div className="step-tool__menu" id={menuId} role="menu">
@@ -87,7 +87,7 @@ export function StepTools({ stepKey, onOpenNotes }: StepToolsProps) {
         )}
       </div>
       <button type="button" className={`step-tool${count ? ' is-on' : ''}`} title="My notes for this step (n)" onClick={onOpenNotes}>
-        <span aria-hidden="true">✎</span> My notes{count ? ` (${count})` : ''}
+        <span aria-hidden="true">✎</span> <span className="step-tool__label">My notes{count ? ` (${count})` : ''}</span>
       </button>
     </div>
   );

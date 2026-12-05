@@ -95,6 +95,8 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
       className={`step-panel${extraOnly ? ' is-extra-only' : ''}${extraOnly && review ? ' is-review' : ''}`}
       aria-labelledby="step-title"
     >
+      {/* UI v2.2 section 3: a fixed header, a body that scrolls, a fixed footer with Next */}
+      <header className="step-panel__header">
       {/* The whole step is added content: labeled as such, before anything else. */}
       {extraOnly && <ExtraLabel />}
       {review && <SourceBadge classNumber={classNumber} source={step.source} prominent />}
@@ -112,7 +114,9 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
         <MathText text={step.title} />
       </h2>
       {tools}
+      </header>
 
+      <div className="step-panel__body">
       {/* Guide layer: what this step is about (not the notes: guide style). */}
       {step.intro && (
         <p className={`guide step-intro${review ? ' is-review' : ''}`}>
@@ -170,12 +174,11 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
 
       {!review && <SourceBadge classNumber={classNumber} source={step.source} />}
       {practiseThis && <PractiseThisChip {...practiseThis} />}
-      <NavButtons prevPath={prevPath} nextPath={nextPath} homePath={homePath} nextTitle={nextTitle} />
       {/* Learn: "Read the theory: {title} · n min" links; Revise: small chips */}
       {mode === 'learn' &&
         theory.map((t) => (
           <Link key={t.id} to={t.path} className="theory-card">
-            Read the theory: {t.title} · {t.minutes} min
+            Read the theory: {t.title} <span className="theory-card__min">{t.minutes} min</span>
           </Link>
         ))}
       {mode === 'revise' && theory.length > 0 && (
@@ -187,6 +190,19 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
           ))}
         </p>
       )}
+      </div>
+
+      <footer className="step-panel__footer">
+        <p className="step-panel__upnext" aria-hidden="true">
+          <span>{nextPath ? 'Up next' : 'Last step of this class'}</span>
+          {nextPath && (
+            <span>
+              <kbd>Shift</kbd> + <kbd>→</kbd>
+            </span>
+          )}
+        </p>
+        <NavButtons prevPath={prevPath} nextPath={nextPath} homePath={homePath} nextTitle={nextTitle} finishLabel={`Finish Class ${classNumber}`} />
+      </footer>
     </section>
   );
 }

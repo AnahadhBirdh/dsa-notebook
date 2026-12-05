@@ -13,7 +13,7 @@
 //     window by design, with "Show full code": not checked there)
 // Failures save tests/e2e/screenshots/{lesson}-{step}-{width}[-s300].png; the run goes on, and
 // tests/e2e/summary.ts prints the summary after all workers finish.
-// Steps WITHOUT code have no code area (UI v2.1: the steps tree in the sidebar, the step card beside).
+// Steps WITHOUT code have no code area (UI v2.2: the map rail marks the class, the step panel beside).
 
 import { appendFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -264,7 +264,7 @@ for (const vp of VIEWPORTS) {
 
 for (const lesson of lessons) {
   const steps = lesson.sections.flatMap((s) => s.steps);
-  test(`${lesson.id} steps without code: no code area; the sidebar tree marks the step`, async ({ page }) => {
+  test(`${lesson.id} steps without code: no code area; the map rail marks the class`, async ({ page }) => {
     for (const vp of [VIEWPORTS[1], VIEWPORTS[3]]) {
       if (!vp) continue;
       await page.setViewportSize(vp);
@@ -275,7 +275,7 @@ for (const lesson of lessons) {
         const shape = await page.evaluate(() => ({
           stage: document.querySelectorAll('.lane-code, .code-dock, .has-code').length,
           codeArea: document.querySelectorAll('.code-block, .code-with-vars').length,
-          tree: document.querySelector('.course [role="tree"] [aria-current="step"]') !== null,
+          tree: document.querySelector('.rail-tab.is-current') !== null || document.querySelector('.map-bar') !== null,
           stepCard: document.querySelector('.step-col .step-panel') !== null,
         }));
         expect(shape, `${lesson.id} step ${k + 1} at ${vp.width}`).toEqual({ stage: 0, codeArea: 0, tree: true, stepCard: true });

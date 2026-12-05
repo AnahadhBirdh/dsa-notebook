@@ -59,7 +59,7 @@
 /* slabs */
 .iso-shadow {
   fill: var(--shadow-ellipse);
-  opacity: 0.7;
+  opacity: var(--shadow-opacity);
 }
 
 .iso-slab__side {
@@ -356,7 +356,7 @@
 }
 
 .lm3__num {
-  fill: var(--on-accent);
+  fill: var(--on-paper);
   font-family: var(--font-mono) !important;
   font-size: 12px;
   font-weight: 500;
@@ -520,7 +520,7 @@
 }
 
 .range3__digit {
-  fill: var(--on-accent);
+  fill: var(--on-paper);
   font-family: var(--font-mono) !important;
   font-size: 11px;
   font-weight: 600;

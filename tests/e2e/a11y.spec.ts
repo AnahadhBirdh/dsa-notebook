@@ -1,7 +1,8 @@
 /// <reference lib="dom" />
-// Contrast and accessibility (docs/UI_V2.md section 9, PROMPTS-PART21.md Phase 81): axe finds 0
-// colour-contrast problems (and no serious / critical issues) on the lesson screen (Class 6 step
-// tle-try at beats 1 and 5, Learn and Revise), a code step, the home page and a theory page.
+// Contrast and accessibility (docs/UI_V2.md section 9, UI_V2_2.md section 1, PROMPTS-PART23.md
+// Phase 86): axe finds 0 colour-contrast problems (and no serious / critical issues) on the lesson
+// screen (Class 6 step tle-try at beats 1 and 5, Learn and Revise), a code step, the home page, a
+// theory page, practice and the playground, in the light theme and in the Night theme.
 
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -42,3 +43,24 @@ test('lesson screen in Revise, a code step, home, a theory page', async ({ page 
   await page.locator('#concept-title').waitFor();
   await audit(page, 'theory page');
 });
+
+for (const theme of ['light', 'night'] as const)
+  test(`${theme} theme: home, a lesson step, a theory page, practice, playground`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#/');
+    await page.evaluate((t) => localStorage.setItem('dsa-notebook:theme:v1', t), theme);
+    await page.reload();
+    for (const [url, label] of [
+      ['/#/', 'home'],
+      ['/#/lesson/class-06/8', 'tle-try'],
+      ['/#/lesson/class-03/15', 'a code step'],
+      ['/#/concept/instructions-and-tle', 'theory page'],
+      ['/#/practice', 'practice'],
+      ['/#/playground', 'playground'],
+    ] as const) {
+      await page.goto(url);
+      await page.waitForTimeout(800);
+      expect(await page.evaluate(() => document.documentElement.dataset.theme ?? 'light')).toBe(theme);
+      await audit(page, `${label} (${theme})`);
+    }
+  });

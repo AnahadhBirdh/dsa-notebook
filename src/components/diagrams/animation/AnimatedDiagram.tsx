@@ -6,6 +6,10 @@ import { AnimationControls } from './AnimationControls';
 import type { Frames } from './useFrames';
 import { registerPlayer, unregisterPlayer, updatePlayer } from '../../../lib/playerBus';
 import { useLaneCode } from '../../../lib/laneCode';
+import { useCodeHighlight } from '../../../lib/codeHighlight';
+import { useStatePanelData } from '../../../lib/statePanel';
+import { StatePanel } from '../../lesson/StatePanel';
+import { VariablesPanel } from '../../lesson/VariablesPanel';
 
 interface AnimatedDiagramProps {
   frames: Frames;
@@ -75,6 +79,15 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
     return () => ro.disconnect();
   }, []);
   const showBubble = Boolean(text || opening || bubbleContent);
+  const { variables } = useCodeHighlight();
+  const panel = useStatePanelData();
+  const laneState = variables ? (
+    <section className="lane-state is-vars" aria-label="Variables">
+      <VariablesPanel rows={variables} />
+    </section>
+  ) : panel && panel.rows.length > 0 ? (
+    <StatePanel className="lane-state" />
+  ) : null;
   return (
     <div className="anim">
       {/* the stage body: scene + lane; the pointer overlay is drawn inside it (Bubble) */}
@@ -82,7 +95,7 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
         <div ref={stage} className="anim__stage">
           {children}
         </div>
-        {(showBubble || laneExtras || laneCode) && (
+        {(showBubble || laneExtras || laneCode || laneState) && (
           <div className="bubble-lane">
             {showBubble && (
               <Bubble stage={stage} host={body} who={who ?? (/^Line (\d+)\b/.exec(text)?.[0] ?? `Step ${frames.frame + 1}`)} text={text} opening={opening} flashKey={frames.frame} anchorId={anchorId} noAnchor={frames.frame === 0 && opening !== undefined && text === ''} beat={{ index: frames.frame, count: frames.count }}>
@@ -91,6 +104,8 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
             )}
             {laneExtras && <div className="lane-extras">{laneExtras}</div>}
             {laneCode && <div className="lane-code">{laneCode}</div>}
+            {/* UI v2.2 section 5: the live state panel, directly under the code box */}
+            {laneState}
           </div>
         )}
       </div>

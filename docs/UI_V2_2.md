@@ -149,3 +149,25 @@ the animation, under the code box, as in the design.
   every step that has one.
 - Screenshots match `design/lesson-screen-v2-2.dc.html` at 1440 × 1080: same layout, colours,
   rail, map card, lane order and step panel. Anahadh wants the app to look like this design.
+
+## 7. How the app does it (implementation notes, Part 23)
+
+- **Themes** (`src/styles/tokens.css`): `:root` holds the light "paper" values; `:root[data-theme='night']`
+  holds the dark ones. `src/lib/theme.ts` + the moon button in the header; `index.html` applies the
+  remembered theme (`dsa-notebook:theme:v1`) before the page draws. Green text uses `--hl-ink`
+  (`#3B7F1A` on light); text on cube / cell paper uses `--on-paper` in both themes.
+- **Map rail** (`src/components/layout/CourseRail.tsx`, `src/styles/v22.css`): the rail is sticky;
+  the map card is absolutely positioned next to it (overlays the page; a bottom sheet on phones).
+  Nothing calls `scrollIntoView`; focus moves with `preventScroll`; the card's own list is scrolled
+  with `scrollTop`. Test: `tests/e2e/shell.spec.ts` (scrollY and the rail's scrollTop unchanged
+  after every class tab, section and a step; keyboard-only run).
+- **Step panel**: header (count, tag, title, icon tools: the words stay their accessible names),
+  scrolling body, footer with "Up next", ← Back and the dark Next (green →); "Finish Class N ✓" on
+  the last step. Test: `tests/e2e/v22.spec.ts` (Next on screen on every step at 1440 × 900 and
+  1280 × 720).
+- **Live state panel in the lane** (`AnimatedDiagram`): Variables on code steps, else the scene's
+  panel (Iteration budget, Memory, Loop state …), max 260 px with its own scroll.
+- **Stage fits its content**: min 420 px; the scene area min 320 px with its content centred; at most
+  the window (StageCard sets `--body-max` for the scene and the lane, which scroll inside beyond
+  it). A "guess first" run that is still hidden is a 140 px placeholder card. Test: the stage-fit
+  check in `tests/e2e/v22.spec.ts` (≤ 120 px empty above / below, every step at 1440 × 900).

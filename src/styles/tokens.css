@@ -1,10 +1,226 @@
-/* Design tokens (docs/UI_V2.md section 1): every colour, font, size and radius the app uses.
-   Theme: "the notebook lab", a notebook at night. Purple ink = where you are / the guide,
-   highlighter green = done / works / next, red = TLE / error / overflow.
-   Raw hex colours are allowed ONLY in this file (and in scene palettes): `npm run lint` checks it.
-   Dark-first; a light theme later = another set of these values. */
+/* Design tokens (docs/UI_V2.md section 1, UI_V2_2.md section 1): every colour, font, size and radius
+   the app uses. The default theme is light "paper" (a warm notebook page); the dark "Night" theme
+   is optional (the moon button in the header; :root[data-theme='night']).
+   Colour meaning everywhere: purple = where you are / the guide, green = done / works / next,
+   red = TLE / error / overflow. Green is a fill (Play, ✓, progress); green TEXT uses --hl-ink /
+   --hl-text (never the bright fill green on white).
+   Raw hex colours are allowed ONLY in this file (and in scene palettes): `npm run lint` checks it. */
 
 :root {
+  color-scheme: light;
+
+  /* ---- UI v2 tokens (docs/UI_V2.md section 1) ---- */
+  --bg: #f6f4ee;
+  --panel: #ffffff;
+  --panel-2: #f3f1fa;
+  --code-bg: #fbfafe;
+  --line: #e6e3ee;
+  --line-2: #dcd8e8;
+  --line-3: #ece9f3;
+  --tile-line: #e6e3ee;
+  --grid: #eeebf3;
+  --text: #1e1b2e;
+  --text-strong: #1e1b2e;
+  --text-2: #4a4660;
+  --text-3: #4a4660;
+  --muted: #6b6880;
+  /* "Not started", "Coming next", line numbers: the design's darker greys fail contrast */
+  --faded: #6b6880;
+  --ink: #6a58e6;
+  --ink-soft: #efebff;
+  --ink-tint: #e6e0ff;
+  --ink-text: #4b3dc4;
+  --ink-text-2: #4b3dc4;
+  --ink-text-3: #3c2f9e;
+  --ink-dot-later: #d6d0f5;
+  --hl: #9be15d;
+  --hl-soft: #e3f6d3;
+  --hl-soft-2: #eef8e5;
+  --hl-border: #bfe3a8;
+  --hl-text: #2f6b12;
+  --hl-text-2: #2f5a1a;
+  --hl-dim: #3b7f1a;
+  --on-hl: #10200a;
+  --bad: #f2665a;
+  --bad-soft: #fde8e5;
+  --bad-border: #f5c2bb;
+  --bad-text: #b3261e;
+  --bad-text-2: #b3261e;
+  --warn: #b45309;
+  --warn-soft: #fff4d6;
+  --warn-border: #e8c27a;
+  --warn-text: #7a4a00;
+  /* text on a bright fill (purple / green / red / amber buttons, chips, pills) */
+  --on-accent: #ffffff;
+  /* text on the paper of cubes, tiles and cells (light in both themes) */
+  --on-paper: #1e1b2e;
+  --cell-read: #dcd6ff;
+  --cell-write: #d9f5c4;
+  --paper: #f6f4ff;
+  --paper-2: #ece9fa;
+  --paper-grid: #d3ccf4;
+  --ruled-1: #c9c1f5;
+  --ruled-1-line: #8d7fe8;
+  --ruled-2: #a99cf0;
+  --ruled-2-line: #6e5fd6;
+  --slab-1: #e2deec;
+  --slab-1-line: #cfcadf;
+  --slab-2: #ece9f4;
+  --slab-2-line: #d8d3e5;
+  --slab-edge: #c9c5d9;
+  --shadow-ellipse: #1e1b2e;
+  --bad-cube-top: #ffc9bf;
+  --bad-cube-left: #f2665a;
+  --bad-cube-right: #c8443a;
+  --bad-cube-edge: #8f2d25;
+  --kbd-line: #d6d2e2;
+  --hl-ink: #3b7f1a;
+  --shadow-opacity: 0.07;
+
+  /* ---- The content layers (kept distinct: CLAUDE.md) ---- */
+  /* The mentor's notes: notebook ink blue (at night) */
+  --ink-blue: #1e4b8f;
+  /* Headings and "where you are" */
+  --ink-purple: var(--ink-text);
+  --ink-green: var(--hl-text);
+  --ink-red: var(--bad-text);
+  --ink-orange: var(--warn);
+
+  /* Highlighter behind text (the mentor highlights answers in green) */
+  --highlighter: rgb(155 225 93 / 0.45);
+  --highlighter-strong: var(--hl);
+  --ink-green-on-hl: #14532d;
+
+  /* Highlighter pens for derivations (green = the result) */
+  --pen-green: rgb(126 222 106 / 0.6);
+  --pen-orange: rgb(255 176 72 / 0.55);
+  --pen-red: rgb(255 120 110 / 0.5);
+  --pen-blue: rgb(110 170 255 / 0.5);
+
+  /* Pair colours (pairs code): dark enough for light numbers, distinct from each other */
+  --pair-0: #1d4ed8;
+  --pair-1: #b45309;
+  --pair-2: #0f766e;
+  --pair-3: #be185d;
+  --pair-4: #6d28d9;
+  --pair-5: #4d7c0f;
+  --on-pair: #ffffff;
+
+  /* Code (editor look, docs/UI_V2.md section 3) */
+  --code-line-active: var(--ink-soft);
+  --code-text: #1e1b2e;
+  --code-dim: #5e5a74;
+  --code-tab: #ece9f3;
+  --tok-keyword: #8a3ab9;
+  --tok-type: #17587d;
+  --tok-number: #94400f;
+  --tok-string: #2f7a3a;
+  --tok-comment: #6b6880;
+
+  /* Status */
+  --error-bg: var(--bad-soft);
+  --error-border: var(--bad-border);
+
+  /* Extra content (not from the notes): an amber sticky note, never the notes' blue */
+  --extra-bg: #fff4d6;
+  --extra-border: #d9a640;
+  --extra-ink: #6b4a10;
+
+  /* Guide layer (intros, narration, Variables): the purple guide (the bubble's colours) */
+  --guide-bg: var(--ink-soft);
+  --guide-border: var(--ink);
+  --guide-ink: #1e1b2e;
+  --guide-label: #4b3dc4;
+  --flash: rgb(255 214 92 / 0.6);
+
+  /* Review mode (mentor only): yellow notes + a strong outline around Extra content */
+  --review-bg: #fff59a;
+  --review-border: #c9a400;
+  --review-ink: #4a3b00;
+  --review-outline: #d97706;
+
+  /* "Your notes" (docs/MY_NOTES.md): the student's own yellow pad */
+  --yn-bg: #fff8c4;
+  --yn-edge: #e9d65a;
+  --yn-ink: #1c3d93;
+  --yn-bar: #3f63c9;
+  --yn-chip-blue-bg: #e3ecff;
+  --yn-chip-blue: #1c3d93;
+  --yn-chip-red-bg: var(--bad-soft);
+  --yn-chip-red: var(--bad-text);
+  --yn-chip-amber-bg: #fff1c9;
+  --yn-chip-amber: #6b4a00;
+
+  /* Printing (My Notes export): black ink on white paper */
+  --print-paper: #ffffff;
+  --print-ink: #1c1c28;
+  --print-rule: #dfe6f5;
+  --print-head: #3b2a78;
+  --print-quote: #3f63c9;
+  --print-code: #f4f4f6;
+
+  /* Fire diagram (petrol bunk): flames and the city's nodes */
+  --fire-1: #fff6c2;
+  --fire-2: #ffb02e;
+  --fire-3: #ff6a00;
+  --fire-edge: #ff7a1a;
+  --fire-safe: #2f9e5a;
+  --fire-safe-edge: #1d6b3d;
+  --fire-idle: #6b717c;
+  --fire-idle-edge: #4a4f58;
+  --fire-burn: #d93a2b;
+  --fire-burn-edge: #8f1d13;
+  --fire-front: #ff5a3c;
+  --fire-path: #ff8a3c;
+  --fire-warn: #e08a1e;
+
+  /* Effects: no drop shadows in UI v2 (only the soft ellipse under the 3D tray) */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --svg-shadow: none;
+  --focus-ring: 0 0 0 2px var(--ink);
+  --rule-line: transparent;
+  --margin-line: rgb(200 80 80 / 0.18);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
+  --font-ui: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --line-height: 1.6;
+
+  --rule-gap: 28px;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radius scale: controls 8–10, tiles 12, cards 14–16, the stage 18, pills 999 */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-tile: 12px;
+  --radius-lg: 16px;
+  --radius-stage: 18px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --content-max: 1080px;
+  --header-height: 64px;
+}
+
+/* ---- Night theme (optional): the dark notebook-at-night tokens of UI v2 ---- */
+:root[data-theme='night'] {
   color-scheme: dark;
 
   /* ---- UI v2 tokens (docs/UI_V2.md section 1) ---- */
@@ -50,6 +266,9 @@
   --warn-text: #ffd89a;
   /* text on a bright fill (purple / green / red / amber buttons, chips, pills) */
   --on-accent: #0e1016;
+  --on-paper: #1e1b2e;
+  --cell-read: #dcd6ff;
+  --cell-write: #d9f5c4;
   --paper: #f6f4ff;
   --paper-2: #ece9fa;
   --paper-grid: #d3ccf4;
@@ -68,6 +287,8 @@
   --bad-cube-right: #c8443a;
   --bad-cube-edge: #8f2d25;
   --kbd-line: #34384e;
+  --hl-ink: #9be15d;
+  --shadow-opacity: 0.7;
 
   /* ---- The content layers (kept distinct: CLAUDE.md) ---- */
   /* The mentor's notes: notebook ink blue (at night) */
@@ -173,40 +394,4 @@
   --focus-ring: 0 0 0 2px var(--ink);
   --rule-line: transparent;
   --margin-line: rgb(242 102 90 / 0.22);
-
-  /* Typography */
-  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
-  --font-ui: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
-  --line-height: 1.6;
-
-  --rule-gap: 28px;
-
-  /* Spacing scale */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 64px;
-
-  /* Radius scale: controls 8–10, tiles 12, cards 14–16, the stage 18, pills 999 */
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-tile: 12px;
-  --radius-lg: 16px;
-  --radius-stage: 18px;
-  --radius-pill: 999px;
-
-  /* Layout */
-  --content-max: 1080px;
-  --header-height: 64px;
 }

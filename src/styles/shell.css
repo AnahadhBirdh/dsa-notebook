@@ -46,7 +46,7 @@
 }
 
 .brand__accent {
-  color: var(--hl);
+  color: var(--hl-ink);
 }
 
 .main-nav {
@@ -466,7 +466,7 @@
 }
 
 .stage-card__home {
-  color: var(--hl);
+  color: var(--hl-ink);
   text-decoration: none;
 }
 
@@ -661,7 +661,7 @@
 
 .is-seen .strip__num {
   background: var(--hl-soft);
-  color: var(--hl);
+  color: var(--hl-ink);
 }
 
 .is-current .strip__num {
@@ -779,7 +779,7 @@
 .callout.is-picture {
   background: var(--hl-soft-2);
   border-color: var(--hl-border);
-  color: var(--hl);
+  color: var(--hl-ink);
 }
 
 .callout.is-picture .callout__text {
@@ -1129,7 +1129,7 @@ button.state-panel__row:hover {
 }
 
 .tree-section__count.is-done {
-  color: var(--hl);
+  color: var(--hl-ink);
 }
 
 .tree-bar {
@@ -1198,7 +1198,7 @@ button.state-panel__row:hover {
 
 .tree-step.is-seen .tree-step__num {
   background: var(--hl-soft);
-  color: var(--hl);
+  color: var(--hl-ink);
 }
 
 .tree-step.is-current .tree-step__num {
@@ -1253,4 +1253,22 @@ button.state-panel__row:hover {
   .tree-bar__fill {
     transition: none;
   }
+}
+
+/* the moon button: Night theme on / off */
+.theme-button {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.theme-button:hover {
+  color: var(--text);
 }

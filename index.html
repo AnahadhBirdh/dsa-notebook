@@ -3,8 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0e1016" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f4ee" />
+    <!-- the remembered theme (src/lib/theme.ts), applied before the page draws -->
+    <script>
+      try {
+        if (localStorage.getItem('dsa-notebook:theme:v1') === 'night') document.documentElement.dataset.theme = 'night';
+      } catch (e) {}
+    </script>
     <!-- Fonts (docs/UI_V2.md section 1): Space Grotesk (headings), Inter (UI), JetBrains Mono (code) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

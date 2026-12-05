@@ -3,11 +3,11 @@
 import { useStatePanelData } from '../../lib/statePanel';
 import { MathText } from './MathText';
 
-export function StatePanel() {
+export function StatePanel({ className = '' }: { className?: string }) {
   const data = useStatePanelData();
   if (!data || data.rows.length === 0) return null;
   return (
-    <section className="state-panel" aria-label={data.title}>
+    <section className={`state-panel ${className}`} aria-label={data.title}>
       <div className="state-panel__head">
         <h2 className="state-panel__title">{data.title}</h2>
         {data.context && (

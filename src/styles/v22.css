@@ -1,0 +1,808 @@
+/* UI v2.2 (docs/UI_V2_2.md): the course map rail and its map card, the 400px step panel with Next
+   always in view, the live state panel in the lane, the stage that fits its content. Tokens only. */
+
+/* ================= the page: rail · stage · step panel ================= */
+
+.lesson-v2 {
+  grid-template-columns: 76px minmax(0, 1fr) 400px;
+  grid-template-areas:
+    'rail main step'
+    'rail after after';
+  gap: 20px;
+}
+
+.lesson-v2 > .rail {
+  grid-area: rail;
+}
+
+@media (max-width: 1399px) {
+  .lesson-v2 {
+    grid-template-columns: 76px minmax(0, 1fr) 380px;
+  }
+}
+
+/* < 1100px: the step panel goes under the stage */
+@media (max-width: 1099px) {
+  .lesson-v2 {
+    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-areas:
+      'rail main'
+      'rail step'
+      'rail after';
+  }
+}
+
+/* < 760px: one column; the rail is a bottom bar, the map card a bottom sheet */
+@media (max-width: 759px) {
+  .lesson-v2 {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'main'
+      'step'
+      'after';
+    padding-bottom: 72px;
+  }
+}
+
+/* ================= the rail ================= */
+
+.rail {
+  position: sticky;
+  top: calc(var(--header-height) + 16px);
+  height: calc(100vh - var(--header-height) - 32px);
+  z-index: 20;
+}
+
+/* the tabs slide out and show tooltips past the rail's edge: the scroll box reaches further right,
+   but only its own children take clicks */
+.rail__scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-right: -280px;
+  padding: 4px 280px 8px 0;
+  scrollbar-width: none;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.rail__scroll > * {
+  pointer-events: auto;
+}
+
+.rail-map {
+  width: 64px;
+  height: 58px;
+  flex: none;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  stroke: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+}
+
+.rail-map.is-open,
+.rail-map:hover {
+  border-color: var(--ink);
+  background: var(--ink-soft);
+}
+
+.rail__rule {
+  width: 40px;
+  height: 1px;
+  margin: 4px 12px;
+  background: var(--line);
+}
+
+.rail-tab {
+  position: relative;
+  flex: none;
+  width: 54px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 0 12px 12px 0;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line-2);
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: width 250ms ease;
+}
+
+.rail-tab.is-done {
+  color: var(--text);
+  border-left-color: var(--hl);
+}
+
+.rail-tab.is-shown {
+  width: 64px;
+  background: var(--ink-soft);
+}
+
+.rail-tab.is-current {
+  width: 76px;
+  background: var(--ink);
+  border-color: var(--ink);
+  border-left-color: var(--ink-text-3);
+  color: var(--on-accent);
+}
+
+/* hover / focus: the tab slides out 10px and shows its class title */
+.rail-tab:hover,
+.rail-tab:focus-visible {
+  width: 64px;
+}
+
+.rail-tab.is-current:hover,
+.rail-tab.is-current:focus-visible {
+  width: 86px;
+}
+
+.rail-tab__ring-bg {
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-opacity: 0.35;
+  stroke-width: 5;
+}
+
+.rail-tab__ring-fill {
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dasharray 300ms ease;
+}
+
+.rail-tab__done {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--hl);
+  color: var(--on-hl);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rail-tab__tip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: max-content;
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.rail-tab:hover .rail-tab__tip,
+.rail-tab:focus-visible .rail-tab__tip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.rail__hint {
+  margin: 8px 0 0;
+  padding-left: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ================= the map card ================= */
+
+.map-card {
+  position: absolute;
+  left: 88px;
+  top: 0;
+  z-index: 30;
+  width: 360px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 18px;
+  box-shadow: 0 18px 48px rgb(30 27 46 / 0.14);
+  transform-origin: 0 24px;
+  animation: map-open 180ms ease-out both;
+}
+
+.map-card__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 18px;
+  animation: map-swap 120ms ease-out both;
+}
+
+@keyframes map-open {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes map-swap {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.map-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.map-card__titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.map-card__eyebrow {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  color: var(--hl-ink);
+  font-weight: 700;
+}
+
+.map-card__title {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.map-card__close {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.map-card__progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 14px;
+}
+
+.map-card__bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-3);
+  overflow: hidden;
+}
+
+.map-card__bar-fill {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ink);
+}
+
+.map-card__count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.map-card__list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.map-sec {
+  margin: 4px 0;
+}
+
+.map-sec__row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.map-sec__row:hover,
+.map-sec.is-here .map-sec__row {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.map-sec__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.map-sec__count {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.map-sec__count.is-done {
+  color: var(--hl-ink);
+}
+
+.map-sec__steps {
+  margin: 4px 0 6px 12px;
+  padding-left: 10px;
+  border-left: 2px solid var(--ink-tint);
+}
+
+.map-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  margin: 2px 0;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.map-step:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.map-step.is-seen {
+  color: var(--text-2);
+}
+
+.map-step.is-current {
+  background: var(--ink-soft);
+  border-color: var(--ink);
+  color: var(--text);
+}
+
+.map-step__num {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--line-3);
+  color: var(--muted);
+}
+
+.map-step.is-seen .map-step__num {
+  background: var(--hl-soft);
+  color: var(--hl-text);
+}
+
+.map-step.is-current .map-step__num {
+  background: var(--ink);
+  color: var(--on-accent);
+}
+
+.map-step__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.map-step__extra {
+  color: var(--extra-ink);
+}
+
+.map-step__marks {
+  flex: none;
+  color: var(--warn-text);
+  font-size: 11px;
+}
+
+.map-card__foot {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-3);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-card,
+  .map-card__body,
+  .rail-tab,
+  .rail-tab__ring-fill {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* the phone bar (hidden on bigger screens) */
+.map-bar {
+  display: none;
+}
+
+@media (max-width: 759px) {
+  /* out of the one-column grid (else it takes an extra column); its map card is a fixed sheet */
+  .lesson-v2 > .rail {
+    position: fixed;
+    width: 0;
+    height: 0;
+  }
+
+  .rail__scroll {
+    display: none;
+  }
+
+  .map-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 56px;
+    padding: 0 16px;
+    border: 0;
+    border-top: 1px solid var(--line-2);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .map-bar__map {
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    color: var(--ink-text);
+  }
+
+  .map-bar__where {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--text-2);
+  }
+
+  .map-card {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: auto;
+    max-height: 80vh;
+    border-radius: 18px 18px 0 0;
+    z-index: 50;
+    transform-origin: 50% 100%;
+  }
+}
+
+/* ================= the step panel: header · body · footer ================= */
+
+.step-col {
+  position: sticky;
+  top: calc(var(--header-height) + 16px);
+  align-self: start;
+  gap: 0;
+}
+
+.step-col .step-panel {
+  height: calc(100vh - var(--header-height) - 32px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.step-panel__header {
+  flex: none;
+  padding: 18px 22px 12px;
+  border-bottom: 1px solid var(--line-3);
+}
+
+.step-col .step-panel__title {
+  margin: 8px 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* Bookmark / Review / My notes: small icon buttons in one row (the words stay their names) */
+.step-panel__header .step-tools {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+}
+
+.step-panel__header .step-tool {
+  min-width: 36px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+}
+
+.step-panel__header .step-tool__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.step-panel__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 22px;
+}
+
+.step-panel__body > :last-child {
+  margin-bottom: 0;
+}
+
+.step-panel__footer {
+  flex: none;
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--line-3);
+  background: var(--panel);
+}
+
+.step-panel__upnext {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.step-col .nav-buttons {
+  margin: 0;
+}
+
+.step-col .nav-btn {
+  height: 52px;
+  border-radius: 12px;
+}
+
+.step-col .nav-btn--primary {
+  min-height: 52px;
+  background: var(--text);
+  color: var(--panel);
+  padding: 8px 10px 8px 16px;
+}
+
+.step-col .nav-btn--primary:hover {
+  background: var(--text-2);
+}
+
+.nav-btn__arrow {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--hl);
+  color: var(--on-hl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-col .theory-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--ink-tint);
+}
+
+.theory-card__min {
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* < 1100px: the panel goes under the stage; its footer is a sticky bar at the bottom of the window */
+@media (max-width: 1099px) {
+  .step-col {
+    position: static;
+  }
+
+  .step-col .step-panel {
+    height: auto;
+    overflow: visible;
+  }
+
+  .step-panel__footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    border-radius: 0 0 18px 18px;
+  }
+}
+
+@media (max-width: 759px) {
+  .step-panel__footer {
+    bottom: 56px;
+  }
+}
+
+/* ================= the live state panel in the lane, under the code box ================= */
+
+.lane-state {
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0;
+}
+
+.lane-state .state-panel__head {
+  padding: 9px 12px;
+  background: var(--panel-2);
+}
+
+.lane-state .state-panel__title {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.lane-state .state-panel__row {
+  padding: 8px 12px;
+  border-top: 1px solid var(--line-3);
+}
+
+.lane-state .state-panel__label {
+  min-width: 82px;
+  font-size: 12px;
+}
+
+.lane-state .state-panel__value {
+  font-size: 12px;
+}
+
+.lane-state .state-panel__hint {
+  padding: 8px 12px 10px;
+}
+
+.lane-state.is-vars .vars {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* ================= the stage fits its content (UI v2.2 section 4) ================= */
+
+.stage-card {
+  min-height: 420px;
+}
+
+@media (min-width: 760px) and (min-height: 560px) {
+  /* the scene and the lane: at most the room left under the window (--body-max, StageCard) */
+  .stage-card .anim__body.has-side-lane {
+    align-items: center;
+    max-height: var(--body-max, none);
+  }
+
+  .stage-card .anim__body.has-side-lane > .bubble-lane {
+    align-self: start;
+    max-height: var(--body-max, none);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* the scene area: at least 320 px, its content centred, taller content scrolls inside */
+  .stage-card .anim__body.has-side-lane > .anim__stage {
+    min-height: 320px;
+    max-height: var(--body-max, none);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    justify-content: center;
+  }
+
+  .stage-card .anim__body.has-side-lane > .anim__stage .iso-svg {
+    max-height: calc(var(--body-max, 100vh) - 8px);
+  }
+
+  /* lane under the scene (a narrower stage): the control bar sticks to the bottom of the screen */
+  .stage-card:not(:has(.anim__body.has-side-lane)) .anim__dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background: var(--panel);
+    padding-bottom: 14px;
+  }
+}
+
+/* a small diagram at a comfortable size: derivations 26–34px lines, a centred block ≤ 640px */
+.stage-card .derivation {
+  max-width: 640px;
+  margin-inline: auto;
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.5;
+}
+
+/* "guess first": the hidden run is a comfortable placeholder in the middle of the scene area */
+.stage-card .crun-locked {
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border-radius: 14px;
+  font-size: 17px;
+}
+
+/* the lane scrolls as a whole: its parts never shrink (the bubble's text always fits its box) */
+.bubble-lane > * {
+  flex-shrink: 0;
+}
