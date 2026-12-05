@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DSA Notebook: lesson v2.4 (big scene, clear step panel)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F4EE}
+button{font-family:inherit;cursor:pointer}
+a{color:#4B3DC4}
+.cube{animation:drop .45s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes drop{from{transform:translateY(-70px);opacity:0}to{transform:none;opacity:1}}
+.opt{transition:border-color .15s,background .15s}
+.opt:hover{border-color:#B9AEF5}
+.tab{transition:transform .15s}
+.tab:hover{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){.cube{animation:none}.opt,.tab{transition:none}}
+</style>
+</helmet>
+<div style="height: 1000px; display: flex; flex-direction: column; background: #F6F4EE; color: #1E1B2E; font-family: Inter, system-ui, sans-serif; font-size: 15px">
+
+<header style="flex: 0 0 56px; display: flex; align-items: center; gap: 14px; padding: 0 22px; background: #FFFFFF; border-bottom: 1px solid #E6E3EE">
+  <div style="width: 30px; height: 30px; border-radius: 8px; background: #6A58E6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" aria-hidden="true"><path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"></path><path d="M8 9h6M8 13h6"></path></svg></div>
+  <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px">DSA <span style="color: #3B7F1A">Notebook</span></span>
+  <span style="flex: 1"></span>
+  <nav style="display: flex; gap: 2px; font-size: 14px" aria-label="Main"><a href="#" style="text-decoration: none; padding: 8px 12px; border-radius: 9px; background: #EFEBFF; color: #3C2F9E; font-weight: 600">Lessons</a><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">Practice</a><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">Playground</a><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">Theory</a></nav>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex">
+
+  <nav aria-label="Classes" style="flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 0; border-right: 1px solid #E6E3EE; background: #FBFAF6">
+    <button style="width: 46px; height: 40px; border-radius: 10px; border: 1px solid #DCD8E8; background: #FFFFFF; font-size: 10.5px; font-weight: 700; letter-spacing: .6px; color: #1E1B2E">MAP</button>
+    <sc-for list="{{rail}}" as="r" hint-placeholder-count="9">
+      <button class="tab" aria-current="{{r.cur}}" style="position: relative; width: {{r.w}}px; height: 36px; margin-left: {{r.ml}}px; border-radius: 0 10px 10px 0; border: 1px solid {{r.b}}; border-left: 0; background: {{r.bg}}; color: {{r.fg}}; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px">{{r.t}}<span style="position: absolute; right: -4px; top: -4px; width: 14px; height: 14px; border-radius: 50%; background: #9BE15D; color: #10200A; font-size: 9px; line-height: 14px; display: {{r.done}}">✓</span></button>
+    </sc-for>
+  </nav>
+
+  <main style="flex: 1; min-width: 0; overflow: auto; padding: 18px 22px 24px">
+    <div style="display: flex; align-items: flex-end; gap: 14px">
+      <div style="flex: 1; min-width: 0">
+        <div style="font-size: 12px; letter-spacing: 1.2px; font-weight: 700; color: #3B7F1A">CLASS 4 · TIME COMPLEXITY 2 · HOMEWORK</div>
+        <h1 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; letter-spacing: -0.5px">i from N/2 to N, j halves</h1>
+      </div>
+      <div style="display: flex; padding: 3px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E6E3EE" role="group" aria-label="View">
+        <sc-for list="{{viewBtns}}" as="vb" hint-placeholder-count="2"><button onClick="{{vb.pick}}" aria-pressed="{{vb.on}}" style="border: 0; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; background: {{vb.bg}}; color: {{vb.fg}}">{{vb.t}}</button></sc-for>
+      </div>
+    </div>
+
+    <section style="margin-top: 14px; background: #FFFFFF; border: 1px solid #E6E3EE; border-radius: 20px; overflow: hidden">
+      <div style="display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #ECE9F3; background: #FBFAFF; min-height: 50px">
+        <span style="flex: 0 0 30px; height: 30px; border-radius: 9px; background: #6A58E6; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg></span>
+        <div style="flex: 1; min-width: 0; font-size: 15.5px; line-height: 1.55; color: #1E1B2E; padding-top: 4px" aria-live="polite">
+          <sc-for list="{{sayParts}}" as="sp" hint-placeholder-count="3"><span style="font-weight: {{sp.w}}; color: {{sp.c}}">{{sp.t}}</span></sc-for>
+        </div>
+        <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 8px">
+          <button onClick="{{togglePlay}}" style="height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: #9BE15D; color: #10200A; font-weight: 700; font-size: 13px">{{playLabel}}</button>
+          <div style="display: flex; align-items: center; height: 34px; border: 1px solid #DCD8E8; border-radius: 10px; background: #FFFFFF; font-size: 13px">
+            <button onClick="{{prev}}" aria-label="Previous beat" style="border: 0; background: transparent; padding: 0 10px; height: 32px">‹</button>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4A4660; min-width: 62px; text-align: center">{{beatText}}</span>
+            <button onClick="{{next}}" aria-label="Next beat" style="border: 0; background: transparent; padding: 0 10px; height: 32px">›</button>
+          </div>
+        </div>
+      </div>
+
+      <sc-if value="{{showScene}}" hint-placeholder-val="{{ true }}">
+      <div style="position: relative; background-color: #FBFAFE; background-image: linear-gradient(#EEEBF3 1px, transparent 1px), linear-gradient(90deg, #EEEBF3 1px, transparent 1px); background-size: 24px 24px">
+        <svg viewBox="0 0 900 430" style="width: 100%; height: auto; display: block" role="img" aria-label="{{sceneLabel}}">
+          <defs>
+            <pattern id="rl" width="8" height="5" patternUnits="userSpaceOnUse"><rect width="8" height="5" fill="#C9C1F5"></rect><path d="M0 4.5H8" stroke="#8D7FE8" stroke-width="1"></path></pattern>
+            <pattern id="rr" width="8" height="5" patternUnits="userSpaceOnUse"><rect width="8" height="5" fill="#A99CF0"></rect><path d="M0 4.5H8" stroke="#6E5FD6" stroke-width="1"></path></pattern>
+          </defs>
+          <ellipse cx="470" cy="300" rx="330" ry="90" fill="#1E1B2E" opacity="0.05"></ellipse>
+          <sc-for list="{{floor}}" as="fl" hint-placeholder-count="45">
+            <g style="opacity: {{fl.op}}"><polygon points="{{fl.side}}" fill="#E2DEEC" stroke="#C9C5D9" stroke-width="0.8"></polygon><polygon points="{{fl.top}}" fill="{{fl.fill}}" stroke="{{fl.stroke}}" stroke-width="{{fl.sw}}"></polygon></g>
+          </sc-for>
+          <sc-for list="{{itiles}}" as="it" hint-placeholder-count="9">
+            <foreignObject x="{{it.x}}" y="{{it.y}}" width="64" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="height: 18px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 18px; font-weight: 600; color: {{it.c}}">i={{it.v}}</div></foreignObject>
+          </sc-for>
+          <sc-for list="{{cubes}}" as="q" hint-placeholder-count="20">
+            <g class="cube">
+              <polygon points="{{q.l}}" fill="{{q.lf}}" stroke="{{q.st}}" stroke-width="0.8"></polygon>
+              <polygon points="{{q.r}}" fill="{{q.rf}}" stroke="{{q.st}}" stroke-width="0.8"></polygon>
+              <polygon points="{{q.t}}" fill="{{q.tf}}" stroke="{{q.st}}" stroke-width="0.8"></polygon>
+              <foreignObject x="{{q.lx}}" y="{{q.ly}}" width="40" height="16"><div xmlns="http://www.w3.org/1999/xhtml" style="height: 16px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 16px; font-weight: 600; color: {{q.lc}}">{{q.label}}</div></foreignObject>
+            </g>
+          </sc-for>
+          <foreignObject x="24" y="20" width="250" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size: 12px; color: #6B6880; line-height: 1.6"><div style="font-weight: 700; letter-spacing: 1px; font-size: 11px">HOW TO READ IT</div><div>one row = one value of <b style="color: #3C2F9E">i</b></div><div>one cube = one round of the <b style="color: #3C2F9E">while</b> loop</div><div>the number on a cube = <b style="color: #3C2F9E">j</b> before it halves</div></div></foreignObject>
+        </svg>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{showTable}}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 14px 18px; font-family: 'JetBrains Mono', monospace; font-size: 14px">
+        <div style="display: grid; grid-template-columns: 70px 1fr 90px; padding: 8px 10px; color: #6B6880; font-size: 12px; font-weight: 600; border-bottom: 1px solid #ECE9F3"><span>i</span><span>j values (before halving)</span><span style="text-align: right">rounds</span></div>
+        <sc-for list="{{tableRows}}" as="tr" hint-placeholder-count="9">
+          <div style="display: grid; grid-template-columns: 70px 1fr 90px; padding: 7px 10px; border-radius: 8px; background: {{tr.bg}}; color: {{tr.fg}}"><span>{{tr.i}}</span><span>{{tr.js}}</span><span style="text-align: right">{{tr.n}}</span></div>
+        </sc-for>
+      </div>
+      </sc-if>
+
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px 16px 14px; border-top: 1px solid #ECE9F3">
+        <sc-for list="{{tiles}}" as="tl" hint-placeholder-count="3">
+          <div style="border-radius: 14px; padding: 10px 14px; background: {{tl.bg}}; border: 1px solid {{tl.b}}">
+            <div style="font-size: 11px; letter-spacing: 1px; font-weight: 700; color: #6B6880">{{tl.l}}</div>
+            <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700">{{tl.v}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{tl.fc}}">{{tl.f}}</span></div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin-top: 14px">
+      <section style="background: #FFFFFF; border: 1px solid #E6E3EE; border-radius: 16px; overflow: hidden">
+        <div style="display: flex; align-items: center; padding: 9px 14px; border-bottom: 1px solid #ECE9F3; font-size: 12px; color: #6B6880"><span style="font-weight: 700; letter-spacing: 1px">CODE</span><span style="flex: 1"></span><span>Class 4, page 9 · C++</span></div>
+        <div style="padding: 8px 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 23px">
+          <sc-for list="{{code}}" as="cl" hint-placeholder-count="8">
+            <div style="display: flex; gap: 12px; padding: 0 14px; white-space: pre; background: {{cl.bg}}; border-left: 3px solid {{cl.bar}}"><span style="width: 14px; text-align: right; color: #9A97AE">{{cl.n}}</span><span>{{cl.t}}</span></div>
+          </sc-for>
+        </div>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E6E3EE; border-radius: 16px; padding: 12px 14px">
+        <div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #6B6880">VARIABLES</div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px">
+          <sc-for list="{{vars}}" as="vr" hint-placeholder-count="3">
+            <div style="border-radius: 11px; padding: 8px 10px; background: {{vr.bg}}; border: 1px solid {{vr.b}}"><div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6880">{{vr.n}}</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: {{vr.c}}">{{vr.v}}</div></div>
+          </sc-for>
+        </div>
+        <div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #6B6880; margin-top: 14px">THIS ROW</div>
+        <div style="margin-top: 6px; font-size: 14px; line-height: 1.5; color: #4A4660">{{rowNote}}</div>
+      </section>
+    </div>
+  </main>
+
+  <aside aria-label="Step" style="flex: 0 0 400px; display: flex; flex-direction: column; border-left: 1px solid #E6E3EE; background: #FFFFFF">
+    <div style="padding: 16px 20px 12px; border-bottom: 1px solid #ECE9F3">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #6B6880">STEP 11 / 15</span>
+        <span style="font-size: 11px; font-weight: 700; letter-spacing: .8px; padding: 3px 8px; border-radius: 999px; background: #EFEBFF; color: #4B3DC4">HOMEWORK</span>
+        <span style="flex: 1"></span>
+        <button aria-label="Bookmark" style="width: 30px; height: 30px; border-radius: 8px; border: 1px solid #E6E3EE; background: #FFFFFF; color: #4A4660">☆</button>
+        <button aria-label="Mark for review" style="width: 30px; height: 30px; border-radius: 8px; border: 1px solid #E6E3EE; background: #FFFFFF; color: #4A4660">↻</button>
+        <button aria-label="My notes" style="width: 30px; height: 30px; border-radius: 8px; border: 1px solid #E6E3EE; background: #FFFFFF; color: #4A4660">✎</button>
+      </div>
+      <h2 style="margin: 8px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; line-height: 1.25">Homework 1: i from N/2 to N, j halves</h2>
+      <p style="margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; color: #4A4660">Half of the numbers outside, a halving loop inside.</p>
+    </div>
+
+    <div style="flex: 1; min-height: 0; overflow: auto; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 16px">
+
+      <section aria-label="From the notes">
+        <div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #1E1B2E">FROM THE NOTES</span><span style="font-size: 12px; color: #6B6880">page 9</span></div>
+        <div style="position: relative; margin-top: 8px; padding: 2px 12px 6px 40px; border-radius: 12px; border: 1px solid #EAE3CF; background-color: #FFFEFA; background-image: repeating-linear-gradient(#FFFEFA 0 29px, #DCE4F5 29px 30px)">
+          <div style="position: absolute; left: 28px; top: 0; bottom: 0; width: 2px; background: #F2A7A0"></div>
+          <div style="font-family: 'Caveat', cursive; font-size: 23px; line-height: 30px; color: #1E1B2E"># Nested loops: Homework</div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 30px; color: #3C2F9E">+ the code (see the Code panel)</div>
+        </div>
+        <div style="margin-top: 6px; font-size: 13px; line-height: 1.5; color: #6B6880">The i-table and "# Outer loop / # Inner loop / # Total" are left blank in the notes. Fill them in by watching the scene.</div>
+      </section>
+
+      <section aria-label="Guess first" style="border: 1px solid #E6E3EE; border-radius: 14px; padding: 14px">
+        <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 11px; font-weight: 700; letter-spacing: .8px; padding: 3px 8px; border-radius: 999px; background: #EFEBFF; color: #4B3DC4">GUESS FIRST</span></div>
+        <div style="margin-top: 8px; font-weight: 600; font-size: 15px; line-height: 1.45">What is the total number of iterations, roughly?</div>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px" role="radiogroup" aria-label="Answers">
+          <sc-for list="{{opts}}" as="o" hint-placeholder-count="4">
+            <button class="opt" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 11px; border: 1.5px solid {{o.b}}; background: {{o.bg}}; color: #1E1B2E; font-size: 14.5px; line-height: 1.4">
+              <span style="width: 28px; height: 28px; border-radius: 8px; background: {{o.kbg}}; color: {{o.kfg}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">{{o.k}}</span>
+              <span style="min-width: 0; overflow-wrap: anywhere">{{o.t}}</span>
+              <span style="font-size: 12px; font-weight: 700; color: {{o.mc}}; white-space: nowrap">{{o.mark}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+
+      <sc-if value="{{answered}}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Why">
+        <div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #1E1B2E">WHY</div>
+        <ol style="margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{why}}" as="w" hint-placeholder-count="4">
+            <li style="display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; font-size: 14.5px; line-height: 1.5; color: #1E1B2E">
+              <span style="width: 24px; height: 24px; border-radius: 7px; background: #EFEBFF; color: #4B3DC4; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center">{{w.n}}</span>
+              <span><b>{{w.h}}</b> <span style="color: #4A4660">{{w.t}}</span></span>
+            </li>
+          </sc-for>
+        </ol>
+        <div style="display: flex; gap: 10px; margin-top: 12px; padding: 11px 12px; border-radius: 12px; background: #EEF8E5; border: 1px solid #CBE8B3">
+          <span style="font-size: 16px" aria-hidden="true">✓</span>
+          <div style="font-size: 14px; line-height: 1.5; color: #2F5A1A"><b>Check with N = 16:</b> i = 8 … 16 is 9 rows, each with 4 halvings (16 → 8 → 4 → 2 → 1). 9 + 36 = 45.</div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px">
+          <span style="font-size: 13px; padding: 6px 10px; border-radius: 9px; background: #F3F1FA; color: #1E1B2E">Time <b>O(N log N)</b></span>
+          <span style="font-size: 13px; padding: 6px 10px; border-radius: 9px; background: #F3F1FA; color: #1E1B2E">Space <b>O(1)</b></span>
+          <span style="font-size: 12px; padding: 6px 8px; color: #8A6A00">Extra</span>
+        </div>
+      </section>
+      </sc-if>
+      <sc-if value="{{notAnswered}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 12px 14px; border-radius: 12px; border: 1px dashed #DCD8E8; color: #6B6880; font-size: 14px; line-height: 1.5">Pick an answer to see <b>why</b>, step by step. You can also watch the animation first.</div>
+      </sc-if>
+
+      <section aria-label="Picture it" style="display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 12px; border-radius: 12px; background: #FBFAFF; border: 1px solid #E3DEFA">
+        <span style="width: 28px; height: 28px; border-radius: 8px; background: #EFEBFF; color: #4B3DC4; display: flex; align-items: center; justify-content: center; font-size: 14px" aria-hidden="true">◇</span>
+        <div><div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #4B3DC4">PICTURE IT · EXTRA</div><div style="font-size: 14px; line-height: 1.5; color: #1E1B2E; margin-top: 2px">A shelf with N/2 rows. Every row gets the same short stack of log₂N cubes, because j starts again at N.</div></div>
+      </section>
+
+      <section aria-label="Remember" style="display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 12px; border-radius: 12px; background: #FFFBEA; border: 1px solid #F0DE92">
+        <span style="width: 28px; height: 28px; border-radius: 8px; background: #FFF1A8; color: #6B5500; display: flex; align-items: center; justify-content: center; font-size: 14px" aria-hidden="true">!</span>
+        <div><div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #6B5500">COURSE PLAN · EXTRA</div><div style="font-size: 14px; line-height: 1.5; color: #4A3D00; margin-top: 2px">This is the "N/2 LogN" tricky question from the TC 3 plan.</div></div>
+      </section>
+    </div>
+
+    <div style="padding: 12px 20px 16px; border-top: 1px solid #ECE9F3">
+      <div style="font-size: 12px; color: #6B6880; margin-bottom: 8px">Up next: <b style="color: #1E1B2E">Homework 2: i up to 2<sup style="font-size: 9px">N</sup>, j up to i</b></div>
+      <div style="display: flex; gap: 10px">
+        <button style="height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid #DCD8E8; background: #FFFFFF; font-weight: 600">← Back</button>
+        <button style="flex: 1; height: 46px; border-radius: 12px; border: 0; background: #1E1B2E; color: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 18px">Next step <span style="width: 32px; height: 32px; border-radius: 9px; background: #9BE15D; color: #10200A; display: flex; align-items: center; justify-content: center">→</span></button>
+      </div>
+    </div>
+  </aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { b: 0, playing: true, pick: -1, view: 0 }; }
+  componentDidMount() { this.timer = setInterval(() => { const s = this.state; if (s.playing) this.setState({ b: s.b >= this.events().length - 1 ? 0 : s.b + 1 }); }, 750); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  events() {
+    if (this._ev) return this._ev;
+    const N = 16, ev = [];
+    for (let i = N / 2; i <= N; i++) {
+      ev.push({ k: 'row', i: i, j: N });
+      let j = N, c = 0;
+      while (j > 1) { ev.push({ k: 'cube', i: i, c: c, j: j, nj: j / 2 }); j = j / 2; c++; }
+      ev.push({ k: 'end', i: i, j: 1 });
+    }
+    ev.push({ k: 'done', i: N + 1 });
+    this._ev = ev; return ev;
+  }
+  renderVals() {
+    const S = this.state, ev = this.events(), b = S.b, e = ev[b], self = this;
+    const N = 16, ROWS = 9, COLS = 4;
+    let outer = 0, inner = 0; const placed = {};
+    for (let x = 0; x <= b; x++) { const q = ev[x]; if (q.k === 'row') outer++; if (q.k === 'cube') { inner++; placed[(q.i - 8) + ':' + q.c] = q.j; } }
+    const curRow = e.k === 'done' ? -1 : e.i - 8;
+    const ox = 580, oy = 66, U = [44, 25], V = [-44, 25], H = 24, P = (x, y) => x.toFixed(1) + ',' + y.toFixed(1);
+    const ctr = (r, c) => [ox + c * U[0] + r * V[0], oy + c * U[1] + r * V[1]];
+    const dia = (x, y, s) => [[x, y - 25 * s], [x + 44 * s, y], [x, y + 25 * s], [x - 44 * s, y]];
+    const f = a => a.map(p => P(p[0], p[1])).join(' ');
+    const floor = [], cubes = [], itiles = [];
+    const cells = [];
+    for (let r = 0; r < ROWS; r++) for (let c = -1; c < COLS; c++) cells.push([r, c]);
+    cells.sort((a, b2) => (a[0] + a[1]) - (b2[0] + b2[1]));
+    for (const [r, c] of cells) {
+      const [x, y] = ctr(r, c), d = dia(x, y, 0.96), T = 6;
+      const isI = c === -1, cur = r === curRow, reached = r <= (curRow === -1 ? ROWS : curRow);
+      floor.push({ top: f(d), side: f([d[3], d[2], d[1], [d[1][0], d[1][1] + T], [d[2][0], d[2][1] + T], [d[3][0], d[3][1] + T]]),
+        fill: isI ? (cur ? '#6A58E6' : reached ? '#EFEBFF' : '#FFFFFF') : (cur ? '#F3F0FF' : '#FFFFFF'),
+        stroke: isI && cur ? '#4B3DC4' : '#D6D0EA', sw: isI && cur ? 1.5 : 0.8, op: reached ? 1 : 0.45 });
+      if (isI) itiles.push({ x: x - 32, y: y - 9, v: r + 8, c: cur ? '#FFFFFF' : reached ? '#3C2F9E' : '#9A97AE' });
+      const key = r + ':' + c;
+      if (!isI && placed[key] !== undefined) {
+        const isCur = e.k === 'cube' && r === curRow && c === e.c, s = 0.6;
+        const t = dia(x, y, s);
+        const top = t.map(p => [p[0], p[1] - H]);
+        cubes.push({ t: f(top), l: f([top[3], top[2], t[2], t[3]]), r: f([top[2], top[1], t[1], t[2]]),
+          tf: isCur ? '#8E80F2' : '#F6F4FF', lf: isCur ? '#6A58E6' : 'url(#rl)', rf: isCur ? '#5646D0' : 'url(#rr)', st: isCur ? '#4B3DC4' : '#6E5FD6',
+          label: String(placed[key]), lx: x - 20, ly: y - H - 8, lc: isCur ? '#FFFFFF' : '#3C2F9E' });
+      }
+    }
+    const B = (t) => ({ t: t, w: 700, c: '#3C2F9E' }), T = (t) => ({ t: t, w: 400, c: '#1E1B2E' });
+    let sayParts, active, rowNote, jv;
+    if (e.k === 'row') { sayParts = [T('i = '), B(String(e.i)), T(': ' + e.i + ' <= 16 is true, so a new row starts. '), T('j starts at '), B('N = 16'), T('.')]; active = 3; jv = 16; rowNote = 'New row for i = ' + e.i + '. j is set back to N = 16.'; }
+    else if (e.k === 'cube') { sayParts = [T('j = ' + e.j + ': ' + e.j + ' > 1 is true, so '), B('j = ' + e.j + '/2 = ' + e.nj), T('. That is round ' + (e.c + 1) + ' of the while loop for i = ' + e.i + '.')]; active = 5; jv = e.nj; rowNote = 'i = ' + e.i + ': ' + (e.c + 1) + ' of 4 halvings so far.'; }
+    else if (e.k === 'end') { sayParts = [T('j = 1: 1 > 1 is false, so the while loop stops. Row i = ' + e.i + ' needed '), B('4 rounds'), T(' (log₂16 = 4).')]; active = 4; jv = 1; rowNote = 'Row done: every row needs exactly 4 rounds, because j always starts at 16.'; }
+    else { sayParts = [T('i = 17: 17 <= 16 is false, the loop ends. '), B('9 outer + 36 inner = 45'), T(' iterations.')]; active = 2; jv = 1; rowNote = '9 rows × 4 cubes = 36 inner rounds.'; }
+    const answered = S.pick >= 0;
+    const OPTS = ['N', 'About (N/2)·log₂N', 'N²', 'log₂N'], CORRECT = 1;
+    const code = ['void fun(int N){', '    for(int i=N/2; i<=N; i++){', '        int j=N;', '        while(j>1){', '            j=j/2;', '        }', '    }', '}'];
+    const tableRows = [];
+    for (let r = 0; r < ROWS; r++) { const got = [16, 8, 4, 2].filter((_, c) => placed[r + ':' + c] !== undefined); if (r <= curRow || curRow === -1) tableRows.push({ i: r + 8, js: got.join('  ') || '…', n: String(got.length), bg: r === curRow ? '#EFEBFF' : 'transparent', fg: '#1E1B2E' }); }
+    return {
+      rail: ['0', '1', '2', '3', '3.5', '4', '5', '6', '6.5'].map(t => { const cur = t === '4'; return { t: t, cur: cur ? 'page' : 'false', w: cur ? 56 : 46, ml: cur ? 8 : 0,
+        bg: cur ? '#6A58E6' : '#FFFFFF', fg: cur ? '#FFFFFF' : '#4A4660', b: cur ? '#6A58E6' : '#E6E3EE', done: ['0', '1', '2', '3', '3.5'].includes(t) ? 'block' : 'none' }; }),
+      viewBtns: ['Scene', 'Table'].map((t, k) => ({ t: t, on: k === S.view ? 'true' : 'false', bg: k === S.view ? '#1E1B2E' : 'transparent', fg: k === S.view ? '#FFFFFF' : '#4A4660', pick: () => self.setState({ view: k }) })),
+      showScene: S.view === 0, showTable: S.view === 1, tableRows,
+      sayParts, beatText: (b + 1) + ' / ' + ev.length, playLabel: S.playing ? '❚❚ Pause' : '▶ Play',
+      togglePlay: () => self.setState({ playing: !S.playing }),
+      prev: () => self.setState({ playing: false, b: Math.max(0, S.b - 1) }), next: () => self.setState({ playing: false, b: Math.min(ev.length - 1, S.b + 1) }),
+      floor, cubes, itiles, sceneLabel: 'Rows i = 8 to 16, ' + inner + ' while-loop cubes placed so far',
+      tiles: [
+        { l: 'OUTER LOOP (i)', v: String(outer), f: answered ? 'N − N/2 + 1 ≈ N/2' : '', fc: '#4B3DC4', bg: '#FFFFFF', b: '#E6E3EE' },
+        { l: 'INNER LOOP (while)', v: String(inner), f: answered ? '(N/2 + 1)·log₂N' : '', fc: '#4B3DC4', bg: '#FFFFFF', b: '#E6E3EE' },
+        { l: 'TOTAL', v: String(outer + inner), f: answered ? '≈ N/2 + (N/2)·log₂N' : 'guess first to see the formula', fc: answered ? '#2F6B12' : '#9A97AE', bg: '#EEF8E5', b: '#CBE8B3' }],
+      code: code.map((t, k) => ({ n: k + 1, t: t, bg: k + 1 === active ? '#EFEBFF' : 'transparent', bar: k + 1 === active ? '#6A58E6' : 'transparent' })),
+      vars: [{ n: 'i', v: e.k === 'done' ? '17' : String(e.i) }, { n: 'j', v: String(jv) }, { n: 'N', v: '16' }].map((v, k) => ({ ...v, bg: k < 2 ? '#F3F0FF' : '#FFFFFF', b: k < 2 ? '#D6D0F5' : '#E6E3EE', c: k < 2 ? '#3C2F9E' : '#1E1B2E' })),
+      rowNote,
+      opts: OPTS.map((t, k) => { const on = S.pick === k, ok = k === CORRECT;
+        const st = !answered ? 'idle' : ok ? 'right' : on ? 'wrong' : 'idle';
+        return { k: 'ABCD'[k], t: t, on: on ? 'true' : 'false', pick: () => self.setState({ pick: k }),
+          b: st === 'right' ? '#7CC94A' : st === 'wrong' ? '#F2665A' : on ? '#6A58E6' : '#E6E3EE', bg: st === 'right' ? '#EEF8E5' : st === 'wrong' ? '#FDE8E5' : '#FFFFFF',
+          kbg: st === 'right' ? '#9BE15D' : st === 'wrong' ? '#F2665A' : '#F3F1FA', kfg: st === 'right' ? '#10200A' : st === 'wrong' ? '#FFFFFF' : '#4A4660',
+          mark: st === 'right' ? (on ? '✓ Your answer' : '✓ Answer') : st === 'wrong' ? '✗ Your pick' : '', mc: st === 'right' ? '#2F6B12' : '#B3261E' }; }),
+      answered, notAnswered: !answered,
+      why: [
+        { n: 1, h: 'Outer loop ≈ N/2.', t: 'i goes from N/2 to N: N − N/2 + 1 values.' },
+        { n: 2, h: 'Inner loop = log₂N each time.', t: 'j starts at N in every row and halves until it reaches 1, like the Class 3 halving loop.' },
+        { n: 3, h: 'Total ≈ N/2 + (N/2)·log₂N.', t: 'Rows × rounds per row, plus the rows themselves.' },
+        { n: 4, h: 'So it is O(N log N).', t: 'The constant 1/2 does not change the Big O.' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

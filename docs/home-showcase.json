@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "beatMs": 800,
+  "scenes": [
+    {
+      "id": "tray",
+      "tab": "1-second tray",
+      "classLabel": "Class 6",
+      "kind": "tray",
+      "beats": 12,
+      "lesson": "class-06",
+      "step": "tle-try",
+      "title": "WILL IT FIT IN ONE SECOND?",
+      "fallbackNotes": ["# Online server power", "= 10⁹ instructions / sec", "1 iteration ≈ 10 instructions", "→ 10⁸ iterations / sec"],
+      "plain": ["A judge gives your code about 1 second.", "In 1 second a server does about 10⁸ loop iterations.", "Count your iterations: more than 10⁸ means TLE."]
+    },
+    {
+      "id": "loop",
+      "tab": "Loop",
+      "classLabel": "Class 3",
+      "kind": "loop-machine",
+      "beats": 11,
+      "args": { "from": 1, "to": 8 },
+      "lesson": "class-03",
+      "step": null,
+      "stepHint": "the step that gives iterations = b − a + 1 for a simple for loop",
+      "title": "COUNTING ITERATIONS",
+      "code": ["int c = 0;", "for(int i=1; i<=8; i++){", "    c++;", "}"],
+      "fallbackNotes": ["# Iterations of a loop", "for(i = a; i <= b; i++)", "iterations = b − a + 1", "a = 1, b = N → N"],
+      "plain": ["i starts at a and goes up by 1 each time.", "Every value from a to b is one iteration.", "So there are b − a + 1 iterations: N for 1 to N."]
+    },
+    {
+      "id": "halving",
+      "tab": "Halving",
+      "classLabel": "Class 3",
+      "kind": "halving-rows",
+      "beats": 8,
+      "args": { "N": 16 },
+      "lesson": "class-03",
+      "step": "it-6",
+      "stepHint": "the halving loop on page 7 (practice c03 links it-6 and it-7)",
+      "title": "HALVING · log₂N",
+      "code": ["int i = N;     // N = 16", "while(i > 1){", "    i = i/2;", "}"],
+      "fallbackNotes": ["# Halving", "while(i > 1){ i = i/2; }", "i = N, N/2, N/4, … , 1", "N → 1 in log₂N steps"],
+      "plain": ["Each round cuts i in half.", "From N you reach 1 after about log₂N rounds.", "Even N = 10⁹ needs only 29 halvings."]
+    },
+    {
+      "id": "nested",
+      "tab": "Nested loops",
+      "classLabel": "Class 4",
+      "kind": "grid-fill",
+      "beats": 19,
+      "args": { "N": 4 },
+      "lesson": "class-04",
+      "step": null,
+      "stepHint": "the first N × N nested loop with the # Outer loop / # Inner loop / # Total table",
+      "title": "NESTED LOOPS · N²",
+      "code": ["for(int i=1; i<=4; i++){", "    for(int j=1; j<=4; j++){", "        c++;", "    }", "}"],
+      "fallbackNotes": ["# Nested loops", "outer loop: N times", "inner loop: N times for each i", "total = N × N = N²"],
+      "plain": ["The outer loop runs N times.", "For every outer round, the inner loop runs N times.", "Total = N × N = N² iterations."]
+    },
+    {
+      "id": "callstack",
+      "tab": "Call stack",
+      "classLabel": "Class 6.5",
+      "kind": "call-stack",
+      "beats": 9,
+      "lesson": "class-06-5",
+      "step": null,
+      "stepHint": "a step with callStack boxes (see LESSON_FORMAT.md, callStack section); prefer the mentor's own example",
+      "title": "FUNCTIONS · CALL STACK",
+      "code": ["int square(int x){", "    return x*x;", "}", "int area(int s){", "    return square(s);", "}", "int main(){", "    int a = area(5);", "    cout << a;", "}"],
+      "codeIsExtra": true,
+      "fallbackNotes": ["# Functions", "a call → new box on the stack", "the box keeps its own variables", "return → box is removed"],
+      "plain": ["Calling a function puts a new box on the call stack.", "The box holds that call's own variables.", "When the function returns, its box is removed."]
+    }
+  ]
+}
