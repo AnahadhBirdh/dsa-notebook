@@ -65,7 +65,80 @@
         0,
         1,
         2
-      ]
+      ],
+      "scene": {
+        "kind": "loop-machine",
+        "params": {
+          "var": "i",
+          "start": 1,
+          "cond": "<=",
+          "bound": 8,
+          "update": "++",
+          "n": 8,
+          "body": "c++",
+          "track": [
+            1,
+            8
+          ]
+        },
+        "beats": [
+          {
+            "do": "iterate",
+            "say": "i = {value}: {check} is true, so the body runs. That is iteration **{rounds}**.",
+            "line": 3
+          },
+          {
+            "do": "iterate",
+            "say": "i = {value}: {check} is true, so the body runs. That is iteration **{rounds}**.",
+            "line": 3
+          },
+          {
+            "do": "iterate",
+            "say": "i = {value}: {check} is true, so the body runs. That is iteration **{rounds}**.",
+            "line": 3
+          },
+          {
+            "do": "iterate",
+            "say": "i = {value}: {check} is true, so the body runs. That is iteration **{rounds}**.",
+            "line": 3
+          },
+          {
+            "do": "iterate",
+            "say": "i = {value}: {check} is true, so the body runs. That is iteration **{rounds}**.",
+            "line": 3
+          },
+          {
+            "do": "iterate",
+            "say": "i = {value}: {check} is true, so the body runs. That is iteration **{rounds}**.",
+            "line": 3
+          },
+          {
+            "do": "iterate",
+            "say": "i = {value}: {check} is true, so the body runs. That is iteration **{rounds}**.",
+            "line": 3
+          },
+          {
+            "do": "iterate",
+            "say": "i = {value}: {check} is true, so the body runs. That is iteration **{rounds}**.",
+            "line": 3
+          },
+          {
+            "do": "iterate",
+            "say": "i = {value}: {check} is false, so the loop stops. b − a + 1 = 8 − 1 + 1 = **{rounds}** iterations.",
+            "line": 2
+          },
+          {
+            "do": "pause",
+            "say": "i = {value}: {check} is false, so the loop stops. b − a + 1 = 8 − 1 + 1 = **{rounds}** iterations.",
+            "line": 2
+          },
+          {
+            "do": "pause",
+            "say": "i = {value}: {check} is false, so the loop stops. b − a + 1 = 8 − 1 + 1 = **{rounds}** iterations.",
+            "line": 2
+          }
+        ]
+      }
     },
     {
       "id": "halving",
@@ -97,7 +170,56 @@
         3,
         4
       ],
-      "stepCode": true
+      "stepCode": true,
+      "scene": {
+        "kind": "halving-rows",
+        "params": {
+          "n": 16,
+          "var": "i"
+        },
+        "beats": [
+          {
+            "do": "start",
+            "say": "i starts at N = {n}. Each round does i = i/2.",
+            "line": 2
+          },
+          {
+            "do": "halve",
+            "say": "i = {prev} / 2 = {value}. That was halving **{halvings}**.",
+            "line": 4
+          },
+          {
+            "do": "halve",
+            "say": "i = {prev} / 2 = {value}. That was halving **{halvings}**.",
+            "line": 4
+          },
+          {
+            "do": "halve",
+            "say": "i = {prev} / 2 = {value}. That was halving **{halvings}**.",
+            "line": 4
+          },
+          {
+            "do": "halve",
+            "say": "i = {prev} / 2 = {value}, and {check} is false. {n} → 1 took **{halvings}** halvings: log₂{n} = {halvings}.",
+            "line": 3
+          },
+          {
+            "do": "pause",
+            "say": "i = {prev} / 2 = {value}, and {check} is false. {n} → 1 took **{halvings}** halvings: log₂{n} = {halvings}.",
+            "line": 3
+          },
+          {
+            "do": "pause",
+            "say": "i = {prev} / 2 = {value}, and {check} is false. {n} → 1 took **{halvings}** halvings: log₂{n} = {halvings}.",
+            "line": 3
+          },
+          {
+            "do": "pause",
+            "say": "i = {prev} / 2 = {value}, and {check} is false. {n} → 1 took **{halvings}** halvings: log₂{n} = {halvings}.",
+            "line": 3
+          }
+        ]
+      }
     },
     {
       "id": "nested",
@@ -129,7 +251,113 @@
         6,
         7
       ],
-      "stepCode": true
+      "stepCode": true,
+      "scene": {
+        "kind": "grid-fill",
+        "params": {
+          "rows": 4,
+          "cols": 4
+        },
+        "beats": [
+          {
+            "do": "focus",
+            "at": "grid",
+            "say": "Outer loop i = 1 … 4. For each i, the inner loop runs j = 1 … 4.",
+            "line": 2
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**. The inner loop finished its 4 rounds for i = {i}.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**. The inner loop finished its 4 rounds for i = {i}.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**. The inner loop finished its 4 rounds for i = {i}.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**.",
+            "line": 5
+          },
+          {
+            "do": "fill",
+            "say": "i = {i}, j = {j}: inner iteration **{filled}**. The inner loop finished its 4 rounds for i = {i}.",
+            "line": 5
+          },
+          {
+            "do": "focus",
+            "at": "counter",
+            "say": "All done: the inner loop ran 4 × 4 = **{filled}** = N² times.",
+            "line": 2
+          },
+          {
+            "do": "pause",
+            "say": "All done: the inner loop ran 4 × 4 = **{filled}** = N² times.",
+            "line": 2
+          }
+        ]
+      }
     },
     {
       "id": "callstack",
@@ -160,7 +388,79 @@
       "codeRange": [
         2,
         12
-      ]
+      ],
+      "scene": {
+        "kind": "call-stack",
+        "params": {},
+        "beats": [
+          {
+            "do": "push",
+            "args": {
+              "call": "main()",
+              "vars": "a = ?"
+            },
+            "say": "The program starts: main() gets the first box on the call stack.",
+            "line": 9
+          },
+          {
+            "do": "push",
+            "args": {
+              "call": "fact(4)",
+              "vars": "n = 4"
+            },
+            "say": "main calls fact(4): a new box goes on top, with its own n = 4.",
+            "line": 1
+          },
+          {
+            "do": "set",
+            "args": {
+              "vars": "n = 4 · f = 1"
+            },
+            "say": "Inside its own box, fact starts with f = 1.",
+            "line": 2
+          },
+          {
+            "do": "set",
+            "args": {
+              "vars": "n = 4 · f = 24"
+            },
+            "say": "The loop runs i = 1 … 4: f = 1 × 2 × 3 × 4 = 24.",
+            "line": 4
+          },
+          {
+            "do": "ret",
+            "args": {
+              "value": "24"
+            },
+            "say": "fact returns f = **24**. Its job is done.",
+            "line": 6
+          },
+          {
+            "do": "pop",
+            "args": {
+              "vars": "a = 24"
+            },
+            "say": "fact's box is removed. The call fact(4) becomes 24, so a = 24.",
+            "line": 10
+          },
+          {
+            "do": "focus",
+            "at": "top",
+            "say": "main prints 24. Every call pushed a box; the return popped it.",
+            "line": 11
+          },
+          {
+            "do": "pause",
+            "say": "main prints 24. Every call pushed a box; the return popped it.",
+            "line": 11
+          },
+          {
+            "do": "pause",
+            "say": "main prints 24. Every call pushed a box; the return popped it.",
+            "line": 11
+          }
+        ]
+      }
     }
   ]
 }

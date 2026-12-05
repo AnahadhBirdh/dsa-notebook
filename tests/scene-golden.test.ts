@@ -18,7 +18,17 @@ interface GoldenBeat {
   state: Record<string, unknown> | null;
 }
 
-const golden = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'scene-golden.json'), 'utf8')) as Record<string, GoldenBeat[]>;
+/** The home showcase's scenes (docs/HOME_V2_3.md): beat count, final counter value and final sentence. */
+interface HomeGolden {
+  beats: number;
+  counter: Record<string, number>;
+  say: string;
+}
+
+const all = JSON.parse(readFileSync(join(process.cwd(), 'tests', 'scene-golden.json'), 'utf8')) as Record<string, GoldenBeat[] | HomeGolden>;
+const golden = Object.fromEntries(Object.entries(all).filter(([k]) => !k.startsWith('home/'))) as Record<string, GoldenBeat[]>;
+const homeGolden = Object.entries(all).filter(([k]) => k.startsWith('home/')) as [string, HomeGolden][];
+const showcase = JSON.parse(readFileSync(join(process.cwd(), 'src', 'home', 'showcase.json'), 'utf8')) as { scenes: { id: string; scene?: Scene }[] };
 const learnDir = join(process.cwd(), 'src', 'learn');
 const scenes = new Map<string, Scene>();
 for (const f of readdirSync(learnDir).filter((x) => x.endsWith('.json'))) {
@@ -48,7 +58,19 @@ describe('scene golden', () => {
     differences += problems.length;
     expect(problems).toEqual([]);
   });
+  it.each(homeGolden)('%s', (key, want) => {
+    const scene = showcase.scenes.find((s) => `home/${s.id}` === key)?.scene;
+    expect(scene, `no showcase scene for ${key}`).toBeDefined();
+    const run = runScene(scene as Scene);
+    const last = plainState(run.states[run.states.length - 1] ?? {});
+    const problems: string[] = [];
+    if (run.states.length !== want.beats) problems.push(`${run.states.length} beats, the golden has ${want.beats}`);
+    for (const [name, value] of Object.entries(want.counter)) if (last[name] !== value) problems.push(`final ${name}: ${JSON.stringify(last[name])} (golden ${value})`);
+    if (run.says[run.says.length - 1] !== want.say) problems.push(`final say: ${JSON.stringify(run.says[run.says.length - 1])}`);
+    differences += problems.length;
+    expect(problems).toEqual([]);
+  });
   afterAll(() => {
-    process.stdout.write(`\nScene golden: ${Object.keys(golden).length} scenes, ${beats} beats, ${differences} differences\n`);
+    process.stdout.write(`\nScene golden: ${Object.keys(golden).length} scenes, ${beats} beats, ${homeGolden.length} home scenes, ${differences} differences\n`);
   });
 });

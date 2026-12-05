@@ -34,6 +34,31 @@ export function verdictPill(verdict: unknown): PanelRow['pill'] {
 type PanelFn = (state: SceneState, params: Record<string, unknown>) => Panel;
 
 export const PANELS: Record<string, PanelFn> = {
+  'halving-rows': (s) => ({
+    title: 'Halving',
+    context: `N = ${v(s, 'n')}`,
+    rows: [
+      { key: 'value', label: String(s.var ?? 'i'), value: v(s, 'value') },
+      { key: 'check', label: 'check', value: s.check ? String(s.check) : '—', pill: s.checkResult === true ? { text: 'yes', tone: 'good' } : s.checkResult === false ? { text: 'no', tone: 'bad' } : undefined },
+      { key: 'halvings', label: 'halvings', value: v(s, 'halvings') },
+    ],
+  }),
+  'grid-fill': (s) => ({
+    title: 'Nested loop',
+    context: `${v(s, 'rows')} × ${v(s, 'cols')}`,
+    rows: [
+      { key: 'i', label: 'i', value: v(s, 'i') },
+      { key: 'j', label: 'j', value: v(s, 'j') },
+      { key: 'filled', label: 'inner iterations', value: v(s, 'filled') },
+    ],
+  }),
+  'call-stack': (s) => ({
+    title: 'Call stack',
+    rows: [
+      { key: 'depth', label: 'depth', value: v(s, 'depth') },
+      { key: 'top', label: 'top box', value: s.top ? String(s.top) : '—' },
+    ],
+  }),
   'loop-machine': (s) => ({
     title: 'Loop state',
     context: `N = ${v(s, 'n')}`,

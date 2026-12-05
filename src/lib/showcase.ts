@@ -5,9 +5,19 @@
 // example code, which is Extra.
 import { z } from 'zod';
 import raw from '../home/showcase.json';
+import { runScene } from '../scenes/engine';
+import type { Scene, SceneState } from '../scenes/types';
 import type { Lesson } from '../types/lesson';
 import { loadLessons } from './loadLessons';
 import { flattenSteps, stepPath } from './steps';
+
+const beatSchema = z.object({
+  do: z.string(),
+  at: z.string().optional(),
+  args: z.record(z.string(), z.unknown()).optional(),
+  say: z.string(),
+  line: z.number().int().positive().optional(),
+});
 
 const sceneSchema = z.object({
   id: z.string(),
@@ -27,6 +37,7 @@ const sceneSchema = z.object({
   codeRange: z.tuple([z.number().int(), z.number().int()]).optional(),
   fallbackNotes: z.array(z.string()),
   plain: z.array(z.string()).length(3),
+  scene: z.object({ kind: z.string(), params: z.record(z.string(), z.unknown()), beats: z.array(beatSchema) }).optional(),
 });
 const fileSchema = z.object({ schemaVersion: z.literal(1), beatMs: z.number().positive(), scenes: z.array(sceneSchema).length(5) });
 
@@ -46,6 +57,13 @@ export interface ShowcaseScene {
   notes: { label: string; lines: string[]; extra: boolean };
   code: { lines: string[]; extra: boolean };
   plain: string[];
+  /** Scenes 2–5: the Learn mode scene and its run (one state, sentence and code line per beat). */
+  scene: { def: Scene; states: SceneState[]; says: string[]; lines: (number | null)[] } | null;
+}
+
+function run(def: Scene) {
+  const r = runScene(def);
+  return { def, states: r.states, says: r.says, lines: def.beats.map((b) => (b.line ? b.line - 1 : null)) };
 }
 
 export const SHOWCASE_FILE = fileSchema.parse(raw);
@@ -82,6 +100,7 @@ export function resolveShowcase(lessons: Lesson[], file = SHOWCASE_FILE): Showca
       notes,
       code,
       plain: s.plain,
+      scene: s.scene ? run(s.scene as Scene) : null,
     };
   });
 }

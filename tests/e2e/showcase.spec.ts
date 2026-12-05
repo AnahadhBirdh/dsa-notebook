@@ -97,3 +97,28 @@ test('the card keeps its height across scenes and views', async ({ page }) => {
     expect([...heights], `width ${width}`).toHaveLength(1);
   }
 });
+
+test('scenes 2–5: the Code view highlight follows the beats; the counter and labels are real text', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/');
+  const card = page.locator('.showcase');
+  await card.getByRole('button', { name: 'Code', exact: true }).click();
+  await card.getByRole('tab', { name: /Halving/ }).click();
+  await expect(card).toHaveAttribute('data-beat', '7');
+  await expect(card.locator('.showcase__code-line.is-on')).toContainText('while(i>1)');
+  await expect(card.locator('.ctr-card__value')).toHaveText('4');
+  await expect(card.locator('.half-row__label').first()).toHaveText('i = 16');
+  for (let k = 0; k < 4; k++) await card.getByRole('button', { name: 'Previous beat' }).click();
+  await expect(card).toHaveAttribute('data-beat', '3');
+  await expect(card.locator('.showcase__code-line.is-on')).toContainText('i=i/2;');
+  await expect(card.locator('.showcase__say')).toHaveText('i = 4 / 2 = 2. That was halving 3.');
+  await card.getByRole('tab', { name: /Call stack/ }).click();
+  await expect(card.locator('.cs-box__call')).toHaveText(['main()']);
+  await expect(card.locator('.cs-box__vars')).toHaveText(['a = 24']);
+  await expect(card.locator('.showcase__code-line.is-on')).toContainText('printf');
+  await card.getByRole('tab', { name: /Nested loops/ }).click();
+  await expect(card.locator('.grid-cell__t')).toHaveCount(16);
+  await expect(card.locator('.ctr-card__small')).toHaveText('= N²');
+  await card.getByRole('tab', { name: /Loop/ }).click();
+  await expect(card.locator('.ctr-card__small')).toHaveText('9 <= 8 ✗');
+});

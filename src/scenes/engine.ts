@@ -2,6 +2,9 @@
 // narration with its {placeholders} filled from that state (docs/LEARN_MODE.md "Scenes").
 
 import { formatSceneNumber } from '../lib/formatSceneNumber';
+import { callStack } from './call-stack/machine';
+import { gridFill } from './grid-fill/machine';
+import { halvingRows } from './halving-rows/machine';
 import { loopMachine } from './loop-machine/machine';
 import { machine } from './machine/machine';
 import { memory } from './memory/machine';
@@ -10,7 +13,7 @@ import { rangeMeter } from './range-meter/machine';
 import { tray } from './tray/machine';
 import type { KindSpec, Scene, SceneState, SceneValue } from './types';
 
-export const KINDS: Record<string, KindSpec> = { 'loop-machine': loopMachine, race, machine, 'range-meter': rangeMeter, memory, tray };
+export const KINDS: Record<string, KindSpec> = { 'loop-machine': loopMachine, race, machine, 'range-meter': rangeMeter, memory, tray, 'halving-rows': halvingRows, 'grid-fill': gridFill, 'call-stack': callStack };
 
 const PLACEHOLDER = /\{([A-Za-z_][\w]*(?::[\w]+)?)\}/g;
 

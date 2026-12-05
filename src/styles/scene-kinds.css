@@ -1,0 +1,252 @@
+/* Scene drawings for loop tiles, halving-rows, grid-fill, call-stack and the counter card
+   (docs/HOME_V2_3.md section 2, docs/LEARN_MODE.md). Tokens only. */
+
+.scene-svg {
+  font-variant-ligatures: none;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  background-color: var(--code-bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.scene-shadow {
+  fill: var(--shadow-ellipse);
+  opacity: calc(var(--shadow-opacity) * 0.85);
+}
+
+.scene-caption {
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  fill: var(--muted);
+}
+
+/* counter card */
+.ctr-card__box {
+  fill: var(--panel);
+  stroke: var(--line);
+}
+
+.ctr-card__label {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  letter-spacing: 1px;
+  fill: var(--muted);
+}
+
+.ctr-card__value {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.ctr-card__small {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--hl-text);
+}
+
+.ctr-card__small.is-bad {
+  fill: var(--bad-text);
+}
+
+/* loop tiles */
+.loop-tile__side {
+  fill: var(--slab-1);
+  stroke: var(--slab-edge);
+}
+
+.loop-tile__top {
+  fill: var(--panel);
+  stroke: var(--ruled-1);
+  transition: fill 0.3s;
+}
+
+.loop-tile.is-done .loop-tile__top {
+  fill: var(--ink-soft);
+}
+
+.loop-tile.is-on .loop-tile__top {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.loop-tile__n {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--text-2);
+}
+
+.loop-token {
+  transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.loop-token polygon {
+  stroke: var(--ink-text);
+}
+
+.loop-token__top {
+  fill: var(--ruled-1-line);
+}
+
+.loop-token__left {
+  fill: var(--ink);
+}
+
+.loop-token__right {
+  fill: var(--ruled-2-line);
+}
+
+.loop-token__label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  fill: var(--ink-text);
+}
+
+/* halving rows */
+.half-row {
+  transition: opacity 0.4s;
+}
+
+.half-row.is-wait {
+  opacity: 0.14;
+}
+
+.half-row__label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--muted);
+}
+
+.half-row.is-on .half-row__label {
+  fill: var(--ink-text);
+}
+
+.half-row__cell {
+  fill: var(--ink-soft);
+  stroke: var(--ruled-1);
+}
+
+.half-row.is-on .half-row__cell {
+  fill: var(--ink);
+  stroke: var(--ink-text);
+}
+
+/* grid fill */
+.grid-fill__head,
+.grid-fill__row {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.grid-fill__row.is-on {
+  fill: var(--ink-text);
+}
+
+.grid-cell__box {
+  fill: var(--panel);
+  stroke: var(--line-2);
+  transition: fill 0.3s;
+}
+
+.grid-cell__t {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--muted);
+}
+
+.grid-cell.is-done .grid-cell__box {
+  fill: var(--ink-soft);
+  stroke: var(--ruled-1);
+}
+
+.grid-cell.is-done .grid-cell__t {
+  fill: var(--ink-text);
+}
+
+.grid-cell.is-on .grid-cell__box {
+  fill: var(--ink);
+  stroke: var(--ink-text);
+  stroke-width: 2;
+}
+
+.grid-cell.is-on .grid-cell__t {
+  fill: var(--on-accent);
+}
+
+/* call stack */
+.stack-outline {
+  fill: none;
+  stroke: var(--slab-edge);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.cs-box {
+  animation: stack-in 0.35s ease-out both;
+}
+
+.cs-box__rect {
+  fill: var(--panel);
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+}
+
+.cs-box__call {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  fill: var(--text-2);
+}
+
+.cs-box__vars {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.cs-box.is-top .cs-box__rect {
+  fill: var(--ink-soft);
+  stroke: var(--ink);
+}
+
+.cs-box.is-top .cs-box__call {
+  fill: var(--ink-text-3);
+}
+
+.cs-box.is-ret .cs-box__rect {
+  fill: var(--hl-soft);
+  stroke: var(--hl);
+}
+
+.cs-box.is-ret .cs-box__call,
+.cs-box.is-ret .cs-box__vars {
+  fill: var(--hl-text);
+}
+
+@keyframes stack-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loop-token,
+  .half-row,
+  .loop-tile__top,
+  .grid-cell__box {
+    transition: none;
+  }
+
+  .cs-box {
+    animation: none;
+  }
+}

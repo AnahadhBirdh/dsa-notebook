@@ -144,7 +144,7 @@ buttons: "Watch that part again" (jumps to beat `replayFrom` and plays to here) 
 Answers are remembered per step (localStorage, try/catch). In Revise mode the bubble shows the
 answer directly. A checkpoint never blocks the code panel, the theory link or the step list.
 
-### Scene kinds (pilot: 5)
+### Scene kinds
 For each: params, state, anchors, actions. All motion uses the shared animation clock (so speed,
 pause and reduced motion work everywhere).
 
@@ -159,7 +159,9 @@ token; a **round counter** counts iterations.
   `history` (values seen)
 - anchors: `track`, `token`, `gate`, `body`, `update`, `counter`
 - actions: `init`, `check`, `body`, `update` (one event each), `round` (check → body → update as
-  three animated sub-steps inside one beat), `runToEnd` (rounds until the gate says no, 300 ms per
+  three animated sub-steps inside one beat), `iterate` (to the next iteration's body in one beat:
+  update after a body, then check, then the body if the check passes; the first `iterate` starts
+  the loop; used by the home showcase's tile view), `runToEnd` (rounds until the gate says no, 300 ms per
   round, compressed after 12 like loop-run), `setN {n}`
 - placeholders: `{var}`, `{value}`, `{rounds}`, `{bound}`, `{n}`, `{check}` (e.g. `3 <= 5`),
   `{checkResult}` (yes / no)
@@ -224,6 +226,43 @@ blue. A running byte counter per zone and an N dial.
   `line`), `setN {n}` (arrays grow or shrink; fixed variables stay; the aux counter animates),
   `sum` (aux total with Big O)
 - placeholders: `{bytes:<name>}`, `{aux}`, `{total}`, `{input}`, `{output}`, `{n}`, `{auxBigO}`
+
+#### 6. `halving-rows`: a value halved until it reaches 1
+`while(i > 1){ i = i/2; }` as rows of blocks, one row per value of i (N, N/2, …, 1, integer
+division as in the code). Rows still to come wait at 14% opacity; the current row is ink, earlier
+rows soft ink. A counter card shows the halvings and, at the end, the failed check (`1 > 1 ✗`).
+- params: `n` (1–64), `var?` (default `i`)
+- state: `n`, `value`, `prev`, `halvings`, `shown` (rows drawn), `check` (e.g. `8 > 1`),
+  `checkResult`, `done`
+- anchors: `rows`, `counter`, `row:<k>`
+- actions: `start` (i = N, first row), `halve` (i = i/2, next row, one more halving; done when the
+  check fails)
+- placeholders: `{n}`, `{value}`, `{prev}`, `{halvings}`, `{check}`, `{checkResult}`
+
+#### 7. `grid-fill`: a nested loop as a grid
+A rows × cols grid of cells labelled `i,j`, with row labels `i = 1…` and the header `j = 1 … cols →`.
+Each inner iteration fills the next cell, row by row; the current cell is ink with white text.
+Counter card: inner iterations, `i=… j=…`, ending with `= N²`.
+- params: `rows`, `cols` (1–8)
+- state: `rows`, `cols`, `total`, `filled`, `i`, `j`, `rowDone`, `done`
+- anchors: `grid`, `counter`, `row:<k>`
+- actions: `fill` (one cell), `fillRow` (to the end of the current row)
+- placeholders: `{filled}`, `{i}`, `{j}`, `{total}`, `{rows}`, `{cols}`
+
+#### 8. `call-stack`: function calls as boxes
+The call-stack boxes of Class 6.5 (LESSON_FORMAT.md, `callStack: "boxes"`) as a scene: a stack
+outline open at the top, one box per call (newest on top, ink border), the call on the left and
+its own variables on the right. A box that returns turns green and shows `returns <value>`;
+popping removes it. Counter card: the depth.
+- params: none
+- state: `frames` (`{ call, vars, returns }`, bottom first), `depth`, `top`, `returned`
+- anchors: `stack`, `counter`, `top`
+- actions: `push {call, vars}`, `set {vars}` (the top box's variables), `ret {value}`, `pop
+  {vars?}` (removes the top box; `vars` updates the box below, e.g. `a = 24`)
+- placeholders: `{depth}`, `{top}`, `{returned}`
+
+Beats may carry `line` (1-based line of the scene's code) so a code view can follow the beat; the
+home showcase (docs/HOME_V2_3.md) uses it for its Code view.
 
 ## Theory pages (`src/concepts/<id>.md`)
 

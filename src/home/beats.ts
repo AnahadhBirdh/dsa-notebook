@@ -37,9 +37,7 @@ export function trayCodeLines(n: number): string[] {
   return [`// iterations when N = ${N.label}`, ...trayCases().map((c) => `${c.label.padEnd(12)} → ${trayCase(c, N.n).iterations}`), '// tray: 10⁸ iterations = 1 s'];
 }
 
-/** Scenes 2–5 (their beats come with their scene kinds). */
-export function stageBeat(scene: { id: string }, beat: number): BeatInfo {
-  void scene;
-  void beat;
-  return { say: '', line: null };
+/** Scenes 2–5: the engine's sentence and code line at this beat. */
+export function stageBeat(scene: { scene: { says: string[]; lines: (number | null)[] } | null }, beat: number): BeatInfo {
+  return { say: scene.scene?.says[beat] ?? '', line: scene.scene?.lines[beat] ?? null };
 }

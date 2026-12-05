@@ -225,7 +225,7 @@ export function Showcase() {
         </div>
 
         <div className="showcase__stage">
-          {isTray ? <HomeTray algo={pick.algo} n={pick.n} /> : <ShowcaseStage scene={scene} beat={pos.beat} reduced={reduced} />}
+          {isTray ? <HomeTray algo={pick.algo} n={pick.n} /> : <ShowcaseStage kind={scene.kind} state={scene.scene?.states[pos.beat]} params={scene.scene?.def.params ?? {}} />}
           <div className="showcase__controls">
             {isTray && (
               <>

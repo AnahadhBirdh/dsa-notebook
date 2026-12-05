@@ -1682,5 +1682,33 @@
     "layers": 4
    }
   }
- ]
+ ],
+ "home/loop": {
+  "beats": 11,
+  "counter": {
+   "rounds": 8
+  },
+  "say": "i = 9: 9 <= 8 is false, so the loop stops. b − a + 1 = 8 − 1 + 1 = **8** iterations."
+ },
+ "home/halving": {
+  "beats": 8,
+  "counter": {
+   "halvings": 4
+  },
+  "say": "i = 2 / 2 = 1, and 1 > 1 is false. 16 → 1 took **4** halvings: log₂16 = 4."
+ },
+ "home/nested": {
+  "beats": 19,
+  "counter": {
+   "filled": 16
+  },
+  "say": "All done: the inner loop ran 4 × 4 = **16** = N² times."
+ },
+ "home/callstack": {
+  "beats": 9,
+  "counter": {
+   "depth": 1
+  },
+  "say": "main prints 24. Every call pushed a box; the return popped it."
+ }
 }

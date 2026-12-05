@@ -18,6 +18,9 @@ import type { Beat, Checkpoint, Scene, SceneState } from '../../scenes/types';
 import { AnimatedDiagram } from '../diagrams/animation/AnimatedDiagram';
 import { useFrames, type Frames } from '../diagrams/animation/useFrames';
 import { GuideText } from '../guide/GuideText';
+import { CallStackScene } from './CallStackScene';
+import { GridFillScene } from './GridFillScene';
+import { HalvingRowsScene } from './HalvingRowsScene';
 import { LoopMachineScene } from './LoopMachineScene';
 import { MachineScene } from './MachineScene';
 import { MemoryScene } from './MemoryScene';
@@ -40,6 +43,9 @@ const DRAW: Record<string, (p: SceneDrawProps) => ReactNode> = {
   'range-meter': (p) => <RangeMeterScene {...p} />,
   memory: (p) => <MemoryScene {...p} />,
   tray: (p) => <TrayScene {...p} />,
+  'halving-rows': (p) => <HalvingRowsScene {...p} />,
+  'grid-fill': (p) => <GridFillScene {...p} />,
+  'call-stack': (p) => <CallStackScene {...p} />,
 };
 
 const EMPTY_STATE: SceneState = {};

@@ -13,7 +13,7 @@ export const MAX_ROUNDS = 10_000;
 
 export const loopMachine: KindSpec = {
   kind: 'loop-machine',
-  actions: ['init', 'check', 'body', 'update', 'round', 'runToEnd', 'setN'],
+  actions: ['init', 'check', 'body', 'update', 'round', 'iterate', 'runToEnd', 'setN'],
   anchors: ['track', 'token', 'gate', 'body', 'update', 'counter'],
   checkParams: (p) => {
     const out: string[] = [];
@@ -76,6 +76,12 @@ export const loopMachine: KindSpec = {
           body();
           upd();
         }
+        break;
+      case 'iterate':
+        // to the next iteration's body: update (after a body), check, and the body if the check passes
+        if (s.value === null) init();
+        else if (s.phase === 'body') upd();
+        if (s.phase !== 'done' && check()) body();
         break;
       case 'runToEnd':
         for (let k = 0; k < MAX_ROUNDS && s.phase !== 'done'; k++) {

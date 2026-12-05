@@ -46,3 +46,24 @@ describe('home showcase', () => {
     expect(byId.loop!.code.extra).toBe(true);
   });
 });
+
+describe('home showcase scenes (Learn mode engine)', () => {
+  it('every scene 2–5 is a valid engine scene with its listed beat count, a sentence and a code line per beat', async () => {
+    const { KINDS } = await import('../scenes/engine');
+    const { COMMON_ACTIONS: COMMON } = await import('../scenes/types');
+    for (const s of scenes.slice(1)) {
+      expect(s.scene, s.id).not.toBeNull();
+      const def = s.scene!.def;
+      const spec = KINDS[def.kind]!;
+      expect(spec, def.kind).toBeDefined();
+      expect(spec.checkParams(def.params), s.id).toEqual([]);
+      expect(def.beats.length, s.id).toBe(s.beats);
+      for (const b of def.beats) expect([...spec.actions, ...COMMON], `${s.id}: ${b.do}`).toContain(b.do);
+      for (const say of s.scene!.says) expect(say, s.id).not.toMatch(/\{[a-z]/i);
+      s.scene!.lines.forEach((l, k) => {
+        expect(l, `${s.id} beat ${k}`).not.toBeNull();
+        expect(l!).toBeLessThan(s.code.lines.length);
+      });
+    }
+  });
+});
