@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { scrollWithin } from '../../../lib/scrollWithin';
 import { Bubble } from '../../guide/Bubble';
 import { useDiagramContext } from '../diagramContext';
@@ -10,6 +10,8 @@ import { useCodeHighlight } from '../../../lib/codeHighlight';
 import { useStatePanelData } from '../../../lib/statePanel';
 import { StatePanel } from '../../lesson/StatePanel';
 import { VariablesPanel } from '../../lesson/VariablesPanel';
+import { MathText } from '../../lesson/MathText';
+import { howToRead } from '../../../lib/howToRead';
 
 interface AnimatedDiagramProps {
   frames: Frames;
@@ -67,17 +69,6 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
 
   const body = useRef<HTMLDivElement>(null);
   const laneCode = useLaneCode();
-  // which lane (UI v2.1 section 2): beside the scene when the stage body is wide enough for both
-  // (scene ≥ 320 px + the 280 px lane), else under it
-  useLayoutEffect(() => {
-    const h = body.current;
-    if (!h) return;
-    const decide = () => h.classList.toggle('has-side-lane', h.clientWidth >= 600);
-    decide();
-    const ro = new ResizeObserver(decide);
-    ro.observe(h);
-    return () => ro.disconnect();
-  }, []);
   const showBubble = Boolean(text || opening || bubbleContent);
   const { variables } = useCodeHighlight();
   const panel = useStatePanelData();
@@ -88,31 +79,45 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
   ) : panel && panel.rows.length > 0 ? (
     <StatePanel className="lane-state" />
   ) : null;
+  // How to read it (UI v2.4): the diagram's own `key` lines, else the type's default
+  const keyLines = howToRead(diagram);
   return (
-    <div className="anim">
-      {/* the stage body: scene + lane; the pointer overlay is drawn inside it (Bubble) */}
-      <div ref={body} className="anim__body">
-        <div ref={stage} className="anim__stage">
+    <div className="anim v24-anim">
+      {/* UI v2.4: one scene card: the bubble bar on top (never over the picture), the scene, the
+          counter tiles; the code and the live values go under the card. The card is the pointer
+          overlay's coordinate system (Bubble). */}
+      <section ref={body} className="anim__body v24-card" aria-label="Scene">
+        <div className="v24-bar">
+          {showBubble && (
+            <Bubble stage={stage} host={body} who={who ?? (/^Line (\d+)\b/.exec(text)?.[0] ?? `Step ${frames.frame + 1}`)} text={text} opening={opening} flashKey={frames.frame} anchorId={anchorId} noAnchor={frames.frame === 0 && opening !== undefined && text === ''} beat={{ index: frames.frame, count: frames.count }}>
+              {bubbleContent}
+            </Bubble>
+          )}
+          {frames.count > 1 && (
+            <div className="anim__dock">
+              <AnimationControls frames={frames} />
+            </div>
+          )}
+        </div>
+        <div ref={stage} className="anim__stage v24-scene">
+          {keyLines.length > 0 && (
+            <div className="v24-key" data-zone="labels">
+              <p className="v24-key__title">HOW TO READ IT</p>
+              {keyLines.map((l, k) => (
+                <p key={k} className="v24-key__line">
+                  <MathText text={l} />
+                </p>
+              ))}
+            </div>
+          )}
           {children}
         </div>
-        {(showBubble || laneExtras || laneCode || laneState) && (
-          <div className="bubble-lane">
-            {showBubble && (
-              <Bubble stage={stage} host={body} who={who ?? (/^Line (\d+)\b/.exec(text)?.[0] ?? `Step ${frames.frame + 1}`)} text={text} opening={opening} flashKey={frames.frame} anchorId={anchorId} noAnchor={frames.frame === 0 && opening !== undefined && text === ''} beat={{ index: frames.frame, count: frames.count }}>
-                {bubbleContent}
-              </Bubble>
-            )}
-            {laneExtras && <div className="lane-extras">{laneExtras}</div>}
-            {laneCode && <div className="lane-code">{laneCode}</div>}
-            {/* UI v2.2 section 5: the live state panel, directly under the code box */}
-            {laneState}
-          </div>
-        )}
-      </div>
-      {/* controls: on a code step they stay visible while the picture scrolls */}
-      {frames.count > 1 && (
-        <div className="anim__dock">
-          <AnimationControls frames={frames} />
+        {laneExtras && <div className="v24-tiles lane-extras">{laneExtras}</div>}
+      </section>
+      {(laneCode || laneState) && (
+        <div className={`v24-under${laneCode ? '' : ' is-single'}`}>
+          {laneCode && <div className="v24-code lane-code">{laneCode}</div>}
+          {laneState && <div className="v24-vars">{laneState}</div>}
         </div>
       )}
     </div>

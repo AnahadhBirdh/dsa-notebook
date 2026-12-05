@@ -134,12 +134,12 @@ export function Bubble({ stage, host, who, text, opening, flashKey, live = true,
         });
     };
     const ro = new ResizeObserver(soon);
-    for (const el of [h, s, h.querySelector('.bubble-lane'), bubble.current]) if (el) ro.observe(el);
+    for (const el of [h, s, bubble.current]) if (el) ro.observe(el);
     h.addEventListener('transitionend', soon);
     h.addEventListener('animationend', soon);
     // the scene and the lane scroll inside the stage when it fits the screen: that moves the
     // anchor or the tail relative to the stage (the page's own scroll never does)
-    const inner = [s, h.querySelector('.bubble-lane')].filter((x): x is HTMLElement => x instanceof HTMLElement);
+    const inner = [s].filter((x): x is HTMLElement => x instanceof HTMLElement);
     for (const el of inner) el.addEventListener('scroll', soon, { passive: true });
     void document.fonts?.ready.then(soon);
     return () => {

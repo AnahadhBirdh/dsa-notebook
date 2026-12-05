@@ -57,25 +57,6 @@
   position: relative; /* the pointer overlay's coordinate system */
 }
 
-.anim__body.has-side-lane {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  column-gap: 28px; /* the gutter the pointer line runs through */
-  align-items: start;
-}
-
-.anim__body.has-side-lane > .bubble-lane {
-  width: auto;
-  padding: 0;
-}
-
-.bubble-lane {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
 .lane-code .code-block pre {
   max-height: calc(20 * 1.55em + 16px);
   overflow: auto;
@@ -174,13 +155,6 @@
 }
 
 /* lane under the scene: the tail sits on the bubble's top edge, the line goes up from it */
-.anim__body:not(.has-side-lane) .bubble__tail {
-  left: 24px;
-  top: -7px;
-  border-left: 1px solid var(--ink);
-  border-top: 1px solid var(--ink);
-  border-bottom: 0;
-}
 
 /* the pointer line: one absolute SVG inside the stage body, stage-local coordinates (no scroll
    listener, no fixed positioning); a new anchor fades its line in */
@@ -267,8 +241,7 @@
 
 .result-card__small {
   margin: 0;
-  font-size: 11px;
-  opacity: 0.85;
+  font-size: 12px;
 }
 
 .result-card.is-good {

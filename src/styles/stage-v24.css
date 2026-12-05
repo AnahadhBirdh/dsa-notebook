@@ -382,3 +382,133 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ===== every animated diagram in the v2.4 card (docs/UI_V2_4_ALL.md section 1) ===== */
+.v24-anim {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.v24-anim > .v24-card {
+  position: relative; /* the pointer overlay's coordinate system */
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+
+.v24-bar {
+  padding: 12px 16px;
+  background: var(--ink-soft);
+  border-bottom: 1px solid var(--ink-dot-later);
+  border-radius: 20px 20px 0 0;
+}
+
+.v24-bar .bubble {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 15.5px;
+}
+
+.v24-bar .bubble__tail {
+  left: 28px;
+  top: auto;
+  bottom: -20px;
+  border: 0;
+  border-right: 1px solid var(--ink-dot-later);
+  border-bottom: 1px solid var(--ink-dot-later);
+  background: var(--ink-soft);
+}
+
+.v24-bar .anim__dock {
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  position: static;
+  background: none;
+}
+
+.v24-bar .anim-controls {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.v24-anim .v24-scene {
+  position: relative;
+  min-height: 400px;
+  padding: 16px;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: visible;
+  max-height: none;
+}
+
+.v24-anim .v24-card > :last-child {
+  border-radius: 0 0 20px 20px;
+}
+
+.v24-key {
+  align-self: flex-start;
+  margin: 0 0 8px;
+}
+
+.v24-key__title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.v24-key__line {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.v24-anim .v24-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.v24-anim .v24-tiles > * {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+}
+
+.v24-under.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.v24-anim .v24-code,
+.v24-anim .v24-vars {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* the design has no pointer line: the bubble bar sits above the scene, and the anchor outline
+   (bubble-anchor) marks what the sentence is about */
+.v24-anim .bubble-pointer,
+.v24-anim .v24-bar .bubble__tail {
+  display: none;
+}
+
+/* the key sits in the top-left corner; the picture is centred in the room under it */
+.v24-anim .v24-scene > .v24-key {
+  margin-bottom: auto;
+}
+
+.v24-anim .v24-scene > .v24-key + * {
+  margin-bottom: auto;
+}

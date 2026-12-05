@@ -57,14 +57,16 @@ for (const [url, label, title] of [
     await expect(panel).toBeVisible();
     await expect(panel).toHaveAttribute('aria-label', title);
     await expect(page.locator('.step-col .state-panel, .step-col .vars')).toHaveCount(0);
-    // a step with code: the panel is under the code box (tle-try has no code: last in the lane)
-    const codeBox = page.locator('.stage-card .lane-code');
+    // UI v2.4: under the scene card, beside the code (Code | Variables), never inside the card
+    const card = await page.locator('.stage-card .v24-card').first().boundingBox();
     const box = await panel.boundingBox();
+    expect((box?.y ?? 0) + 1).toBeGreaterThanOrEqual((card?.y ?? 0) + (card?.height ?? 0));
+    expect(await panel.evaluate((el) => el.closest('.v24-under') !== null)).toBe(true);
+    const codeBox = page.locator('.stage-card .lane-code');
     if (await codeBox.count()) {
       const code = await codeBox.boundingBox();
-      expect((box?.y ?? 0) + 1).toBeGreaterThanOrEqual((code?.y ?? 0) + (code?.height ?? 0));
+      expect((box?.x ?? 0) + 1).toBeGreaterThanOrEqual((code?.x ?? 0) + (code?.width ?? 0));
     }
-    expect(await panel.evaluate((el) => el.parentElement?.lastElementChild === el)).toBe(true);
   });
 
 test('the scene area has at most 120 px of empty space above or below its content (every step, 1440 × 900)', async ({ page }) => {
@@ -80,8 +82,10 @@ test('the scene area has at most 120 px of empty space above or below its conten
       await page.locator('#step-title').waitFor();
       await page.waitForTimeout(250);
       const r = await page.evaluate(() => {
-        // UI v2.4: the nested-rows scene area (its picture is centred in a 400 px minimum)
-        const stage = document.querySelector<HTMLElement>('.stage-card .v24-scene') ?? document.querySelector<HTMLElement>('.stage-card .anim__stage') ?? document.querySelector<HTMLElement>('.stage-card .diagram-panel');
+        // UI v2.4: a scene card's area is at least 400 px with its picture centred; how much of it
+        // the picture fills is checked by check:v24 (fill ratio), so only older stages are measured
+        if (document.querySelector('.stage-card .v24-scene')) return null;
+        const stage = document.querySelector<HTMLElement>('.stage-card .anim__stage') ?? document.querySelector<HTMLElement>('.stage-card .diagram-panel');
         if (!stage) return null;
         const s = stage.getBoundingClientRect();
         const kids = [...stage.children].map((c) => c.getBoundingClientRect()).filter((b) => b.height > 0);

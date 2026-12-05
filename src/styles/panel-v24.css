@@ -335,3 +335,51 @@
   background: var(--panel);
   border-width: 1px;
 }
+
+.extra-only-card {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1.5px dashed var(--extra-border);
+  border-radius: 12px;
+  background: var(--extra-bg);
+  color: var(--warn-text);
+  font-weight: 600;
+}
+
+/* poll / poll-reveal: the same option cards as Guess first (docs/UI_V2_4_ALL.md section 1) */
+.poll__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.poll-card {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  text-align: left;
+}
+
+.poll-card__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Learn-mode checkpoints: the Guess first option cards */
+.checkpoint__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.checkpoint__options > button {
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+}

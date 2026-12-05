@@ -3058,23 +3058,8 @@
   min-width: 0;
 }
 
-.anim__body.has-side-lane {
-  flex-direction: row;
-  align-items: stretch;
-}
-
 .anim__body > .anim__stage {
   min-width: 0;
-}
-
-.bubble-lane {
-  position: relative;
-  flex: none;
-  min-width: 0;
-}
-
-.anim__body.has-side-lane > .bubble-lane {
-  width: 240px;
 }
 
 .bubble {

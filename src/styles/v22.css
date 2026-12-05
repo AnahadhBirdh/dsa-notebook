@@ -746,42 +746,6 @@
   min-height: 420px;
 }
 
-@media (min-width: 760px) and (min-height: 560px) {
-  /* the scene and the lane: at most the room left under the window (--body-max, StageCard) */
-  .stage-card .anim__body.has-side-lane {
-    align-items: center;
-    max-height: var(--body-max, none);
-  }
-
-  .stage-card .anim__body.has-side-lane > .bubble-lane {
-    align-self: start;
-    max-height: var(--body-max, none);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  /* the scene area: at least 320 px, its content centred, taller content scrolls inside */
-  .stage-card .anim__body.has-side-lane > .anim__stage {
-    min-height: 320px;
-    max-height: var(--body-max, none);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    justify-content: center;
-  }
-
-  .stage-card .anim__body.has-side-lane > .anim__stage .iso-svg {
-    max-height: calc(var(--body-max, 100vh) - 8px);
-  }
-
-  /* lane under the scene (a narrower stage): the control bar sticks to the bottom of the screen */
-  .stage-card:not(:has(.anim__body.has-side-lane)) .anim__dock {
-    position: sticky;
-    bottom: 0;
-    z-index: 3;
-    background: var(--panel);
-    padding-bottom: 14px;
-  }
-}
 
 /* a small diagram at a comfortable size: derivations 26–34px lines, a centred block ≤ 640px */
 .stage-card .derivation {
@@ -803,6 +767,3 @@
 }
 
 /* the lane scrolls as a whole: its parts never shrink (the bubble's text always fits its box) */
-.bubble-lane > * {
-  flex-shrink: 0;
-}

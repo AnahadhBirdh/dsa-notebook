@@ -1,18 +1,15 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { useCodeHighlight } from '../../lib/codeHighlight';
 import { runnableCode } from '../../lib/runnableCode';
 import { useLearnMode } from '../../lib/learnMode';
 import { useReviewMode } from '../../lib/reviewMode';
 import type { Step } from '../../types/lesson';
-import { CodeBlock } from './CodeBlock';
 import { ExtraLabel } from './ExtraBox';
 import { MathText } from './MathText';
 import { NavButtons } from './NavButtons';
 import { ReviewFlag } from './ReviewFlag';
 import { SourceBadge } from './SourceBadge';
 import { TagChip } from './TagChip';
-import { VariablesPanel } from './VariablesPanel';
 import { PractiseThisChip } from '../practice/PracticeClassCard';
 import { CALLOUT_LABEL, calloutsFor, splitNotes, whyFromAnswer, type CalloutKind, type ExtraItem } from '../../lib/stepText';
 import { useCaveat } from '../../lib/fonts';
@@ -67,11 +64,23 @@ function NotesCard({ notes, page }: { notes: string[]; page: number }) {
   );
 }
 
-/** "Why": the answer items as numbered points with a bold lead, the Check box and the complexity chips. All Extra. */
+/** Time / Space chips from the step's `complexity` (a small Extra label when we wrote them). */
+function ComplexityChips({ step }: { step: Step }) {
+  const cx = step.complexity;
+  if (!cx) return null;
+  const extra = cx.time.source === 'extra' || cx.space.source === 'extra';
+  return (
+    <p className="why__chips" aria-label="Complexity">
+      <span className="cx-chip">Time {cx.time.value}</span>
+      <span className="cx-chip">Space {cx.space.value}</span>
+      {extra && <span className="cx-chip__extra">Extra</span>}
+    </p>
+  );
+}
+
+/** "Why": the answer items as numbered points with a bold lead and the Check box. All Extra. */
 function WhyBlock({ step, review }: { step: Step; review: boolean }) {
   const { points, check } = whyFromAnswer(step.answer ?? []);
-  const cx = step.complexity;
-  const cxExtra = cx && (cx.time.source === 'extra' || cx.space.source === 'extra');
   return (
     <section className={`why${review ? ' is-review' : ''}`} aria-label="Why: Extra, not from class notes">
       <p className="panel-label">
@@ -102,13 +111,6 @@ function WhyBlock({ step, review }: { step: Step; review: boolean }) {
           <MathText text={check} />
         </p>
       )}
-      {cx && (
-        <p className="why__chips">
-          <span className="cx-chip">Time {cx.time.value}</span>
-          <span className="cx-chip">Space {cx.space.value}</span>
-          {cxExtra && <span className="cx-chip__extra">Extra</span>}
-        </p>
-      )}
     </section>
   );
 }
@@ -135,8 +137,6 @@ interface StepPanelProps {
   tools?: ReactNode;
   /** "Guess first" steps: the `answer` is shown only after the guess (or "Show answer"). */
   answerShown?: boolean;
-  /** The code (and Variables) are shown in the stage under the animation, not here. */
-  codeInStage?: boolean;
   /** Practice questions based on this step: "Practise this: 2 questions". */
   practiseThis?: { lessonId: string; stepId: string; count: number } | null;
   /** "STEP 8 / 18" */
@@ -152,10 +152,9 @@ interface StepPanelProps {
  * The text side of a step: tag · title · notes · Extra · source · Back / Next.
  * Review mode: the source badge moves to the top and grows, the review flag (if any) is shown.
  */
-export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath, tools, answerShown = true, codeInStage = false, practiseThis = null, theory = [], stepNumber, stepCount, nextTitle, predict }: StepPanelProps) {
+export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, playgroundPath, tools, answerShown = true, practiseThis = null, theory = [], stepNumber, stepCount, nextTitle, predict }: StepPanelProps) {
   const review = useReviewMode();
   const mode = useLearnMode();
-  const { line: codeLine, variables } = useCodeHighlight();
   const extraOnly = step.extraOnly === true;
   const callouts = calloutsFor(step.tag, step.extra as ExtraItem[] | undefined);
   const hasPredict = Boolean(predict?.predict);
@@ -194,8 +193,12 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
       </header>
 
       <div className="step-panel__body">
-      {/* The mentor's notes: one line per item, exactly as written. */}
-      {step.notes.length > 0 && <NotesCard notes={step.notes} page={step.source.page} />}
+      {/* The mentor's notes: one line per item, exactly as written; a whole-Extra step says so instead */}
+      {extraOnly ? (
+        <p className="extra-only-card">This whole step is Extra, not from the class notes.</p>
+      ) : (
+        step.notes.length > 0 && <NotesCard notes={step.notes} page={step.source.page} />
+      )}
 
       {predict && hasPredict && (
         <div className="guess-card">
@@ -211,12 +214,6 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
           </p>
         ))}
 
-      {step.code && !codeInStage && (
-        <div className="code-with-vars">
-          <CodeBlock code={step.code} highlightLine={codeLine} />
-          {variables && <VariablesPanel rows={variables} />}
-        </div>
-      )}
       {step.code && playgroundPath && (() => {
         const r = runnableCode(step);
         if (r.kind === 'template') return null;
@@ -234,6 +231,7 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
       {callouts.map((c, i) => (
         <CalloutCard key={i} kind={c.kind} text={c.text} review={review} />
       ))}
+      {answerShown && <ComplexityChips step={step} />}
 
       {!review && <SourceBadge classNumber={classNumber} source={step.source} />}
       {practiseThis && <PractiseThisChip {...practiseThis} />}

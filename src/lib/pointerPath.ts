@@ -59,6 +59,16 @@ export function pointerRoute(tail: Pt, anchor: Box, scene: Box, side: boolean, t
       // around the scene's left side
       [tail, [gx, ty], [gx, over], [lx, over], [lx, ay], [anchor.left, ay]],
     ];
+  } else if (ty <= scene.top) {
+    // UI v2.4: the bubble bar is above the scene (tail on its bottom edge): down into the scene
+    const down = Math.max(ty + 8, scene.top + 4);
+    const gx = scene.left + 4;
+    candidates = [
+      [tail, [tx, down], [ax, down], [ax, anchor.top]],
+      [tail, [tx, down], [gx, down], [gx, ay], [anchor.left, ay]],
+      [tail, [tx, down], [gx, down], [gx, anchor.bottom + 6], [ax, anchor.bottom + 6], [ax, anchor.bottom]],
+      [tail, [tx, down], [gx, down], [gx, anchor.top - 6], [ax, anchor.top - 6], [ax, anchor.top]],
+    ];
   } else {
     const gx = scene.left - 8;
     const up = ty - 8;

@@ -224,7 +224,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   // Practice (docs/PRACTICE.md): the class card at the end, and "Practise this" on a step
   const practiceFile = practiceFileFor(lesson.id);
   const practiseCount = questionsForStep(lesson.id, flat.step.id).length;
-  const stepPanel = (codeInStage: boolean) => (
+  const stepPanel = () => (
     <StepPanel
       step={flat.step}
       classNumber={lesson.classNumber}
@@ -235,7 +235,6 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       tools={!mentorReview && key ? <StepTools stepKey={key} onOpenNotes={() => setNotesOpen(true)} /> : null}
       answerShown={predictState.answered}
       predict={predictState}
-      codeInStage={codeInStage}
       stepNumber={current}
       stepCount={steps.length}
       nextTitle={nextStep?.step.title}
@@ -246,8 +245,10 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       })}
     />
   );
-  // eyebrow "CLASS 6 · TIME COMPLEXITY 4": the lesson title up to its colon
-  const eyebrow = `Class ${lesson.classNumber} · ${lesson.title.split(':')[0]}`.toUpperCase();
+  // UI v2.4 title row: "CLASS 4 · TIME COMPLEXITY 2 · HOMEWORK" and the step's short title (its
+  // title without a leading "Homework 1: " / "Formula 2: " label, which the tag already says)
+  const eyebrow = `Class ${lesson.classNumber} · ${lesson.title.split(':')[0]} · ${flat.step.tag}`.toUpperCase();
+  const shortTitle = flat.step.title.replace(/^[A-Z][A-Za-z ]{0,20} \d+(?:\.\d+)?[a-z]?: (?=\S)/, '');
 
   return (
     <div ref={pageRef} className={`lesson-page lesson-v2${flat.step.code ? ' has-code' : ''}`}>
@@ -264,7 +265,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
               <span className="sr-only"> · {lesson.title} · step {current} of {steps.length}</span>
             </p>
             <h1 id="lesson-h1" className="stage-card__title">
-              <MathText text={flat.section.title} />
+              <MathText text={shortTitle} />
             </h1>
             </div>
             <span id="stage-switch-slot" className="stage-switch-slot" />
@@ -282,7 +283,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       </div>
 
       <StepColumn stepKey={`${lesson.id}/${flat.step.id}`}>
-        <CodeHighlightContext.Provider value={codeHighlight}>{stepPanel(flat.step.code !== undefined)}</CodeHighlightContext.Provider>
+        <CodeHighlightContext.Provider value={codeHighlight}>{stepPanel()}</CodeHighlightContext.Provider>
       </StepColumn>
 
       <div className="lesson-after">

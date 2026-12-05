@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 // ^ digits | ^(group) | ^ONE letter;  _ digits | _ONE letter (after a letter or digit);  log2;  sqrt(
 const TOKEN = /\^(\d+|\([^()]*\)|[A-Za-z](?![A-Za-z]))|(?<=[A-Za-z0-9)])_(\d+|[A-Za-z](?![A-Za-z0-9_]))|\blog2(?![\d])|\bsqrt(?=\()/g;
 
-export function mathParts(text: string): ReactNode[] {
+function mathParts(text: string): ReactNode[] {
   const parts: ReactNode[] = [];
   let last = 0;
   for (const m of text.matchAll(TOKEN)) {
