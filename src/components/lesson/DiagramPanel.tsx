@@ -3,13 +3,14 @@ import type { Lesson, Step } from '../../types/lesson';
 import { stepKey } from '../../user/model';
 import { PredictGateContext, usePredict } from '../../user/predict';
 import { DiagramRenderer } from '../diagrams/DiagramRenderer';
-import { PredictBox } from './PredictBox';
 import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useSlot } from '../../lib/useSlot';
 import { learnStep } from '../../lib/learn';
 import { useLearnMode } from '../../lib/learnMode';
 import { SceneView } from '../scenes/SceneView';
+import { usesNestedRows } from '../../lib/nestedRows';
+import { NestedStage } from './NestedStage';
 
 /**
  * The diagram side of a step. A whole-Extra step (`extraOnly`) is treated like `filledByExtra`.
@@ -17,8 +18,8 @@ import { SceneView } from '../scenes/SceneView';
  * the notes (they came from `extra`), so — like every Extra — they are labeled:
  *   - normal:      small "Diagram values added (Extra)" label under the diagram
  *   - Review mode: the panel is outlined and the label is prominent
- * A "guess first" step (`predict`) shows its question above the diagram; until it is answered,
- * the diagram's Play is locked and Extra answers stay hidden (PredictGateContext).
+ * A "guess first" step (`predict`): the question is in the step panel (UI v2.4); until it is
+ * answered, the diagram's Play is locked and Extra answers stay hidden (PredictGateContext).
  */
 interface DiagramPanelProps {
   lesson: Lesson;
@@ -39,6 +40,11 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
   const view = picked?.key === viewKey ? picked.view : mode === 'learn' ? 'scene' : 'notes';
   const setView = (v: 'scene' | 'notes') => setPicked({ key: viewKey, view: v });
   const showScene = scene !== null && view === 'scene';
+  // UI v2.4: a two-level loop is the nested-rows scene; the old table stays under "Table"
+  const nested = usesNestedRows(step.diagram);
+  const tableKey = `${lesson.id}/${step.id}`;
+  const [tablePick, setTablePick] = useState<{ key: string; table: boolean } | null>(null);
+  const showTable = tablePick?.key === tableKey ? tablePick.table : false;
   // UI v2: the switch sits at the right of the stage card's head (LessonPage's slot), if there is one
   const slot = useSlot('stage-switch-slot');
   const inSlot = (node: ReactNode) => (slot ? createPortal(node, slot) : node);
@@ -48,7 +54,17 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
       className={`diagram-panel${fromExtra && review ? ' is-extra-review' : ''}`}
       aria-label="Diagram"
     >
-      {scene && inSlot(
+      {nested && inSlot(
+        <div className="view-switch" role="group" aria-label="View">
+          <button type="button" className={`view-switch__btn${!showTable ? ' is-on' : ''}`} aria-pressed={!showTable} onClick={() => setTablePick({ key: tableKey, table: false })}>
+            Scene
+          </button>
+          <button type="button" className={`view-switch__btn${showTable ? ' is-on' : ''}`} aria-pressed={showTable} onClick={() => setTablePick({ key: tableKey, table: true })}>
+            Table
+          </button>
+        </div>,
+      )}
+      {!nested && scene && inSlot(
         <div className="view-switch" role="group" aria-label="View">
           <button type="button" className={`view-switch__btn${view === 'scene' ? ' is-on' : ''}`} aria-pressed={view === 'scene'} onClick={() => setView('scene')}>
             See it
@@ -58,9 +74,10 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
           </button>
         </div>,
       )}
-      <PredictBox state={predict} />
       <PredictGateContext.Provider value={{ locked: !predict.answered, answered: predict.answered }}>
-        {showScene ? (
+        {nested && !showTable ? (
+          <NestedStage key={`${lesson.id}/${step.id}`} step={step} />
+        ) : !nested && showScene ? (
           <SceneView key={`${lesson.id}/${step.id}`} scene={scene} storeKey={`${lesson.id}/${step.id}`} />
         ) : (
           <DiagramRenderer key={predict.answered ? 'open' : 'locked'} lesson={lesson} step={step} />

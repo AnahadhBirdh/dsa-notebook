@@ -80,7 +80,8 @@ test('the scene area has at most 120 px of empty space above or below its conten
       await page.locator('#step-title').waitFor();
       await page.waitForTimeout(250);
       const r = await page.evaluate(() => {
-        const stage = document.querySelector<HTMLElement>('.stage-card .anim__stage') ?? document.querySelector<HTMLElement>('.stage-card .diagram-panel');
+        // UI v2.4: the nested-rows scene area (its picture is centred in a 400 px minimum)
+        const stage = document.querySelector<HTMLElement>('.stage-card .v24-scene') ?? document.querySelector<HTMLElement>('.stage-card .anim__stage') ?? document.querySelector<HTMLElement>('.stage-card .diagram-panel');
         if (!stage) return null;
         const s = stage.getBoundingClientRect();
         const kids = [...stage.children].map((c) => c.getBoundingClientRect()).filter((b) => b.height > 0);

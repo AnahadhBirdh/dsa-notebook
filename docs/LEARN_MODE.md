@@ -261,6 +261,21 @@ popping removes it. Counter card: the depth.
   {vars?}` (removes the top box; `vars` updates the box below, e.g. `a = 24`)
 - placeholders: `{depth}`, `{top}`, `{returned}`
 
+#### 9. `nested-rows`: a two-level loop as rows of cubes (UI v2.4)
+Built from the step's own numbers, not written in a learn file: every two-level `loop-run` (the
+loop simulator's rows) and every `code-run` with `view: "iterations"` (the table of a real run).
+An isometric floor; each row is one value of the outer variable with an `i=…` tile (current ink,
+done soft ink, not yet 45%); each cube is one inner round with the inner value on its top (the
+current cube purple). More than 12 cubes in a row stack in towers of 5; more than 10 rows: the
+first 8, a "⋮" row, then the last, and the bubble says so. The old table stays under `Table`.
+- params: `outerVar`, `innerVar`, `rows: { outer, inner[], count? }[]`, `lines?: { outer, inner, body }`
+- state: `row`, `cube`, `phase`, `ov`, `iv`, `first`, `count`, `rowSize`, `outer`, `inner`,
+  `total` (= outer + inner, as in the notes), `skippedRows`, `skippedInner`
+- anchors: `floor`, `counter`, `row:<k>`
+- actions: `row {row}`, `cube`, `end`, `gap {from, to}`, `done` (generated, with sentences and
+  code lines, by `nestedRowsBeats`)
+- golden: `src/scenes/nested-rows/machine.test.ts` (Class 4 n1, n4, n8, hw1–hw4)
+
 Beats may carry `line` (1-based line of the scene's code) so a code view can follow the beat; the
 home showcase (docs/HOME_V2_3.md) uses it for its Code view.
 

@@ -24,6 +24,7 @@ import './styles/stage-v2.css';
 import './styles/iso.css';
 import './styles/v22.css';
 import './styles/panel-v24.css';
+import './styles/stage-v24.css';
 import './styles/home-v22.css';
 import './styles/showcase.css';
 import './styles/scene-kinds.css';

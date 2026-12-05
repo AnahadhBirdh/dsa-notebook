@@ -1,0 +1,384 @@
+/* The v2.4 stage (docs/UI_V2_4.md sections 3–4): scene card (bubble bar · scene · counter tiles),
+   then Code and Variables / This row. Tokens only. */
+
+.v24-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.v24-loading {
+  margin: 0;
+  padding: 40px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.v24-card {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+/* bubble bar: never on top of the picture */
+.v24-bubble {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--ink-soft);
+  border-bottom: 1px solid var(--ink-dot-later);
+}
+
+.v24-bubble__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+}
+
+.v24-bubble__say {
+  margin: 3px 0 0;
+  min-width: 0;
+  min-height: 46px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink-text-3);
+  overflow-wrap: anywhere;
+}
+
+.v24-bubble__say .guide-bold {
+  background: none;
+  animation: none;
+  color: var(--ink-text);
+  font-weight: 700;
+}
+
+.v24-bubble__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.v24-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hl);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.v24-play:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.v24-beats {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.v24-beats button {
+  width: 30px;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.v24-beats button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.v24-beats__n {
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.v24-speed select {
+  height: 36px;
+  padding: 0 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.v24-locked {
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  font-size: 13px;
+}
+
+/* the scene: full card width on the 24px grid */
+.v24-scene {
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  background-color: var(--code-bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.nr-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-variant-ligatures: none;
+}
+
+.nr-key__title {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  fill: var(--muted);
+}
+
+.nr-key__line {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  fill: var(--text-2);
+}
+
+.nr-floor {
+  fill: var(--paper);
+  stroke: var(--paper-grid);
+  stroke-width: 1;
+}
+
+.nr-tile__top {
+  fill: var(--panel);
+  stroke: var(--ruled-1);
+}
+
+.nr-tile__side {
+  fill: var(--slab-1);
+  stroke: var(--slab-edge);
+}
+
+.nr-tile__side.is-r {
+  fill: var(--slab-2);
+}
+
+.nr-tile__t {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  fill: var(--text-2);
+}
+
+.nr-tile.is-later {
+  opacity: 0.45;
+}
+
+.nr-tile.is-done .nr-tile__top {
+  fill: var(--ink-soft);
+}
+
+.nr-tile.is-current .nr-tile__top {
+  fill: var(--ink);
+  stroke: var(--ink-text);
+}
+
+.nr-tile.is-current .nr-tile__t {
+  fill: var(--on-accent);
+}
+
+.nr-cube__t {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink-text);
+  pointer-events: none;
+}
+
+.nr-cube__t.is-cur {
+  fill: var(--on-accent);
+}
+
+.nr-gap {
+  font-size: 22px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+
+/* the three counter tiles */
+.v24-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--line-3);
+}
+
+.v24-tile {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.v24-tile.is-total {
+  border-color: var(--hl-border);
+  background: var(--hl-soft-2);
+}
+
+.v24-tile__label {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.v24-tile__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 4px 0 0;
+}
+
+.v24-tile__value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.v24-tile__formula {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-text);
+  overflow-wrap: anywhere;
+}
+
+.v24-tile__hint {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* under the card: Code | Variables + This row */
+.v24-under {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.v24-code,
+.v24-vars {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.v24-label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.v24-vars .v24-label + .v24-vars__grid {
+  margin-bottom: 14px;
+}
+
+.v24-vars__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.v24-var {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.v24-var.is-hot {
+  border-color: var(--ink-dot-later);
+  background: var(--ink-soft);
+}
+
+.v24-var__name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.v24-var__value {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink-text);
+  overflow-wrap: anywhere;
+}
+
+.v24-row {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+@media (max-width: 1180px) {
+  .v24-under {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .v24-bubble {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .v24-bubble__controls {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+
+  .v24-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

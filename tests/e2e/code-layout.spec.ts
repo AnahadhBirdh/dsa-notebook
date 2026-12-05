@@ -51,17 +51,29 @@ async function check(page: Page, phone: boolean, lane = true): Promise<string[]>
     const q = (s: string) => document.querySelector<HTMLElement>(s);
     // UI v2.1: the code panel lives in the narration lane (beside the scene, else under it); the
     // Variables in the step column
-    const S = inLane
-      ? { picture: '.diagram-panel .anim__stage', code: '.diagram-panel .lane-code', block: '.diagram-panel .lane-code .code-block' }
-      : { picture: '.lesson-stage .anim__stage', code: '.lesson-stage .code-dock', block: '.lesson-stage .code-dock .code-block' };
-    const parts: [string, HTMLElement | null][] = [
-      ['picture', q(S.picture)],
-      ['bubble', inLane ? q('.diagram-panel .bubble') : null],
-      ['controls', q(inLane ? '.diagram-panel .anim__dock .anim-controls' : '.lesson-stage .anim__dock .anim-controls')],
-      ['code panel', q(S.block)],
-      ['Variables', inLane ? null : q('.lesson-stage .code-dock .vars')],
-    ];
-    if (!q(S.code)) problems.push(inLane ? 'no code panel in the lane' : 'no code stage');
+    // UI v2.4: a two-level loop is the nested-rows stage: bubble bar, scene, tiles, then the code under the card
+    const v24 = q('.v24-stage') !== null;
+    const S = v24
+      ? { picture: '.v24-scene', code: '.v24-code', block: '.v24-code .code-block' }
+      : inLane
+        ? { picture: '.diagram-panel .anim__stage', code: '.diagram-panel .lane-code', block: '.diagram-panel .lane-code .code-block' }
+        : { picture: '.lesson-stage .anim__stage', code: '.lesson-stage .code-dock', block: '.lesson-stage .code-dock .code-block' };
+    const parts: [string, HTMLElement | null][] = v24
+      ? [
+          ['picture', q(S.picture)],
+          ['bubble', q('.v24-bubble')],
+          ['counter tiles', q('.v24-tiles')],
+          ['code panel', q(S.block)],
+          ['Variables', q('.v24-vars')],
+        ]
+      : [
+          ['picture', q(S.picture)],
+          ['bubble', inLane ? q('.diagram-panel .bubble') : null],
+          ['controls', q(inLane ? '.diagram-panel .anim__dock .anim-controls' : '.lesson-stage .anim__dock .anim-controls')],
+          ['code panel', q(S.block)],
+          ['Variables', inLane ? null : q('.lesson-stage .code-dock .vars')],
+        ];
+    if (!q(S.code)) problems.push(v24 ? 'no code under the scene card' : inLane ? 'no code panel in the lane' : 'no code stage');
     // the part of an element that is on screen: clipped by every ancestor that scrolls or hides
     // overflow (UI v2.1: the lane and the scene scroll inside a stage that fits the screen)
     const visibleBox = (el: HTMLElement) => {
@@ -142,7 +154,7 @@ async function press(page: Page, name: string): Promise<boolean> {
   }, name);
 }
 
-const frameNumber = (page: Page) => page.evaluate(() => Number((document.querySelector('.diagram-panel .anim-counter')?.getAttribute('aria-label') ?? '').match(/Beat (\d+)/)?.[1] ?? '0'));
+const frameNumber = (page: Page) => page.evaluate(() => Number((document.querySelector('.diagram-panel .anim-counter, .diagram-panel .v24-beats__n')?.getAttribute('aria-label') ?? '').match(/Beat (\d+)/)?.[1] ?? '0'));
 
 test.describe.configure({ mode: 'parallel' });
 

@@ -2,7 +2,7 @@
 // machine (plain TypeScript, no React) turns them into one state per beat. Components only draw
 // states, and narration placeholders are filled from the same state, so words and picture agree.
 
-export type SceneKind = 'loop-machine' | 'race' | 'machine' | 'range-meter' | 'memory' | 'tray' | 'halving-rows' | 'grid-fill' | 'call-stack';
+export type SceneKind = 'loop-machine' | 'race' | 'machine' | 'range-meter' | 'memory' | 'tray' | 'halving-rows' | 'grid-fill' | 'call-stack' | 'nested-rows';
 
 export interface Checkpoint {
   q: string;
