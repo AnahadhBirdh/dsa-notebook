@@ -18,6 +18,7 @@ import type { CodeRunDiagram as CodeRunData } from '../../types/lesson';
 import { ExtraLabel } from '../lesson/ExtraBox';
 import { tokenizeCode } from '../lesson/codeTokens';
 import { SummarySlots } from './LoopRunDiagram';
+import { TraceBoard } from './TraceBoard';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
 import { useDiagramContext } from './diagramContext';
@@ -200,10 +201,12 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
           </p>
         )}
         {frame?.stack && <CallBoxes boxes={frame.stack} transition={transitionFor(frames, { duration: 0.25 })} />}
+        {/* UI v2.1: the variables and arrays drawn big in the scene (the step column has the panel too) */}
+        {frame?.rows && frame.rows.length > 0 && frame.kind !== 'loops' && <TraceBoard rows={frame.rows} />}
         {frame && (frame.kind === 'event' || frame.kind === 'gap' || frame.kind === 'infinite' || (frame.kind === 'error' && frame.output !== '')) && (
           <div>
             <p className="pg-output__label">Output so far</p>
-            <pre className="pg-output__text is-small" tabIndex={0} {...(frame.printed ? { 'data-bubble-anchor': '' } : {})}>
+            <pre className="pg-output__text is-big" tabIndex={0} {...(frame.printed ? { 'data-bubble-anchor': '' } : {})}>
               {frame.output === '' ? <span className="pg-muted">(nothing yet)</span> : frame.output}
             </pre>
           </div>

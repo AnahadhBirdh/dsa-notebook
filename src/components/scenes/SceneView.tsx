@@ -133,7 +133,7 @@ export function SceneView({ scene, storeKey }: Props) {
   const result = laneResult(scene.kind, state, scene.params);
   const laneExtras = result ? (
     <>
-      <div className={`result-card is-${result.tone}`} data-anchor="verdict-card">
+      <div className={`result-card is-${result.tone}`} data-anchor="verdict">
         <span className="result-card__icon" aria-hidden="true">
           {result.icon}
         </span>

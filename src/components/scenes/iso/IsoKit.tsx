@@ -3,7 +3,7 @@
 // scene is ONE <svg>; <IsoDefs> goes in it once, and the parts use its pattern ids. Colours are
 // tokens (style / classes), motion is CSS (src/styles/iso.css: drop, rise, pulse, ring).
 
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { leader, patternIds, type BoxGeo, type SlabGeo } from '../../../scenes/iso/iso';
 
 export function IsoDefs({ id }: { id: string }) {
@@ -73,17 +73,67 @@ export function Slab({ geo, id, bad = false, children }: { geo: SlabGeo; id: str
   );
 }
 
-/** A leader chip: a pill (dark fill, coloured border, pulsing dot, mono text) joined to its target by a curve ending in a dot. */
-export function LeaderChip({ x, y, width = 168, text, tone, to, anchor }: { x: number; y: number; width?: number; text: string; tone: 'good' | 'bad' | 'ink'; to?: readonly [number, number]; anchor?: string }) {
+/**
+ * A leader chip: a pill (dark fill, coloured border, pulsing dot, mono text) joined to its target by
+ * a curve ending in a dot. It sizes itself to its text (measured once fonts are ready) with 12px
+ * side padding, up to `maxWidth`; longer text wraps to a second line, then ends in "…" with the
+ * whole text as a tooltip (docs/UI_V2_1.md section 3).
+ */
+export function LeaderChip({ x, y, maxWidth = 240, text, tone, to, anchor }: { x: number; y: number; maxWidth?: number; text: string; tone: 'good' | 'bad' | 'ink'; to?: readonly [number, number]; anchor?: string }) {
+  const measure = useRef<SVGTextElement>(null);
+  const [fit, setFit] = useState<{ text: string; lines: string[]; width: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = measure.current;
+    if (!el) return;
+    const run = () => {
+      const len = (t: string) => {
+        el.textContent = t;
+        return el.getComputedTextLength();
+      };
+      const room = maxWidth - 46;
+      let lines = [text];
+      if (len(text) > room) {
+        const words = text.split(' ');
+        let first = '';
+        for (const w of words) {
+          const next = first ? `${first} ${w}` : w;
+          if (len(next) > room && first) break;
+          first = next;
+        }
+        let second = text.slice(first.length).trim();
+        if (second && len(second) > room) {
+          while (second.length > 1 && len(`${second}…`) > room) second = second.slice(0, -1);
+          second = `${second}…`;
+        }
+        lines = second ? [first, second] : [first];
+      }
+      const width = Math.min(maxWidth, Math.ceil(Math.max(...lines.map(len))) + 46);
+      el.textContent = '';
+      setFit({ text, lines, width });
+    };
+    run();
+    void document.fonts?.ready.then(run);
+  }, [text, maxWidth]);
+  const lines = fit?.text === text ? fit.lines : [text];
+  const width = fit?.text === text ? fit.width : Math.min(maxWidth, text.length * 8.4 + 46);
+  const h = lines.length > 1 ? 56 : 40;
   const right = x + width;
-  const cy = y + 20;
+  const cy = y + h / 2;
+  const cut = lines.join(' ') !== text;
   return (
     <g className={`iso-chip is-${tone}`} data-anchor={anchor}>
-      <rect className="iso-chip__pill" x={x} y={y} width={width} height={40} rx={20} />
+      {cut && <title>{text}</title>}
+      <rect className="iso-chip__pill" x={x} y={y} width={width} height={h} rx={20} />
       <circle className="iso-chip__dot iso-pulse" cx={x + 20} cy={cy} r={5} />
-      <text className="iso-chip__text" x={x + 34} y={cy + 5}>
-        {text}
+      <text className="iso-chip__text" x={x + 34} y={lines.length > 1 ? y + 23 : cy + 5}>
+        {lines.map((l, k) => (
+          <tspan key={k} x={x + 34} dy={k === 0 ? 0 : 17}>
+            {l}
+          </tspan>
+        ))}
       </text>
+      {/* an invisible copy for measuring */}
+      <text ref={measure} className="iso-chip__text iso-measure" x={0} y={0} aria-hidden="true" />
       {to && (
         <>
           <path className="iso-chip__line" d={to[0] >= x + width / 2 ? leader(right, cy, to[0], to[1]) : leader(x, cy, to[0], to[1])} />

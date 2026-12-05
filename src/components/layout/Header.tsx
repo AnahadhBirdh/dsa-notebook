@@ -1,35 +1,25 @@
 // The app header (docs/UI_V2.md section 2): logo tile + "DSA Notebook", the main nav (Lessons ·
 // Practice · Playground · Theory · My Notes; the active one is a filled purple pill), the Learn /
 // Revise switch. The "Ask Satya Sir · AI helper" button sits at its right end on lesson pages
-// (AskAssistant). On a lesson page below 760px a "Course" button opens the course drawer.
+// (AskAssistant). (Phones: the steps drawer opens from the "Steps" button on the stage, UI v2.1.)
 
 import { NavLink, useLocation } from 'react-router';
 import { APP_NAME } from '../../config';
 import { useUser } from '../../user/context';
 import { dueCount, today } from '../../user/model';
 import { ModeSwitch } from './ModeSwitch';
-import { toggleCourseDrawer, useCourseDrawer } from '../../lib/courseDrawer';
 
 export function Header() {
   const { data } = useUser();
   const due = dueCount(data, today());
   const { pathname } = useLocation();
   const onLesson = pathname.startsWith('/lesson/');
-  const drawerOpen = useCourseDrawer();
   const [first, ...rest] = APP_NAME.split(' ');
   const pill = ({ isActive }: { isActive: boolean }) => `nav-pill${isActive ? ' is-active' : ''}`;
 
   return (
     <header className="app-header">
       <div className="app-header__inner">
-        {onLesson && (
-          <button type="button" className="course-toggle" aria-expanded={drawerOpen} aria-controls="course-sidebar" onClick={toggleCourseDrawer}>
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-            <span className="sr-only">Course</span>
-          </button>
-        )}
         <NavLink to="/" className="brand" end>
           <span className="brand__tile" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" strokeWidth="2.2">

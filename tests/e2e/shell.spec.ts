@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
-// UI v2 app shell (docs/UI_V2.md sections 2, 4, 5; PROMPTS-PART21.md Phase 78): the header nav,
-// the three columns (step column under the lesson below 1100px, sidebar drawer below 760px), the
-// step strip (aria-current="step", the current card in view), the step card's "Next: {title} →",
-// and the keys: ← → move steps, Space plays / pauses.
+// UI v2 / v2.1 app shell (docs/UI_V2.md sections 2, 5; UI_V2_1.md sections 4, 6): the header nav,
+// the three columns (step column under the lesson below 1100px, the steps drawer below 760px), the
+// steps tree in the sidebar (aria-current="step", keyboard), the step card's "Next: {title} →", and
+// the keys: Space plays / pauses, ← → beats, Shift + ← → steps.
 
 import { expect, test } from '@playwright/test';
 
@@ -53,9 +53,9 @@ for (const [width, layout] of [
     else expect(step.top).toBeGreaterThanOrEqual(main.bottom - 1);
     if (layout === 'one') {
       expect(r.courseVisible).toBe(false);
-      await page.getByRole('button', { name: 'Course' }).click();
+      await page.getByRole('button', { name: /Steps · 8 \/ 18/ }).click();
       await expect(page.locator('.course')).toBeVisible();
-      await expect(page.locator('.course .course__class.is-current')).toContainText('Class 6');
+      await expect(page.locator('.course [aria-current="step"]')).toContainText('Try it: will it TLE?');
       await page.keyboard.press('Escape');
       await expect(page.locator('.course')).toBeHidden();
     } else {
@@ -68,33 +68,53 @@ for (const [width, layout] of [
   });
 }
 
-test('step strip: the current card has aria-current="step", the bar has one segment per step', async ({ page }) => {
+test('the steps tree: open Class 3 step 5 from the sidebar; Shift+→ moves on and the highlight follows; collapse and reopen keeps it', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/#/lesson/class-06/8');
-  const strip = page.locator('.strip');
-  await expect(strip.locator('[aria-current="step"]')).toContainText('Try it: will it TLE?');
-  const cards = await strip.locator('.strip__card:not(.is-next)').count();
-  await expect(strip.locator('.strip__seg')).toHaveCount(cards);
-  await expect(strip.locator('.strip__card.is-next')).toContainText('NEXT SECTION');
+  const tree = page.getByRole('tree');
+  // the current class is open on load, with the current step highlighted
+  await expect(tree.locator('[aria-current="step"]')).toContainText('Try it: will it TLE?');
+  // open Class 3, its section with step 5, and step 5
+  await tree.getByRole('button', { name: /Class 3 · Time Complexity 1/ }).click();
+  const class3 = tree.locator('[role="treeitem"][data-key="class-03"]');
+  await expect(class3).toHaveAttribute('aria-expanded', 'true');
+  const sectionOf5 = class3.locator('[role="treeitem"][aria-level="2"]').filter({ has: page.locator('[data-key="class-03/5"]') });
+  if ((await sectionOf5.getAttribute('aria-expanded')) !== 'true') await sectionOf5.locator('> .tree-row').click();
+  await class3.locator('[data-key="class-03/5"] a').click();
+  await expect(page).toHaveURL(/\/lesson\/class-03\/5$/);
+  await expect(tree.locator('[aria-current="step"]')).toHaveCount(1);
+  await expect(tree.locator('[data-key="class-03/5"] a')).toHaveAttribute('aria-current', 'step');
+  // Shift+→: the next step; the highlight follows
+  await page.locator('body').click({ position: { x: 700, y: 900 } });
+  await page.keyboard.press('Shift+ArrowRight');
+  await expect(page).toHaveURL(/\/lesson\/class-03\/6$/);
+  await expect(tree.locator('[data-key="class-03/6"] a')).toHaveAttribute('aria-current', 'step');
+  // collapse Class 3 and open it again: the highlight is still there
+  await tree.getByRole('button', { name: /Class 3 · Time Complexity 1/ }).click();
+  await expect(class3).toHaveAttribute('aria-expanded', 'false');
+  await tree.getByRole('button', { name: /Class 3 · Time Complexity 1/ }).click();
+  await expect(tree.locator('[data-key="class-03/6"] a')).toHaveAttribute('aria-current', 'step');
+  await expect(tree.locator('[data-key="class-03/6"] a')).toBeVisible();
 });
 
-test('step card: STEP n / N and "Next: {next title} →"; ← → move steps', async ({ page }) => {
+test('the tree works with the keyboard: ↓ moves, → opens, ← closes, Enter opens a step', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/#/lesson/class-06/7');
-  await expect(page.locator('.step-panel__count')).toHaveText('STEP 7 / 18');
-  await expect(page.locator('.nav-btn--primary')).toContainText('Next: Try it: will it TLE?');
-  await page.locator('body').click({ position: { x: 5, y: 500 } });
+  await page.goto('/#/lesson/class-06/8');
+  const current = page.getByRole('tree').locator('[aria-current="step"]');
+  await current.focus();
+  // ↓ to the next section's row, → opens it, ↓ to its first step, Enter opens that step
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowRight');
-  await expect(page).toHaveURL(/\/lesson\/class-06\/8$/);
-  await page.keyboard.press('ArrowLeft');
-  await expect(page).toHaveURL(/\/lesson\/class-06\/7$/);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/lesson\/class-06\/9$/);
 });
 
 test('Space plays and pauses the step animation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/#/lesson/class-03/5');
   await page.locator('.anim-counter').first().waitFor();
-  const playBtn = page.locator('.diagram-panel .anim-btn--play').first();
+  const playBtn = page.locator('.diagram-panel .anim-play').first();
   if ((await playBtn.getAttribute('aria-label')) === 'Pause') await playBtn.click();
   await expect(playBtn).toHaveAttribute('aria-label', 'Play');
   await page.locator('body').click({ position: { x: 5, y: 500 } });

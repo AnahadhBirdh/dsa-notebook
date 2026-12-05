@@ -535,24 +535,36 @@
   fill: transparent;
 }
 
-/* narrow stage cards (phones): the picture scales down, so its words are drawn larger */
-@container stage (max-width: 520px) {
-  .iso-svg .iso-text,
-  .iso-svg .iso-key__text {
-    font-size: 19px;
-  }
 
-  .iso-svg .iso-label,
-  .iso-svg .iso-watch__caption {
-    font-size: 15px;
-  }
+/* the chips' invisible measuring copy */
+.iso-measure {
+  visibility: hidden;
+}
 
-  .iso-svg .iso-value,
-  .iso-svg .iso-chip__text {
-    font-size: 18px;
-  }
+/* ----- machine (UI v2.1): instruction chips in rows; the Try-it run's result ----- */
+.mach3__chip rect {
+  fill: var(--panel-2);
+  stroke: var(--line-2);
+}
 
-  .iso-svg .iso-watch__under {
-    font-size: 13px;
-  }
+.mach3__chip text {
+  fill: var(--text-3);
+  font-family: var(--font-mono) !important;
+  font-size: 13px;
+}
+
+.mach3__chip.is-lit rect {
+  fill: var(--hl-soft);
+  stroke: var(--hl-border);
+}
+
+.mach3__chip.is-lit text {
+  fill: var(--hl-text);
+}
+
+.mach3__tried {
+  flex-basis: 100%;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
 }

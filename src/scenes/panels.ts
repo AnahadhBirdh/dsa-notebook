@@ -110,15 +110,14 @@ export function laneResult(kind: string, s: SceneState, p: Record<string, unknow
   const tone = verdict === 'works' ? 'good' : verdict === 'TLE' ? 'bad' : verdict ? 'warn' : 'none';
   const icon = verdict === 'works' ? '✓' : verdict === 'TLE' ? '!' : verdict ? '?' : '…';
   const limit = typeof p.limitSec === 'number' ? p.limitSec : 1;
-  const text = verdict === 'TLE' ? 'TLE · Time Limit Exceeded' : verdict === 'works' ? 'Works' : verdict ? 'Might fail or pass' : 'No verdict yet';
+  const text = verdict === 'TLE' ? 'TLE · Time Limit Exceeded' : verdict === 'works' ? 'Works' : verdict ? 'Might fail or pass' : 'Run it to see the verdict';
   const small = `judged against the ${valueText(limit)} s limit`;
   if (kind === 'tray') {
     if (s.label === null) return null;
     return { tone, icon, verdict: text, small, tiles: [{ label: 'ITERATIONS', value: String(s.iterations) }, { label: 'TIME', value: `${String(s.seconds)} s` }] };
   }
   if (kind === 'machine') {
-    if (s.iterations === null) return null;
-    return { tone, icon, verdict: text, small, tiles: [{ label: 'ITERATIONS', value: v(s, 'iterations') }, { label: 'TIME', value: `${v(s, 'seconds')} s` }] };
+    return { tone, icon, verdict: text, small: verdict ? small : `the time limit is ${valueText(limit)} s`, tiles: s.iterations === null ? [] : [{ label: 'ITERATIONS', value: v(s, 'iterations') }, { label: 'TIME', value: `${v(s, 'seconds')} s` }] };
   }
   return null;
 }

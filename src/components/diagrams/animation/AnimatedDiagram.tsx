@@ -1,10 +1,11 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { scrollWithin } from '../../../lib/scrollWithin';
 import { Bubble } from '../../guide/Bubble';
 import { useDiagramContext } from '../diagramContext';
 import { AnimationControls } from './AnimationControls';
 import type { Frames } from './useFrames';
 import { registerPlayer, unregisterPlayer, updatePlayer } from '../../../lib/playerBus';
+import { useLaneCode } from '../../../lib/laneCode';
 
 interface AnimatedDiagramProps {
   frames: Frames;
@@ -38,16 +39,16 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
   }, [frames.frame]);
   // the lesson page's Space key and step strip follow this animation (lib/playerBus.ts)
   const playerId = useRef<number | null>(null);
-  const { togglePlay, frame, count, playing } = frames;
+  const { togglePlay, frame, count, playing, next, prev, restart } = frames;
   useEffect(() => {
-    const id = registerPlayer(togglePlay, { frame, count, playing });
+    const id = registerPlayer({ toggle: togglePlay, next, prev, restart }, { frame, count, playing });
     playerId.current = id;
     return () => unregisterPlayer(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- registered once; kept current below
   }, []);
   useEffect(() => {
-    if (playerId.current !== null) updatePlayer(playerId.current, togglePlay, { frame, count, playing });
-  }, [togglePlay, frame, count, playing]);
+    if (playerId.current !== null) updatePlayer(playerId.current, { toggle: togglePlay, next, prev, restart }, { frame, count, playing });
+  }, [togglePlay, next, prev, restart, frame, count, playing]);
   const diagram = context?.step.diagram;
   const intro = diagram !== undefined && 'animation' in diagram ? diagram.animation?.intro : undefined;
   // Frame 1: animation.intro is its own opening line (narrationFrames put it first, on its own line).
@@ -60,16 +61,37 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
   // Frame 1 without an intro and not playing by itself: the opening line says how to start.
   if (frames.frame === 0 && !intro && !frames.playing && !frames.autoplays && frames.count > 1) opening = START_HINT;
 
+  const body = useRef<HTMLDivElement>(null);
+  const laneCode = useLaneCode();
+  // which lane (UI v2.1 section 2): beside the scene when the stage body is wide enough for both
+  // (scene ≥ 320 px + the 280 px lane), else under it
+  useLayoutEffect(() => {
+    const h = body.current;
+    if (!h) return;
+    const decide = () => h.classList.toggle('has-side-lane', h.clientWidth >= 600);
+    decide();
+    const ro = new ResizeObserver(decide);
+    ro.observe(h);
+    return () => ro.disconnect();
+  }, []);
+  const showBubble = Boolean(text || opening || bubbleContent);
   return (
     <div className="anim">
-      <div className="anim__body">
+      {/* the stage body: scene + lane; the pointer overlay is drawn inside it (Bubble) */}
+      <div ref={body} className="anim__body">
         <div ref={stage} className="anim__stage">
           {children}
         </div>
-        {(text || opening || bubbleContent) && (
-          <Bubble stage={stage} who={who ?? (/^Line (\d+)\b/.exec(text)?.[0] ?? `Step ${frames.frame + 1}`)} text={text} opening={opening} flashKey={frames.frame} anchorId={anchorId} noAnchor={frames.frame === 0 && opening !== undefined && text === ''} beat={{ index: frames.frame, count: frames.count }} extras={laneExtras}>
-            {bubbleContent}
-          </Bubble>
+        {(showBubble || laneExtras || laneCode) && (
+          <div className="bubble-lane">
+            {showBubble && (
+              <Bubble stage={stage} host={body} who={who ?? (/^Line (\d+)\b/.exec(text)?.[0] ?? `Step ${frames.frame + 1}`)} text={text} opening={opening} flashKey={frames.frame} anchorId={anchorId} noAnchor={frames.frame === 0 && opening !== undefined && text === ''} beat={{ index: frames.frame, count: frames.count }}>
+                {bubbleContent}
+              </Bubble>
+            )}
+            {laneExtras && <div className="lane-extras">{laneExtras}</div>}
+            {laneCode && <div className="lane-code">{laneCode}</div>}
+          </div>
         )}
       </div>
       {/* controls: on a code step they stay visible while the picture scrolls */}

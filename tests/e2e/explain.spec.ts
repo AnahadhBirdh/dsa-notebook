@@ -48,9 +48,9 @@ for (const vp of [
       await expect(page.locator('.ex-summary')).toContainText('O(N²)');
       // play a few frames, then jump to the end: Outer 4, Inner 10, Total 14
       await page.getByRole('button', { name: 'Play' }).click();
-      await expect.poll(async () => Number(/Beat (\d+)/.exec((await counter(page).textContent()) ?? '')?.[1] ?? '0'), { timeout: 10_000 }).toBeGreaterThanOrEqual(3);
+      await expect.poll(async () => Number(/Beat (\d+)/.exec((await counter(page).getAttribute('aria-label')) ?? '')?.[1] ?? '0'), { timeout: 10_000 }).toBeGreaterThanOrEqual(3);
       await page.getByRole('button', { name: 'Pause' }).click();
-      const total = Number(/of (\d+)/.exec((await counter(page).textContent()) ?? '')?.[1] ?? '0');
+      const total = Number(/of (\d+)/.exec((await counter(page).getAttribute('aria-label')) ?? '')?.[1] ?? '0');
       for (let k = 0; k < total && !(await page.getByRole('button', { name: 'Next beat' }).isDisabled()); k++) await page.getByRole('button', { name: 'Next beat' }).click();
       await expect(page.locator('.ex-pic .lrun__counts')).toContainText('Outer: 4');
       await expect(page.locator('.ex-pic .lrun__counts')).toContainText('Inner: 10');

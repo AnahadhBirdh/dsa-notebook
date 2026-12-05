@@ -97,6 +97,26 @@ function GrowthChartView({ diagram, variant }: { diagram: GrowthChartData; varia
   const t = (d: number) => transitionFor(frames, { duration: d, ease: 'easeOut' });
 
   const probeValues = probe !== null ? fs.map((f) => evaluate(f.expr, probe)) : [];
+  // the probe's labels: next to their dots, pushed apart so two close values never overlap
+  const labelYs = (() => {
+    if (probe === null) return [] as number[];
+    // inside the chart (clear of its top edge and of the "N ≈ …" crossing label at the bottom)
+    const lo = pad.t + 16;
+    const hi = H - pad.b - 30;
+    const want = fs.map((_, k) => Math.max(lo, Math.min(hi, Y(probeValues[k] as number) + (k === 0 ? -8 : 16))));
+    const order = want.map((y, k) => ({ y, k })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < order.length; i++) {
+      const prev = order[i - 1] as { y: number };
+      const cur = order[i] as { y: number };
+      if (cur.y - prev.y < 18) cur.y = prev.y + 18;
+    }
+    // pushed past the bottom limit: move the whole stack up
+    const over = (order.at(-1)?.y ?? 0) - hi;
+    if (over > 0) for (const o of order) o.y -= over;
+    const out: number[] = [];
+    for (const o of order) out[o.k] = o.y;
+    return out;
+  })();
   const lowest = probeValues.length ? probeValues.indexOf(Math.min(...probeValues)) : -1;
 
   const xTicks = ticks(range.xMin, range.xMax, range.scale).filter((v) => v >= range.xMin && v <= range.xMax);
@@ -182,7 +202,9 @@ function GrowthChartView({ diagram, variant }: { diagram: GrowthChartData; varia
             )}
           </g>
           {fs.map((f, k) => {
-            if (k >= curvesShown) return null;
+            // while a probe is shown its own labels name the curves (the legend does too): the end
+            // labels would collide with them
+            if (k >= curvesShown || probe !== null || regions !== null) return null;
             const yEnd = Math.max(pad.t + 10, Math.min(H - pad.b - 4, Y(evaluate(f.expr, range.xMax))));
             return (
               <text key={`l${k}`} x={W - pad.r - 4} y={yEnd - 8 + k * 2} textAnchor="end" className="gc-curve-label" fill={INK[colorOf(f, k)]}>
@@ -214,11 +236,12 @@ function GrowthChartView({ diagram, variant }: { diagram: GrowthChartData; varia
                 const v = probeValues[k] as number;
                 const cy = Y(v);
                 const right = X(probe) < W * 0.6;
+                const ly = labelYs[k] ?? cy;
                 return (
                   <g key={k}>
                     {k === lowest && <circle cx={X(probe)} cy={cy} r={11} className="gc-ring" data-bubble-anchor="" />}
                     <circle cx={X(probe)} cy={cy} r={5} fill={INK[colorOf(f, k)]} />
-                    <text x={X(probe) + (right ? 10 : -10)} y={cy + (k === 0 ? -8 : 16)} textAnchor={right ? 'start' : 'end'} className="gc-probe-label">
+                    <text x={X(probe) + (right ? 10 : -10)} y={ly} textAnchor={right ? 'start' : 'end'} className="gc-probe-label">
                       {f.label} = {formatNumber(v)}
                     </text>
                   </g>

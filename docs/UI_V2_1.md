@@ -122,3 +122,32 @@ Left to right:
 5. Spacer, then **Step by step** toggle and **Speed** 0.5× / 1× / 2×.
 Keyboard: Space = play/pause, ← → = previous/next beat, Shift + ← → = previous/next step,
 R = restart. A small "?" button shows these keys.
+
+## 7. How the app does it (implementation notes, Part 22)
+
+- **Why the line shook (Part 21)**: the pointer was a `position: fixed` SVG portaled to `<body>`,
+  drawn in viewport coordinates and re-measured in a scroll listener (plus a 250 ms interval, a
+  700 ms animation-frame loop after each beat and a MutationObserver), and the bubble slid with a
+  250 ms transition. The browser scrolls the page first and the listener redrew the line a frame
+  later, so it lagged and jittered. Now (`src/components/guide/Bubble.tsx`): one absolute SVG
+  inside the stage body (`.anim__body`), stage-local coordinates rounded to 0.5 px, re-measured on
+  beat change, ResizeObserver, fonts ready, transition / animation end and once 650 ms after a
+  beat; never on scroll. The route (`src/lib/pointerPath.ts`) tries several elbows and takes the
+  first that crosses no text box. Test: `tests/e2e/pointer.spec.ts`.
+- **Lane beside the scene**: the rule is "the stage body is ≥ 600 px wide" (scene ≥ 320 px + the
+  280 px lane + the 28 px gutter), not 880 px: with the sidebar and the step column, the stage on a
+  1440 px laptop is ~730 px wide, so 880 px would put the lane under the scene on every laptop
+  (the opposite of "the bubble is always to the right of the animation on a laptop").
+- **Code panel in the lane** (`src/lib/laneCode.ts`); the Variables panel in the step column; the
+  code-run picture also draws the variables and arrays big (`TraceBoard`).
+- **Verdicts** only in the lane's result card (`data-anchor="verdict"`, so beats that point at the
+  verdict still find it); a Try-it run's result is a line in the Try-it panel.
+- **Zones**: scene SVGs mark `data-zone` (main, labels, instruments, key); chips size themselves
+  to their text (wrap, then "…" with a tooltip).
+- **`npm run check:layout`** (`tests/layout/`): rules (a)–(e) on every frame of every scene and
+  animated diagram (Learn scenes and their Notes view), at 1440, 1024 and 375 px; the report is
+  written to `tests/layout/report.txt`. `LAYOUT_LESSONS=class-03` / `LAYOUT_WIDTHS=375` run a part.
+- **Keys**: Space, ← → (beats; a step without an animation: steps), Shift + ← → (steps), R, and the
+  "?" popover in the control bar.
+- **Sidebar tree**: `src/components/layout/CourseSidebar.tsx` (ARIA tree, roving tab stop, folds
+  that animate with `grid-template-rows` and are `inert` when closed). The step strip is gone.

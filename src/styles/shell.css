@@ -145,7 +145,7 @@
   margin: 0;
   padding: 20px 24px 48px;
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) 320px;
+  grid-template-columns: 280px minmax(0, 1fr) 320px;
   grid-template-areas:
     'course main step'
     'course after after';
@@ -184,14 +184,14 @@
 
 @media (max-width: 1399px) {
   .lesson-v2 {
-    grid-template-columns: 220px minmax(0, 1fr) 290px;
+    grid-template-columns: 260px minmax(0, 1fr) 290px;
   }
 }
 
 /* < 1100px: the step column goes under the lesson column */
 @media (max-width: 1099px) {
   .lesson-v2 {
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: 260px minmax(0, 1fr);
     grid-template-areas:
       'course main'
       'course step'
@@ -1014,5 +1014,243 @@ button.state-panel__row:hover {
 
   .nav-pill {
     padding: 9px 10px;
+  }
+}
+
+
+/* ================= UI v2.1 section 4: the steps tree in the sidebar ================= */
+
+.course {
+  padding: 0;
+  overflow: hidden;
+  height: calc(100vh - var(--header-height) - 32px);
+  max-height: none;
+}
+
+.course__scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+}
+
+.tree,
+.tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tree-row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.course__class .course__name {
+  flex: 1;
+}
+
+.tree-chevron {
+  flex: none;
+  color: var(--faded);
+  font-size: 11px;
+  transition: transform 200ms ease;
+}
+
+[aria-expanded='true'] > .tree-row > .tree-chevron {
+  transform: rotate(90deg);
+}
+
+/* open / close: the height animates (200 ms); closed parts are inert */
+.tree-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms ease;
+}
+
+.tree-fold.is-open {
+  grid-template-rows: 1fr;
+}
+
+.tree-fold > ul {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tree-fold:not(.is-open) > ul {
+  visibility: hidden;
+  transition: visibility 0s linear 200ms;
+}
+
+.tree-sections {
+  margin: 2px 0 8px 18px !important;
+  padding-left: 12px !important;
+  border-left: 1px dashed var(--kbd-line);
+}
+
+.tree-section {
+  margin: 4px 0;
+}
+
+.tree-section__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--faded);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.tree-section__row:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.tree-section__row.is-here {
+  background: var(--panel-2);
+  color: var(--text-strong);
+}
+
+.tree-section__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.tree-section__count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--faded);
+}
+
+.tree-section__count.is-done {
+  color: var(--hl);
+}
+
+.tree-bar {
+  display: block;
+  height: 3px;
+  margin: 2px 8px 4px;
+  border-radius: 2px;
+  background: var(--line-3);
+  overflow: hidden;
+}
+
+.tree-bar__fill {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition: width 300ms ease;
+}
+
+.tree-bar__fill.is-done {
+  background: var(--hl);
+}
+
+.tree-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  margin: 1px 0;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--faded);
+  text-decoration: none;
+}
+
+.tree-step:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.tree-step.is-seen {
+  color: var(--text-3);
+}
+
+.tree-step.is-current {
+  background: var(--ink-soft);
+  border-color: var(--ink);
+  color: var(--text-strong);
+}
+
+.tree-step__num {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--line-3);
+  color: var(--text-3);
+}
+
+.tree-step.is-seen .tree-step__num {
+  background: var(--hl-soft);
+  color: var(--hl);
+}
+
+.tree-step.is-current .tree-step__num {
+  background: var(--ink);
+  color: var(--on-accent);
+}
+
+.tree-step__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.tree-step__extra {
+  color: var(--extra-ink);
+}
+
+.tree-step__marks {
+  flex: none;
+  color: var(--warn-text);
+  font-size: 11px;
+}
+
+/* the "Steps · 5 / 29" button: phones only (the tree is a drawer there) */
+.steps-button {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+@media (max-width: 759px) {
+  .steps-button {
+    display: inline-flex;
+  }
+
+  .lesson-v2 > .course {
+    height: 100vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-fold,
+  .tree-chevron,
+  .tree-bar__fill {
+    transition: none;
   }
 }

@@ -53,30 +53,30 @@ export function RangeMeterScene({ state }: SceneDrawProps) {
   };
 
   return (
-    <svg className="iso-svg range3" viewBox="0 0 520 440" role="img" aria-label={`Array of ${len} elements${fill !== null ? `, each ${fill}` : ''}; sum ${sum !== null ? formatSceneNumber(sum) : 'not yet'}${type ? ` in ${type}: ${fits ?? ''}` : ''}; int odometer ${formatSceneNumber(odo)}`}>
+    <svg data-zone="main" className="iso-svg range3" viewBox="0 0 520 440" role="img" aria-label={`Array of ${len} elements${fill !== null ? `, each ${fill}` : ''}; sum ${sum !== null ? formatSceneNumber(sum) : 'not yet'}${type ? ` in ${type}: ${fits ?? ''}` : ''}; int odometer ${formatSceneNumber(odo)}`}>
       <IsoDefs id={id} />
       <g data-anchor="array">
         <Slab geo={geo.array.slab} id={id} />
         {geo.array.cubes.slice(0, Math.min(len, 12)).map((q, k) => (
           <Cube key={k} geo={q} id={id} dropDelay={k * 30} />
         ))}
-        <text className="iso-label" x={8} y={22}>
+        <text data-zone="labels" className="iso-label" x={12} y={22}>
           ARRAY
         </text>
-        <text className="iso-text" x={8} y={42}>
+        <text data-zone="labels" className="iso-text" x={12} y={42}>
           {len ? `${formatSceneNumber(len)} element${len === 1 ? '' : 's'}${fill !== null ? `, each ${formatSceneNumber(fill)}` : ''}` : '(not built yet)'}
           {len > 12 ? ` · 12 drawn` : ''}
         </text>
       </g>
       <g data-anchor="sum">
-        <text className="iso-label" x={8} y={120}>
+        <text data-zone="labels" className="iso-label" x={12} y={120}>
           SUM
         </text>
-        <text className="iso-big" x={8} y={146} fontSize={22}>
+        <text data-zone="labels" className="iso-big" x={12} y={146} fontSize={22}>
           {sum !== null ? formatSceneNumber(sum) : '—'}
         </text>
         {sum !== null && (
-          <text className="iso-text is-dim" x={8} y={168}>
+          <text data-zone="labels" className="iso-text is-dim" x={12} y={168}>
             {digits(sum)} digit{digits(sum) === 1 ? '' : 's'} = {digits(sum)} cube{digits(sum) === 1 ? '' : 's'}
           </text>
         )}
@@ -92,10 +92,10 @@ export function RangeMeterScene({ state }: SceneDrawProps) {
               <line key={k} className={`range3__rim${bad ? ' is-bad' : ''}`} x1={e.x} y1={e.y1} x2={e.x} y2={e.y2} />
             ))}
             {column(t)}
-            <text className="iso-text" x={tray.label[0]} y={tray.label[1] + 30} textAnchor="middle">
+            <text data-zone="labels" className="iso-text" x={tray.label[0]} y={tray.label[1] + 30} textAnchor="middle">
               {t === 'int' ? 'int' : 'long long'}
             </text>
-            <text className="iso-label" x={tray.label[0]} y={tray.label[1] + 46} textAnchor="middle">
+            <text data-zone="labels" className="iso-label" x={tray.label[0]} y={tray.label[1] + 46} textAnchor="middle">
               {t === 'int' ? 'up to 2.1 × 10⁹' : 'up to 9.2 × 10¹⁸'}
             </text>
             {type === t && fits && (
@@ -107,16 +107,16 @@ export function RangeMeterScene({ state }: SceneDrawProps) {
         );
       })}
       <g data-anchor="odometer" className={odo < 0n ? 'is-wrapped' : ''}>
-        <text className="iso-label" x={8} y={228}>
+        <text data-zone="labels" className="iso-label" x={12} y={228}>
           INT S (ODOMETER)
         </text>
-        <text className={`iso-value${odo < 0n ? ' is-bad' : ''}`} x={8} y={248}>
+        <text className={`iso-value${odo < 0n ? ' is-bad' : ''}`} x={12} y={248}>
           {formatSceneNumber(odo)}
         </text>
         {geo.odo.map((q, k) => (
           <g key={`${k}-${odoText[k]}`} className="iso-stamp">
             <Cube geo={q} id={id} tone={odo < 0n ? 'bad' : 'paper'} />
-            <text className="range3__digit" x={q.topCenter[0]} y={q.topCenter[1] + 4} textAnchor="middle">
+            <text data-zone="main" className="range3__digit" x={q.topCenter[0]} y={q.topCenter[1] + 4} textAnchor="middle">
               {odoText[k]}
             </text>
           </g>

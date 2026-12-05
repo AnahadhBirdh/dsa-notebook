@@ -10,10 +10,19 @@ export interface PlayerState {
   playing: boolean;
 }
 
+/** What the page's keys can do to the animation: Space, ← →, R. */
+export interface PlayerControls {
+  toggle: () => void;
+  next: () => void;
+  prev: () => void;
+  restart: () => void;
+}
+
 interface Player {
   id: number;
   state: PlayerState;
   toggle: () => void;
+  controls: PlayerControls;
 }
 
 let players: Player[] = [];
@@ -22,18 +31,22 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 /** Registers a player; returns its id (to update and unregister). */
-export function registerPlayer(toggle: () => void, state: PlayerState): number {
+export function registerPlayer(controls: PlayerControls, state: PlayerState): number {
   const id = nextId++;
-  players = [...players, { id, state, toggle }];
+  players = [...players, { id, state, toggle: controls.toggle, controls }];
   emit();
   return id;
 }
 
-export function updatePlayer(id: number, toggle: () => void, state: PlayerState) {
+export function updatePlayer(id: number, controls: PlayerControls, state: PlayerState) {
   const p = players.find((x) => x.id === id);
   if (!p) return;
-  if (p.state.frame === state.frame && p.state.count === state.count && p.state.playing === state.playing && p.toggle === toggle) return;
-  players = players.map((x) => (x.id === id ? { id, state, toggle } : x));
+  const same = p.state.frame === state.frame && p.state.count === state.count && p.state.playing === state.playing;
+  // the controls change without a visible change: keep them current, notify only on a state change
+  p.controls = controls;
+  p.toggle = controls.toggle;
+  if (same) return;
+  players = players.map((x) => (x.id === id ? { ...x, state } : x));
   emit();
 }
 
@@ -47,6 +60,14 @@ export function togglePlayer(): boolean {
   const p = players.at(-1);
   if (!p || p.state.count <= 1) return false;
   p.toggle();
+  return true;
+}
+
+/** ← → and R on the lesson page: the current animation's previous / next beat, restart. */
+export function playerAction(action: 'next' | 'prev' | 'restart'): boolean {
+  const p = players.at(-1);
+  if (!p || p.state.count <= 1) return false;
+  p.controls[action]();
   return true;
 }
 

@@ -41,7 +41,7 @@ export function StackDiagram({ diagram }: { diagram: StackData }) {
   const boxH = capacity * PLATE_GAP + 16;
   const floorY = TOP_SPACE + boxH;
   const W = WAIT_X + PLATE_RX + 30;
-  const H = floorY + 24;
+  const H = floorY + 34;
   const slotY = (k: number) => floorY - 8 - PLATE_GAP * (k + 0.5);
   const centerX = BOX_X + BOX_W / 2;
   const rimY = TOP_SPACE;

@@ -14,10 +14,15 @@ export function findAnchor(stage: HTMLElement, anchorId: string | null | undefin
     const all = [...root.querySelectorAll<HTMLElement>(selector)].filter(visible);
     return all[all.length - 1] ?? null;
   };
-  if (anchorId) return last(stage, `[data-anchor="${CSS.escape(anchorId)}"]`);
+  // a scene's anchor id: in the scene, else in its lane (the verdict lives in the result card)
+  if (anchorId) return last(stage, `[data-anchor="${CSS.escape(anchorId)}"]`) ?? last(stage.closest('.anim__body')?.querySelector('.bubble-lane'), `[data-anchor="${CSS.escape(anchorId)}"]`);
   const own = last(stage, '[data-bubble-anchor]') ?? last(stage, '.is-current, .is-lit, .is-top, .is-focus') ?? last(stage, '.flash, .flash-svg');
   if (own) return own;
-  // a code step: the variable that changed, else the line being run (its code panel sits beside the picture)
+  // a code step: the line being run, in the code panel of the lane (UI v2.1: the stage's own body);
+  // outside a lesson stage (dev page, older layouts) the changed variable or the line next to it
+  const body = stage.closest('.anim__body');
+  const inLane = last(body, '.bubble-lane .code-line.is-active');
+  if (inLane) return inLane;
   const root = stage.closest('.lesson-stage, .dev-sample, .concept-scene, .diagram-panel')?.parentElement ?? stage.parentElement;
   const code = last(root, '.vars tr.is-changed') ?? last(root, '.vars tr.is-tested') ?? last(root, '.code-dock .code-line.is-active, .code-with-vars .code-line.is-active, .step-code .code-line.is-active');
   if (code) return code;

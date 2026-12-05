@@ -16,3 +16,7 @@ tests/e2e/screenshots/
 playwright-report/
 tests/e2e/.layout/
 
+dist-layout/
+tests/layout/.out/
+tests/layout/.results/
+tests/layout/report.txt

@@ -16,7 +16,7 @@ export function RaceScene({ state, params }: SceneDrawProps) {
   const id = useId().replace(/:/g, '');
   const lanes = params.lanes as { label: string; expr: string }[];
   const counts = lanes.map((_, k) => state[`count:${k}`] as number);
-  const H = 70 + lanes.length * LANE_H;
+  const H = 96 + lanes.length * LANE_H;
   // one lane per loop, each with its own origin, stacked down the picture
   const geo = useMemo(
     () =>
@@ -29,10 +29,10 @@ export function RaceScene({ state, params }: SceneDrawProps) {
   );
 
   return (
-    <svg className="iso-svg race3" viewBox={`0 0 520 ${H}`} role="img" aria-label={`Race, N = ${formatSceneNumber(state.n as number)}: ${lanes.map((l, k) => `${l.label} ${formatSceneNumber(counts[k] ?? 0)} iterations`).join(', ')}`}>
+    <svg data-zone="main" className="iso-svg race3" viewBox={`0 0 520 ${H}`} role="img" aria-label={`Race, N = ${formatSceneNumber(state.n as number)}: ${lanes.map((l, k) => `${l.label} ${formatSceneNumber(counts[k] ?? 0)} iterations`).join(', ')}`}>
       <IsoDefs id={id} />
       <g data-anchor="dial">
-        <LeaderChip x={8} y={8} width={150} tone="ink" text={`N = ${formatSceneNumber(state.n as number)}`} />
+        <LeaderChip x={12} y={8} maxWidth={220} tone="ink" text={`N = ${formatSceneNumber(state.n as number)}`} />
       </g>
       {lanes.map((l, k) => {
         const c = counts[k] ?? 0;
@@ -48,21 +48,21 @@ export function RaceScene({ state, params }: SceneDrawProps) {
                 <Cube key={d} geo={q} id={id} dropDelay={dropDelay(d)} />
               ))}
             </g>
-            <text className="iso-text" x={lane.label[0] - 10} y={lane.label[1] - 6} textAnchor="end">
+            <text data-zone="labels" className="iso-text" x={lane.label[0] - 10} y={lane.label[1] - 6} textAnchor="end">
               {l.label}
             </text>
-            <text className="iso-value" x={lane.label[0] - 10} y={lane.label[1] + 12} textAnchor="end">
+            <text data-zone="labels" className="iso-value" x={lane.label[0] - 10} y={lane.label[1] + 12} textAnchor="end">
               {formatSceneNumber(c)} iterations
             </text>
             {c > MAX && (
-              <text className="iso-text is-dim" x={504} y={lane.end[1] + 40} textAnchor="end">
+              <text data-zone="labels" className="iso-text is-dim" x={508} y={lane.end[1] + 44} textAnchor="end">
                 + {formatSceneNumber(c - MAX)} more
               </text>
             )}
           </g>
         );
       })}
-      <text className="iso-text is-dim" x={512} y={30} textAnchor="end">
+      <text data-zone="labels" className="iso-text is-dim" x={508} y={30} textAnchor="end">
         1 cube = 1 iteration · a lane holds {MAX}
       </text>
     </svg>

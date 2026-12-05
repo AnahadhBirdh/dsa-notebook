@@ -13,7 +13,7 @@
 //     window by design, with "Show full code": not checked there)
 // Failures save tests/e2e/screenshots/{lesson}-{step}-{width}[-s300].png; the run goes on, and
 // tests/e2e/summary.ts prints the summary after all workers finish.
-// Steps WITHOUT code have no code area (UI v2: the step strip under the stage, the step card beside).
+// Steps WITHOUT code have no code area (UI v2.1: the steps tree in the sidebar, the step card beside).
 
 import { appendFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -44,18 +44,24 @@ const SHOTS = join(process.cwd(), 'tests', 'e2e', 'screenshots');
 const RESULTS = join(process.cwd(), 'tests', 'e2e', '.layout');
 
 /** Geometry problems on the page as it is now (an empty list = all good). */
-async function check(page: Page, phone: boolean): Promise<string[]> {
-  return page.evaluate((isPhone) => {
+/** lane: a lesson step (UI v2.1: code in the narration lane); else the Explain page's own stage. */
+async function check(page: Page, phone: boolean, lane = true): Promise<string[]> {
+  return page.evaluate(({ isPhone, inLane }) => {
     const problems: string[] = [];
     const q = (s: string) => document.querySelector<HTMLElement>(s);
+    // UI v2.1: the code panel lives in the narration lane (beside the scene, else under it); the
+    // Variables in the step column
+    const S = inLane
+      ? { picture: '.diagram-panel .anim__stage', code: '.diagram-panel .lane-code', block: '.diagram-panel .lane-code .code-block' }
+      : { picture: '.lesson-stage .anim__stage', code: '.lesson-stage .code-dock', block: '.lesson-stage .code-dock .code-block' };
     const parts: [string, HTMLElement | null][] = [
-      ['picture', q('.lesson-stage .anim__stage')],
-      ['narration', q('.lesson-stage .anim__dock .narration')],
-      ['controls', q('.lesson-stage .anim__dock .anim-controls')],
-      ['code panel', q('.lesson-stage .code-dock .code-block')],
-      ['Variables', q('.lesson-stage .code-dock .vars')],
+      ['picture', q(S.picture)],
+      ['bubble', inLane ? q('.diagram-panel .bubble') : null],
+      ['controls', q(inLane ? '.diagram-panel .anim__dock .anim-controls' : '.lesson-stage .anim__dock .anim-controls')],
+      ['code panel', q(S.block)],
+      ['Variables', inLane ? null : q('.lesson-stage .code-dock .vars')],
     ];
-    if (!q('.lesson-stage')) problems.push('no code stage');
+    if (!q(S.code)) problems.push(inLane ? 'no code panel in the lane' : 'no code stage');
     const boxes = parts.filter(([, el]) => el && el.getBoundingClientRect().height > 0).map(([name, el]) => [name, (el as HTMLElement).getBoundingClientRect()] as const);
     for (let a = 0; a < boxes.length; a++) {
       for (let b = a + 1; b < boxes.length; b++) {
@@ -66,12 +72,12 @@ async function check(page: Page, phone: boolean): Promise<string[]> {
         if (w > 1 && h > 1) problems.push(`${na} overlaps ${nb} (${Math.round(w)}×${Math.round(h)} px)`);
       }
     }
-    // a wide stage card (≥ 640 px, UI v2): ONE card, the code side beside the picture side
-    if ((q('.stage-card')?.clientWidth ?? 0) >= 640 + 44) {
-      const pictureSide = q('.lesson-stage > .diagram-panel')?.getBoundingClientRect();
-      const codeSide = q('.lesson-stage > .code-dock')?.getBoundingClientRect();
-      if (pictureSide && codeSide && !(codeSide.left >= pictureSide.right - 1 && codeSide.width >= 280)) {
-        problems.push(`code side is not beside the picture (picture ${Math.round(pictureSide.left)}–${Math.round(pictureSide.right)}, code ${Math.round(codeSide.left)}–${Math.round(codeSide.right)})`);
+    // the lane beside the scene (UI v2.1): the code panel is to the right of the picture
+    if (inLane && q('.diagram-panel .anim__body.has-side-lane')) {
+      const pictureSide = q('.diagram-panel .anim__stage')?.getBoundingClientRect();
+      const codeSide = q('.diagram-panel .lane-code')?.getBoundingClientRect();
+      if (pictureSide && codeSide && !(codeSide.left >= pictureSide.right - 1 && codeSide.width >= 260)) {
+        problems.push(`code panel is not beside the picture (picture ${Math.round(pictureSide.left)}–${Math.round(pictureSide.right)}, code ${Math.round(codeSide.left)}–${Math.round(codeSide.right)})`);
       }
     }
     // the picture: visible height (clipped by any box around it that hides overflow)
@@ -93,8 +99,8 @@ async function check(page: Page, phone: boolean): Promise<string[]> {
       if (visible + 1 < need) problems.push(`picture squeezed: ${Math.round(visible)} px visible, needs ${Math.round(need)}`);
     }
     // the highlighted line inside the code panel
-    const pre = q('.lesson-stage .code-dock pre');
-    const line = q('.lesson-stage .code-dock .code-line.is-active');
+    const pre = q(`${S.code} pre`);
+    const line = q(`${S.code} .code-line.is-active`);
     if (pre && line) {
       const a = pre.getBoundingClientRect();
       const l = line.getBoundingClientRect();
@@ -106,7 +112,7 @@ async function check(page: Page, phone: boolean): Promise<string[]> {
       if (lines <= 20 && pre.scrollHeight > pre.clientHeight + 1) problems.push(`code panel cut off (${lines} lines)`);
     }
     return problems;
-  }, phone);
+  }, { isPhone: phone, inLane: lane });
 }
 
 /** Clicks with a DOM event: unlike a real click, it never scrolls the page to the button. */
@@ -119,7 +125,7 @@ async function press(page: Page, name: string): Promise<boolean> {
   }, name);
 }
 
-const frameNumber = (page: Page) => page.evaluate(() => Number((document.querySelector('.lesson-stage .anim-counter')?.textContent ?? '').match(/Beat (\d+)/)?.[1] ?? '0'));
+const frameNumber = (page: Page) => page.evaluate(() => Number((document.querySelector('.diagram-panel .anim-counter')?.getAttribute('aria-label') ?? '').match(/Beat (\d+)/)?.[1] ?? '0'));
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -210,7 +216,7 @@ for (const vp of VIEWPORTS) {
         const y0 = await page.evaluate(() => window.scrollY);
         const problems: string[] = [];
         const run = async (when: string) => {
-          for (const p of await check(page, phone)) problems.push(`${when}: ${p}`);
+          for (const p of await check(page, phone, false)) problems.push(`${when}: ${p}`);
           const { y, max } = await page.evaluate(() => ({ y: window.scrollY, max: document.documentElement.scrollHeight - window.innerHeight }));
           if (Math.abs(y - y0) > 1 && !(y < y0 && Math.abs(y - max) <= 1)) problems.push(`${when}: the page scrolled (${y0} → ${y})`);
         };
@@ -241,7 +247,7 @@ for (const vp of VIEWPORTS) {
 
 for (const lesson of lessons) {
   const steps = lesson.sections.flatMap((s) => s.steps);
-  test(`${lesson.id} steps without code: no code area, the step strip under the stage`, async ({ page }) => {
+  test(`${lesson.id} steps without code: no code area; the sidebar tree marks the step`, async ({ page }) => {
     for (const vp of [VIEWPORTS[1], VIEWPORTS[3]]) {
       if (!vp) continue;
       await page.setViewportSize(vp);
@@ -250,12 +256,12 @@ for (const lesson of lessons) {
         await page.goto(`/#/lesson/${lesson.id}/${k + 1}`);
         await page.locator('#step-title').waitFor();
         const shape = await page.evaluate(() => ({
-          stage: document.querySelectorAll('.lesson-stage, .code-dock, .has-code').length,
+          stage: document.querySelectorAll('.lane-code, .code-dock, .has-code').length,
           codeArea: document.querySelectorAll('.code-block, .code-with-vars').length,
-          strip: document.querySelector('.lesson-main > .strip [aria-current="step"]') !== null,
+          tree: document.querySelector('.course [role="tree"] [aria-current="step"]') !== null,
           stepCard: document.querySelector('.step-col .step-panel') !== null,
         }));
-        expect(shape, `${lesson.id} step ${k + 1} at ${vp.width}`).toEqual({ stage: 0, codeArea: 0, strip: true, stepCard: true });
+        expect(shape, `${lesson.id} step ${k + 1} at ${vp.width}`).toEqual({ stage: 0, codeArea: 0, tree: true, stepCard: true });
       }
     }
   });

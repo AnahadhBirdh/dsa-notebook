@@ -103,11 +103,13 @@ function Strip({ n, mode, step, width, frames, highlightEnds, isEnd }: StripProp
   const rows = Math.ceil(n / perRow);
   const rowW = perRow * cell;
   const left = (W - rowW) / 2;
-  const H = TOP + rows * cell + (rows - 1) * ROW_GAP + (highlightEnds ? 26 : 10);
+  // the "always factors" labels sit under their cells: rows get room for them
+  const gap = ROW_GAP + (highlightEnds ? 44 : 0);
+  const H = TOP + rows * cell + (rows - 1) * gap + (highlightEnds ? 34 : 10);
   const pos = (k: number) => {
     const col = (k - 1) % perRow;
     const row = Math.floor((k - 1) / perRow);
-    return { x: left + col * cell, y: TOP + row * (cell + ROW_GAP) };
+    return { x: left + col * cell, y: TOP + row * (cell + gap) };
   };
   const lit = new Set(step.lit);
   const sqrtN = Math.sqrt(n);
@@ -167,7 +169,9 @@ function Strip({ n, mode, step, width, frames, highlightEnds, isEnd }: StripProp
             {isEndCell && (
               <>
                 <rect className="fscan-end-ring" x={x - 1} y={y - 3} width={cell + 2} height={cell + 6} rx={11} />
-                <text className="fscan-end-label" x={x + cell / 2} y={y + cell + 16}>
+                {/* anchored on the cell's outer side (left half of the strip: from its left edge, right
+                    half: to its right edge), so it always stays inside the picture */}
+                <text className="fscan-end-label" x={x + cell / 2 < W / 2 ? x : x + cell} y={y + cell + 16} style={{ textAnchor: x + cell / 2 < W / 2 ? 'start' : 'end' }}>
                   always factors
                 </text>
               </>

@@ -110,16 +110,19 @@ for (const width of [1440, 1280, 1024, 768, 375]) {
           if (!stage || !bubble) return null;
           const s = stage.getBoundingClientRect();
           const b = bubble.getBoundingClientRect();
-          const dot = document.querySelector('.bubble-pointer__dot');
+          const dot = panel?.querySelector('.bubble-pointer__dot');
+          const host = panel?.querySelector('.anim__body')?.getBoundingClientRect();
           const anchor = document.querySelector('.bubble-anchor');
-          const first = document.querySelector('.bubble-pointer polyline')?.getAttribute('points')?.split(' ')[0]?.split(',').map(Number) ?? null;
+          const m = /M(-?[\d.]+) (-?[\d.]+)/.exec(panel?.querySelector('.bubble-pointer path')?.getAttribute('d') ?? '');
+          const first = m && host ? [Number(m[1]) + host.left, Number(m[2]) + host.top] : null;
           const tail = bubble.querySelector('.bubble__tail')?.getBoundingClientRect();
           return {
             start: first,
             tail: tail ? [(tail.left + tail.right) / 2, (tail.top + tail.bottom) / 2] : null,
             s: [s.left, s.top, s.right, s.bottom],
             b: [b.left, b.top, b.right, b.bottom],
-            dot: dot ? [Number(dot.getAttribute('cx')), Number(dot.getAttribute('cy'))] : null,
+            // UI v2.1: the pointer is drawn in stage-local coordinates (px from the stage body)
+            dot: dot && host ? [Number(dot.getAttribute('cx')) + host.left, Number(dot.getAttribute('cy')) + host.top] : null,
             anchor: anchor ? ((r: DOMRect) => [r.left, r.top, r.right, r.bottom])(anchor.getBoundingClientRect()) : null,
           };
         });

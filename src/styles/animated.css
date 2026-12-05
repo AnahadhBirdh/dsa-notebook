@@ -1040,7 +1040,6 @@
   fill: var(--muted);
   font-size: 11px;
   font-style: italic;
-  text-anchor: middle;
 }
 
 .fscan-arc {
@@ -2536,6 +2535,8 @@
 }
 
 .env__change {
+  display: block;
+  margin-bottom: 14px; /* clear of the cell's crown, which sticks 12px above the cell */
   font-size: var(--text-xs);
   font-style: italic;
   text-align: center;

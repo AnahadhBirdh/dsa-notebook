@@ -52,16 +52,37 @@
   border-radius: 12px;
 }
 
-/* ----- the narration lane ----- */
+/* ----- the stage body: scene + narration lane (UI v2.1 section 2) ----- */
+.anim__body {
+  position: relative; /* the pointer overlay's coordinate system */
+}
+
+.anim__body.has-side-lane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  column-gap: 28px; /* the gutter the pointer line runs through */
+  align-items: start;
+}
+
 .anim__body.has-side-lane > .bubble-lane {
-  width: 230px;
-  padding: 22px 0 22px 6px;
+  width: auto;
+  padding: 0;
 }
 
 .bubble-lane {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+}
+
+.lane-code .code-block pre {
+  max-height: calc(20 * 1.55em + 16px);
+  overflow: auto;
+}
+
+.lane-code .code-dock {
+  display: block;
 }
 
 .bubble {
@@ -148,9 +169,56 @@
   color: var(--paper-2);
 }
 
-.bubble-pointer polyline {
+.bubble {
+  will-change: auto;
+}
+
+/* lane under the scene: the tail sits on the bubble's top edge, the line goes up from it */
+.anim__body:not(.has-side-lane) .bubble__tail {
+  left: 24px;
+  top: -7px;
+  border-left: 1px solid var(--ink);
+  border-top: 1px solid var(--ink);
+  border-bottom: 0;
+}
+
+/* the pointer line: one absolute SVG inside the stage body, stage-local coordinates (no scroll
+   listener, no fixed positioning); a new anchor fades its line in */
+.bubble-pointer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bubble-pointer path {
+  fill: none;
   stroke: var(--ink);
+  stroke-width: 1.5;
   stroke-dasharray: 5 4;
+}
+
+.bubble-pointer__line {
+  animation: pointer-in 150ms ease-out both;
+}
+
+@keyframes pointer-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble-pointer__line {
+    animation: none;
+  }
 }
 
 .bubble-pointer__dot {
@@ -470,4 +538,330 @@ svg .bubble-anchor {
 
 .step-col .nav-btn:not(.nav-btn--primary) {
   flex: none;
+}
+
+/* ----- UI v2.1 section 6: the control bar ----- */
+.anim-controls__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.anim-play {
+  height: 44px;
+  padding: 0 18px 0 6px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--hl);
+  color: var(--on-hl);
+  font-weight: 700;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.anim-play:hover:not(:disabled) {
+  background: var(--hl-text);
+}
+
+.anim-play:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.anim-play__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--on-hl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  fill: var(--hl);
+}
+
+.anim-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--line-2);
+}
+
+.anim-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.anim-stepper__btn {
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.anim-stepper__btn:hover:not(:disabled) {
+  background: var(--line-3);
+}
+
+.anim-stepper__btn:disabled {
+  color: var(--faded);
+  cursor: not-allowed;
+}
+
+.anim-stepper .anim-counter {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-2);
+  background: var(--panel);
+  border-left: 1px solid var(--line-2);
+  border-right: 1px solid var(--line-2);
+  white-space: nowrap;
+}
+
+.anim-restart {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.anim-restart:hover:not(:disabled) {
+  color: var(--text-strong);
+  background: var(--panel-2);
+}
+
+.keys-help {
+  position: relative;
+}
+
+.keys-help__btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.keys-help__pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  width: 260px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+}
+
+.keys-help__pop dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.keys-help__pop dd {
+  margin: 0;
+  color: var(--text-2);
+}
+
+/* ----- UI v2.1 section 5: a bigger stage ----- */
+.stage-card {
+  min-height: calc(100vh - var(--header-height) - 48px);
+  display: flex;
+  flex-direction: column;
+}
+
+.stage-card > .diagram-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage-card > .diagram-panel > .anim,
+.stage-card > .diagram-panel > .scene,
+.stage-card > .diagram-panel > .scene > .anim {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage-card .anim__body {
+  flex: 1;
+}
+
+.stage-card .anim__dock {
+  margin-top: auto;
+}
+
+/* the scene fills its column; letterboxed (xMidYMid meet), never taller than the screen allows */
+.stage-card .anim__stage .iso-svg {
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - var(--header-height) - 260px);
+}
+
+/* ----- UI v2.1 section 5: the code-run trace drawn big ----- */
+.trace-board {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.trace-arr__name {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.trace-arr__name code {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--text-strong);
+}
+
+.trace-arr__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.trace-cell {
+  display: grid;
+  grid-template-rows: 18px 48px 18px;
+  justify-items: center;
+  min-width: 52px;
+}
+
+.trace-cell__ptr {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-text);
+  white-space: nowrap;
+}
+
+.trace-cell__value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 52px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--paper-2);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.trace-cell.is-unset .trace-cell__value {
+  background: var(--panel-2);
+  color: var(--faded);
+}
+
+.trace-cell.is-read .trace-cell__value {
+  border: 2px solid var(--ink);
+  background: var(--ink-text-3);
+}
+
+.trace-cell.is-write .trace-cell__value {
+  border: 2px solid var(--hl);
+  background: var(--hl-text-2);
+}
+
+.trace-cell__index {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.trace-vars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.trace-var {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 96px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--tile-line);
+  background: var(--panel-2);
+}
+
+.trace-var.is-changed {
+  border-color: var(--ink);
+  background: var(--ink-soft);
+}
+
+.trace-var.is-tested {
+  border-color: var(--warn-border);
+}
+
+.trace-var__name {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.trace-var__value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.trace-var__old {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--faded);
+}
+
+.trace-var__tag {
+  font-size: 11px;
+  color: var(--warn-text);
+}
+
+.pg-output__text.is-big {
+  min-height: 120px;
+  font-size: 16px;
+  line-height: 1.6;
 }

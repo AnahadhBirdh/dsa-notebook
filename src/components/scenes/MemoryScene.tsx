@@ -40,9 +40,9 @@ export function MemoryScene({ state, params, beat }: SceneDrawProps) {
   );
 
   return (
-    <svg className="iso-svg mem3" viewBox="0 0 520 420" role="img" aria-label={`Memory, N = ${formatSceneNumber(state.n as number)}: input ${String(state.input)} B, output ${String(state.output)} B, extra ${String(state.aux)} B (${String(state.auxBigO)})`}>
+    <svg data-zone="main" className="iso-svg mem3" viewBox="0 0 520 436" role="img" aria-label={`Memory, N = ${formatSceneNumber(state.n as number)}: input ${String(state.input)} B, output ${String(state.output)} B, extra ${String(state.aux)} B (${String(state.auxBigO)})`}>
       <IsoDefs id={id} />
-      <text className="iso-text is-dim" x={8} y={24} data-anchor="dial">
+      <text data-zone="labels" className="iso-text is-dim" x={12} y={24} data-anchor="dial">
         N = {formatSceneNumber(state.n as number)} · 1 cube = 1 cell = 4 B
       </text>
       {ZONES.map((z, zi) => {
@@ -67,10 +67,10 @@ export function MemoryScene({ state, params, beat }: SceneDrawProps) {
                 </g>
               );
             })}
-            <text className="iso-label" x={8} y={zg.top + 6}>
+            <text data-zone="labels" className="iso-label" x={12} y={zg.top + 6}>
               {ZONE_NAME[z].toUpperCase()}
             </text>
-            <text className={`iso-value${z === 'aux' ? '' : ' is-bad'}`} x={8} y={zg.top + 24}>
+            <text className={`iso-value${z === 'aux' ? '' : ' is-bad'}`} x={12} y={zg.top + 24}>
               {formatSceneNumber(state[z] as number)} B
             </text>
             {/* the declarations in this zone, as in the code */}
@@ -78,7 +78,7 @@ export function MemoryScene({ state, params, beat }: SceneDrawProps) {
               const bytes = state[`bytes:${it.name}`] as number;
               const cells = Math.ceil(bytes / 4);
               return (
-                <text key={it.name} className="iso-text is-mono mem3__decl" x={8} y={zg.top + 44 + k * 17}>
+                <text key={it.name} className="iso-text is-mono mem3__decl" x={12} y={zg.top + 44 + k * 17}>
                   {it.decl} {formatSceneNumber(bytes)} B{cells > MAX_CELLS ? ` (+${formatSceneNumber(cells - MAX_CELLS)} cells)` : ''}
                 </text>
               );
@@ -87,7 +87,7 @@ export function MemoryScene({ state, params, beat }: SceneDrawProps) {
         );
       })}
       <g data-anchor="total">
-        <text className="iso-text" x={8} y={410}>
+        <text data-zone="labels" className="iso-text" x={12} y={410}>
           Extra (auxiliary): <tspan className="iso-value">{formatSceneNumber(state.aux as number)} B</tspan> → <tspan className="iso-value">{String(state.auxBigO)}</tspan> · everything: {formatSceneNumber(state.total as number)} B
         </text>
       </g>

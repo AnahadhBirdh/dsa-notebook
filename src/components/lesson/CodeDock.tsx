@@ -9,8 +9,10 @@ import { CodeBlock } from './CodeBlock';
 import { VariablesPanel } from './VariablesPanel';
 import { usePlayerState } from '../../lib/playerBus';
 
-export function CodeDock({ code, playgroundPath = null }: { code: CodeBlockData; playgroundPath?: string | null }) {
-  const { line, variables } = useCodeHighlight();
+export function CodeDock({ code, playgroundPath = null, withVariables = true }: { code: CodeBlockData; playgroundPath?: string | null; withVariables?: boolean }) {
+  const { line, variables: vars } = useCodeHighlight();
+  // UI v2.1: in the lane the Variables live in the step column's state panel instead
+  const variables = withVariables ? vars : null;
   const running = usePlayerState()?.playing === true;
   return (
     <div className={`code-dock${variables ? ' has-vars' : ''}`}>

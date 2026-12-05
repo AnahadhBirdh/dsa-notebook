@@ -22,17 +22,17 @@ import { useUser } from '../user/context';
 import { notesForStep, stepKey } from '../user/model';
 import { usePredict } from '../user/predict';
 import { CodeDock } from '../components/lesson/CodeDock';
+import { VariablesPanel } from '../components/lesson/VariablesPanel';
+import { LaneCodeContext } from '../lib/laneCode';
 import { runnableCode } from '../lib/runnableCode';
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
-import { LessonStage } from '../components/lesson/LessonStage';
 import { StepPanel } from '../components/lesson/StepPanel';
-import { StepList } from '../components/lesson/StepList';
-import { StepStrip } from '../components/lesson/StepStrip';
 import { StageCard } from '../components/lesson/StageCard';
 import { StatePanel } from '../components/lesson/StatePanel';
 import { MathText } from '../components/lesson/MathText';
 import { CourseSidebar } from '../components/layout/CourseSidebar';
-import { togglePlayer } from '../lib/playerBus';
+import { toggleCourseDrawer } from '../lib/courseDrawer';
+import { playerAction, togglePlayer } from '../lib/playerBus';
 import { PracticeSection } from '../components/practice/PracticeSection';
 import { PracticeClassCard } from '../components/practice/PracticeClassCard';
 import { practiceFileFor, questionsForStep } from '../lib/practice/load';
@@ -40,7 +40,7 @@ import { APP_NAME } from '../config';
 import { CodeHighlightContext, type CodeHighlight, type CodeLine } from '../lib/codeHighlight';
 import type { VariableRow } from '../lib/variables';
 import { loadLessons } from '../lib/loadLessons';
-import { markStepSeen, useLessonProgress } from '../lib/progress';
+import { markStepSeen } from '../lib/progress';
 import { flattenSteps, parseStepNumber, stepPath } from '../lib/steps';
 import type { Lesson } from '../types/lesson';
 import { InvalidLessonPage } from './InvalidLessonPage';
@@ -72,7 +72,6 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const steps = useMemo(() => flattenSteps(lesson), [lesson]);
   const current = parseStepNumber(rawStepNumber, steps.length);
   const flat = current === null ? undefined : steps[current - 1];
-  const progress = useLessonProgress(lesson.id);
   const homePath = `/${search}`;
   const mentorReview = isReviewSearch(search);
   const user = useUser();
@@ -148,36 +147,54 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     [codeLine, codeVars, currentId, setLine, setVariables],
   );
 
-  // ← / → keyboard navigation (ignored while typing in a field or with modifier keys held).
-  // The target is worked out at the moment of the key press, from the URL (which changes at
-  // once on navigate), not from the last render: so pressing ← twice quickly really moves
-  // two steps, even before React has redrawn the page.
+  // the code panel for the narration lane (UI v2.1): claimed by the animated diagram that shows it
+  const [laneClaims, setLaneClaims] = useState(0);
+  const claim = useCallback((on: boolean) => setLaneClaims((n) => Math.max(0, n + (on ? 1 : -1))), []);
+  const stepForCode = flat?.step;
+  const codePanel = useMemo(
+    () =>
+      stepForCode?.code ? (
+        <CodeDock code={stepForCode.code} withVariables={false} playgroundPath={['notes', 'runAs'].includes(runnableCode(stepForCode).kind) ? `/playground/${lesson.id}/${current}${search}` : null} />
+      ) : null,
+    [stepForCode, lesson.id, current, search],
+  );
+  const laneCode = useMemo(() => ({ code: codePanel, claim }), [codePanel, claim]);
+
+  // Keys (docs/UI_V2_1.md section 6): Space play / pause · ← → previous / next beat · Shift + ← →
+  // previous / next step (a step without an animation: ← → move steps too) · R restart. Ignored
+  // while typing, with Ctrl / Alt / Cmd held, or when a control already used the key (the steps
+  // tree, a slider). The step target is worked out from the URL at the moment of the key press, so
+  // pressing twice quickly really moves two steps.
   const navData = useRef({ reachable, lessonId: lesson.id, search });
   useEffect(() => {
     navData.current = { reachable, lessonId: lesson.id, search };
   });
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      // Space: play / pause the step's animation (not while a button, link or field has focus:
-      // there Space presses that control)
-      if (event.key === ' ' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
-        const t = event.target as HTMLElement | null;
-        if (t?.closest('input, textarea, select, button, a, summary, [contenteditable="true"], .cm-editor, [role="button"]')) return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], .cm-editor, [role="tree"], [role="slider"], [role="dialog"]')) return;
+      // Space: play / pause (on a focused button or link, Space presses that control)
+      if (event.key === ' ' && !event.shiftKey) {
+        if (target?.closest('button, a, summary, [role="button"]')) return;
         if (togglePlayer()) event.preventDefault();
         return;
       }
+      if ((event.key === 'r' || event.key === 'R') && !event.shiftKey) {
+        if (playerAction('restart')) event.preventDefault();
+        return;
+      }
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      const back = event.key === 'ArrowLeft';
+      if (!event.shiftKey && playerAction(back ? 'prev' : 'next')) {
+        event.preventDefault();
+        return;
+      }
       const { reachable: list, lessonId, search: query } = navData.current;
       const match = /\/lesson\/[^/]+\/(\d+)/.exec(window.location.hash);
       if (!match) return;
       const now = Number(match[1]);
-      const to =
-        event.key === 'ArrowLeft'
-          ? list.filter((f) => f.number < now).at(-1)
-          : list.find((f) => f.number > now);
+      const to = back ? list.filter((f) => f.number < now).at(-1) : list.find((f) => f.number > now);
       if (!to) return;
       event.preventDefault();
       navigate(stepPath(lessonId, to.number, query));
@@ -228,14 +245,12 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       })}
     />
   );
-  const stepList = <StepList steps={steps} current={current} pathFor={(n) => stepPath(lesson.id, n, search)} markers={mentorReview ? undefined : markers} />;
-  const seenIds = new Set(progress.seen);
   // eyebrow "CLASS 6 · TIME COMPLEXITY 4": the lesson title up to its colon
   const eyebrow = `Class ${lesson.classNumber} · ${lesson.title.split(':')[0]}`.toUpperCase();
 
   return (
     <div className={`lesson-page lesson-v2${flat.step.code ? ' has-code' : ''}`}>
-      <CourseSidebar currentLessonId={lesson.id} />
+      <CourseSidebar currentLessonId={lesson.id} currentStep={current} search={search} markers={mentorReview ? undefined : markers} />
 
       <div className="lesson-main">
         <StageCard stepKey={`${lesson.id}/${flat.step.id}`}>
@@ -252,29 +267,32 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
             </h1>
             </div>
             <span id="stage-switch-slot" className="stage-switch-slot" />
+            {/* phones: the steps tree is a drawer */}
+            <button type="button" className="steps-button" aria-controls="course-sidebar" onClick={toggleCourseDrawer}>
+              <span aria-hidden="true">☰</span> Steps · {current} / {steps.length}
+            </button>
           </div>
           <CodeHighlightContext.Provider value={codeHighlight}>
-            {flat.step.code ? (
-              // A step with code: the animation and the code + Variables stay together (the stage)
-              <LessonStage>
-                <DiagramPanel lesson={lesson} step={flat.step} />
-                <CodeDock code={flat.step.code} playgroundPath={['notes', 'runAs'].includes(runnableCode(flat.step).kind) ? `/playground/${lesson.id}/${current}${search}` : null} />
-              </LessonStage>
-            ) : (
+            {/* UI v2.1: a code step's code panel goes into the narration lane (LaneCodeContext); a
+                diagram without a lane leaves it unclaimed, and it is shown under the diagram */}
+            <LaneCodeContext.Provider value={laneCode}>
               <DiagramPanel lesson={lesson} step={flat.step} />
-            )}
+            </LaneCodeContext.Provider>
+            {codePanel && laneClaims === 0 && <div className="code-fallback">{codePanel}</div>}
           </CodeHighlightContext.Provider>
         </StageCard>
-        <StepStrip steps={steps} current={current} seen={seenIds} pathFor={(n) => stepPath(lesson.id, n, search)} />
       </div>
 
       <aside className="step-col" aria-label="Step">
         <CodeHighlightContext.Provider value={codeHighlight}>{stepPanel(flat.step.code !== undefined)}</CodeHighlightContext.Provider>
-        <StatePanel />
-        <details className="all-steps">
-          <summary>All steps in this class</summary>
-          {stepList}
-        </details>
+        {/* the live state panel: a code step's Variables, else what the diagram supplies */}
+        {codeHighlight.variables ? (
+          <section className="state-panel is-vars" aria-label="Variables">
+            <VariablesPanel rows={codeHighlight.variables} />
+          </section>
+        ) : (
+          <StatePanel />
+        )}
       </aside>
 
       <div className="lesson-after">
