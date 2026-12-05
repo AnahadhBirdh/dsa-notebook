@@ -47,13 +47,15 @@ test('the journey: stations are buttons that show their classes', async ({ page 
   await expect(page.locator('.home2-classes')).toContainText('coming soon');
 });
 
-test('the tray demo: O(N²) at N = 10⁵ is TLE, O(N) works', async ({ page }) => {
+test('the showcase tray: picking O(N²) at N = 10⁵ stops auto-play and says TLE', async ({ page }) => {
   await page.goto('/#/');
-  const tray = page.locator('.home-tray');
-  await expect(tray.locator('.home-tray__verdict')).toHaveText('TLE');
-  await tray.getByRole('button', { name: 'O(N)', exact: true }).click();
-  await expect(tray.locator('.home-tray__verdict')).toHaveText('Works');
-  await expect(tray.locator('.home-tray__say')).toContainText('10⁵ iterations');
+  const card = page.locator('.showcase');
+  await card.getByRole('button', { name: 'O(N²)', exact: true }).click();
+  await expect(card.locator('.showcase__title')).toHaveText('WILL IT FIT IN ONE SECOND? · TLE');
+  await expect(card.getByRole('button', { name: 'Play the animations' })).toBeVisible();
+  await card.getByRole('button', { name: 'O(N)', exact: true }).click();
+  await expect(card.locator('.showcase__title')).toHaveText('WILL IT FIT IN ONE SECOND? · WORKS');
+  await expect(card.locator('.showcase__say')).toContainText('10⁵ iterations');
 });
 
 test('M on the home page opens the course map', async ({ page }) => {

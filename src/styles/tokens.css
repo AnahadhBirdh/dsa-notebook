@@ -61,6 +61,12 @@
   --feature-dark-text: #ffffff;
   --feature-dark-muted: #d6d2e2;
   --feature-dark-eyebrow: #c6f59a;
+  /* the home showcase's ruled notes page (docs/HOME_V2_3.md section 4) */
+  --note-paper: #fffefa;
+  --note-rule: #dce4f5;
+  --note-margin: #f2a7a0;
+  --note-border: #eae3cf;
+  --note-ink-first: #1e1b2e;
   --paper: #f6f4ff;
   --paper-2: #ece9fa;
   --paper-grid: #d3ccf4;
@@ -279,6 +285,11 @@
   --feature-dark-text: #ffffff;
   --feature-dark-muted: #d6d2e2;
   --feature-dark-eyebrow: #c6f59a;
+  --note-paper: #24212f;
+  --note-rule: #34304a;
+  --note-margin: #8a4a45;
+  --note-border: #3a3650;
+  --note-ink-first: #f1eff8;
   --paper: #f6f4ff;
   --paper-2: #ece9fa;
   --paper-grid: #d3ccf4;

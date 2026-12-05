@@ -16,7 +16,7 @@
 }
 
 .home2-hero__text {
-  flex: 1 1 480px;
+  flex: 0 1 420px;
   min-width: 0;
 }
 
@@ -54,7 +54,7 @@
 .home2-hero__title {
   margin: 18px 0 0;
   font-family: var(--font-display);
-  font-size: 60px;
+  font-size: 56px;
   line-height: 1.02;
   font-weight: 700;
   letter-spacing: -1.6px;

@@ -5,7 +5,7 @@
 // cards; invalid lesson files are listed with their errors so they are never silently hidden.
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { HomeTrayDemo } from '../components/home/HomeTray';
+import { Showcase } from '../components/home/Showcase';
 import { CLASS_MODULE } from '../config';
 import { LANGS } from '../lang';
 import { learnStep } from '../lib/learn';
@@ -103,9 +103,7 @@ export function HomePage() {
             ))}
           </dl>
         </div>
-        <div className="home2-hero__box">
-          <HomeTrayDemo />
-        </div>
+        <Showcase />
       </section>
 
       {/* ---------- resume ---------- */}

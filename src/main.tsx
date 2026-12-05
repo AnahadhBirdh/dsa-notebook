@@ -24,6 +24,7 @@ import './styles/stage-v2.css';
 import './styles/iso.css';
 import './styles/v22.css';
 import './styles/home-v22.css';
+import './styles/showcase.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element in index.html');
