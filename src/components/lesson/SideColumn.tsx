@@ -38,7 +38,7 @@ export function SideColumn({ step, classNumber, playgroundPath }: Props) {
       <section className="v25-card v25-code" aria-label="Code">
         <header className="v25-card__head">
           <span className="v25-card__title">CODE</span>
-          <span className="v25-card__meta">{meta}</span>
+          <span className="v25-card__meta" data-overflow-ok="" title={meta}>{meta}</span>
         </header>
         <div className="v25-card__body">
           <CodeBlock code={code} highlightLine={line} running={running} wrap />

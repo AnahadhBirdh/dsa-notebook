@@ -1602,12 +1602,7 @@
     display: none;
   }
 
-  .qpop {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    border-radius: 0;
-  }
+  /* phones: the pop-up stays over the scene card (it scrolls inside); the page around it stays usable */
 }
 
 /* a Learn checkpoint: the same card, with the scene's own Check styles inside */
@@ -1935,5 +1930,145 @@
 @media (max-width: 759px) {
   .lesson-v25 .v24-bubble__say {
     flex-basis: calc(100% - 50px);
+  }
+}
+
+/* every box between the diagram panel and the scene card stretches (tab wrappers, chart wrappers) */
+.lesson-v25 .diagram-panel *:has(.v24-anim):not(.v24-anim) {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 759px) {
+  .lesson-v25 .diagram-panel *:has(.v24-anim):not(.v24-anim) {
+    flex: none;
+  }
+}
+
+/* scenario tabs and inputs in the title row */
+.crun-scenarios__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.crun-scenarios__head .gc-tabs {
+  flex: none;
+  margin: 0;
+}
+
+.crun-scenarios__head .crun-args {
+  min-width: 0;
+  max-width: 220px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v25-title .stage-switch-slot {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (min-width: 1000px) and (max-height: 820px) {
+  .lesson-v25 .v24-tiles .result-card,
+  .lesson-v25 .v24-tiles .fig-tile {
+    height: 40px;
+  }
+}
+
+/* a chip beside one drawing (the stack's "Extra"): pinned to the corner, not part of the fit */
+.lesson-v25 .v25-fit__inner > [data-fit-skip] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+}
+
+/* the lock note: a chip at the top of the scene area (never over the bubble bar) */
+.v25-lock {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 759px) {
+  .v25-lock {
+    white-space: normal;
+    text-align: center;
+  }
+
+  .lesson-v25 .v24-tiles .result-card,
+  .lesson-v25 .v24-tiles .fig-tile {
+    height: auto;
+    min-height: 46px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .lesson-v25 .v24-tiles .result-card > div {
+    white-space: normal;
+    flex-wrap: wrap;
+  }
+}
+
+/* phones: the KEY wraps instead of cutting its lines (and keeps more room under the picture) */
+@media (max-width: 759px) {
+  .lesson-v25 .v24-scene > .v24-key {
+    flex-wrap: wrap;
+    white-space: normal;
+    gap: 2px 12px;
+  }
+
+  .lesson-v25 .v24-key__line {
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .v25-fit.has-key,
+  .lesson-v25 .v24-scene > .v25-fit.has-key {
+    bottom: 84px;
+  }
+}
+
+/* phones: a counter tile may take two lines (label above the value) */
+@media (max-width: 759px) {
+  .lesson-v25 .v24-tile,
+  .lesson-v25 .v24-tiles .fig-tile {
+    height: auto;
+    min-height: 44px;
+    flex-wrap: wrap;
+    align-content: center;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    gap: 2px 8px;
+  }
+}
+
+@media (max-width: 759px) {
+  .lesson-v25 .v24-tiles,
+  .lesson-v25 .v24-anim .v24-tiles {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

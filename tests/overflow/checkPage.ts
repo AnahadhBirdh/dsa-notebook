@@ -85,7 +85,8 @@ export function overflowProblems(page: Page): Promise<string[]> {
       }
       // (s) text of one child box overlapping text of a sibling box (boxes only: inline text wraps)
       const kids = [...el.children].filter(
-        (c) => c instanceof HTMLElement && shown(c) && !['inline', 'contents'].includes(style(c).display) && !['fixed', 'sticky'].includes(style(c).position) && c.getAttribute('aria-hidden') !== 'true',
+        // a box marked data-overflow-ok lies over its siblings on purpose (UI v2.5: the question pop-up over the scene)
+        (c) => c instanceof HTMLElement && shown(c) && !['inline', 'contents'].includes(style(c).display) && !['fixed', 'sticky'].includes(style(c).position) && c.getAttribute('aria-hidden') !== 'true' && !c.hasAttribute('data-overflow-ok'),
       ) as HTMLElement[];
       if (kids.length > 1) {
         const textRects = (k: HTMLElement) => {

@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint . && tsx scripts/check-colors.ts",
     "check:lessons": "tsx scripts/check-lessons.ts",
-    "test": "vitest run && playwright test -c playwright.v24.config.ts",
+    "test": "vitest run && playwright test -c playwright.v24.config.ts && playwright test -c playwright.v25.config.ts",
     "check:complexity": "vitest run tests/complexity-golden.test.ts tests/complexity-golden-v2.test.ts tests/complexity-golden-v4.test.ts tests/complexity-golden-c.test.ts tests/c-semantics.test.ts src/lib/explain/explain.test.ts",
     "test:e2e": "playwright test",
     "check:practice": "tsx scripts/check-practice.ts",
@@ -18,7 +18,9 @@
     "check:concepts": "tsx scripts/check-concepts.ts",
     "check:layout": "playwright test -c playwright.layout.config.ts",
     "check:overflow": "playwright test -c playwright.overflow.config.ts",
-    "check:v24": "playwright test -c playwright.v24.config.ts"
+    "check:v24": "playwright test -c playwright.v24.config.ts",
+    "check:one-screen": "playwright test -c playwright.v25.config.ts one-screen",
+    "check:scene-fit": "playwright test -c playwright.v25.config.ts scene-fit"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",

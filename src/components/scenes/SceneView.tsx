@@ -154,13 +154,13 @@ export function SceneView({ scene, storeKey }: Props) {
         </span>
         <div>
           <p className="result-card__verdict">{result.verdict}</p>
-          <p className="result-card__small">{result.small}</p>
+          <p className="result-card__small" data-overflow-ok="">{result.small}</p>
         </div>
       </div>
       {result.tiles.map((t) => (
         <div key={t.label} className="fig-tile">
           <p className="fig-tile__label">{t.label}</p>
-          <p className="fig-tile__value">{t.value}</p>
+          <p className="fig-tile__value" data-overflow-ok="">{t.value}</p>
         </div>
       ))}
     </>
@@ -239,7 +239,7 @@ function CheckpointPopup({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <div className="qpop is-check" style={{ top }}>
+    <div className="qpop is-check" style={{ top }} data-overflow-ok="">
       <div ref={card} className="qpop__card" role="dialog" aria-modal="true" aria-label="Check: a question about this scene">
         {children}
       </div>

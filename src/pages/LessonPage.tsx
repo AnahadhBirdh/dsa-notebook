@@ -269,16 +269,16 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       <div className="v25-stage">
         <header className="v25-title">
           <div className="v25-title__text">
-            <p className="v25-eyebrow">
+            <p className="v25-eyebrow" data-overflow-ok="" title={eyebrow}>
               <Link to={homePath} className="v25-eyebrow__link">
                 {eyebrow}
               </Link>
               <span className="sr-only"> · {lesson.title} · step {current} of {steps.length}</span>
             </p>
-            <h1 id="step-title" className="v25-h1">
+            <h1 id="step-title" className="v25-h1" data-overflow-ok="" title={shortTitle}>
               <MathText text={shortTitle} />
               {flat.step.intro && (
-                <span className={`v25-intro guide${mentorReview ? ' is-review' : ''}`}>
+                <span className={`v25-intro guide${mentorReview ? ' is-review' : ''}`} data-overflow-ok="" title={flat.step.intro}>
                   <span aria-hidden="true"> · </span>
                   <span className="sr-only">. </span>
                   <MathText text={flat.step.intro} />

@@ -25,12 +25,31 @@ export function CallStackScene({ state }: { state: SceneState; params?: Record<s
         return (
           <g key={`${k}-${f.call}`} className={`cs-box ${tone}`} data-anchor={top ? 'top' : undefined}>
             <rect x={132} y={y} width={256} height={50} rx={10} className="cs-box__rect" />
-            <text x={148} y={y + 30} className="cs-box__call">
-              {f.call}
-            </text>
-            <text x={372} y={y + 30} textAnchor="end" className="cs-box__vars">
-              {f.returns !== null ? `returns ${f.returns}` : f.vars}
-            </text>
+            {/* long variables (main: a = 10 · b = 5 · x = 100 · y = 200) go on a second line
+                under the call, so they never run into it */}
+            {(() => {
+              const right = f.returns !== null ? `returns ${f.returns}` : f.vars;
+              const long = f.call.length + right.length > 30;
+              return long ? (
+                <>
+                  <text x={148} y={y + 21} className="cs-box__call">
+                    {f.call}
+                  </text>
+                  <text x={148} y={y + 40} className="cs-box__vars">
+                    {right}
+                  </text>
+                </>
+              ) : (
+                <>
+                  <text x={148} y={y + 30} className="cs-box__call">
+                    {f.call}
+                  </text>
+                  <text x={372} y={y + 30} textAnchor="end" className="cs-box__vars">
+                    {right}
+                  </text>
+                </>
+              );
+            })()}
           </g>
         );
       })}

@@ -177,7 +177,6 @@ function CompactControls({ frames }: { frames: Frames }) {
         </button>
       </div>
       <SpeedMenu frames={frames} />
-      {frames.locked && <p className="anim-locked">🔒 Answer the question first (the ? Question chip) to unlock Play.</p>}
     </div>
   );
 }

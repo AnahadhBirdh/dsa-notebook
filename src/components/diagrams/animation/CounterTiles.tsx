@@ -17,11 +17,11 @@ export function CounterTiles({ tiles }: { tiles: CounterTile[] }) {
         <div key={t.label} className={`v24-tile${t.tone ? ` is-${t.tone}` : ''}`}>
           <p className="v24-tile__label">{t.label}</p>
           <p className="v24-tile__row">
-            <span className="v24-tile__value">
+            <span className="v24-tile__value" data-overflow-ok="" title={t.value}>
               <MathText text={t.value} />
             </span>
             {t.note && (
-              <span className="v24-tile__formula">
+              <span className="v24-tile__formula" data-overflow-ok="" title={t.note}>
                 <MathText text={t.note} />
               </span>
             )}

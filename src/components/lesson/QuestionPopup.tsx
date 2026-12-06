@@ -82,7 +82,8 @@ export function QuestionPopup({ step, state, onClose }: Props) {
   };
 
   return (
-    <div className={`qpop${reduced ? ' is-still' : ''}`} style={{ top }}>
+    // data-overflow-ok: it lies over the scene on purpose (check:overflow's "text over text" rule)
+    <div className={`qpop${reduced ? ' is-still' : ''}`} style={{ top }} data-overflow-ok="">
       <div ref={card} className="qpop__card" role="dialog" aria-modal="true" aria-labelledby="qpop-q">
         <div className="qpop__top">
           <span className="qpop__tag">GUESS FIRST</span>
@@ -173,7 +174,7 @@ export function QuestionPopup({ step, state, onClose }: Props) {
             </button>
           )}
           <button type="button" className="qpop__watch" onClick={watch}>
-            Watch it run
+            <span>Watch it run</span>
             <span className="qpop__watch-icon" aria-hidden="true">
               ▶
             </span>

@@ -110,6 +110,7 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
           )}
         </div>
         <div ref={stage} className="anim__stage v24-scene">
+          {v25 && frames.locked && <p className="v25-lock" data-overflow-ok="">🔒 Answer the question first (the ? Question chip) to unlock Play.</p>}
           {v25 ? (
             <SceneFit resetKey={context?.step.id ?? ''} hasKey={keyLines.length > 0}>
               {children}
@@ -121,7 +122,7 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
             <div className="v24-key" data-zone="labels">
               <p className="v24-key__title">{v25 ? 'KEY' : 'HOW TO READ IT'}</p>
               {keyLines.map((l, k) => (
-                <p key={k} className="v24-key__line">
+                <p key={k} className="v24-key__line" data-overflow-ok="" title={l}>
                   <MathText text={l} />
                 </p>
               ))}

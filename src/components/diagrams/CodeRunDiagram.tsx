@@ -21,6 +21,8 @@ import { SummarySlots } from './LoopRunDiagram';
 import { TraceBoard } from './TraceBoard';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { useV25Page } from '../../lib/v25';
+import { createPortal } from 'react-dom';
+import { useSlot } from '../../lib/useSlot';
 import { transitionFor, useFrames } from './animation/useFrames';
 import { useDiagramContext } from './diagramContext';
 import { IsoStrip } from '../scenes/IsoStrip';
@@ -33,33 +35,48 @@ type Load = { status: 'loading' } | { status: 'done'; plan: CodeRunPlan } | { st
 export function CodeRunDiagram({ diagram }: { diagram: CodeRunData }) {
   const [tab, setTab] = useState(0);
   const id = useId();
+  const v25 = useV25Page();
+  const slot = useSlot('stage-switch-slot');
   const scenarios = diagram.scenarios;
   if (!scenarios) return <CodeRunView diagram={diagram} args={diagram.args} scenario={null} />;
   const current = scenarios[tab] ?? scenarios[0];
+  const tabs = (
+    <div className="gc-tabs" role="tablist" aria-label="Inputs to run">
+      {scenarios.map((s, k) => (
+        <button
+          key={k}
+          type="button"
+          role="tab"
+          id={`${id}-tab-${k}`}
+          aria-selected={k === tab}
+          aria-controls={`${id}-panel`}
+          className={`gc-tab${k === tab ? ' is-active' : ''}`}
+          onClick={() => setTab(k)}
+        >
+          {s.label}
+        </button>
+      ))}
+    </div>
+  );
+  const argsText = Object.entries(current?.args ?? {})
+    .map(([k, v]) => `${k} = ${Array.isArray(v) ? `[${v.join(', ')}]` : String(v)}`)
+    .join(' · ');
+  const argsLine = (
+    <p className="crun-args" title={argsText} data-overflow-ok="">
+      {argsText}
+    </p>
+  );
+  // UI v2.5: the tabs and the inputs sit in the title row (they never take rows from the scene)
+  const head = v25 && slot ? createPortal(<div className="crun-scenarios__head">{tabs}{argsLine}</div>, slot) : null;
   return (
     <div className="crun-scenarios">
-      <div className="gc-tabs" role="tablist" aria-label="Inputs to run">
-        {scenarios.map((s, k) => (
-          <button
-            key={k}
-            type="button"
-            role="tab"
-            id={`${id}-tab-${k}`}
-            aria-selected={k === tab}
-            aria-controls={`${id}-panel`}
-            className={`gc-tab${k === tab ? ' is-active' : ''}`}
-            onClick={() => setTab(k)}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
+      {head ?? (
+        <>
+          {tabs}
+        </>
+      )}
       <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${tab}`}>
-        <p className="crun-args">
-          {Object.entries(current?.args ?? {})
-            .map(([k, v]) => `${k} = ${Array.isArray(v) ? `[${v.join(', ')}]` : String(v)}`)
-            .join(' · ')}
-        </p>
+        {!head && argsLine}
         <CodeRunView key={tab} diagram={diagram} args={current?.args} scenario={current ?? null} />
       </div>
     </div>

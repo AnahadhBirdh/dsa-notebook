@@ -5,8 +5,8 @@
 //     set to the bounds of everything it draws (labels included) + 16px, with
 //     preserveAspectRatio="xMidYMid meet", so it fills the box and small drawings are scaled up.
 //     The bounds only grow within a step (the picture does not zoom back and forth between beats).
-//   - anything else (HTML, or a drawing with HTML labels laid over it): scaled down as a whole
-//     (never up) to fit, centred.
+//   - anything else (HTML, or a drawing with HTML labels laid over it): scaled as a whole to fit,
+//     centred (down as far as needed, up at most 1.25×).
 // Nothing is ever drawn outside the scene area.
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
@@ -72,12 +72,32 @@ export function SceneFit({ children, resetKey, hasKey }: { children: ReactNode; 
           put(w, 'maxHeight', 'none');
           put(w, 'margin', '0');
         }
-        let bb: DOMRect;
-        try {
-          bb = svg.getBBox();
-        } catch {
-          return;
+        // the bounds of everything drawn, as shown on screen (so a piece moved by a CSS transform,
+        // like the i cursor, counts where it is), in the SVG's own units
+        const ctm = svg.getScreenCTM();
+        if (!ctm) return;
+        const inv = ctm.inverse();
+        let x0 = Infinity;
+        let y0 = Infinity;
+        let x1 = -Infinity;
+        let y1 = -Infinity;
+        for (const g of svg.querySelectorAll<SVGGraphicsElement>('text, rect, path, polygon, polyline, circle, ellipse, line, image, use, foreignObject')) {
+          if (g.closest('defs, clipPath, mask, pattern, marker, symbol')) continue;
+          const r = g.getBoundingClientRect();
+          if (r.width === 0 && r.height === 0) continue;
+          for (const [px, py] of [
+            [r.left, r.top],
+            [r.right, r.bottom],
+          ] as const) {
+            const p = new DOMPoint(px, py).matrixTransform(inv);
+            x0 = Math.min(x0, p.x);
+            y0 = Math.min(y0, p.y);
+            x1 = Math.max(x1, p.x);
+            y1 = Math.max(y1, p.y);
+          }
         }
+        if (!Number.isFinite(x0)) return;
+        const bb = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
         if (bb.width < 1 || bb.height < 1) return;
         const prev = bounds.current.box;
         const box: Box = prev
@@ -104,10 +124,19 @@ export function SceneFit({ children, resetKey, hasKey }: { children: ReactNode; 
       if (i.dataset.fit !== 'html') i.dataset.fit = 'html';
       put(i, 'height', '');
       put(i, 'width', `${W}px`);
-      const w = Math.max(i.scrollWidth, i.offsetWidth);
-      const h = Math.max(i.scrollHeight, i.offsetHeight);
-      const s = Math.min(1, W / Math.max(1, w), H / Math.max(1, h));
-      put(i, 'transform', s < 0.999 ? `translate(-50%, -50%) scale(${s.toFixed(3)})` : 'translate(-50%, -50%)');
+      // the real content: through wrappers that hold one element (a frame around a poll card)
+      let core: HTMLElement = i;
+      for (let d = 0; d < 4; d++) {
+        const kids = [...core.children].filter((c): c is HTMLElement => c instanceof HTMLElement && !c.matches('.sr-only, [data-fit-skip]'));
+        // stop at a box without its own size (display: contents rows)
+        if (kids.length !== 1 || !kids[0] || kids[0].offsetWidth === 0) break;
+        core = kids[0];
+      }
+      const w = core === i ? Math.max(i.scrollWidth, i.offsetWidth) : Math.max(core.offsetWidth, 1);
+      const h = Math.max(i.scrollHeight, i.offsetHeight, core.offsetHeight);
+      // a small card (a poll) may grow a little (≤ 1.25×) so it is easy to read; bigger ones only shrink
+      const s = Math.min(1.25, W / Math.max(1, w), H / Math.max(1, h));
+      put(i, 'transform', Math.abs(s - 1) > 0.001 ? `translate(-50%, -50%) scale(${s.toFixed(3)})` : 'translate(-50%, -50%)');
     };
     const soon = () => {
       if (!pending) pending = requestAnimationFrame(fit);
@@ -126,7 +155,8 @@ export function SceneFit({ children, resetKey, hasKey }: { children: ReactNode; 
   }, [resetKey]);
 
   return (
-    <div ref={outer} className={`v25-fit${hasKey ? ' has-key' : ''}`}>
+    // data-overflow-ok: it clips on purpose; check:scene-fit checks what is drawn inside it
+    <div ref={outer} className={`v25-fit${hasKey ? ' has-key' : ''}`} data-overflow-ok="">
       <div ref={inner} className="v25-fit__inner">
         {children}
       </div>

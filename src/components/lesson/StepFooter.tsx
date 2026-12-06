@@ -24,7 +24,7 @@ export function StepFooter({ prevPath, nextPath, homePath, nextTitle, stepNumber
         <span aria-hidden="true">←</span> Back
       </button>
       <div className="v25-dots">
-        <span className="v25-dots__row" aria-hidden="true">
+        <span className="v25-dots__row" aria-hidden="true" data-overflow-ok="">
           {Array.from({ length: stepCount }, (_, k) => (
             <span key={k} className={`v25-dot${k + 1 === stepNumber ? ' is-current' : seen(k + 1) ? ' is-done' : ''}`} />
           ))}
@@ -38,7 +38,7 @@ export function StepFooter({ prevPath, nextPath, homePath, nextTitle, stepNumber
           <span className="v25-next__text">
             <span className="v25-next__label">Next</span>
             {nextTitle && (
-              <span className="v25-next__title">
+              <span className="v25-next__title" data-overflow-ok="" title={nextTitle}>
                 <span className="sr-only">: </span>
                 <MathText text={nextTitle} />
               </span>

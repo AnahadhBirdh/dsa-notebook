@@ -26,3 +26,7 @@ tests/overflow/.results/
 dist-v24/
 tests/v24/.out/
 tests/v24/.results/
+dist-v25/
+dist-v25-check/
+tests/v25/.out/
+tests/v25/.results/

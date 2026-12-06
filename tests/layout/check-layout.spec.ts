@@ -138,7 +138,8 @@ function checkFrame(page: Page): Promise<string[]> {
       if (svg) {
         const vb = svg.viewBox.baseVal;
         const sr = svg.getBoundingClientRect();
-        const scale = vb && vb.width ? sr.width / vb.width : 1;
+        // preserveAspectRatio meet (UI v2.5 scenes): the drawing scales by the tighter side
+        const scale = vb && vb.width && vb.height ? Math.min(sr.width / vb.width, sr.height / vb.height) : 1;
         if (!inside(t.r, rect(sr), 8 * scale)) out.push(`(c) text outside the scene's 8px margin: ${name(t.el)}`);
         const pill = t.el.closest('.iso-chip')?.querySelector('.iso-chip__pill');
         if (pill && !inside(t.r, rect(pill.getBoundingClientRect()))) out.push(`(c) chip text outside its chip: ${name(t.el)}`);

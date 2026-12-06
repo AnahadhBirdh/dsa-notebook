@@ -77,9 +77,9 @@ function Tile({ label, value, formula, tone, hint }: { label: string; value: num
     <div className={`v24-tile${tone ? ` is-${tone}` : ''}`}>
       <p className="v24-tile__label">{label}</p>
       <p className="v24-tile__row">
-        <span className="v24-tile__value">{value}</span>
+        <span className="v24-tile__value" data-overflow-ok="">{value}</span>
         {formula && (
-          <span className="v24-tile__formula">
+          <span className="v24-tile__formula" data-overflow-ok="" title={formula}>
             <MathText text={formula} />
           </span>
         )}
@@ -193,8 +193,8 @@ function NestedStageReady({ step, params }: { step: Step; params: NestedRowsPara
           </p>
           <AnimationControls frames={frames} compact />
         </div>
-        {frames.locked && <p className="v24-locked">🔒 Answer the question first (the <strong>? Question</strong> chip) to unlock Play.</p>}
         <div className="v24-scene" data-beat={beat?.do}>
+          {frames.locked && <p className="v25-lock" data-overflow-ok="">🔒 Answer the question first (the ? Question chip) to unlock Play.</p>}
           {v25 ? (
             <SceneFit resetKey={step.id} hasKey>
               <NestedRowsScene state={state} params={params as unknown as Record<string, unknown>} inlineKey={false} />
@@ -206,7 +206,7 @@ function NestedStageReady({ step, params }: { step: Step; params: NestedRowsPara
             <div className="v24-key" data-zone="labels">
               <p className="v24-key__title">KEY</p>
               {nestedRowsKey(o, v).map((l) => (
-                <p key={l} className="v24-key__line">
+                <p key={l} className="v24-key__line" data-overflow-ok="" title={l}>
                   <MathText text={l} />
                 </p>
               ))}

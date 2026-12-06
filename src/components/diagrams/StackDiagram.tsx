@@ -30,7 +30,7 @@ export function StackDiagram({ diagram }: { diagram: StackData }) {
   return (
     <AnimatedDiagram frames={frames} narration={frameText} tiles={tiles}>
       {frame.extra && (
-        <span className="stack-extra-chip">
+        <span className="stack-extra-chip" data-fit-skip="">
           Extra <span className="sr-only">: this frame is not in the class notes</span>
         </span>
       )}
