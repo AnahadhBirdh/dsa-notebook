@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DSA Notebook: Ask Satya Sir v2.5</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F4EE}
+button{font-family:inherit;cursor:pointer}
+a{color:#4B3DC4}
+.lift{transition:transform .15s,border-color .15s}
+.lift:hover{transform:translateY(-2px);border-color:#CFC8F2}
+.cube{animation:drop .45s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes drop{from{transform:translateY(-60px);opacity:0}to{transform:none;opacity:1}}
+.slide{animation:slide .22s ease-out both}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.dots span{animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.lift,.cube,.slide,.dots span{animation:none;transition:none}}
+</style>
+</helmet>
+<div style="height: 900px; display: flex; flex-direction: column; overflow: hidden; background: #F6F4EE; color: #1E1B2E; font-family: Inter, system-ui, sans-serif; font-size: 15px">
+<header style="position: relative; z-index: 5; flex: 0 0 56px; display: flex; align-items: center; gap: 14px; padding: 0 22px; background: #FFFFFF; border-bottom: 1px solid #E6E3EE">
+  <div style="width: 30px; height: 30px; border-radius: 8px; background: #6A58E6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" aria-hidden="true"><path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"></path><path d="M8 9h6M8 13h6"></path></svg></div>
+  <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px">DSA <span style="color: #3B7F1A">Notebook</span></span>
+  <span style="flex: 1"></span>
+  <nav style="display: flex; gap: 2px; font-size: 14px" aria-label="Main"><a href="#" style="text-decoration: none; padding: 8px 12px; border-radius: 9px; background: #EFEBFF; color: #3C2F9E; font-weight: 600">Lessons</a><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">Practice</a><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">Playground</a><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">Theory</a><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">My Notes</a></nav>
+  <span style="width: 1px; height: 24px; background: #E6E3EE"></span>
+  <button aria-label="Night theme" style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #E6E3EE; background: #FFFFFF; color: #4A4660">☾</button>
+  <button onClick="{{toggleAi}}" style="height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; border-radius: 11px; border: 1px solid {{aiBtn.b}}; background: {{aiBtn.bg}}; color: {{aiBtn.fg}}; font-size: 13.5px; font-weight: 600"><span style="width: 26px; height: 26px; border-radius: 8px; background: #9BE15D; color: #10200A; display: flex; align-items: center; justify-content: center; font-size: 13px">✦</span>Ask Satya Sir<span style="font-size: 11px; font-family: 'JetBrains Mono', monospace; padding: 1px 5px; border: 1px solid #DCD8E8; border-radius: 5px; color: #6B6880; background: #FFFFFF">/</span></button>
+</header>
+<div style="position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 18px; background-image: radial-gradient(#E6E1F5 1px, transparent 1px); background-size: 18px 18px">
+  <div style="flex: 0 0 auto; display: flex; align-items: baseline; gap: 12px">
+    <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Ask Satya Sir: the AI helper, redesigned</h1>
+    <span style="font-size: 13.5px; color: #6B6880">One panel on every page (press <b>/</b>), three moments: first use, explaining, hinting</span>
+  </div>
+  <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+
+    <section style="min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E3DEFA; border-radius: 18px; box-shadow: 0 18px 48px rgba(30,27,46,.12); overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #ECE9F3; background: #FBFAFF"><span style="width: 34px; height: 34px; border-radius: 10px; background: #1E1B2E; color: #9BE15D; display: flex; align-items: center; justify-content: center">✦</span><div style="flex: 1"><div style="font-family: 'Space Grotesk'; font-weight: 700">Ask Satya Sir</div><div style="font-size: 11.5px; color: #6B6880">AI helper · not your mentor · can make mistakes</div></div><span style="font-size: 11px; font-weight: 700; color: #6B6880">1 · FIRST USE</span></div>
+      <div style="flex: 1; min-height: 0; overflow: auto; padding: 16px">
+        <div style="font-family: 'Space Grotesk'; font-size: 20px; font-weight: 700; line-height: 1.25">Stuck? Ask in your own words.</div>
+        <div style="font-size: 14px; line-height: 1.55; color: #4A4660; margin-top: 6px">It explains a step, gives hints without the answer, or quizzes you. The mentor's notes are always the real source.</div>
+        <div style="margin-top: 14px; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #6B6880">WHAT IS SENT</div>
+        <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 7px; font-size: 14px">
+          <div style="display: flex; gap: 9px"><span style="color: #2F6B12; font-weight: 700">✓</span>Your question, and the step text and code you are on</div>
+          <div style="display: flex; gap: 9px"><span style="color: #B3261E; font-weight: 700">✗</span>Your own notes, bookmarks and progress: never</div>
+          <div style="display: flex; gap: 9px"><span style="color: #B3261E; font-weight: 700">✗</span>Your name or anything about you</div>
+        </div>
+        <div style="margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: #FFF6D6; border: 1px solid #F0DE92; font-size: 13px; line-height: 1.5; color: #5A4A00">Answers come from Google Gemini (free tier). Google may use what you send to improve its products, so don't type personal details.</div>
+        <button style="margin-top: 14px; width: 100%; height: 44px; border-radius: 12px; border: 0; background: #1E1B2E; color: #FFFFFF; font-weight: 700">OK, start asking</button>
+        <div style="margin-top: 10px; text-align: center; font-size: 13px"><a href="#" style="font-weight: 600">Use my own Gemini key instead</a><div style="font-size: 12px; color: #6B6880; margin-top: 3px">kept only in this browser</div></div>
+      </div>
+    </section>
+
+    <section style="min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E3DEFA; border-radius: 18px; box-shadow: 0 18px 48px rgba(30,27,46,.12); overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #ECE9F3; background: #FBFAFF"><span style="width: 34px; height: 34px; border-radius: 10px; background: #1E1B2E; color: #9BE15D; display: flex; align-items: center; justify-content: center">✦</span><div style="flex: 1"><div style="font-family: 'Space Grotesk'; font-weight: 700">Ask Satya Sir</div><div style="font-size: 11.5px; color: #6B6880">AI helper · not your mentor · can make mistakes</div></div><span style="font-size: 11px; font-weight: 700; color: #6B6880">2 · EXPLAIN</span></div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid #ECE9F3; font-size: 12.5px"><span style="color: #6B6880">About</span><span style="padding: 4px 9px; border-radius: 999px; background: #EFEBFF; color: #3C2F9E; font-weight: 600">Class 4 · Homework 1 ✕</span></div>
+      <div style="flex: 1; min-height: 0; overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; background: #FDFCFF">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="font-size: 12.5px; padding: 6px 10px; border-radius: 999px; border: 1px solid #D6D0F5; color: #3C2F9E">Explain this step simply</span><span style="font-size: 12.5px; padding: 6px 10px; border-radius: 999px; border: 1px solid #D6D0F5; color: #3C2F9E">Why log N here?</span><span style="font-size: 12.5px; padding: 6px 10px; border-radius: 999px; border: 1px solid #D6D0F5; color: #3C2F9E">Give me an example with N = 8</span></div>
+        <div style="align-self: flex-end; max-width: 82%; padding: 10px 12px; border-radius: 14px 14px 4px 14px; background: #6A58E6; color: #FFFFFF; font-size: 14px; line-height: 1.5">Why is the inner loop log N and not N?</div>
+        <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px">
+          <span style="width: 26px; height: 26px; border-radius: 8px; background: #1E1B2E; color: #9BE15D; display: flex; align-items: center; justify-content: center; font-size: 12px">✦</span>
+          <div style="padding: 11px 13px; border-radius: 4px 14px 14px 14px; background: #FFFFFF; border: 1px solid #E6E3EE; font-size: 14px; line-height: 1.55">
+            Because j does not go up by 1: it is <b>halved</b> each round. With N = 16, j takes 16 → 8 → 4 → 2, then 1 stops the loop: <b>4 rounds</b>, and log₂16 = 4.
+            <div style="margin-top: 6px">Going up by 1 would take N rounds. Halving reaches 1 in about log₂N.</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px"><span style="font-size: 11.5px; padding: 3px 8px; border-radius: 7px; background: #FFFEFA; border: 1px solid #EAE3CF">📓 Class 3 · halving loop, page 7</span><span style="font-size: 11.5px; padding: 3px 8px; border-radius: 7px; background: #F3F1FA">▶ Watch beats 2–6</span></div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: #6B6880"><span>Helpful?</span><span style="border: 1px solid #E6E3EE; border-radius: 7px; padding: 2px 7px">👍</span><span style="border: 1px solid #E6E3EE; border-radius: 7px; padding: 2px 7px">👎</span><span style="flex: 1"></span><span style="color: #4B3DC4; font-weight: 600">Save to My Notes</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="padding: 10px 14px 12px; border-top: 1px solid #ECE9F3">
+        <div style="display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: #F3F1FA; width: fit-content"><span style="padding: 5px 10px; border-radius: 8px; background: #FFFFFF; font-size: 12px; font-weight: 600">Explain</span><span style="padding: 5px 10px; font-size: 12px; color: #6B6880">Hint only</span><span style="padding: 5px 10px; font-size: 12px; color: #6B6880">Quiz me</span></div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 8px 8px 12px; border: 1.5px solid #D6D0F5; border-radius: 13px"><span style="flex: 1; font-size: 14px; color: #9A97AE">Ask about this step…</span><span style="width: 34px; height: 34px; border-radius: 10px; background: #1E1B2E; color: #FFFFFF; display: flex; align-items: center; justify-content: center">↑</span></div>
+      </div>
+    </section>
+
+    <section style="min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E3DEFA; border-radius: 18px; box-shadow: 0 18px 48px rgba(30,27,46,.12); overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #ECE9F3; background: #FBFAFF"><span style="width: 34px; height: 34px; border-radius: 10px; background: #1E1B2E; color: #9BE15D; display: flex; align-items: center; justify-content: center">✦</span><div style="flex: 1"><div style="font-family: 'Space Grotesk'; font-weight: 700">Ask Satya Sir</div><div style="font-size: 11.5px; color: #6B6880">AI helper · not your mentor · can make mistakes</div></div><span style="font-size: 11px; font-weight: 700; color: #6B6880">3 · HINT ONLY</span></div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid #ECE9F3; font-size: 12.5px"><span style="color: #6B6880">About</span><span style="padding: 4px 9px; border-radius: 999px; background: #EFEBFF; color: #3C2F9E; font-weight: 600">Practice · how many halvings? ✕</span></div>
+      <div style="flex: 1; min-height: 0; overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; background: #FDFCFF">
+        <div style="align-self: flex-end; max-width: 82%; padding: 10px 12px; border-radius: 14px 14px 4px 14px; background: #6A58E6; color: #FFFFFF; font-size: 14px; line-height: 1.5">My code gives 5 for N = 16, the test wants 4.</div>
+        <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px">
+          <span style="width: 26px; height: 26px; border-radius: 8px; background: #1E1B2E; color: #9BE15D; display: flex; align-items: center; justify-content: center; font-size: 12px">✦</span>
+          <div style="padding: 11px 13px; border-radius: 4px 14px 14px 14px; background: #FFFFFF; border: 1px solid #E6E3EE; font-size: 14px; line-height: 1.55">
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #4B3DC4">HINT 1 OF 3</div>
+            Look at your while condition. Write i for N = 16: 16, 8, 4, 2, 1… Should the loop still run when i is <b>1</b>?
+            <div style="margin-top: 10px; display: flex; gap: 6px"><span style="font-size: 12.5px; font-weight: 600; padding: 6px 10px; border-radius: 9px; border: 1px solid #D6D0F5; color: #3C2F9E">Next hint</span><span style="font-size: 12.5px; padding: 6px 10px; border-radius: 9px; color: #6B6880">I got it ✓</span></div>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px">
+          <span></span>
+          <div style="padding: 10px 12px; border-radius: 12px; background: #F7F5FC; border: 1px dashed #D6D0F5; font-size: 13px; line-height: 1.5; color: #4A4660">In hint mode it never writes the full code. Hints 2 and 3 get more specific. The solution stays behind "Show the solution" on the question.</div>
+        </div>
+      </div>
+      <div style="padding: 10px 14px 12px; border-top: 1px solid #ECE9F3">
+        <div style="display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: #F3F1FA; width: fit-content"><span style="padding: 5px 10px; font-size: 12px; color: #6B6880">Explain</span><span style="padding: 5px 10px; border-radius: 8px; background: #FFFFFF; font-size: 12px; font-weight: 600">Hint only</span><span style="padding: 5px 10px; font-size: 12px; color: #6B6880">Quiz me</span></div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 8px 8px 12px; border: 1.5px solid #D6D0F5; border-radius: 13px"><span style="flex: 1; font-size: 14px; color: #9A97AE">Ask for a hint (no full answer)…</span><span style="width: 34px; height: 34px; border-radius: 10px; background: #1E1B2E; color: #FFFFFF; display: flex; align-items: center; justify-content: center">↑</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { ai: false, mode: 0 }; }
+  aiVals(S, self, ctx) {
+    const modes = ['Explain', 'Hint only', 'Quiz me'];
+    return {
+      aiOpen: S.ai, toggleAi: () => self.setState({ ai: !S.ai }),
+      aiBtn: S.ai ? { bg: '#1E1B2E', fg: '#FFFFFF', b: '#1E1B2E' } : { bg: '#EEF8E5', fg: '#2F5A1A', b: '#CBE8B3' },
+      aiModes: modes.map((t, k) => ({ t: t, on: k === (S.mode || 0) ? 'true' : 'false', bg: k === (S.mode || 0) ? '#FFFFFF' : 'transparent', fg: k === (S.mode || 0) ? '#1E1B2E' : '#6B6880', pick: () => self.setState({ mode: k }) })),
+      aiPlaceholder: ['Ask about ' + ctx + '…', 'Ask for a hint (no full answer)…', 'Say "quiz me" and get 3 questions…'][S.mode || 0]
+    };
+  }
+
+  renderVals() { return this.aiVals(this.state, this, 'this page'); }
+}
+</script>
+</body>
+</html>

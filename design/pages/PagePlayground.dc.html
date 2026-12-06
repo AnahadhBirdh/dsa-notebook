@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DSA Notebook: Playground v2.5</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F4EE}
+button{font-family:inherit;cursor:pointer}
+a{color:#4B3DC4}
+.lift{transition:transform .15s,border-color .15s}
+.lift:hover{transform:translateY(-2px);border-color:#CFC8F2}
+.cube{animation:drop .45s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes drop{from{transform:translateY(-60px);opacity:0}to{transform:none;opacity:1}}
+.slide{animation:slide .22s ease-out both}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.dots span{animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.lift,.cube,.slide,.dots span{animation:none;transition:none}}
+</style>
+</helmet>
+<div style="height: 900px; display: flex; flex-direction: column; overflow: hidden; background: #F6F4EE; color: #1E1B2E; font-family: Inter, system-ui, sans-serif; font-size: 15px">
+<header style="position: relative; z-index: 5; flex: 0 0 56px; display: flex; align-items: center; gap: 14px; padding: 0 22px; background: #FFFFFF; border-bottom: 1px solid #E6E3EE">
+  <div style="width: 30px; height: 30px; border-radius: 8px; background: #6A58E6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" aria-hidden="true"><path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"></path><path d="M8 9h6M8 13h6"></path></svg></div>
+  <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px">DSA <span style="color: #3B7F1A">Notebook</span></span>
+  <span style="flex: 1"></span>
+  <nav style="display: flex; gap: 2px; font-size: 14px" aria-label="Main"><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">Lessons</a><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">Practice</a><a href="#" style="text-decoration: none; padding: 8px 12px; border-radius: 9px; background: #EFEBFF; color: #3C2F9E; font-weight: 600">Playground</a><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">Theory</a><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">My Notes</a></nav>
+  <span style="width: 1px; height: 24px; background: #E6E3EE"></span>
+  <button aria-label="Night theme" style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #E6E3EE; background: #FFFFFF; color: #4A4660">☾</button>
+  <button onClick="{{toggleAi}}" style="height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; border-radius: 11px; border: 1px solid {{aiBtn.b}}; background: {{aiBtn.bg}}; color: {{aiBtn.fg}}; font-size: 13.5px; font-weight: 600"><span style="width: 26px; height: 26px; border-radius: 8px; background: #9BE15D; color: #10200A; display: flex; align-items: center; justify-content: center; font-size: 13px">✦</span>Ask Satya Sir<span style="font-size: 11px; font-family: 'JetBrains Mono', monospace; padding: 1px 5px; border: 1px solid #DCD8E8; border-radius: 5px; color: #6B6880; background: #FFFFFF">/</span></button>
+</header>
+<div style="position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px">
+  <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 10px">
+    <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Playground</h1>
+    <span style="font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: #FFF6D6; color: #6B5500; border: 1px solid #F0DE92">Your own experiments · not from the notes</span>
+    <span style="flex: 1"></span>
+    <button style="height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid #DCD8E8; background: #FFFFFF; font-size: 13px; font-weight: 600">Load code from a lesson ▾</button>
+    <div style="display: flex; padding: 3px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E6E3EE">
+      <sc-for list="{{langs}}" as="lg" hint-placeholder-count="2"><button onClick="{{lg.pick}}" style="border: 0; padding: 5px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; background: {{lg.bg}}; color: {{lg.fg}}">{{lg.t}}</button></sc-for>
+    </div>
+    <button style="height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid #DCD8E8; background: #FFFFFF; font-size: 13px">Share link</button>
+  </div>
+
+  <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: 470px minmax(0, 1fr) 300px; gap: 10px">
+    <div style="min-height: 0; display: flex; flex-direction: column; gap: 10px">
+      <section style="flex: 1; min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E6E3EE; border-radius: 16px; overflow: hidden">
+        <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #ECE9F3; font-size: 12.5px; color: #6B6880"><span style="padding: 3px 9px; border-radius: 7px; background: #F3F1FA; color: #1E1B2E; font-family: 'JetBrains Mono', monospace">main.cpp</span><span style="flex: 1"></span><button style="border: 0; background: transparent; color: #4B3DC4; font-size: 12.5px; font-weight: 600">Clear</button><button style="border: 0; background: transparent; color: #4B3DC4; font-size: 12.5px; font-weight: 600">Format</button></div>
+        <div style="flex: 1; min-height: 0; overflow: auto; padding: 8px 0; background: #FBFAFE; font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 24px">
+          <sc-for list="{{code}}" as="cl" hint-placeholder-count="9">
+            <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; padding: 0 12px 0 9px; background: {{cl.bg}}; border-left: 3px solid {{cl.bar}}"><span style="text-align: right; color: #9A97AE">{{cl.n}}</span><span style="white-space: pre-wrap"><sc-for list="{{cl.parts}}" as="p" hint-placeholder-count="3"><span style="color: {{p.c}}">{{p.t}}</span></sc-for></span></div>
+          </sc-for>
+        </div>
+        <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid #ECE9F3">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; padding: 6px 9px; border-radius: 9px; border: 1px solid #DCD8E8">fun(int N) ▾</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #6B6880">N =</span>
+          <div style="display: flex; padding: 3px; border-radius: 10px; background: #F3F1FA">
+            <sc-for list="{{nOpts}}" as="no" hint-placeholder-count="4"><button onClick="{{no.pick}}" style="border: 0; padding: 5px 9px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: {{no.bg}}; color: {{no.fg}}">{{no.t}}</button></sc-for>
+          </div>
+          <span style="flex: 1"></span>
+          <button onClick="{{run}}" style="height: 36px; padding: 0 16px; border-radius: 11px; border: 0; background: #1E1B2E; color: #FFFFFF; font-weight: 700">▶ Run</button>
+        </div>
+      </section>
+      <section style="flex: 0 0 150px; display: flex; flex-direction: column; background: #1E1B2E; border-radius: 16px; overflow: hidden; color: #D6D2E2">
+        <div style="flex: 0 0 auto; display: flex; gap: 14px; padding: 9px 14px; font-size: 12px; border-bottom: 1px solid #34304A"><span style="color: #FFFFFF; font-weight: 700">Output</span><span>Errors (0)</span><span>Warnings (0)</span><span style="flex: 1"></span><span style="color: #9BE15D">✓ ran in 0.002 s</span></div>
+        <div style="flex: 1; padding: 10px 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6"><div><span style="color: #8E87A8">fun(4) returned</span> <span style="color: #9BE15D">16</span></div><div style="color: #8E87A8">printed nothing</div></div>
+      </section>
+    </div>
+
+    <section style="min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E6E3EE; border-radius: 16px; overflow: hidden">
+      <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #ECE9F3; background: #FBFAFF">
+        <span style="flex: 0 0 28px; height: 28px; border-radius: 8px; background: #6A58E6; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg></span>
+        <div style="flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.45; min-height: 42px; display: flex; align-items: center">{{say}}</div>
+        <button onClick="{{togglePlay}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: #9BE15D; color: #10200A; font-weight: 700; font-size: 13px">{{playLabel}}</button>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4A4660; padding: 6px 9px; border: 1px solid #DCD8E8; border-radius: 10px">‹ {{beatText}} ›</span>
+      </div>
+      <div style="position: relative; flex: 1; min-height: 0; background-color: #FBFAFE; background-image: linear-gradient(#EEEBF3 1px, transparent 1px), linear-gradient(90deg, #EEEBF3 1px, transparent 1px); background-size: 24px 24px">
+        <svg viewBox="120 30 470 330" preserveAspectRatio="xMidYMid meet" style="position: absolute; inset: 0 0 40px 0; width: 100%; height: calc(100% - 40px)" role="img" aria-label="{{sceneLabel}}">
+          <defs>
+            <pattern id="rl" width="8" height="5" patternUnits="userSpaceOnUse"><rect width="8" height="5" fill="#C9C1F5"></rect><path d="M0 4.5H8" stroke="#8D7FE8" stroke-width="1"></path></pattern>
+            <pattern id="rr" width="8" height="5" patternUnits="userSpaceOnUse"><rect width="8" height="5" fill="#A99CF0"></rect><path d="M0 4.5H8" stroke="#6E5FD6" stroke-width="1"></path></pattern>
+          </defs>
+          <sc-for list="{{floor}}" as="fl" hint-placeholder-count="20"><g style="opacity: {{fl.op}}"><polygon points="{{fl.side}}" fill="#E2DEEC" stroke="#C9C5D9" stroke-width="0.8"></polygon><polygon points="{{fl.top}}" fill="{{fl.fill}}" stroke="{{fl.stroke}}" stroke-width="{{fl.sw}}"></polygon></g></sc-for>
+          <sc-for list="{{cubes}}" as="q" hint-placeholder-count="16"><g class="cube"><polygon points="{{q.l}}" fill="{{q.lf}}" stroke="{{q.st}}" stroke-width="0.8"></polygon><polygon points="{{q.r}}" fill="{{q.rf}}" stroke="{{q.st}}" stroke-width="0.8"></polygon><polygon points="{{q.t}}" fill="{{q.tf}}" stroke="{{q.st}}" stroke-width="0.8"></polygon></g></sc-for>
+          <sc-for list="{{labels}}" as="lb" hint-placeholder-count="20"><foreignObject x="{{lb.x}}" y="{{lb.y}}" width="{{lb.w}}" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="height: 18px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: {{lb.fs}}px; line-height: 18px; font-weight: 600; color: {{lb.c}}">{{lb.t}}</div></foreignObject></sc-for>
+        </svg>
+        <div style="position: absolute; left: 10px; bottom: 8px; display: flex; gap: 12px; padding: 5px 9px; border-radius: 9px; background: rgba(255,255,255,.92); border: 1px solid #ECE9F3; font-size: 11.5px; color: #4A4660"><b style="font-size: 10px; letter-spacing: .8px; color: #6B6880">KEY</b><span>row = one value of i</span><span>cube = one round of the j loop</span><span>picked by the code's shape: nested loops</span></div>
+      </div>
+      <div style="flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 12px; border-top: 1px solid #ECE9F3">
+        <sc-for list="{{tiles}}" as="tl" hint-placeholder-count="3"><div style="border-radius: 12px; padding: 7px 12px; background: {{tl.bg}}; border: 1px solid {{tl.b}}; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; overflow: hidden"><span style="font-size: 10.5px; letter-spacing: 1px; font-weight: 700; color: #6B6880">{{tl.l}}</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">{{tl.v}}</span></div></sc-for>
+      </div>
+    </section>
+
+    <div style="min-height: 0; display: flex; flex-direction: column; gap: 10px">
+      <section style="flex: 0 0 auto; background: #FFFFFF; border: 1px solid #E6E3EE; border-radius: 16px; padding: 10px 12px">
+        <div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #6B6880">VARIABLES</div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px">
+          <sc-for list="{{vars}}" as="vr" hint-placeholder-count="4"><div style="border-radius: 11px; padding: 6px 10px; background: {{vr.bg}}; border: 1px solid {{vr.b}}"><div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6880">{{vr.n}}</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700; color: {{vr.c}}">{{vr.v}}</div></div></sc-for>
+        </div>
+        <div style="margin-top: 8px; padding: 7px 10px; border-radius: 10px; background: #F7F5FC; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #3C2F9E">{{tested}}</div>
+      </section>
+      <section style="flex: 1; min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E6E3EE; border-radius: 16px; padding: 10px 12px; overflow: auto">
+        <div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #6B6880">COMPLEXITY</div>
+        <div style="display: flex; gap: 8px; margin-top: 8px"><span style="flex: 1; padding: 8px 10px; border-radius: 11px; background: #EFEBFF; font-size: 13px">Time <b style="font-family: 'Space Grotesk'; font-size: 18px; display: block">O(N²)</b></span><span style="flex: 1; padding: 8px 10px; border-radius: 11px; background: #F3F1FA; font-size: 13px">Space <b style="font-family: 'Space Grotesk'; font-size: 18px; display: block">O(1)</b></span></div>
+        <div style="font-size: 12px; color: #6B6880; margin-top: 10px">Iterations it really ran</div>
+        <sc-for list="{{growth}}" as="g" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; align-items: center; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px"><span style="color: #4A4660">N={{g.n}}</span><span style="position: relative; height: 18px; border-radius: 6px; background: #F3F1FA"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{g.w}}%; border-radius: 6px; background: #A99CF0"></span><span style="position: absolute; left: 6px; top: 1px; color: #1E1B2E">{{g.v}}</span></span></div></sc-for>
+        <div style="font-size: 12.5px; line-height: 1.45; color: #4A4660; margin-top: 8px">×10 in N → about ×100 in iterations: that is N².</div>
+        <div style="margin-top: 10px; padding: 9px 10px; border-radius: 11px; background: #FDE8E5; border: 1px solid #F6C4BD; font-size: 13px; line-height: 1.45; color: #7A1F18"><b>Will it TLE?</b> N = 10⁵ → about 10¹⁰ iterations ≈ 100 s → <b>TLE</b> (limit 10⁸ / s).</div>
+        <span style="flex: 1"></span>
+        <button onClick="{{toggleAi}}" style="margin-top: 10px; height: 38px; border-radius: 11px; border: 1px solid #CBE8B3; background: #EEF8E5; color: #2F5A1A; font-weight: 700">✦ Explain my code</button>
+      </section>
+    </div>
+  </div>
+</div>
+<sc-if value="{{aiOpen}}" hint-placeholder-val="{{ false }}">
+<aside class="slide" role="dialog" aria-label="Ask Satya Sir" style="position: absolute; z-index: 20; top: 64px; right: 10px; bottom: 10px; width: 420px; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E3DEFA; border-radius: 18px; box-shadow: 0 22px 60px rgba(30,27,46,.20); overflow: hidden">
+  <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #ECE9F3; background: #FBFAFF">
+    <span style="width: 34px; height: 34px; border-radius: 10px; background: #1E1B2E; color: #9BE15D; display: flex; align-items: center; justify-content: center; font-size: 16px">✦</span>
+    <div style="flex: 1; min-width: 0"><div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px">Ask Satya Sir</div><div style="font-size: 11.5px; color: #6B6880">AI helper · not your mentor · can make mistakes</div></div>
+    <button onClick="{{toggleAi}}" aria-label="Close" style="width: 30px; height: 30px; border-radius: 9px; border: 1px solid #E6E3EE; background: #FFFFFF">✕</button>
+  </div>
+  <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid #ECE9F3; font-size: 12.5px">
+    <span style="color: #6B6880">About</span>
+    <span style="display: flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: #EFEBFF; color: #3C2F9E; font-weight: 600">Your code · fun(int N)</span>
+    <span style="flex: 1"></span>
+    <span style="color: #6B6880">sends: step text + code</span>
+  </div>
+  <div style="flex: 1; min-height: 0; overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; background: #FDFCFF">
+    <div style="align-self: flex-end; max-width: 82%; padding: 10px 12px; border-radius: 14px 14px 4px 14px; background: #6A58E6; color: #FFFFFF; font-size: 14px; line-height: 1.5">Why is this O(N²) and not O(N)?</div>
+    <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px">
+      <span style="width: 26px; height: 26px; border-radius: 8px; background: #1E1B2E; color: #9BE15D; display: flex; align-items: center; justify-content: center; font-size: 12px">✦</span>
+      <div style="padding: 11px 13px; border-radius: 4px 14px 14px 14px; background: #FFFFFF; border: 1px solid #E6E3EE; font-size: 14px; line-height: 1.55">
+        There are two loops. The outer loop runs N times, and <b>for every i</b> the inner loop runs N times again: N × N = <b>N²</b>. In your run with N = 4 that was 4 × 4 = 16 rounds of c++.
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px"><span style="font-size: 11.5px; padding: 3px 8px; border-radius: 7px; background: #FFFEFA; border: 1px solid #EAE3CF">📓 Class 4 · nested loops, page 4</span><span style="font-size: 11.5px; padding: 3px 8px; border-radius: 7px; background: #F3F1FA">▶ Your run: 16</span></div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: #6B6880"><span>Helpful?</span><button style="border: 1px solid #E6E3EE; background: #FFFFFF; border-radius: 7px; padding: 2px 7px">👍</button><button style="border: 1px solid #E6E3EE; background: #FFFFFF; border-radius: 7px; padding: 2px 7px">👎</button><span style="flex: 1"></span><button style="border: 0; background: transparent; color: #4B3DC4; font-weight: 600; font-size: 12px">Copy</button></div>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-left: 34px"><span style="font-size: 12.5px; padding: 6px 10px; border-radius: 999px; border: 1px solid #D6D0F5; color: #3C2F9E">What if j goes up to i?</span><span style="font-size: 12.5px; padding: 6px 10px; border-radius: 999px; border: 1px solid #D6D0F5; color: #3C2F9E">Will N = 10⁵ TLE?</span></div>
+  </div>
+  <div style="flex: 0 0 auto; padding: 10px 14px 12px; border-top: 1px solid #ECE9F3">
+    <div style="display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: #F3F1FA; width: fit-content">
+      <sc-for list="{{aiModes}}" as="m" hint-placeholder-count="3"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="border: 0; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: {{m.bg}}; color: {{m.fg}}">{{m.t}}</button></sc-for>
+    </div>
+    <div style="display: flex; align-items: flex-end; gap: 8px; margin-top: 8px; padding: 8px 8px 8px 12px; border: 1.5px solid #D6D0F5; border-radius: 13px; background: #FFFFFF">
+      <span style="flex: 1; font-size: 14px; color: #9A97AE; padding-bottom: 6px">{{aiPlaceholder}}</span>
+      <button aria-label="Send" style="width: 34px; height: 34px; border-radius: 10px; border: 0; background: #1E1B2E; color: #FFFFFF">↑</button>
+    </div>
+    <div style="display: flex; gap: 10px; margin-top: 7px; font-size: 11.5px; color: #6B6880"><span>Your own notes are never sent</span><span>·</span><span>Answers use Gemini (free tier)</span></div>
+  </div>
+</aside>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { b: 9, playing: false, ai: false, mode: 0, lang: 1, n: 0 }; }
+  componentDidMount() { this.timer = setInterval(() => { const s = this.state; if (s.playing) this.setState({ b: s.b >= this.events().length - 1 ? 0 : s.b + 1 }); }, 700); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  events() {
+    if (this._ev) return this._ev;
+    const N = 4, ev = [];
+    for (let i = 1; i <= N; i++) { ev.push({ k: 'row', i: i }); for (let j = 1; j <= N; j++) ev.push({ k: 'cube', i: i, j: j }); ev.push({ k: 'end', i: i }); }
+    ev.push({ k: 'done', i: N + 1 }); this._ev = ev; return ev;
+  }
+  aiVals(S, self, ctx) {
+    const modes = ['Explain', 'Hint only', 'Quiz me'];
+    return {
+      aiOpen: S.ai, toggleAi: () => self.setState({ ai: !S.ai }),
+      aiBtn: S.ai ? { bg: '#1E1B2E', fg: '#FFFFFF', b: '#1E1B2E' } : { bg: '#EEF8E5', fg: '#2F5A1A', b: '#CBE8B3' },
+      aiModes: modes.map((t, k) => ({ t: t, on: k === (S.mode || 0) ? 'true' : 'false', bg: k === (S.mode || 0) ? '#FFFFFF' : 'transparent', fg: k === (S.mode || 0) ? '#1E1B2E' : '#6B6880', pick: () => self.setState({ mode: k }) })),
+      aiPlaceholder: ['Ask about ' + ctx + '…', 'Ask for a hint (no full answer)…', 'Say "quiz me" and get 3 questions…'][S.mode || 0]
+    };
+  }
+
+  renderVals() {
+    const S = this.state, self = this, ev = this.events(), b = S.b, e = ev[b], N = 4;
+    let outer = 0, inner = 0; const placed = {};
+    for (let x = 0; x <= b; x++) { const q = ev[x]; if (q.k === 'row') outer++; if (q.k === 'cube') { inner++; placed[(q.i - 1) + ':' + (q.j - 1)] = q.j; } }
+    const curRow = e.k === 'done' ? -1 : e.i - 1;
+    const ox = 380, oy = 90, U = [44, 25], V = [-44, 25], H = 24, P = (x, y) => x.toFixed(1) + ',' + y.toFixed(1);
+    const ctr = (r, c) => [ox + c * U[0] + r * V[0], oy + c * U[1] + r * V[1]];
+    const dia = (x, y, s) => [[x, y - 25 * s], [x + 44 * s, y], [x, y + 25 * s], [x - 44 * s, y]];
+    const f = a => a.map(p => P(p[0], p[1])).join(' ');
+    const floor = [], cubes = [], labels = [], cells = [];
+    for (let r = 0; r < N; r++) for (let c = -1; c < N; c++) cells.push([r, c]);
+    cells.sort((a, c) => (a[0] + a[1]) - (c[0] + c[1]));
+    for (const [r, c] of cells) {
+      const [x, y] = ctr(r, c), d = dia(x, y, 0.96), T = 6, isI = c === -1, cur = r === curRow, reached = curRow === -1 || r <= curRow;
+      floor.push({ top: f(d), side: f([d[3], d[2], d[1], [d[1][0], d[1][1] + T], [d[2][0], d[2][1] + T], [d[3][0], d[3][1] + T]]), fill: isI ? (cur ? '#6A58E6' : reached ? '#EFEBFF' : '#FFFFFF') : (cur ? '#F3F0FF' : '#FFFFFF'), stroke: isI && cur ? '#4B3DC4' : '#D6D0EA', sw: isI && cur ? 1.5 : 0.8, op: reached ? 1 : 0.45 });
+      if (isI) labels.push({ x: x - 32, y: y - 9, w: 64, fs: 12, t: 'i=' + (r + 1), c: cur ? '#FFFFFF' : reached ? '#3C2F9E' : '#9A97AE' });
+      const key = r + ':' + c;
+      if (!isI && placed[key] !== undefined) {
+        const isCur = e.k === 'cube' && r === curRow && c === e.j - 1, t = dia(x, y, 0.6), top = t.map(p => [p[0], p[1] - H]);
+        cubes.push({ t: f(top), l: f([top[3], top[2], t[2], t[3]]), r: f([top[2], top[1], t[1], t[2]]), tf: isCur ? '#8E80F2' : '#F6F4FF', lf: isCur ? '#6A58E6' : 'url(#rl)', rf: isCur ? '#5646D0' : 'url(#rr)', st: isCur ? '#4B3DC4' : '#6E5FD6' });
+        labels.push({ x: x - 20, y: y - H - 9, w: 40, fs: 11, t: 'j=' + placed[key], c: isCur ? '#FFFFFF' : '#3C2F9E' });
+      }
+    }
+    let say, active, tested, jv;
+    if (e.k === 'row') { say = 'i = ' + e.i + ': ' + e.i + ' <= 4 is true, a new row starts.'; active = 3; tested = 'i <= N  →  ' + e.i + ' <= 4  ✓'; jv = '—'; }
+    else if (e.k === 'cube') { say = 'j = ' + e.j + ': ' + e.j + ' <= 4 is true, so c++ runs (c = ' + (outer * 0 + inner) + ').'; active = 5; tested = 'j <= N  →  ' + e.j + ' <= 4  ✓'; jv = String(e.j); }
+    else if (e.k === 'end') { say = 'j = 5: 5 <= 4 is false, the inner loop stops. Row i = ' + e.i + ' ran 4 times.'; active = 4; tested = 'j <= N  →  5 <= 4  ✗'; jv = '5'; }
+    else { say = 'i = 5: 5 <= 4 is false. return c → 16. 4 rows × 4 = N² rounds.'; active = 9; tested = 'i <= N  →  5 <= 4  ✗'; jv = '—'; }
+    const KW = '#6A3FC7', TY = '#1F6FB2', NUM = '#B5651D';
+    const src = [
+      [['int', TY], [' fun(', null], ['int', TY], [' N){', null]],
+      [['    int', TY], [' c = ', null], ['0', NUM], [';', null]],
+      [['    for', KW], ['(', null], ['int', TY], [' i=', null], ['1', NUM], ['; i<=N; i++){', null]],
+      [['        for', KW], ['(', null], ['int', TY], [' j=', null], ['1', NUM], ['; j<=N; j++){', null]],
+      [['            c++;', null]], [['        }', null]], [['    }', null]], [['    return', KW], [' c;', null]], [['}', null]]];
+    const code = src.map((ps, k) => ({ n: k + 1, bg: k + 1 === active ? '#EFEBFF' : 'transparent', bar: k + 1 === active ? '#6A58E6' : 'transparent', parts: ps.map(p => ({ t: p[0], c: p[1] || '#1E1B2E' })) }));
+    const G = [[10, 110], [100, 10100], [1000, 1001000]], mx = Math.log10(1001000);
+    return Object.assign({
+      langs: ['C', 'C++'].map((t, k) => ({ t: t, bg: k === S.lang ? '#1E1B2E' : 'transparent', fg: k === S.lang ? '#FFFFFF' : '#4A4660', pick: () => self.setState({ lang: k }) })),
+      nOpts: ['4', '10', '10³', '10⁵'].map((t, k) => ({ t: t, bg: k === S.n ? '#FFFFFF' : 'transparent', fg: k === S.n ? '#1E1B2E' : '#6B6880', pick: () => self.setState({ n: k }) })),
+      run: () => self.setState({ b: 0, playing: true }), togglePlay: () => self.setState({ playing: !S.playing }), playLabel: S.playing ? '❚❚ Pause' : '▶ Play',
+      code, say, beatText: (b + 1) + ' / ' + ev.length, floor, cubes, labels, sceneLabel: 'A 4 by 4 shelf of cubes, ' + inner + ' placed',
+      tiles: [{ l: 'OUTER', v: String(outer), bg: '#FFFFFF', b: '#E6E3EE' }, { l: 'INNER', v: String(inner), bg: '#FFFFFF', b: '#E6E3EE' }, { l: 'c', v: String(inner), bg: '#EEF8E5', b: '#CBE8B3' }],
+      vars: [['N', '4'], ['c', String(inner)], ['i', e.k === 'done' ? '5' : String(e.i)], ['j', jv]].map((v, k) => ({ n: v[0], v: v[1], bg: k ? '#F3F0FF' : '#FFFFFF', b: k ? '#D6D0F5' : '#E6E3EE', c: k ? '#3C2F9E' : '#1E1B2E' })),
+      tested, growth: G.map(g => ({ n: g[0].toLocaleString(), v: g[1].toLocaleString(), w: Math.round(Math.log10(g[1]) / mx * 100) }))
+    }, this.aiVals(S, self, 'your code'));
+  }
+}
+</script>
+</body>
+</html>

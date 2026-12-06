@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DSA Notebook: My Notes v2.5</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F4EE}
+button{font-family:inherit;cursor:pointer}
+a{color:#4B3DC4}
+.lift{transition:transform .15s,border-color .15s}
+.lift:hover{transform:translateY(-2px);border-color:#CFC8F2}
+.cube{animation:drop .45s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes drop{from{transform:translateY(-60px);opacity:0}to{transform:none;opacity:1}}
+.slide{animation:slide .22s ease-out both}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.dots span{animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.lift,.cube,.slide,.dots span{animation:none;transition:none}}
+</style>
+</helmet>
+<div style="height: 900px; display: flex; flex-direction: column; overflow: hidden; background: #F6F4EE; color: #1E1B2E; font-family: Inter, system-ui, sans-serif; font-size: 15px">
+<header style="position: relative; z-index: 5; flex: 0 0 56px; display: flex; align-items: center; gap: 14px; padding: 0 22px; background: #FFFFFF; border-bottom: 1px solid #E6E3EE">
+  <div style="width: 30px; height: 30px; border-radius: 8px; background: #6A58E6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" aria-hidden="true"><path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"></path><path d="M8 9h6M8 13h6"></path></svg></div>
+  <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px">DSA <span style="color: #3B7F1A">Notebook</span></span>
+  <span style="flex: 1"></span>
+  <nav style="display: flex; gap: 2px; font-size: 14px" aria-label="Main"><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">Lessons</a><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">Practice</a><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">Playground</a><a href="#" style="text-decoration: none; padding: 8px 12px; color: #4A4660">Theory</a><a href="#" style="text-decoration: none; padding: 8px 12px; border-radius: 9px; background: #EFEBFF; color: #3C2F9E; font-weight: 600">My Notes</a></nav>
+  <span style="width: 1px; height: 24px; background: #E6E3EE"></span>
+  <button aria-label="Night theme" style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #E6E3EE; background: #FFFFFF; color: #4A4660">☾</button>
+  <button onClick="{{toggleAi}}" style="height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; border-radius: 11px; border: 1px solid {{aiBtn.b}}; background: {{aiBtn.bg}}; color: {{aiBtn.fg}}; font-size: 13.5px; font-weight: 600"><span style="width: 26px; height: 26px; border-radius: 8px; background: #9BE15D; color: #10200A; display: flex; align-items: center; justify-content: center; font-size: 13px">✦</span>Ask Satya Sir<span style="font-size: 11px; font-family: 'JetBrains Mono', monospace; padding: 1px 5px; border: 1px solid #DCD8E8; border-radius: 5px; color: #6B6880; background: #FFFFFF">/</span></button>
+</header>
+<div style="position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr) 470px; gap: 10px; padding: 12px 14px">
+  <aside style="min-height: 0; display: flex; flex-direction: column; gap: 10px">
+    <section style="background: #FFFFFF; border: 1px solid #E6E3EE; border-radius: 16px; padding: 12px">
+      <h1 style="margin: 0 2px; font-family: 'Space Grotesk', sans-serif; font-size: 22px">My Notes</h1>
+      <button style="margin-top: 10px; width: 100%; height: 38px; border-radius: 11px; border: 0; background: #1E1B2E; color: #FFFFFF; font-weight: 700">+ New note</button>
+      <div style="margin-top: 10px">
+        <sc-for list="{{folders}}" as="f" hint-placeholder-count="4"><button onClick="{{f.pick}}" style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 8px 9px; border-radius: 10px; border: 0; background: {{f.bg}}; color: {{f.fg}}; font-size: 14px; font-weight: {{f.w}}; text-align: left"><span style="width: 18px; text-align: center">{{f.i}}</span><span style="flex: 1">{{f.t}}</span><span style="font-size: 12px; color: #6B6880">{{f.n}}</span></button></sc-for>
+      </div>
+    </section>
+    <section style="flex: 1; min-height: 0; overflow: auto; background: #FFFFFF; border: 1px solid #E6E3EE; border-radius: 16px; padding: 12px">
+      <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #6B6880">TAGS</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px"><span style="font-size: 12.5px; padding: 4px 9px; border-radius: 999px; background: #EFEBFF; color: #3C2F9E">#log</span><span style="font-size: 12.5px; padding: 4px 9px; border-radius: 999px; background: #F3F1FA">#nested</span><span style="font-size: 12.5px; padding: 4px 9px; border-radius: 999px; background: #F3F1FA">#tle</span><span style="font-size: 12.5px; padding: 4px 9px; border-radius: 999px; background: #F3F1FA">#exam</span></div>
+      <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #6B6880; margin-top: 16px">BY CLASS</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px"><span style="font-size: 12.5px; padding: 4px 9px; border-radius: 8px; border: 1px solid #E6E3EE">3 · 2</span><span style="font-size: 12.5px; padding: 4px 9px; border-radius: 8px; border: 1px solid #E6E3EE">4 · 2</span><span style="font-size: 12.5px; padding: 4px 9px; border-radius: 8px; border: 1px solid #E6E3EE">6 · 1</span></div>
+      <div style="margin-top: 16px; padding: 9px 10px; border-radius: 11px; background: #F7F5FC; font-size: 12.5px; line-height: 1.5; color: #4A4660">🔒 Saved only on this device. <a href="#" style="font-weight: 600">Export</a> to keep a backup.</div>
+    </section>
+  </aside>
+
+  <main style="min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E6E3EE; border-radius: 16px; overflow: hidden">
+    <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #ECE9F3">
+      <div style="flex: 1; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid #DCD8E8; color: #9A97AE; font-size: 13.5px">⌕ Search my notes…</div>
+      <span style="font-size: 12.5px; padding: 7px 10px; border-radius: 9px; border: 1px solid #DCD8E8">Course order ▾</span>
+    </div>
+    <div style="flex: 1; min-height: 0; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{notes}}" as="n" hint-placeholder-count="5">
+        <button onClick="{{n.pick}}" class="lift" style="text-align: left; padding: 12px 13px; border-radius: 13px; border: 1.5px solid {{n.b}}; background: {{n.bg}}; color: #1E1B2E">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #6B6880"><span style="font-weight: 700; color: #3B7F1A; letter-spacing: .6px">{{n.where}}</span><span style="flex: 1"></span><span>{{n.when}}</span></div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15.5px; margin-top: 4px">{{n.t}}</div>
+          <div style="font-size: 13.5px; color: #4A4660; line-height: 1.45; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{n.p}}</div>
+          <div style="display: flex; gap: 6px; margin-top: 7px">{{n.tagsText}}</div>
+        </button>
+      </sc-for>
+    </div>
+  </main>
+
+  <section style="min-height: 0; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E6E3EE; border-radius: 16px; overflow: hidden">
+    <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #ECE9F3">
+      <div style="display: flex; padding: 3px; border-radius: 10px; background: #F3F1FA"><span style="padding: 5px 12px; border-radius: 8px; background: #FFFFFF; font-size: 12.5px; font-weight: 600">Write</span><span style="padding: 5px 12px; font-size: 12.5px; color: #6B6880">Preview</span></div>
+      <span style="flex: 1"></span><span style="font-size: 12px; color: #2F6B12">✓ Saved</span>
+      <button aria-label="More" style="width: 30px; height: 30px; border-radius: 9px; border: 1px solid #E6E3EE; background: #FFFFFF">⋯</button>
+    </div>
+    <div style="flex: 1; min-height: 0; overflow: auto; padding: 16px 18px">
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Why the inner loop is log N</div>
+      <a href="#" class="lift" style="display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid #E6E3EE; text-decoration: none; color: #1E1B2E"><span style="width: 34px; height: 34px; border-radius: 9px; background: #6A58E6; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk'; font-weight: 700">4</span><span style="flex: 1"><span style="font-size: 11.5px; color: #6B6880">Linked step · Class 4 · step 11</span><br><b style="font-size: 14px">Homework 1: i from N/2 to N, j halves</b></span><span style="color: #4B3DC4; font-weight: 600; font-size: 13px">Open →</span></a>
+      <div style="margin-top: 12px; padding: 4px 12px 4px 36px; position: relative; border-radius: 12px; border: 1px solid #EAE3CF; background-color: #FFFEFA; background-image: repeating-linear-gradient(#FFFEFA 0 29px, #DCE4F5 29px 30px)"><span style="position: absolute; left: 24px; top: 0; bottom: 0; width: 2px; background: #F2A7A0"></span><div style="font-size: 10.5px; font-weight: 700; letter-spacing: 1px; color: #6B6880; line-height: 30px">QUOTED FROM THE NOTES · PAGE 9</div><div style="font-family: 'Caveat', cursive; font-size: 22px; line-height: 30px"># Nested loops: Homework</div></div>
+      <div style="margin-top: 12px; font-size: 15px; line-height: 1.7; color: #1E1B2E">
+        <div>j starts at <b>N every time</b>, so every row is the same: 16 → 8 → 4 → 2 → 1.</div>
+        <div style="margin-top: 6px">• 4 halvings for N = 16 → log₂16 = 4</div>
+        <div>• rows: i from 8 to 16 → 9 rows</div>
+        <div>• total ≈ (N/2)·log₂N → <b>O(N log N)</b></div>
+        <div style="margin-top: 6px; color: #6B6880">Remember for the exam: if j did NOT reset, it would be a sum, not a product.</div>
+      </div>
+      <div style="display: flex; gap: 6px; margin-top: 12px"><span style="font-size: 12.5px; padding: 4px 9px; border-radius: 999px; background: #EFEBFF; color: #3C2F9E">#log</span><span style="font-size: 12.5px; padding: 4px 9px; border-radius: 999px; background: #EFEBFF; color: #3C2F9E">#nested</span><span style="font-size: 12.5px; padding: 4px 9px; border-radius: 999px; border: 1px dashed #CFC8F2; color: #6B6880">+ tag</span></div>
+    </div>
+    <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid #ECE9F3; font-size: 13px">
+      <button style="height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid #DCD8E8; background: #FFFFFF; font-weight: 600">↻ Review</button>
+      <button onClick="{{toggleAi}}" style="height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid #CBE8B3; background: #EEF8E5; color: #2F5A1A; font-weight: 700">✦ Quiz me</button>
+      <span style="flex: 1"></span><span style="color: #6B6880">Export: Markdown · PDF</span>
+    </div>
+  </section>
+</div>
+<sc-if value="{{aiOpen}}" hint-placeholder-val="{{ false }}">
+<aside class="slide" role="dialog" aria-label="Ask Satya Sir" style="position: absolute; z-index: 20; top: 64px; right: 10px; bottom: 10px; width: 420px; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E3DEFA; border-radius: 18px; box-shadow: 0 22px 60px rgba(30,27,46,.20); overflow: hidden">
+  <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #ECE9F3; background: #FBFAFF">
+    <span style="width: 34px; height: 34px; border-radius: 10px; background: #1E1B2E; color: #9BE15D; display: flex; align-items: center; justify-content: center; font-size: 16px">✦</span>
+    <div style="flex: 1; min-width: 0"><div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px">Ask Satya Sir</div><div style="font-size: 11.5px; color: #6B6880">AI helper · not your mentor · can make mistakes</div></div>
+    <button onClick="{{toggleAi}}" aria-label="Close" style="width: 30px; height: 30px; border-radius: 9px; border: 1px solid #E6E3EE; background: #FFFFFF">✕</button>
+  </div>
+  <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid #ECE9F3; font-size: 12.5px">
+    <span style="color: #6B6880">About</span>
+    <span style="display: flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: #EFEBFF; color: #3C2F9E; font-weight: 600">Class 4 · step 11</span>
+    <span style="flex: 1"></span>
+    <span style="color: #6B6880">sends: step text + code</span>
+  </div>
+  <div style="flex: 1; min-height: 0; overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; background: #FDFCFF">
+    <div style="align-self: flex-end; max-width: 82%; padding: 10px 12px; border-radius: 14px 14px 4px 14px; background: #6A58E6; color: #FFFFFF; font-size: 14px; line-height: 1.5">Quiz me on this step</div>
+    <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px">
+      <span style="width: 26px; height: 26px; border-radius: 8px; background: #1E1B2E; color: #9BE15D; display: flex; align-items: center; justify-content: center; font-size: 12px">✦</span>
+      <div style="padding: 11px 13px; border-radius: 4px 14px 14px 14px; background: #FFFFFF; border: 1px solid #E6E3EE; font-size: 14px; line-height: 1.55">
+        <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #4B3DC4">QUESTION 1 OF 3</div>N = 32. How many rounds does the while loop run for each i?<div style="display: flex; gap: 6px; margin-top: 8px"><span style="padding: 5px 10px; border-radius: 9px; border: 1px solid #E6E3EE">4</span><span style="padding: 5px 10px; border-radius: 9px; border: 1px solid #E6E3EE">5</span><span style="padding: 5px 10px; border-radius: 9px; border: 1px solid #E6E3EE">32</span></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px"><span style="font-size: 11.5px; padding: 3px 8px; border-radius: 7px; background: #FFFEFA; border: 1px solid #EAE3CF">📓 Class 4 · page 9</span></div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: #6B6880"><span>Helpful?</span><button style="border: 1px solid #E6E3EE; background: #FFFFFF; border-radius: 7px; padding: 2px 7px">👍</button><button style="border: 1px solid #E6E3EE; background: #FFFFFF; border-radius: 7px; padding: 2px 7px">👎</button><span style="flex: 1"></span><button style="border: 0; background: transparent; color: #4B3DC4; font-weight: 600; font-size: 12px">Copy</button></div>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-left: 34px"></div>
+  </div>
+  <div style="flex: 0 0 auto; padding: 10px 14px 12px; border-top: 1px solid #ECE9F3">
+    <div style="display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: #F3F1FA; width: fit-content">
+      <sc-for list="{{aiModes}}" as="m" hint-placeholder-count="3"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="border: 0; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: {{m.bg}}; color: {{m.fg}}">{{m.t}}</button></sc-for>
+    </div>
+    <div style="display: flex; align-items: flex-end; gap: 8px; margin-top: 8px; padding: 8px 8px 8px 12px; border: 1.5px solid #D6D0F5; border-radius: 13px; background: #FFFFFF">
+      <span style="flex: 1; font-size: 14px; color: #9A97AE; padding-bottom: 6px">{{aiPlaceholder}}</span>
+      <button aria-label="Send" style="width: 34px; height: 34px; border-radius: 10px; border: 0; background: #1E1B2E; color: #FFFFFF">↑</button>
+    </div>
+    <div style="display: flex; gap: 10px; margin-top: 7px; font-size: 11.5px; color: #6B6880"><span>Your own notes are never sent</span><span>·</span><span>Answers use Gemini (free tier)</span></div>
+  </div>
+</aside>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { ai: false, mode: 2, f: 0, sel: 1 }; }
+  aiVals(S, self, ctx) {
+    const modes = ['Explain', 'Hint only', 'Quiz me'];
+    return {
+      aiOpen: S.ai, toggleAi: () => self.setState({ ai: !S.ai }),
+      aiBtn: S.ai ? { bg: '#1E1B2E', fg: '#FFFFFF', b: '#1E1B2E' } : { bg: '#EEF8E5', fg: '#2F5A1A', b: '#CBE8B3' },
+      aiModes: modes.map((t, k) => ({ t: t, on: k === (S.mode || 0) ? 'true' : 'false', bg: k === (S.mode || 0) ? '#FFFFFF' : 'transparent', fg: k === (S.mode || 0) ? '#1E1B2E' : '#6B6880', pick: () => self.setState({ mode: k }) })),
+      aiPlaceholder: ['Ask about ' + ctx + '…', 'Ask for a hint (no full answer)…', 'Say "quiz me" and get 3 questions…'][S.mode || 0]
+    };
+  }
+
+  renderVals() {
+    const S = this.state, self = this;
+    const F = [['✎', 'All notes', 5], ['☆', 'Bookmarks', 3], ['↻', 'Review queue', 2], ['⌁', 'Highlights from steps', 4]];
+    const N = [
+      ['CLASS 3 · STEP 16', '2 days ago', 'b − a + 1 trick', 'i from 3 to 50 is 48, not 50. Count both ends, subtract the start.', '#nested'],
+      ['CLASS 4 · STEP 11', 'today', 'Why the inner loop is log N', 'j starts at N every time, so every row is the same: 16 → 8 → 4 → 2 → 1.', '#log #nested'],
+      ['CLASS 4 · STEP 10', 'today', 'Halving sum = 2N − 1', 'Double it and subtract: almost every term cancels.', '#log'],
+      ['CLASS 6 · STEP 8', 'yesterday', '10⁸ per second', 'Count iterations first. More than 10⁸ → TLE.', '#tle #exam'],
+      ['CLASS 3 · STEP 5', '3 days ago', 'Compare iterations, not seconds', 'Seconds change with the machine; iterations do not.', '#exam']];
+    return Object.assign({
+      folders: F.map((f, k) => ({ i: f[0], t: f[1], n: f[2], bg: k === S.f ? '#EFEBFF' : 'transparent', fg: k === S.f ? '#3C2F9E' : '#1E1B2E', w: k === S.f ? 700 : 500, pick: () => self.setState({ f: k }) })),
+      notes: N.map((n, k) => ({ where: n[0], when: n[1], t: n[2], p: n[3], tagsText: n[4], b: k === S.sel ? '#6A58E6' : '#ECE9F3', bg: k === S.sel ? '#FBFAFF' : '#FFFFFF', pick: () => self.setState({ sel: k }) }))
+    }, this.aiVals(S, self, 'Class 4 · step 11'));
+  }
+}
+</script>
+</body>
+</html>
