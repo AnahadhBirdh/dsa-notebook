@@ -37,7 +37,7 @@ function CalloutCard({ kind, text, review }: { kind: CalloutKind; text: string; 
 }
 
 /** "From the notes · page N": the mentor's lines on ruled paper; app comments under it in plain text. */
-function NotesCard({ notes, page }: { notes: string[]; page: number }) {
+function NotesCard({ notes, page, note }: { notes: string[]; page: number; note?: string }) {
   useCaveat();
   const { paper, comments } = splitNotes(notes);
   return (
@@ -55,7 +55,7 @@ function NotesCard({ notes, page }: { notes: string[]; page: number }) {
           ))}
         </div>
       )}
-      {comments.map((c, i) => (
+      {[...comments, ...(note ? [note] : [])].map((c, i) => (
         <p key={i} className="notes2__comment">
           <MathText text={c} />
         </p>
@@ -197,7 +197,7 @@ export function StepPanel({ step, classNumber, prevPath, nextPath, homePath, pla
       {extraOnly ? (
         <p className="extra-only-card">This whole step is Extra, not from the class notes.</p>
       ) : (
-        step.notes.length > 0 && <NotesCard notes={step.notes} page={step.source.page} />
+        step.notes.length > 0 && <NotesCard notes={step.notes} page={step.source.page} note={step.source.note} />
       )}
 
       {predict && hasPredict && (

@@ -35,7 +35,7 @@ This document is the source of truth. `src/types/lesson.ts` and `src/lib/lessonS
 | `title` | string | Step heading. Also shown as the step's name in the step list |
 | `intro?` | string | One sentence (at most 120 characters, content check): what this step is about ("Worked example: finding gcd(10, 20) by listing factors."). Shown right under the title in a softer "Guide" style. It is added content: outlined in Review mode |
 | `tag` | string | Small chip: `INTRO`, `CONCEPT`, `THINK`, `PREREQUISITE`, `EXAMPLE`, `OBSERVATION`, `PROOF`, `CONCLUSION`, `OVERVIEW` (more may be added; render any string) |
-| `source` | `{ page: number, note?: string }` | Page in the original PDF. `note` explains anything special |
+| `source` | `{ page: number, note?: string }` | Page in the original PDF. `note` explains anything special, including app comments about the notes ("The i-table … are left blank in the notes."): those never go in `notes` (content check). The step panel shows the note in plain text under the notes card |
 | `notes` | string[] (at least 1, unless `extraOnly`) | **Mentor's content.** One string per line. Render verbatim |
 | `extra?` | (string \| `{ text, kind }`)[] | **Added content, not in the notes.** Always labelled Extra. Each item is a string or `{ "text": "…", "kind": "picture" \| "remember" \| "watch" \| "cpp" \| "extra" }`; the kind picks its small card in the step panel (PICTURE IT, REMEMBER, WATCH OUT, IN C++; default EXTRA). At most 220 characters per item (content check) |
 | `answer?` | string[] | One idea per item, each starting with a short lead ending in `:` or `→`, at most 220 characters (content check). Added explanation that **gives away the answer** of a question or homework step (Extra). Hidden behind the step's `predict` interaction until the student answers, or until they press "Show answer". Same style as `extra` |
@@ -65,6 +65,9 @@ This document is the source of truth. `src/types/lesson.ts` and `src/lib/lessonS
 Every diagram has `type`. Optional on all types: `filledByExtra?: boolean`: the diagram shows values
 that are not written in the notes (they came from `extra`). In Review mode, outline such diagrams and
 label them "Diagram values added (Extra)".
+Also optional on all types (UI v2.4): `key?: string[]`, 1–3 lines of at most 60 characters, the
+"How to read it" key in the corner of the scene; without it the type's default is shown
+(`src/lib/howToRead.ts`).
 
 ### Animation (shared by all animated types)
 

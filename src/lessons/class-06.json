@@ -1101,11 +1101,11 @@
           "intro": "Estimate the time complexity before you look.",
           "tag": "EXERCISE",
           "source": {
-            "page": 7
+            "page": 7,
+            "note": "The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes."
           },
           "notes": [
-            "#Q: Estimate TC for below code.",
-            "(The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes.)"
+            "#Q: Estimate TC for below code."
           ],
           "code": {
             "language": "cpp",

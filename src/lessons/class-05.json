@@ -1100,12 +1100,12 @@
           "intro": "A loop that does not depend on N at all.",
           "tag": "EXERCISE",
           "source": {
-            "page": 6
+            "page": 6,
+            "note": "The number of iterations is not written in the notes."
           },
           "notes": [
             "#Estimate Iterations for below code",
-            "#N > 4",
-            "(The number of iterations is not written in the notes.)"
+            "#N > 4"
           ],
           "code": {
             "language": "cpp",

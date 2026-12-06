@@ -772,11 +772,11 @@
           "intro": "Half of the numbers outside, a halving loop inside.",
           "tag": "HOMEWORK",
           "source": {
-            "page": 9
+            "page": 9,
+            "note": "The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes."
           },
           "notes": [
-            "# Nested loops: Homework",
-            "(The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes.)"
+            "# Nested loops: Homework"
           ],
           "code": {
             "language": "cpp",
@@ -835,11 +835,11 @@
           "intro": "The outer loop is huge: it runs 2^N times.",
           "tag": "HOMEWORK",
           "source": {
-            "page": 9
+            "page": 9,
+            "note": "The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes."
           },
           "notes": [
-            "# Nested loops: Homework",
-            "(The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes.)"
+            "# Nested loops: Homework"
           ],
           "code": {
             "language": "cpp",
@@ -903,11 +903,11 @@
           "intro": "Now the inner loop doubles every row.",
           "tag": "HOMEWORK",
           "source": {
-            "page": 10
+            "page": 10,
+            "note": "The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes."
           },
           "notes": [
-            "# Nested loops: Homework",
-            "(The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes.)"
+            "# Nested loops: Homework"
           ],
           "code": {
             "language": "cpp",
@@ -967,11 +967,11 @@
           "intro": "The inner loop runs i to the power k times, for a fixed k.",
           "tag": "HOMEWORK",
           "source": {
-            "page": 10
+            "page": 10,
+            "note": "The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes."
           },
           "notes": [
-            "# Nested loops: Homework",
-            "(The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes.)"
+            "# Nested loops: Homework"
           ],
           "code": {
             "language": "cpp",
@@ -1032,11 +1032,11 @@
           "intro": "An array, and a j that is never reset. Remember page 7?",
           "tag": "HOMEWORK",
           "source": {
-            "page": 11
+            "page": 11,
+            "note": "The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes."
           },
           "notes": [
-            "# Nested loops: Homework",
-            "(The i-table and \"# Outer loop / # Inner loop / # Total\" are left blank in the notes.)"
+            "# Nested loops: Homework"
           ],
           "code": {
             "language": "cpp",
