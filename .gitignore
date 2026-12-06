@@ -23,3 +23,6 @@ tests/layout/report.txt
 dist-overflow/
 tests/overflow/.out/
 tests/overflow/.results/
+dist-v24/
+tests/v24/.out/
+tests/v24/.results/
