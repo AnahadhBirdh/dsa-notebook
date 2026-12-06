@@ -36,9 +36,22 @@ export function QuestionPopup({ step, state, onClose }: Props) {
     });
     place();
     const wrap = document.querySelector('.v25-cardwrap');
+    // the card, and the scene inside it (it shrinks when the counter tiles appear after an answer)
     const ro = new ResizeObserver(place);
     if (wrap) ro.observe(wrap);
-    const mo = new MutationObserver(place);
+    let scene: Element | null = null;
+    const watchScene = () => {
+      const now = wrap?.querySelector('.v24-scene') ?? null;
+      if (now === scene) return;
+      if (scene) ro.unobserve(scene);
+      scene = now;
+      if (scene) ro.observe(scene);
+    };
+    watchScene();
+    const mo = new MutationObserver(() => {
+      watchScene();
+      place();
+    });
     if (wrap) mo.observe(wrap, { childList: true, subtree: true });
     window.addEventListener('resize', place);
     return () => {
