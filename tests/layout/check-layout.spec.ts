@@ -152,7 +152,9 @@ function checkFrame(page: Page): Promise<string[]> {
     const bubble = body.querySelector('.bubble');
     if (bubble && hit(rect(bubble.getBoundingClientRect()), sceneR)) out.push('(d) the bubble overlaps the scene');
     // (e) the pointer path and text boxes
-    const path = body.querySelector('.bubble-pointer path')?.getAttribute('d');
+    // UI v2.4: the scene card shows no pointer line (the bubble bar sits above the scene)
+    const pointer = body.querySelector('.bubble-pointer');
+    const path = pointer && getComputedStyle(pointer).display !== 'none' ? pointer.querySelector('path')?.getAttribute('d') : null;
     if (path) {
       const br = body.getBoundingClientRect();
       const pts = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]) + br.left, Number(m[2]) + br.top] as [number, number]);

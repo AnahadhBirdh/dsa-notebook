@@ -10,6 +10,8 @@ import { ExtraLabel } from '../lesson/ExtraBox';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
 import { useNarration } from './diagramContext';
+import { IsoTray } from '../scenes/IsoTray';
+import { useSceneTable } from './animation/useSceneTable';
 
 const TONE: Record<Verdict, string> = { works: 'is-ok', 'might fail or pass': 'is-maybe', TLE: 'is-tle' };
 
@@ -25,8 +27,26 @@ export function TleCheckDiagram({ diagram }: { diagram: TleCheckData }) {
   const t = transitionFor(frames, { duration: 0.3, ease: 'easeOut' });
   const start = Math.round(Math.log10(diagram.n));
 
+  // UI v2.4: the current algorithm's iterations in the 1-second tray; the table stays under Table
+  const { table, switcher } = useSceneTable(true);
+  const cur = rows[Math.min(frames.frame, rows.length - 1)];
+  const tiles = cur
+    ? [
+        { label: 'ITERATIONS', value: cur.text, note: cur.label },
+        { label: 'TIME', value: cur.time },
+        { label: 'VERDICT', value: cur.verdict, tone: cur.verdict === 'TLE' ? ('bad' as const) : cur.verdict === 'works' ? ('good' as const) : undefined },
+      ]
+    : [];
+  if (!table && cur)
+    return (
+      <AnimatedDiagram frames={frames} narration={narration[frames.frame]} tiles={tiles}>
+        {switcher}
+        <IsoTray iterations={cur.iterations} label={`${cur.label} with N = ${iterationsText(n)}: ${cur.text} iterations, ${cur.verdict}`} />
+      </AnimatedDiagram>
+    );
   return (
     <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
+      {switcher}
       <div className="tle">
         <p className="tle__head">
           N = <strong>{iterationsText(n)}</strong> · 10⁸ iterations ≈ 1 sec · time limit 1 sec

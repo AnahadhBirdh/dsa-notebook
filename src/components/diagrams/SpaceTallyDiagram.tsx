@@ -13,6 +13,8 @@ import { MathText } from '../lesson/MathText';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
 import { useNarration } from './diagramContext';
+import { IsoCells } from '../scenes/IsoCells';
+import { useSceneTable } from './animation/useSceneTable';
 
 const MAX_CELLS = 40;
 
@@ -50,8 +52,34 @@ export function SpaceTallyDiagram({ diagram }: { diagram: SpaceTallyData }) {
   const t = transitionFor(frames, { duration: 0.35, ease: 'easeOut' });
   const aux = splitTerms(diagram.aux.text);
 
+  // UI v2.4: memory cells in 3D (1 cube = 4 B); the list with the formulas stays under Table
+  const { table, switcher } = useSceneTable(true);
+  const totalSoFar = items.slice(0, shown).reduce((s2, x) => s2 + evaluate(x.bytes, n), 0);
+  const tiles = [
+    { label: 'AUX BYTES', value: `${formatNumber(auxSoFar)} B`, note: showAux ? diagram.aux.text : undefined },
+    { label: 'TOTAL', value: `${formatNumber(totalSoFar)} B`, note: showTotal && diagram.total ? diagram.total.text : undefined },
+    { label: 'BIG O (AUX)', value: showAux ? diagram.aux.bigO : '—', tone: showAux ? ('good' as const) : undefined },
+  ];
+  if (!table)
+    return (
+      <AnimatedDiagram frames={frames} narration={narration[frames.frame]} tiles={tiles}>
+        {switcher}
+        <IsoCells
+          label={`Memory at N = ${formatNumber(n)}: ${items.slice(0, shown).map((x) => x.decl).join(', ')}`}
+          rows={items.slice(0, shown).map((item, k) => {
+            const bytes = evaluate(item.bytes, n);
+            return { label: item.decl, cells: Math.max(1, Math.round(bytes / 4)), kind: item.kind, bytes: `${bytesText(item.bytes)} B`, current: k === current };
+          })}
+        />
+        <p className="stally__key">
+          <span className="stally__swatch is-red" aria-hidden="true" /> <span>input / output</span>{' '}
+          <span className="stally__swatch is-blue" aria-hidden="true" /> <span>auxiliary (extra) · 1 cube = 4 B</span>
+        </p>
+      </AnimatedDiagram>
+    );
   return (
     <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
+      {switcher}
       <div className="stally">
         <ol className="stally__rows">
           {items.slice(0, shown).map((item, k) => {

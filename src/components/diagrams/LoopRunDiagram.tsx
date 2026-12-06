@@ -23,6 +23,9 @@ import { GuideIcon } from '../guide/GuideIcon';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames, type Frames } from './animation/useFrames';
 import { useDiagramContext, useNarration } from './diagramContext';
+import { IsoStrip, type StripItem } from '../scenes/IsoStrip';
+import { useSceneTable } from './animation/useSceneTable';
+import type { CounterTile } from './animation/CounterTiles';
 
 const loopLine = (l: Loop) =>
   l.kind === 'while'
@@ -58,8 +61,23 @@ export function LoopRunDiagram({ diagram }: { diagram: LoopRunData }) {
     [setLine, setVariables],
   );
 
+  // UI v2.4: a single loop is a 3D strip of its values with the variable as a cube (the chips and
+  // the table stay under Table); the counters become tiles
+  const single = !loop.body;
+  const { table, switcher } = useSceneTable(single);
+  const tiles: CounterTile[] | undefined = single ? singleTiles(loop, f) : undefined;
+  if (single && !table)
+    return (
+      <AnimatedDiagram frames={frames} narration={narration[frames.frame]} tiles={tiles}>
+        {switcher}
+        <SingleLoop3D loop={loop} f={f} />
+        {f.kind === 'infinite' && <p className="lrun__stamp">∞ infinite loop</p>}
+        {diagram.summary && <SummarySlots summary={diagram.summary} filled={isLast} />}
+      </AnimatedDiagram>
+    );
   return (
     <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
+      {switcher}
       <div className="lrun">
         {diagram.loops.length > 1 && (
           <p className="lrun__which">
@@ -223,4 +241,34 @@ export function SummarySlots({ summary, filled }: { summary: LoopSummary; filled
       {filled && !show && <p className="lrun__slot-hint">Make your guess above to see the answers.</p>}
     </div>
   );
+}
+
+/** Iterations · the variable now · the last check (UI v2.4 tiles for one loop). */
+function singleTiles(loop: Loop, f: LoopFrame): CounterTile[] {
+  const values = f.track[loop.var] ?? [];
+  const now = values[values.length - 1];
+  const checked = f.kind === 'check-true' || f.kind === 'check-false';
+  return [
+    { label: 'ITERATIONS', value: String(f.counts[f.loop] ?? 0) },
+    { label: `${loop.var} NOW`, value: now === undefined ? '—' : String(now) },
+    {
+      label: 'STOP CHECK',
+      value: checked && f.value !== null ? `${f.value} ${loop.cond} ${f.boundValue ?? loop.bound}` : '—',
+      note: checked ? (f.kind === 'check-false' ? '✗ false: the loop stops' : '✓ true: one more round') : undefined,
+      tone: f.kind === 'check-false' ? 'bad' : checked ? 'good' : undefined,
+    },
+  ];
+}
+
+/** One loop as a 3D strip: a tile per value the variable takes, the variable as a cube on the newest. */
+function SingleLoop3D({ loop, f }: { loop: Loop; f: LoopFrame }) {
+  const values = f.track[loop.var] ?? [];
+  const stopped = f.kind === 'check-false';
+  // long runs: the first 5 and the last 4, with "…" between
+  const shown: (number | null)[] = values.length > 12 ? [...values.slice(0, 5), null, ...values.slice(-4)] : values;
+  const items: StripItem[] = shown.map((v, k) =>
+    v === null ? { top: '…', tone: 'later' } : { top: String(v), tone: k === shown.length - 1 ? (stopped ? 'bad' : 'on') : 'done' },
+  );
+  if (items.length === 0) items.push({ top: '—', tone: 'later' });
+  return <IsoStrip items={items} perRow={10} cursor={values.length ? items.length - 1 : null} cursorLabel={loop.var} height={360} label={`${loop.var} takes the values ${values.join(', ')}`} />;
 }

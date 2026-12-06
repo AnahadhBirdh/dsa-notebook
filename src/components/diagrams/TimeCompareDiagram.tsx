@@ -13,6 +13,7 @@ import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
 import { useNarration } from './diagramContext';
 import { LogAxis, LogBar } from './LogScale';
+import { IsoTray } from '../scenes/IsoTray';
 
 export function TimeCompareDiagram({ diagram }: { diagram: TimeCompareData }) {
   const { rows, footnote } = diagram;
@@ -21,8 +22,17 @@ export function TimeCompareDiagram({ diagram }: { diagram: TimeCompareData }) {
   const domain = logDomain(rows.map((row) => row.seconds));
   const fastest = Math.min(...rows.map((row) => row.seconds));
 
+  // UI v2.4: the current row in the 1-second tray (10⁸ iterations = 1 s), its log-scale bars under it
+  const cur = rows[Math.min(frames.frame, rows.length - 1)];
+  const tiles = cur
+    ? [
+        { label: 'ITERATIONS', value: cur.iterations },
+        { label: 'TIME', value: cur.time },
+      ]
+    : [];
   return (
-    <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
+    <AnimatedDiagram frames={frames} narration={narration[frames.frame]} tiles={tiles}>
+      {cur && <IsoTray className="is-compact" iterations={cur.seconds * 1e8} label={`${cur.input}: ${cur.time}`} />}
       <div className="tc">
         {rows.map((row, r) => {
           const visible = r <= frames.frame;

@@ -22,8 +22,12 @@ export function PowerLadderDiagram({ diagram }: { diagram: PowerLadderData }) {
   const exact = done && value === target;
   const k = frames.frame + 1;
 
+  const tiles = [
+    { label: 'POWER', value: `${base}^${k} = ${value}` },
+    { label: 'TARGET', value: String(target), tone: exact ? ('good' as const) : undefined },
+  ];
   return (
-    <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
+    <AnimatedDiagram frames={frames} narration={narration[frames.frame]} tiles={tiles}>
       <div className="ladder">
         <ol className="ladder__chips">
           {powers.map((p, i) => (

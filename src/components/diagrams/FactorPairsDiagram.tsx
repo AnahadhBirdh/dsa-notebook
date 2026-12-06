@@ -24,8 +24,12 @@ export function FactorPairsDiagram({ diagram }: { diagram: FactorPairsData }) {
   const narration = useNarration(diagram);
   const frames = useFrames(narration.length, diagram.animation);
 
+  const tiles = [
+    { label: 'PAIRS FOUND', value: frames.isLast ? String(pairs.length) : '…' },
+    { label: 'FACTORS', value: frames.isLast ? String(all.length) : '…' },
+  ];
   return (
-    <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
+    <AnimatedDiagram frames={frames} narration={narration[frames.frame]} tiles={tiles}>
       {diagram.view === 'arcs' ? (
         <Arcs n={diagram.n} all={all} pairs={pairs} focus={diagram.focus} frames={frames} />
       ) : (
@@ -113,7 +117,7 @@ function Table({ n, all, focus, frames }: ViewProps) {
   const COL_SIGN = 130;
   const COL_J = 190;
   const LINE_X = 250;
-  const W = 400;
+  const W = focus !== undefined ? 400 : 350; // room for the focus label; otherwise no empty band on the right (UI v2.4 fill)
   const H = TOP + all.length * ROW + 16;
   const rowY = (r: number) => TOP + r * ROW;
   const greenRows = all.filter((i) => i <= n / i).length;

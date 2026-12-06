@@ -136,6 +136,8 @@ export type Interaction = PollInteraction | PollRevealInteraction | PredictInter
 interface DiagramBase {
   /** The diagram shows values that are not written in the notes (they came from `extra`). */
   filledByExtra?: boolean;
+  /** UI v2.4: "How to read it" lines (1–3, at most 60 characters each); default: the type's own. */
+  key?: string[];
 }
 
 export interface AgendaDiagram extends DiagramBase {

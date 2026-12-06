@@ -12,6 +12,7 @@ import { StatePanel } from '../../lesson/StatePanel';
 import { VariablesPanel } from '../../lesson/VariablesPanel';
 import { MathText } from '../../lesson/MathText';
 import { howToRead } from '../../../lib/howToRead';
+import { CounterTiles, type CounterTile } from './CounterTiles';
 
 interface AnimatedDiagramProps {
   frames: Frames;
@@ -24,14 +25,16 @@ interface AnimatedDiagramProps {
   anchorId?: string | null;
   /** Replaces the bubble's text (a checkpoint question). */
   bubbleContent?: ReactNode;
-  /** Under the bubble in the narration lane: a result card and figure tiles. */
+  /** Under the scene: a result card and figure tiles. */
   laneExtras?: ReactNode;
+  /** Under the scene: the type's counter tiles (UI v2.4). */
+  tiles?: CounterTile[];
 }
 
 const START_HINT = 'Press ▶ to start, or use ▶| to go one step at a time.';
 
 /** Stage + dialog bubble (in its own lane) + control bar: the same frame for every animated diagram type. */
-export function AnimatedDiagram({ frames, narration, children, who, anchorId, bubbleContent, laneExtras }: AnimatedDiagramProps) {
+export function AnimatedDiagram({ frames, narration, children, who, anchorId, bubbleContent, laneExtras, tiles }: AnimatedDiagramProps) {
   const context = useDiagramContext();
   // A picture taller than its box (long tables on code steps) scrolls inside itself: keep the
   // current row / cell in view. Only the picture box scrolls, never the page.
@@ -112,7 +115,12 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
           )}
           {children}
         </div>
-        {laneExtras && <div className="v24-tiles lane-extras">{laneExtras}</div>}
+        {(laneExtras || (tiles && tiles.length > 0)) && (
+          <div className="v24-tiles lane-extras">
+            {laneExtras}
+            {tiles && <CounterTiles tiles={tiles} />}
+          </div>
+        )}
       </section>
       {(laneCode || laneState) && (
         <div className={`v24-under${laneCode ? '' : ' is-single'}`}>

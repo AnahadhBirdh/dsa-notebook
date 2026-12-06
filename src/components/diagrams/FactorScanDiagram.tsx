@@ -33,6 +33,8 @@ import { transitionFor, useFrames, type Frames } from './animation/useFrames';
 import { useDiagramContext, useNarration } from './diagramContext';
 import { SvgDiagram } from './SvgDiagram';
 import { useElementWidth } from './useElementWidth';
+import { IsoStrip, type StripItem } from '../scenes/IsoStrip';
+import { useSceneTable } from './animation/useSceneTable';
 
 const PAD = 6;
 const ROW_GAP = 30; // room between rows for arcs / the "always factors" label
@@ -68,12 +70,29 @@ export function FactorScanDiagram({ diagram }: { diagram: FactorScanData }) {
     [setLine, setVariables],
   );
 
+  // UI v2.4: a 3D number strip (factor tiles rise and turn green, i walks as a cube); the flat
+  // strip stays under Table
+  const { table, switcher } = useSceneTable(true);
   if (!step) return null;
   const isEnd = step.phase === 'return' || step.phase === 'stop';
   const cChanged = prevStep !== null && prevStep.c !== step.c;
+  const tiles = [
+    { label: 'ITERATIONS', value: String(step.iterations) },
+    { label: 'c (FACTORS)', value: String(step.c) },
+    { label: 'i', value: step.i === null ? '—' : String(step.i), note: step.remainder !== null ? `${n} % ${step.i} = ${step.remainder}` : undefined },
+  ];
+  if (!table)
+    return (
+      <AnimatedDiagram frames={frames} narration={narration[frames.frame]} tiles={tiles}>
+        {switcher}
+        <ScanStrip3D n={n} mode={mode} step={step} />
+        {mode === 'pairs' && <PairsFoundRow pairs={pairsFound(step, n)} instant={frames.reducedMotion} />}
+      </AnimatedDiagram>
+    );
 
   return (
     <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
+      {switcher}
       <div className="fscan" ref={ref}>
         {panelWidth !== null && (
           <Strip n={n} mode={mode} step={step} width={panelWidth} frames={frames} highlightEnds={diagram.highlightEnds === true} isEnd={isEnd} />
@@ -215,4 +234,20 @@ function Counters({ step, cChanged, frame }: { step: ScanStep; cChanged: boolean
       </span>
     </p>
   );
+}
+
+/** The numbers 1…n as a 3D strip: factors found so far rise and turn green; i is the cube. */
+function ScanStrip3D({ n, mode, step }: { n: number; mode: 'brute' | 'pairs'; step: ScanStep }) {
+  const lit = new Set(step.lit);
+  const sqrtN = Math.sqrt(n);
+  const pairOf = pairOfCell(mode === 'pairs' ? pairsFound(step, n) : []);
+  const items: StripItem[] = Array.from({ length: n }, (_, k) => {
+    const v = k + 1;
+    const isLit = lit.has(v);
+    const faded = mode === 'pairs' && v > sqrtN && !isLit;
+    const pair = pairOf.get(v);
+    return { top: String(v), tone: isLit ? 'good' : faded ? 'faded' : step.i !== null && v < step.i ? 'done' : 'later', raise: isLit ? 1 : 0, badge: pair ? String(pair.index + 1) : undefined };
+  });
+  const cursor = step.i !== null && step.i <= n ? step.i - 1 : null;
+  return <IsoStrip items={items} perRow={n > 24 ? 12 : n > 12 ? Math.ceil(n / 2) : n} cursor={cursor} cursorLabel="i" height={400} label={`Numbers 1 to ${n}; factors found so far: ${step.lit.join(', ') || 'none'}`} />;
 }

@@ -28,6 +28,6 @@ export function findAnchor(stage: HTMLElement, anchorId: string | null | undefin
   if (code) return code;
   // nothing in particular changes (an opening frame, a whole-picture frame): the picture itself
   const picture = stage.querySelector(':scope > :not(.v24-key)');
-  return picture instanceof HTMLElement && visible(picture) ? picture : null;
+  return picture instanceof HTMLElement || picture instanceof SVGElement ? (visible(picture) ? (picture as HTMLElement) : null) : null;
 }
 

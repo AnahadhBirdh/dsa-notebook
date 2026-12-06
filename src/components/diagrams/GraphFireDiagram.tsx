@@ -142,8 +142,14 @@ function GraphFireView({ diagram, source, onPickSource }: ViewProps) {
   const revealed = new Set(mode === 'distances' ? result.order.slice(0, frames.frame + 1) : []);
   const stepFrame = mode === 'steps' ? (steps[frames.frame] ?? null) : null;
 
+  // UI v2.4 tiles: the clock and how many bunks have blasted
+  const blasted = [...state.values()].filter((s) => s.blasted).length;
+  const tiles = [
+    ...(mode === 'fire' && event ? [{ label: 'TIME', value: `t = ${event.t}` }] : []),
+    { label: 'BLASTED', value: `${blasted} / ${nodes.length}` },
+  ];
   return (
-    <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
+    <AnimatedDiagram frames={frames} narration={narration[frames.frame]} tiles={tiles}>
       <div className="gf">
         {onPickSource && (
           <p className="gf-pick-hint">
@@ -482,7 +488,7 @@ function FocusPanel({ focus, fires, t, result, name }: { focus: string; fires: F
 
 function BlastTable({ nodes, state, name }: { nodes: string[]; state: Map<string, NodeState>; name: (id: string) => string }) {
   return (
-    <div className="gf-table-wrap" tabIndex={0} role="region" aria-label="Blast times table">
+    <div className="gf-table-wrap" data-scroll-x tabIndex={0} role="region" aria-label="Blast times table">
       <table className="gf-table">
         <tbody>
           <tr>

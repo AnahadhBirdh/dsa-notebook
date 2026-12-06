@@ -12,7 +12,7 @@ const DEFAULTS: Record<string, string[]> = {
   'factor-scan': ['a green tile = a factor'],
   'factor-columns': ['one column = the factors of one number'],
   'factor-pairs': ['an arc joins two partners'],
-  'space-tally': ['one cell = 4 bytes', 'red = input / output, blue = auxiliary'],
+  'space-tally': ['one cube = 4 bytes', 'red = input / output, blue = auxiliary'],
   'tle-check': ['tray = 1 second'],
   'time-compare': ['tray = 1 second'],
   stack: ['the top plate is the last one in'],

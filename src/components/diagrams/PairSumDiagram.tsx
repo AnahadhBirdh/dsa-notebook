@@ -42,7 +42,7 @@ export function PairSumDiagram({ diagram }: { diagram: PairSumData }) {
   const fade = transitionFor(frames, { duration: 0.3 });
 
   return (
-    <AnimatedDiagram frames={frames} narration={narration[f]}>
+    <AnimatedDiagram frames={frames} narration={narration[f]} tiles={f >= 7 ? [{ label: 'SUM', value: result, tone: 'good' }] : [{ label: 'SUM', value: '…' }]}>
       <div className="pairsum">
         <div className="pairsum__grid" style={{ gridTemplateColumns: `auto repeat(${top.length}, minmax(0, 1fr))` }}>
           <span className="pairsum__label">S =</span>

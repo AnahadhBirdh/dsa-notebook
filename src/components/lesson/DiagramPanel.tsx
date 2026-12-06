@@ -21,6 +21,9 @@ import { NestedStage } from './NestedStage';
  * A "guess first" step (`predict`): the question is in the step panel (UI v2.4); until it is
  * answered, the diagram's Play is locked and Extra answers stay hidden (PredictGateContext).
  */
+/** Diagram types without frames (no AnimatedDiagram): they get the scene card here. */
+const STATIC_TYPES = new Set(['agenda', 'io-box', 'module-map', 'poll', 'syllabus', 'timeline', 'algo-race']);
+
 interface DiagramPanelProps {
   lesson: Lesson;
   step: Step;
@@ -80,7 +83,18 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
         ) : !nested && showScene ? (
           <SceneView key={`${lesson.id}/${step.id}`} scene={scene} storeKey={`${lesson.id}/${step.id}`} />
         ) : (
-          <DiagramRenderer key={predict.answered ? 'open' : 'locked'} lesson={lesson} step={step} />
+          STATIC_TYPES.has(step.diagram.type) || (step.diagram.type === 'card-sort' && step.diagram.interactive === true) ? (
+            // UI v2.4: a diagram without frames sits in the same scene card (no bubble bar: it has no narration)
+            <div className="v24-anim is-static">
+              <section className="v24-card" aria-label="Scene">
+                <div className="anim__stage v24-scene">
+                  <DiagramRenderer key={predict.answered ? 'open' : 'locked'} lesson={lesson} step={step} />
+                </div>
+              </section>
+            </div>
+          ) : (
+            <DiagramRenderer key={predict.answered ? 'open' : 'locked'} lesson={lesson} step={step} />
+          )
         )}
       </PredictGateContext.Provider>
       {fromExtra && (

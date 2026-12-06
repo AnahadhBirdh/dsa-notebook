@@ -22,6 +22,9 @@ import { TraceBoard } from './TraceBoard';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
 import { useDiagramContext } from './diagramContext';
+import { IsoStrip } from '../scenes/IsoStrip';
+import { CallStackScene } from '../scenes/CallStackScene';
+import { useSceneTable } from './animation/useSceneTable';
 import { usePredictGate } from '../../user/predict';
 
 type Load = { status: 'loading' } | { status: 'done'; plan: CodeRunPlan } | { status: 'failed'; message: string };
@@ -139,6 +142,19 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
       : load.status === 'failed'
         ? `The code could not be run here: ${load.message}`
         : (frame?.say ?? '');
+  // UI v2.4: a trace's variables as 3D boxes (value on top), or the call-stack boxes; the older
+  // boards stay under Table. Tiles: the line, the step, the output so far.
+  const isTrace = trace;
+  const { table, switcher } = useSceneTable(isTrace);
+  const lastOut = frame?.output ? frame.output.trimEnd().split('\n').at(-1) : undefined;
+  const tiles = isTrace && frame && !locked
+    ? [
+        { label: 'LINE', value: frame.line === null ? '—' : String(frame.line) },
+        { label: 'STEPS', value: `${frames.frame + 1} / ${frames.count}` },
+        ...(frame.output ? [{ label: 'OUTPUT', value: lastOut ?? '', note: 'last line printed' }] : []),
+      ]
+    : undefined;
+  const scene3d = isTrace && !table && frame && frame.kind !== 'error';
   if (locked) {
     return (
       <AnimatedDiagram frames={frames} narration={narration}>
@@ -150,7 +166,8 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
   }
 
   return (
-    <AnimatedDiagram frames={frames} narration={narration}>
+    <AnimatedDiagram frames={frames} narration={narration} tiles={tiles}>
+      {switcher}
       <div className="crun" {...(frame && (frame.kind === 'loops' || frame.kind === 'empty') ? { 'data-bubble-anchor': '' } : {})}>
         {frame?.kind === 'error' && (
           <p className="pg-error" role="alert" data-bubble-anchor="">
@@ -200,9 +217,22 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
             </span>
           </p>
         )}
-        {frame?.stack && <CallBoxes boxes={frame.stack} transition={transitionFor(frames, { duration: 0.25 })} />}
-        {/* UI v2.1: the variables and arrays drawn big in the scene (the step column has the panel too) */}
-        {frame?.rows && frame.rows.length > 0 && frame.kind !== 'loops' && <TraceBoard rows={frame.rows} />}
+        {scene3d && frame?.stack ? (
+          <CallStackScene state={{ frames: frame.stack.map((b) => ({ call: b.fn, vars: b.vars.map((v) => `${v.name} = ${v.value}`).join(' · '), returns: null })) as never, depth: frame.stack.length }} />
+        ) : (
+          frame?.stack && <CallBoxes boxes={frame.stack} transition={transitionFor(frames, { duration: 0.25 })} />
+        )}
+        {scene3d && !frame?.stack && frame?.rows && frame.rows.length > 0 && frame.kind !== 'loops' && !frame.rows.some((r) => r.array) ? (
+          <IsoStrip
+            items={frame.rows.map((r) => ({ top: r.value ?? '—', sub: r.name, tone: r.changed ? 'on' : r.tested ? 'good' : r.value === null ? 'later' : 'done' }))}
+            perRow={6}
+            height={300}
+            label={`Variables: ${frame.rows.map((r) => `${r.name} = ${r.value ?? 'not set'}`).join(', ')}`}
+          />
+        ) : (
+          /* UI v2.1: the variables and arrays drawn big in the scene (the step column has the panel too) */
+          frame?.rows && frame.rows.length > 0 && frame.kind !== 'loops' && <TraceBoard rows={frame.rows} />
+        )}
         {frame && (frame.kind === 'event' || frame.kind === 'gap' || frame.kind === 'infinite' || (frame.kind === 'error' && frame.output !== '')) && (
           <div>
             <p className="pg-output__label">Output so far</p>

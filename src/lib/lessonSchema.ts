@@ -83,11 +83,14 @@ const InteractionSchema = z.discriminatedUnion('type', [
 // ---------- diagrams ----------
 
 const filledByExtra = z.boolean().optional();
+/** UI v2.4: "How to read it" for this diagram, 1–3 lines of at most 60 characters (docs/AUTHORING_V2_4.md). */
+const diagramKey = z.array(z.string().min(1).max(60)).min(1).max(3).optional();
 
 const AgendaDiagramSchema = z
   .strictObject({
     type: z.literal('agenda'),
     filledByExtra,
+    key: diagramKey,
     items: z.array(nonEmptyString).min(1),
     active: index.optional(),
     highlightItem: index.optional(),
@@ -101,6 +104,7 @@ const AgendaDiagramSchema = z
 const PollDiagramSchema = z.strictObject({
   type: z.literal('poll'),
   filledByExtra,
+  key: diagramKey,
 });
 
 const FactorColumnSchema = z.strictObject({
@@ -119,6 +123,7 @@ const FactorColumnsDiagramSchema = z
   .strictObject({
     type: z.literal('factor-columns'),
     filledByExtra,
+    key: diagramKey,
     animation: animationField,
     narration: narrationField,
     columns: z.array(FactorColumnSchema),
@@ -153,6 +158,7 @@ const NumberLineDiagramSchema = z
   .strictObject({
     type: z.literal('number-line'),
     filledByExtra,
+    key: diagramKey,
     animation: animationField,
     narration: narrationField,
     script: z.array(z.strictObject({ show: z.array(nonEmptyString), say: nonEmptyString })).min(1).optional(),
@@ -218,6 +224,7 @@ const NumberLineDiagramSchema = z
 const ModuleMapDiagramSchema = z.strictObject({
   type: z.literal('module-map'),
   filledByExtra,
+  key: diagramKey,
   groups: z
     .array(z.strictObject({ name: nonEmptyString, items: z.array(nonEmptyString).min(1), say: nonEmptyString.optional() }))
     .min(1),
@@ -226,6 +233,7 @@ const ModuleMapDiagramSchema = z.strictObject({
 const TimelineDiagramSchema = z.strictObject({
   type: z.literal('timeline'),
   filledByExtra,
+  key: diagramKey,
 });
 
 // ---------- animated diagrams ----------
@@ -242,6 +250,7 @@ const CardSortDiagramSchema = z
   .strictObject({
     type: z.literal('card-sort'),
     filledByExtra,
+    key: diagramKey,
     animation,
     title: nonEmptyString.optional(),
     cards: z.array(nonEmptyString).min(1),
@@ -274,6 +283,7 @@ const CardSortDiagramSchema = z
 const GroupingDiagramSchema = z.strictObject({
   type: z.literal('grouping'),
   filledByExtra,
+  key: diagramKey,
   animation,
   narration,
   pileLabel: nonEmptyString.optional(),
@@ -318,6 +328,7 @@ const StackFrameSchema = z
 const StackDiagramSchema = z.strictObject({
   type: z.literal('stack'),
   filledByExtra,
+  key: diagramKey,
   animation,
   narration,
   topLabel: nonEmptyString.optional(),
@@ -327,6 +338,7 @@ const StackDiagramSchema = z.strictObject({
 const DerivationDiagramSchema = z.strictObject({
   type: z.literal('derivation'),
   filledByExtra,
+  key: diagramKey,
   animation,
   narration,
   lines: z
@@ -352,6 +364,7 @@ const lineNumber = z.number().int().positive();
 const FactorScanDiagramSchema = z.strictObject({
   type: z.literal('factor-scan'),
   filledByExtra,
+  key: diagramKey,
   animation,
   narration,
   n: z.number().int().min(1).max(64),
@@ -375,6 +388,7 @@ const FactorPairsDiagramSchema = z
   .strictObject({
     type: z.literal('factor-pairs'),
     filledByExtra,
+    key: diagramKey,
     animation,
     narration,
     n: z.number().int().min(1).max(10_000),
@@ -395,6 +409,7 @@ const TraceTableDiagramSchema = z
   .strictObject({
     type: z.literal('trace-table'),
     filledByExtra,
+    key: diagramKey,
     animation,
     narration,
     header: nonEmptyString.optional(),
@@ -438,6 +453,7 @@ const TraceTableDiagramSchema = z
 const TimeCompareDiagramSchema = z.strictObject({
   type: z.literal('time-compare'),
   filledByExtra,
+  key: diagramKey,
   animation,
   narration,
   rows: z
@@ -466,6 +482,7 @@ const TimeCompareDiagramSchema = z.strictObject({
 const AlgoRaceDiagramSchema = z.strictObject({
   type: z.literal('algo-race'),
   filledByExtra,
+  key: diagramKey,
   defaultN: z.number().int().positive(),
   animateUpTo: z.number().int().positive(),
   maxExponent: z.number().int().positive(),
@@ -479,6 +496,7 @@ const GraphFireDiagramSchema = z
   .strictObject({
     type: z.literal('graph-fire'),
     filledByExtra,
+    key: diagramKey,
     animation,
     narration,
     nodes: z.array(z.strictObject({ id: nonEmptyString, x: coordinate, y: coordinate })).min(1),
@@ -521,6 +539,7 @@ const GraphFireDiagramSchema = z
 const SyllabusDiagramSchema = z.strictObject({
   type: z.literal('syllabus'),
   filledByExtra,
+  key: diagramKey,
   dataset: nonEmptyString,
   focusModule: nonEmptyString.optional(),
   search: z.boolean().optional(),
@@ -554,6 +573,7 @@ const EnvCompareDiagramSchema = z
   .strictObject({
     type: z.literal('env-compare'),
     filledByExtra,
+    key: diagramKey,
     animation,
     narration,
     columns: z.array(z.strictObject({ name: nonEmptyString })).min(1),
@@ -580,6 +600,7 @@ const PowerLadderDiagramSchema = z
   .strictObject({
     type: z.literal('power-ladder'),
     filledByExtra,
+    key: diagramKey,
     animation,
     narration,
     base: z.number().int().min(2),
@@ -594,6 +615,7 @@ const PairSumDiagramSchema = z
   .strictObject({
     type: z.literal('pair-sum'),
     filledByExtra,
+    key: diagramKey,
     animation,
     narration,
     // "N", or an integer ≥ 7 so the two ends and the "…" middle do not overlap
@@ -648,6 +670,7 @@ const GrowthChartDiagramSchema = z
   .strictObject({
     type: z.literal('growth-chart'),
     filledByExtra,
+    key: diagramKey,
     animation,
     narration,
     functions: growthFunctions.optional(),
@@ -676,6 +699,7 @@ const OrderLadderDiagramSchema = z
   .strictObject({
     type: z.literal('order-ladder'),
     filledByExtra,
+    key: diagramKey,
     animation,
     narration,
     terms: termList,
@@ -692,6 +716,7 @@ const OrderLadderDiagramSchema = z
 const TermShareDiagramSchema = z.strictObject({
   type: z.literal('term-share'),
   filledByExtra,
+  key: diagramKey,
   animation,
   narration,
   terms: termList,
@@ -703,6 +728,7 @@ const SpaceTallyDiagramSchema = z
   .strictObject({
     type: z.literal('space-tally'),
     filledByExtra,
+    key: diagramKey,
     animation,
     narration,
     n: z.number().int().positive(),
@@ -720,6 +746,7 @@ const SpaceTallyDiagramSchema = z
 const TleCheckDiagramSchema = z.strictObject({
   type: z.literal('tle-check'),
   filledByExtra,
+  key: diagramKey,
   animation,
   narration,
   n: z.number().positive(),
@@ -730,6 +757,7 @@ const TleCheckDiagramSchema = z.strictObject({
 const IoBoxDiagramSchema = z.strictObject({
   type: z.literal('io-box'),
   filledByExtra,
+  key: diagramKey,
   left: nonEmptyString,
   right: nonEmptyString,
   middle: z.array(nonEmptyString).min(1),
@@ -740,6 +768,7 @@ const IoBoxDiagramSchema = z.strictObject({
 const CodeRunDiagramSchema = z.strictObject({
   type: z.literal('code-run'),
   filledByExtra,
+  key: diagramKey,
   animation,
   args: argRecord.optional(),
   scenarios: z.array(z.strictObject({ label: nonEmptyString, args: argRecord, say: nonEmptyString.optional() })).min(1).optional(),
@@ -763,6 +792,7 @@ const LoopRunDiagramSchema = z
   .strictObject({
     type: z.literal('loop-run'),
     filledByExtra,
+    key: diagramKey,
     animation,
     narration,
     n: z.number().int().nonnegative(),

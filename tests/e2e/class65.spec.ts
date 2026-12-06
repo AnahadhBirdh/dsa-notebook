@@ -50,13 +50,13 @@ for (const vp of [
       await page.locator('.crun').first().waitFor();
       await expect(page.locator('.code-block__head').first()).toContainText('c');
       await stepUntil(page, 'fact(4): 4 is copied into n. fact gets its own box.');
-      const top = page.locator('.crun-stack__box.is-top');
+      const top = page.locator('.cs-box.is-top');
       await expect(top).toContainText('fact');
       await expect(top).toContainText('n = 4');
-      await expect(page.locator('.crun-stack__box')).toHaveCount(2);
+      await expect(page.locator('.cs-box')).toHaveCount(2);
       await stepUntil(page, 'back on line 12, fact(4) becomes 24');
-      await expect(page.locator('.crun-stack__box')).toHaveCount(1);
-      await expect(page.locator('.crun-stack__box.is-top')).toContainText('main');
+      await expect(page.locator('.cs-box')).toHaveCount(1);
+      await expect(page.locator('.cs-box.is-top')).toContainText('main');
     });
 
     test('void max: the rule-7 error on line 16 first, then the fixed copy prints max 20 and max = 50', async ({ page }) => {
@@ -78,14 +78,17 @@ for (const vp of [
       // after a guess the diagram shows the answer (its last frame): start the run from the top
       await page.getByRole('button', { name: 'Restart' }).first().click();
       await stepUntil(page, 'sum gets its own box');
-      const boxes = page.locator('.crun-stack__box');
+      const boxes = page.locator('.cs-box');
       await expect(boxes).toHaveCount(2);
-      await expect(boxes.nth(0)).toContainText('sum');
-      await expect(boxes.nth(0)).toContainText('a = 100');
-      await expect(boxes.nth(0)).toContainText('b = 200');
-      await expect(boxes.nth(1)).toContainText('main');
-      await expect(boxes.nth(1)).toContainText('a = 10');
-      await expect(boxes.nth(1)).toContainText('b = 5');
+      // UI v2.4: the 3D call stack, oldest (main) at the bottom, the newest box on top
+      const top = page.locator('.cs-box.is-top');
+      const under = page.locator('.cs-box:not(.is-top)');
+      await expect(top).toContainText('sum');
+      await expect(top).toContainText('a = 100');
+      await expect(top).toContainText('b = 200');
+      await expect(under).toContainText('main');
+      await expect(under).toContainText('a = 10');
+      await expect(under).toContainText('b = 5');
     });
 
     test('Q15: the error stays hidden until the guess', async ({ page }) => {

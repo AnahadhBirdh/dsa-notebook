@@ -46,7 +46,7 @@ export function TimelineDiagram({ lines }: { lines: string[] }) {
 
 function TimelineSvg({ lines, panelWidth }: { lines: string[]; panelWidth: number }) {
   const W = Math.max(280, Math.round(panelWidth));
-  const font = W < 480 ? 17 : 21;
+  const font = W < 480 ? 17 : W >= 700 ? 33 : 21; // UI v2.4: large type in the wide scene card
   const lineH = Math.round(font * 1.35);
   const { entries, height: H } = layoutEntries(lines, W, font, lineH);
   const dotY = (y: number) => y - font * 0.35;

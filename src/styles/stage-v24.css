@@ -510,5 +510,266 @@
 }
 
 .v24-anim .v24-scene > .v24-key + * {
+  margin-top: 0;
   margin-bottom: auto;
+}
+
+/* the key floats in the corner over an iso picture (which leaves that corner empty) */
+.v24-anim .v24-scene:has(> .iso-strip, > svg.iso-svg, > .iso-cols) {
+  position: relative;
+}
+
+.v24-anim .v24-scene:has(> .iso-strip, > svg.iso-svg, > .iso-cols) > .v24-key {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+}
+
+/* ----- IsoStrip (loop-run, factor-scan, algo-race, code-run variables) ----- */
+.iso-strip {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-variant-ligatures: none;
+}
+
+.strip-tile__top {
+  fill: var(--panel);
+  stroke: var(--ruled-1);
+  transition: fill 0.3s;
+}
+
+.strip-tile__side {
+  fill: var(--slab-1);
+  stroke: var(--slab-edge);
+}
+
+.strip-tile__side.is-r {
+  fill: var(--slab-2);
+}
+
+.strip-tile__t {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  fill: var(--text-2);
+}
+
+.strip-tile__s {
+  font-family: var(--font-mono);
+  fill: var(--muted);
+}
+
+.strip-tile__badge {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 800;
+  fill: var(--hl-text);
+}
+
+.strip-tile.is-later,
+.strip-tile.is-faded {
+  opacity: 0.45;
+}
+
+.strip-tile.is-done .strip-tile__top {
+  fill: var(--ink-soft);
+}
+
+.strip-tile.is-on .strip-tile__top {
+  fill: var(--ink);
+  stroke: var(--ink-text);
+}
+
+.strip-tile.is-on .strip-tile__t,
+.strip-tile.is-on .strip-tile__s {
+  fill: var(--on-accent);
+}
+
+.strip-tile.is-good .strip-tile__top {
+  fill: var(--hl-soft);
+  stroke: var(--hl);
+}
+
+.strip-tile.is-good .strip-tile__side {
+  fill: var(--hl-border);
+}
+
+.strip-tile.is-good .strip-tile__t {
+  fill: var(--hl-text);
+}
+
+.strip-tile.is-bad .strip-tile__top {
+  fill: var(--bad-soft);
+  stroke: var(--bad);
+}
+
+.strip-tile.is-bad .strip-tile__t {
+  fill: var(--bad-text);
+}
+
+.strip-cursor__t {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ink-text);
+}
+
+/* ----- IsoPile (stack) ----- */
+.pile-wall {
+  fill: var(--paper);
+  stroke: var(--slab-edge);
+  opacity: 0.6;
+}
+
+.pile-rim {
+  fill: none;
+  stroke: var(--slab-edge);
+  stroke-width: 2;
+}
+
+.pile-plate__t {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  fill: var(--ink-text);
+}
+
+.pile-plate.is-top .pile-plate__t {
+  fill: var(--on-accent);
+}
+
+.pile-label,
+.pile-popped {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  fill: var(--muted);
+}
+
+.pile-popped {
+  fill: var(--ink-text);
+  font-weight: 600;
+}
+
+.iso-tray {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 440px;
+}
+
+.iso-tray.is-compact {
+  max-height: 300px;
+  margin: 0 auto 12px;
+}
+
+/* ----- IsoCells (space-tally) ----- */
+.iso-cells {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cell-row__decl,
+.cell-row__bytes {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  fill: var(--text-2);
+}
+
+.cell-row.is-current .cell-row__decl {
+  fill: var(--text);
+  font-weight: 700;
+}
+
+.cell-cube__t {
+  stroke: var(--line-2);
+}
+
+.cell-row.is-red .cell-cube__t {
+  fill: var(--bad-cube-top);
+}
+
+.cell-row.is-red .cell-cube__l {
+  fill: var(--bad-cube-left);
+}
+
+.cell-row.is-red .cell-cube__r {
+  fill: var(--bad-cube-right);
+}
+
+.cell-row.is-blue .cell-cube__t {
+  fill: var(--ink-tint);
+}
+
+.cell-row.is-blue .cell-cube__l {
+  fill: var(--ruled-2);
+}
+
+.cell-row.is-blue .cell-cube__r {
+  fill: var(--ruled-2-line);
+}
+
+/* ----- flat diagrams in the scene card: large type (docs/UI_V2_4_ALL.md section 2) ----- */
+.v24-anim .v24-scene {
+  font-size: 16px;
+}
+
+.v24-anim .v24-scene .derivation {
+  font-size: 26px;
+  max-width: none;
+}
+
+@media (min-width: 721px) {
+  .v24-anim .v24-scene :is(.agenda, .timeline, .io-box, .card-sort, .grouping, .env, .trace, .tshare, .gc, .ladder, .pairsum, .nline) {
+    font-size: 16px;
+  }
+}
+
+/* the Extra chip of a stack frame sits in the flow, top right, clear of the key */
+.v24-anim .v24-scene > .stack-extra-chip {
+  position: static;
+  align-self: flex-end;
+  width: auto;
+}
+
+.fcol-reason,
+.stack-caption {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 16px;
+  color: var(--text-2);
+}
+
+.v24-anim.is-static .v24-card {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* flat diagrams fill the card's width (docs/UI_V2_4_ALL.md section 2: "scaled to fill the card") */
+.v24-anim .v24-scene > :not(.v24-key):not(.view-switch):not(.v24-locked):not(.stack-extra-chip) {
+  width: 100%;
+  max-width: none;
+}
+
+.v24-anim .v24-scene > svg,
+.v24-anim .v24-scene > :not(.v24-key) > svg:only-child,
+.v24-anim .v24-scene .scene > svg {
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+.v24-anim .v24-scene .diagram-svg {
+  max-height: none;
+}
+
+.v24-anim .v24-scene table {
+  width: 100%;
+}
+
+/* phones: the scene uses the card's whole width (charts keep their label margins, chips fit) */
+@media (max-width: 720px) {
+  .v24-anim .v24-scene {
+    padding: 8px 2px;
+  }
 }

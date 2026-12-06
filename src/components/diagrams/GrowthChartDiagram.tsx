@@ -18,6 +18,9 @@ const INK: Record<string, string> = { green: 'var(--ink-green)', red: 'var(--ink
 /** Color is never the only signal: the 2nd and 3rd curves are dashed / dotted, and labelled. */
 const DASH = [undefined, '9 5', '2 4'];
 
+/** About how wide a chart label is (12px text). */
+const labelW = (text: string) => text.length * 7;
+
 export function GrowthChartDiagram({ diagram }: { diagram: GrowthChartData }) {
   const [variant, setVariant] = useState(0);
   const tabsId = useId();
@@ -142,7 +145,8 @@ function GrowthChartView({ diagram, variant }: { diagram: GrowthChartData; varia
                 return (
                   <motion.g key={side} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={t(0.4)}>
                     <rect x={x0} y={pad.t} width={Math.max(0, x1 - x0)} height={H - pad.t - pad.b} fill={INK[colorOf(f, k)]} opacity={0.08} />
-                    <text x={(x0 + x1) / 2} y={pad.t + 16} textAnchor="middle" className="gc-region-label" fill={INK[colorOf(f, k)]}>
+                    {/* centred over its region, but never closer than 10px to the chart's edges */}
+                    <text x={Math.min(W - 10 - labelW(`${f.label} faster`) / 2, Math.max(10 + labelW(`${f.label} faster`) / 2, (x0 + x1) / 2))} y={pad.t + 16} textAnchor="middle" className="gc-region-label" fill={INK[colorOf(f, k)]}>
                       {f.label} faster
                     </text>
                   </motion.g>
@@ -235,13 +239,23 @@ function GrowthChartView({ diagram, variant }: { diagram: GrowthChartData; varia
               {fs.map((f, k) => {
                 const v = probeValues[k] as number;
                 const cy = Y(v);
-                const right = X(probe) < W * 0.6;
+                // the label goes right of the dot unless it would leave the chart there
+                const text = `${f.label} = ${formatNumber(v)}`;
+                const fitsRight = X(probe) + 10 + labelW(text) <= W - 10;
+                const fitsLeft = X(probe) - 10 - labelW(text) >= 10;
+                const right = fitsRight && fitsLeft ? X(probe) < W * 0.6 : fitsRight || !fitsLeft;
                 const ly = labelYs[k] ?? cy;
                 return (
                   <g key={k}>
                     {k === lowest && <circle cx={X(probe)} cy={cy} r={11} className="gc-ring" data-bubble-anchor="" />}
                     <circle cx={X(probe)} cy={cy} r={5} fill={INK[colorOf(f, k)]} />
-                    <text x={X(probe) + (right ? 10 : -10)} y={ly} textAnchor={right ? 'start' : 'end'} className="gc-probe-label">
+                    {/* neither side has room (a narrow chart): centred on the dot, kept inside the chart */}
+                    <text
+                      x={fitsRight || fitsLeft ? X(probe) + (right ? 10 : -10) : Math.min(W - 10 - labelW(text) / 2, Math.max(10 + labelW(text) / 2, X(probe)))}
+                      y={ly}
+                      textAnchor={fitsRight || fitsLeft ? (right ? 'start' : 'end') : 'middle'}
+                      className="gc-probe-label"
+                    >
                       {f.label} = {formatNumber(v)}
                     </text>
                   </g>

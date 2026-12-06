@@ -27,8 +27,9 @@ import type { AlgoRaceDiagram as AlgoRaceData } from '../../types/lesson';
 import { MathText } from '../lesson/MathText';
 import { usePrefersReducedMotion } from './animation/usePrefersReducedMotion';
 import { LogAxis, LogBar } from './LogScale';
-import { pairClass, pairOfCell } from './pairColors';
+import { pairOfCell } from './pairColors';
 import { PairsFoundRow } from './PairsFound';
+import { IsoStrip } from '../scenes/IsoStrip';
 
 type Mode = { kind: 'small'; n: number } | { kind: 'power'; k: number };
 
@@ -180,20 +181,21 @@ function Lane({ title, n, step, done, mode, winner = false }: LaneProps) {
         <code>{title}</code>
         {done && <span className="race-lane__done">{winner ? '✓ finished first' : '✓ done'}</span>}
       </p>
-      <ol className="race-strip" aria-hidden="true">
-        {Array.from({ length: n }, (_, idx) => {
+      {/* UI v2.4: each code's numbers as a 3D strip (factors rise and turn green, i is the cube) */}
+      <IsoStrip
+        items={Array.from({ length: n }, (_, idx) => {
           const k = idx + 1;
-          const current = !done && step.i === k;
-          const faded = mode === 'pairs' && k > sqrtN && !lit.has(k);
+          const isLit = lit.has(k);
+          const faded = mode === 'pairs' && k > sqrtN && !isLit;
           const pair = pairOf.get(k);
-          return (
-            <li key={k} className={`race-cell${lit.has(k) ? ' is-lit' : ''}${current ? ' is-current' : ''}${faded ? ' is-faded' : ''}`}>
-              <span className="race-cell__n">{k}</span>
-              {pair && <span className={`race-badge ${pairClass(pair.index)}`}>{pair.index + 1}</span>}
-            </li>
-          );
+          return { top: String(k), tone: isLit ? 'good' : faded ? 'faded' : !done && step.i !== null && k < step.i ? 'done' : 'later', raise: isLit ? 1 : 0, badge: pair ? String(pair.index + 1) : undefined };
         })}
-      </ol>
+        perRow={n > 24 ? 12 : n > 12 ? Math.ceil(n / 2) : n}
+        cursor={!done && step.i !== null && step.i <= n ? step.i - 1 : null}
+        cursorLabel="i"
+        height={320}
+        label={`${title}: numbers 1 to ${n}, factors found ${step.lit.join(', ') || 'none'}`}
+      />
       {mode === 'pairs' && <PairsFoundRow pairs={pairs} />}
       <p className="race-lane__counters">
         <span>
