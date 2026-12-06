@@ -30,6 +30,9 @@ export interface TableRow {
   outer: string;
   values: string[];
   count: number;
+  /** Up to 64 values, and the value that ended the run (the nested-rows scene). */
+  allValues?: string[];
+  end?: string;
 }
 
 export interface CodeRunTable {

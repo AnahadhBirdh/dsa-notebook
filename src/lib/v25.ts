@@ -33,11 +33,13 @@ export function testMark(value: string | null): string {
   return ok ? ' ✓' : ' ✗';
 }
 
-/** Where a pop-up over the scene starts: just under the scene card's bubble bar (it may wrap to two
- * lines on a narrow stage), in px from the top of the card. */
-export function popupTop(): number {
+/** Where a pop-up over the scene goes: exactly over the scene area (under the bubble bar, above
+ * the counter tiles), in px from the top and bottom of the scene card (Part 28 item 1). */
+export function popupBox(): { top: number; bottom: number } {
   const wrap = document.querySelector('.v25-cardwrap');
-  const bar = wrap?.querySelector('.v24-bar, .v24-bubble');
-  if (!wrap || !bar) return 60;
-  return Math.round(bar.getBoundingClientRect().bottom - wrap.getBoundingClientRect().top);
+  const scene = wrap?.querySelector('.v24-scene');
+  if (!wrap || !scene) return { top: 60, bottom: 0 };
+  const w = wrap.getBoundingClientRect();
+  const s = scene.getBoundingClientRect();
+  return { top: Math.round(s.top - w.top), bottom: Math.max(0, Math.round(w.bottom - s.bottom)) };
 }

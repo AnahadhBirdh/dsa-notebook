@@ -79,6 +79,8 @@ export interface NestedRow {
   stale: boolean;
   /** The inner variable's value when this round began. */
   start: number;
+  /** The inner variable's value that made its check false (ends the row). */
+  end?: number;
 }
 
 export interface LoopRunResult {
@@ -224,6 +226,7 @@ export function simulateLoops(d: Pick<LoopRunDiagram, 'n' | 'm' | 'loops' | 'com
           const iv = env[inner.var] as number;
           const ib = resolve(inner.bound);
           if (!compare(iv, inner.cond, ib)) {
+            row.end = iv;
             if (options.fineInner) emit('check-false', 'inner', inner.var, { value: iv, boundValue: ib, k: row.count });
             break;
           }

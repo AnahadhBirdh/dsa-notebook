@@ -3,7 +3,8 @@
 // (its line lit in the code panel), then the auxiliary total (highest order term circled) and the
 // total. Byte counts are computed from the formulas (src/lib/space.ts).
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useProvideStatePanel, type StatePanelData } from '../../lib/statePanel';
 import { useCodeHighlight } from '../../lib/codeHighlight';
 import { evaluate, formatNumber } from '../../lib/mathExpr';
 import { bytesText } from '../../lib/space';
@@ -37,6 +38,25 @@ export function SpaceTallyDiagram({ diagram }: { diagram: SpaceTallyData }) {
 
 
   const totalSoFar = items.slice(0, shown).reduce((s2, x) => s2 + evaluate(x.bytes, n), 0);
+  // the Variables card on a space step: the memory tally so far (UI_V2_2 §5, Part 28 item 5)
+  const sumOf = (kind: 'input' | 'output' | 'aux') => items.slice(0, shown).filter((x) => x.kind === kind).reduce((t, x) => t + evaluate(x.bytes, n), 0);
+  const memIn = sumOf('input');
+  const memOut = sumOf('output');
+  const panel = useMemo<StatePanelData>(
+    () => ({
+      title: 'Memory',
+      context: `N = ${formatNumber(n)}`,
+      rows: [
+        { key: 'input', label: 'input', value: `${formatNumber(memIn)} B` },
+        { key: 'output', label: 'output', value: `${formatNumber(memOut)} B` },
+        { key: 'aux', label: 'auxiliary', value: `${formatNumber(auxSoFar)} B`, current: true, pill: showAux ? { text: diagram.aux.bigO, tone: 'neutral' } : undefined },
+        ...(showAux ? [{ key: 'formula', label: 'aux formula', value: diagram.aux.text }] : []),
+        ...(showTotal && diagram.total ? [{ key: 'total', label: 'total', value: diagram.total.text }] : []),
+      ],
+    }),
+    [n, memIn, memOut, auxSoFar, showAux, showTotal, diagram.aux.bigO, diagram.aux.text, diagram.total],
+  );
+  useProvideStatePanel(panel);
   const tiles = [
     { label: 'AUX BYTES', value: `${formatNumber(auxSoFar)} B`, note: showAux ? diagram.aux.text : undefined },
     { label: 'TOTAL', value: `${formatNumber(totalSoFar)} B`, note: showTotal && diagram.total ? diagram.total.text : undefined },
@@ -48,10 +68,12 @@ export function SpaceTallyDiagram({ diagram }: { diagram: SpaceTallyData }) {
   return (
     <AnimatedDiagram frames={frames} narration={narration[frames.frame]} tiles={tiles}>
       <div className="srows" role="img" aria-label={`Memory at N = ${formatNumber(n)}: ${items.slice(0, shown).map((x) => `${x.decl} ${bytesText(x.bytes)} B`).join(', ')}`}>
-        {items.slice(0, shown).map((item, k) => {
+        {/* every row is laid out from beat 1 (hidden until its beat), so the picture has its final
+            size at once and never jumps (Part 28 item 5) */}
+        {items.map((item, k) => {
           const cells = Math.max(1, Math.round(evaluate(item.bytes, n) / 4));
           return (
-            <div key={k} className={`srow is-${item.kind === 'aux' ? 'blue' : 'red'}${k === current ? ' is-current' : ''}`} {...(k === current ? { 'data-bubble-anchor': '' } : {})}>
+            <div key={k} className={`srow is-${item.kind === 'aux' ? 'blue' : 'red'}${k === current ? ' is-current' : ''}${k >= shown ? ' is-later' : ''}`} aria-hidden={k >= shown || undefined} {...(k === current ? { 'data-bubble-anchor': '' } : {})}>
               <code className="srow__decl">{item.decl}</code>
               <span className="srow__cubes" aria-hidden="true">
                 {Array.from({ length: Math.min(cells, MAX_CUBES) }, (_, c) => (

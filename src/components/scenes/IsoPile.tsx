@@ -4,9 +4,46 @@
 import { useId } from 'react';
 import { box, iso, pts, slab } from '../../scenes/iso/iso';
 import { Cube, IsoDefs, Slab } from './iso/IsoKit';
+import { plateCall } from '../../lib/plateCall';
 
 const W = 900;
 const H = 400;
+
+/** A plate's label (Part 28 item 6): a call's box shows its function in bold and its variables on
+ * a smaller line under it, sized to fit the plate (down to 12px, then a second line). */
+function PlateLabel({ item, x, y, width }: { item: string; x: number; y: number; width: number }) {
+  const call = plateCall(item);
+  if (!call) {
+    return (
+      <text className="pile-plate__t" x={x} y={y + 6} textAnchor="middle">
+        {item}
+      </text>
+    );
+  }
+  // mono text: a character is about 0.6 of the font size wide
+  const fit = (text: string) => width / Math.max(1, text.length * 0.6);
+  let lines = [call.vars];
+  let size = Math.min(14, fit(call.vars));
+  if (size < 12) {
+    const words = call.vars.split(/\s+/);
+    const half = Math.ceil(words.length / 2);
+    lines = [words.slice(0, half).join(' '), words.slice(half).join(' ')];
+    size = Math.max(9, Math.min(14, ...lines.map(fit)));
+  }
+  const top = y - (lines.length === 1 ? 4 : 10);
+  return (
+    <>
+      <text className="pile-plate__t is-name" x={x} y={top} textAnchor="middle">
+        {call.name}
+      </text>
+      {lines.map((l, k) => (
+        <text key={k} className="pile-plate__t is-vars" x={x} y={top + 6 + (k + 1) * (size + 3)} textAnchor="middle" style={{ fontSize: size }}>
+          {l}
+        </text>
+      ))}
+    </>
+  );
+}
 
 export function IsoPile({ items, waiting = [], capacity, label, popped }: { items: string[]; waiting?: string[]; capacity: number; label: string; popped?: string | null }) {
   const id = useId().replace(/:/g, '');
@@ -29,9 +66,7 @@ export function IsoPile({ items, waiting = [], capacity, label, popped }: { item
         return (
           <g key={it} className={`pile-plate${top ? ' is-top' : ''}`} data-anchor={top ? 'top' : `plate:${k}`}>
             <Cube geo={geo} id={id} tone={top ? 'ink' : 'paper'} />
-            <text className="pile-plate__t" x={geo.topCenter[0]} y={geo.topCenter[1] + 6} textAnchor="middle">
-              {it}
-            </text>
+            <PlateLabel item={it} x={geo.topCenter[0]} y={geo.topCenter[1]} width={3 * g.hw * 1.05} />
           </g>
         );
       })}
@@ -46,9 +81,7 @@ export function IsoPile({ items, waiting = [], capacity, label, popped }: { item
         return (
           <g key={`w-${it}`} className="pile-plate is-waiting">
             <Cube geo={geo} id={id} tone="paper" opacity={0.6} />
-            <text className="pile-plate__t" x={geo.topCenter[0]} y={geo.topCenter[1] + 6} textAnchor="middle">
-              {it}
-            </text>
+            <PlateLabel item={it} x={geo.topCenter[0]} y={geo.topCenter[1]} width={2.4 * g.hw * 1.05} />
           </g>
         );
       })}

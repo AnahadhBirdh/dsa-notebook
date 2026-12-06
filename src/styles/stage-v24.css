@@ -210,8 +210,14 @@
   stroke: var(--ink-text);
 }
 
-.nr-tile.is-current .nr-tile__t {
+.nr-tile.is-current .nr-tile__t,
+.nr-tile__t.is-current {
   fill: var(--on-accent);
+}
+
+/* the labels' own layer (Part 28): a later row's label stays faint like its tile */
+.nr-tile__t.is-later {
+  opacity: 0.45;
 }
 
 .nr-cube__t {
@@ -632,6 +638,10 @@
   font-size: 18px;
   font-weight: 700;
   fill: var(--ink-text);
+}
+
+.pile-plate__t.is-vars {
+  font-weight: 500;
 }
 
 .pile-plate.is-top .pile-plate__t {

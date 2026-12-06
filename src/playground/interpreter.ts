@@ -70,6 +70,10 @@ export interface LoopRun {
   count: number;
   /** The first values this loop's own variable took in this run (at most 6). */
   values: string[];
+  /** The same, up to 64 (the nested-rows scene labels every cube). */
+  allValues?: string[];
+  /** The value that made the check false and ended this run (absent after a break / return). */
+  end?: string;
 }
 
 /** Runs of a nested loop that are kept (the playground's Iterations tab shows the first 10). */
@@ -965,10 +969,10 @@ class Compiler {
     };
     const readOwn = variable ? this.reader(variable) : null;
     const ownType = variable?.type ?? 'int';
-    const recordRun = (env: Env, startCount: number, values: string[]) => {
+    const recordRun = (env: Env, startCount: number, values: string[], end?: string) => {
       if (!readParent) return;
       info.runCount++;
-      if (info.runs.length < KEPT_RUNS) info.runs.push({ outer: formatValue(readParent(env), parentType), count: (RT.loopIters[id] ?? 0) - startCount, values });
+      if (info.runs.length < KEPT_RUNS) info.runs.push({ outer: formatValue(readParent(env), parentType), count: (RT.loopIters[id] ?? 0) - startCount, values: values.slice(0, 6), allValues: values, ...(end !== undefined ? { end } : {}) });
     };
     const isDo = s.kind === 'dowhile';
     const bytes = this.fn === null ? 0 : scopeBytes(scope); // the for's own variables (int i)
@@ -977,15 +981,19 @@ class Compiler {
       if (init) init(env);
       const startCount = RT.loopIters[id] ?? 0;
       const values: string[] = [];
+      let end: string | undefined;
       let first = true;
       for (;;) {
         if (cond && !(isDo && first)) {
           const c = cond(env);
           if (traced && RT.trace) traced(env, c);
-          if (!c) break;
+          if (!c) {
+            if (readParent && readOwn) end = formatValue(readOwn(env), ownType);
+            break;
+          }
         }
         first = false;
-        if (readParent && readOwn && values.length < 6) values.push(formatValue(readOwn(env), ownType));
+        if (readParent && readOwn && values.length < 64) values.push(formatValue(readOwn(env), ownType));
         tick();
         const sig = body(env);
         if (sig === BREAK) break;
@@ -995,7 +1003,7 @@ class Compiler {
         }
         if (update) update(env);
       }
-      recordRun(env, startCount, values);
+      recordRun(env, startCount, values, end);
       return NORMAL;
     });
   }

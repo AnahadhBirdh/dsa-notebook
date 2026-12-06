@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { run } from '../../playground/interpreter';
 import { argStrings, buildCodeRun, DIAGRAM_RUNAWAY, usesRunAs } from '../../lib/codeRun';
-import { rowsFromLoopRun, rowsFromTable, usesNestedRows } from '../../lib/nestedRows';
+import { innerValueAt, rowsFromLoopRun, rowsFromTable, usesNestedRows, withCheck } from '../../lib/nestedRows';
 import { langOfTag } from '../../lang';
 import type { CodeRunDiagram, Lesson, LoopRunDiagram, Step } from '../../types/lesson';
 import { runScene } from '../engine';
@@ -58,5 +58,38 @@ describe('nested-rows golden (Class 4)', () => {
     for (const l of lessons)
       for (const s of l.sections.flatMap((x) => x.steps))
         if (usesNestedRows(s.diagram)) expect(paramsFor(s)?.rows.length ?? 0, `${l.id}/${s.id}`).toBeGreaterThan(0);
+  });
+});
+
+// PROMPTS-PART28.md items 4, 8, 10: on every beat of every nested-rows step, the inner variable's
+// number in the sentence is the number in Variables; cube beats say the real check
+describe('nested-rows: the sentence and Variables agree on every beat', () => {
+  const all = lessons.flatMap((l) => l.sections.flatMap((s) => s.steps).filter((st) => usesNestedRows(st.diagram)).map((st) => [`${l.id}/${st.id}`, st] as const));
+  it('finds the nested-rows steps', () => expect(all.length).toBeGreaterThanOrEqual(10));
+  it.each(all)('%s', (_, step) => {
+    const raw = paramsFor(step);
+    expect(raw).not.toBeNull();
+    const p = withCheck(raw as NestedRowsParams, step);
+    const scene = nestedRowsScene(p);
+    const r = runScene(scene);
+    const v = p.innerVar;
+    scene.beats.forEach((beat, k) => {
+      const state = r.states[k] ?? {};
+      const say = r.says[k] ?? '';
+      const shown = innerValueAt(p, state);
+      const lead = new RegExp(`^${v} = \\*\\*([^*]+)\\*\\*`).exec(say)?.[1];
+      const again = /starts again at \*\*([^*]+)\*\*/.exec(say)?.[1];
+      if (lead !== undefined) expect(shown, `beat ${k + 1}: ${say}`).toBe(lead);
+      if (again !== undefined) expect(shown, `beat ${k + 1}: ${say}`).toBe(again);
+      if (beat.do === 'cube' || beat.do === 'end') expect(shown, `beat ${k + 1} (${beat.do}): ${say}`).not.toBe('—');
+      if (beat.do === 'gap' || beat.do === 'done') expect(shown).toBe('—');
+    });
+  });
+  it.each(['hw1', 'hw2', 'hw3', 'hw4'])('class-04 %s: every cube beat says the real check', (id) => {
+    const step = stepOf('class-04', id);
+    const p = withCheck(paramsFor(step) as NestedRowsParams, step);
+    const beats = nestedRowsScene(p).beats.filter((b) => b.do === 'cube');
+    expect(beats.length).toBeGreaterThan(0);
+    for (const b of beats) expect(b.say).toMatch(/ is true, so .+ runs\. Round \d+ of \d+ for /);
   });
 });

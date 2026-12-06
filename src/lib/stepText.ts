@@ -31,25 +31,30 @@ export interface WhyPoint {
   rest: string;
 }
 
-/** The lead of an answer item: the part before the first ":" or "→" when it is short, else the first sentence. */
+/** The lead of an answer item (Part 28 item 2): only a lead that ends in ":" or "→" within the first
+ * 40 characters is bold ("Outer ≈ N/2:"); an item without one has no bold lead. */
 export function whyPoint(item: string): WhyPoint {
   const text = item.trim();
   const m = /^(.+?)(\s*[:→]\s*)(.*)$/s.exec(text);
   if (m && (m[1] ?? '').length < 40 && (m[3] ?? '').length > 0) {
     const sep = (m[2] ?? '').trim();
-    return { lead: sep === '→' ? `${m[1]} →` : `${m[1]}.`.replace(/\.\.$/, '.'), rest: m[3] ?? '' };
+    return { lead: `${m[1]}${sep}`, rest: m[3] ?? '' };
   }
-  const s = /^(.+?[.!?])\s+(.+)$/s.exec(text);
-  if (s && (s[1] ?? '').length <= 90) return { lead: s[1] ?? '', rest: s[2] ?? '' };
   return { lead: '', rest: text };
 }
 
-/** The answer items as Why points, plus the worked-numbers item (contains "N = …") for the Check box. */
-export function whyFromAnswer(answer: readonly string[]): { points: WhyPoint[]; check: string | null } {
-  const checkIndex = answer.findIndex((a) => /\bN\s*=\s*\d/.test(a));
-  const check = checkIndex >= 0 ? (answer[checkIndex] as string) : null;
-  const points = answer.filter((_, k) => k !== checkIndex).map(whyPoint);
-  return { points, check };
+/** An item that works the numbers through: it starts with "Check", or has "N = 16 →". */
+const isCheck = (a: string) => /^\s*check\b/i.test(a) || /\bN\s*=\s*\d+\s*→/.test(a);
+/** An item that says where the question comes from (the course plan): a small note, last. */
+const isSource = (a: string) => /\bcourse plan\b/i.test(a);
+
+/** The answer items as Why points; the worked-numbers items for the green Check box; the "where it
+ * comes from" items as a muted note after them. */
+export function whyFromAnswer(answer: readonly string[]): { points: WhyPoint[]; check: string | null; note: string | null } {
+  const checks = answer.filter((a) => isCheck(a) && !isSource(a));
+  const notes = answer.filter(isSource);
+  const points = answer.filter((a) => !isCheck(a) && !isSource(a)).map(whyPoint);
+  return { points, check: checks.length ? checks.join(' ') : null, note: notes.length ? notes.join(' ') : null };
 }
 
 export type CalloutKind = 'picture' | 'remember' | 'watch' | 'cpp' | 'extra';

@@ -10,6 +10,9 @@ import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { useFrames } from './animation/useFrames';
 import { useNarration } from './diagramContext';
 import { IsoPile } from '../scenes/IsoPile';
+import { plateCall } from '../../lib/plateCall';
+
+const topLabel = (item: string | undefined) => (item === undefined ? '—' : plateCall(item) ? `${plateCall(item)?.name ?? ''}()` : item);
 
 export function StackDiagram({ diagram }: { diagram: StackData }) {
   const shownFrames = diagram.frames;
@@ -25,7 +28,8 @@ export function StackDiagram({ diagram }: { diagram: StackData }) {
   // UI v2.4: plates piled in a 3D open box, the newest on top; tiles: size and top
   const tiles = [
     { label: 'SIZE', value: String(frame.items.length) },
-    { label: 'TOP', value: frame.items[frame.items.length - 1] ?? '—' },
+    // a call's box: only its function ("main()"); its variables are on the plate (Part 28 item 6)
+    { label: 'TOP', value: topLabel(frame.items[frame.items.length - 1]) },
   ];
   return (
     <AnimatedDiagram frames={frames} narration={frameText} tiles={tiles}>

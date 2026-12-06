@@ -8,6 +8,7 @@
 // · end (the inner check is false) · gap (rows not drawn, when there are more than 10) · done (the
 // outer check is false). Totals follow the notes: Total = outer + inner iterations.
 import type { Beat, KindSpec, Scene, SceneState } from '../types';
+import { fillCheck, type FilledCheck } from '../../lib/loopCheck';
 
 export interface NestedRowsRow {
   outer: string;
@@ -15,6 +16,8 @@ export interface NestedRowsRow {
   inner: string[];
   /** Rounds of the inner loop in this row (default: inner.length). */
   count?: number;
+  /** The inner variable's value that made its check false (ends the row). */
+  end?: string;
 }
 
 /** Rounds of the inner loop in a row. */
@@ -26,13 +29,40 @@ export interface NestedRowsParams {
   rows: NestedRowsRow[];
   /** 1-based code lines: outer loop head, inner loop head, inner body. */
   lines?: { outer?: number; inner?: number; body?: number };
+  /** The inner loop's real check, for sentences like "j = 6: 6 < 8 is true, so print("Hello2")
+   * runs. Round 7 of 8 for i = 8." (PROMPTS-PART28.md item 10). Without it: plainer sentences. */
+  check?: {
+    /** "j<2^i" */
+    cond: string;
+    /** "print(\"Hello2\")"; null: "the loop body". */
+    body: string | null;
+    /** The inner update counts up by 1 (j++): an unknown bound can be read from the end value. */
+    countsUp: boolean;
+    /** Other values the check may use (N = 16). */
+    values: Record<string, string>;
+  };
+}
+
+/** The inner check for one value of the inner variable in row r (null: cannot be filled in). */
+export function rowCheck(p: NestedRowsParams, r: NestedRowsRow, value: string): FilledCheck | null {
+  const c = p.check;
+  if (!c) return null;
+  const vals: Record<string, string> = { ...c.values, [p.outerVar]: r.outer, [p.innerVar]: value };
+  const found = fillCheck(c.cond, vals);
+  if (found) return found;
+  // "j<=p" with p unknown: a loop that counts up by 1 stops at p + 1 (<=) or at p (<)
+  const m = /^\s*(\w+)\s*(<=|<)\s*([A-Za-z_]\w*)\s*$/.exec(c.cond);
+  if (!m || !c.countsUp || r.end === undefined || !/^-?\d+$/.test(r.end) || m[1] !== p.innerVar) return null;
+  const bound = m[2] === '<=' ? Number(r.end) - 1 : Number(r.end);
+  const named = fillCheck(c.cond, { ...vals, [m[3] as string]: String(bound) });
+  return named ? { ...named, text: named.text.replace(new RegExp(`(${m[2]}) ${bound}$`), `$1 ${m[3]} = ${bound}`) } : null;
 }
 
 /** At most this many rows are drawn: more → the first 8, a "⋮" row, then the last one. */
 export const MAX_ROWS = 10;
 export const KEEP_FIRST_ROWS = 8;
-/** More cubes than this in a row → towers of 5. */
-export const MAX_FLAT_CUBES = 12;
+/** More cubes than this in the longest row → every row stacks in towers of 5 (Part 28 item 9). */
+export const MAX_FLAT_CUBES = 24;
 
 /** The rows that are drawn (index into params.rows) and where the "⋮" row goes (-1: none). */
 export function shownRows(n: number): { rows: number[]; gapAfter: number } {
@@ -127,18 +157,33 @@ export function nestedRowsBeats(p: NestedRowsParams): Beat[] {
       line: L.outer,
       say: roundsOf(r) && r.inner.length ? `**${o} = {ov}**: the outer check is true, so a new row starts. ${v} starts again at **{first}**.` : `**${o} = {ov}**: the outer check is true, so a new row starts.`,
     });
-    for (let c = 0; c < roundsOf(r); c++)
+    const body = p.check?.body ? p.check.body : 'the loop body';
+    for (let c = 0; c < roundsOf(r); c++) {
+      const value = r.inner[c];
+      const check = value !== undefined ? rowCheck(p, r, value) : null;
       beats.push({
         do: 'cube',
         at: `row:${idx}`,
         line: L.body,
-        say: c < r.inner.length ? `${v} = **{iv}**: one round of the inner loop. Row ${o} = {ov} has **{count}** so far.` : `One more round of the inner loop. Row ${o} = {ov} has **{count}** so far.`,
+        say: check
+          ? `${v} = **${value}**: ${check.text} is true, so ${body} runs. Round ${c + 1} of ${roundsOf(r)} for ${o} = ${r.outer}.`
+          : c < r.inner.length
+            ? `${v} = **{iv}**: one round of the inner loop. Row ${o} = {ov} has **{count}** so far.`
+            : `One more round of the inner loop. Row ${o} = {ov} has **{count}** so far.`,
       });
+    }
+    const endCheck = r.end !== undefined ? rowCheck(p, r, r.end) : null;
     beats.push({
       do: 'end',
       at: `row:${idx}`,
       line: L.inner,
-      say: roundsOf(r) ? `The inner check is false: row ${o} = {ov} is done with **{count}** rounds. Inner loop so far: **{inner}**.` : `The inner check is false at once: no rounds in row ${o} = {ov}.`,
+      say: endCheck
+        ? roundsOf(r)
+          ? `${v} = **${r.end}**: ${endCheck.text} is false, so row ${o} = {ov} is done with **{count}** round${roundsOf(r) === 1 ? '' : 's'}. Inner loop so far: **{inner}**.`
+          : `${v} = **${r.end}**: ${endCheck.text} is false at once: no rounds in row ${o} = {ov}.`
+        : roundsOf(r)
+          ? `The inner check is false: row ${o} = {ov} is done with **{count}** rounds. Inner loop so far: **{inner}**.`
+          : `The inner check is false at once: no rounds in row ${o} = {ov}.`,
     });
     if (idx === gapAfter) {
       beats.push({

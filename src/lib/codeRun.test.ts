@@ -41,7 +41,8 @@ describe('code-run on the lesson steps', () => {
     const { p } = plan(s.step);
     const last = p.frames.at(-1)!;
     expect(last.table).toMatchObject({ outer: 9, inner: 36, total: 45 });
-    expect(last.table?.rows[0]).toEqual({ outer: '8', count: 4, values: ['16', '8', '4', '2'] });
+    // Part 28: the row also keeps every value (allValues) and the value that ended it (j = 1)
+    expect(last.table?.rows[0]).toEqual({ outer: '8', count: 4, values: ['16', '8', '4', '2'], allValues: ['16', '8', '4', '2'], end: '1' });
   });
   it('Class 3.5 Q5: i stays 1 → the ∞ frame', () => {
     const s = steps.find(({ l, step }) => l.id === 'class-03-5' && step.id === 'q5')!;

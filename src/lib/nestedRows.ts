@@ -2,6 +2,8 @@
 // (the loop simulator) or a `code-run` with view "iterations" (the table from a real run of the
 // code). Every value is the code's own; nothing is typed in by hand.
 import type { NestedRowsParams } from '../scenes/nested-rows/machine';
+import type { SceneState } from '../scenes/types';
+import { bodyText, loopCondition } from './loopCheck';
 import type { CodeRunDiagram, Diagram, LoopRunDiagram, Step } from '../types/lesson';
 import type { CodeRunTable } from './codeRun';
 import { simulateLoops } from './loops';
@@ -43,14 +45,14 @@ export function rowsFromLoopRun(d: LoopRunDiagram, code?: string): NestedRowsPar
   return {
     outerVar: loop.var,
     innerVar: loop.body.var,
-    rows: last.rows.map((r) => ({ outer: String(r.outer), inner: r.inner.map(String), count: r.count })),
+    rows: last.rows.map((r) => ({ outer: String(r.outer), inner: r.inner.map(String), count: r.count, ...(r.end !== undefined ? { end: String(r.end) } : {}) })),
     lines: { outer: lineOf(o, 'check') ?? found.outer, inner: lineOf(i, 'check') ?? found.inner, body: lineOf(i, 'body') ?? found.body },
   };
 }
 
 /** A code-run "iterations" table: the rows of a real run. */
 export function rowsFromTable(t: CodeRunTable, code?: string): NestedRowsParams {
-  return { outerVar: t.outerVar, innerVar: t.innerVar, rows: t.rows.map((r) => ({ outer: r.outer, inner: r.values, count: r.count })), lines: loopLines(code) };
+  return { outerVar: t.outerVar, innerVar: t.innerVar, rows: t.rows.map((r) => ({ outer: r.outer, inner: r.allValues ?? r.values, count: r.count, ...(r.end !== undefined ? { end: r.end } : {}) })), lines: loopLines(code) };
 }
 
 /** The step's "N = 16" style arguments, for the Variables panel. */
@@ -64,4 +66,26 @@ export function stepArgs(step: Step): Record<string, string> {
 /** The default KEY lines for a nested-rows scene. */
 export function nestedRowsKey(outerVar: string, innerVar: string): string[] {
   return [`row = one value of ${outerVar}`, 'cube = one round of the inner loop', `number = ${innerVar} before it changes`];
+}
+
+/** The inner loop's own check and body line, so the sentences say the real test (Part 28 item 10). */
+export function withCheck(p: NestedRowsParams, step: Step): NestedRowsParams {
+  const code = step.code?.content;
+  const cond = loopCondition(code, p.lines?.inner);
+  if (!cond) return p;
+  const head = code?.split('\n')[(p.lines?.inner ?? 1) - 1] ?? '';
+  const countsUp = new RegExp(`\\b${p.innerVar}\\s*(\\+\\+|\\+=\\s*1\\b)`).test(head);
+  return { ...p, check: { cond, body: bodyText(code, p.lines?.body), countsUp, values: stepArgs(step) } };
+}
+
+/** The inner variable shown in Variables on this beat (Part 28 items 4, 8): its first value when a
+ * row starts, the value tested on a cube beat, the value that fails the check on the "end" beat,
+ * and "—" between rows (it does not exist then). The sentences say the same numbers. */
+export function innerValueAt(p: NestedRowsParams, state: SceneState): string {
+  const phase = String(state.phase ?? '');
+  const row = p.rows[Number(state.row)];
+  if (phase === 'row') return row?.inner[0] ?? row?.end ?? '—';
+  if (phase === 'cube') return state.iv ? String(state.iv) : '—';
+  if (phase === 'end') return row?.end ?? '—';
+  return '—';
 }

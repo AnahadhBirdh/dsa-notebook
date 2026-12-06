@@ -77,7 +77,7 @@ export function ComplexityChips({ step }: { step: Step }) {
 
 /** "Why": the answer items as numbered points with a bold lead and the Check box. All Extra. */
 export function WhyBlock({ step, review }: { step: Step; review: boolean }) {
-  const { points, check } = whyFromAnswer(step.answer ?? []);
+  const { points, check, note } = whyFromAnswer(step.answer ?? []);
   return (
     <section className={`why${review ? ' is-review' : ''}`} aria-label="Why: Extra, not from class notes">
       <p className="panel-label">
@@ -106,6 +106,11 @@ export function WhyBlock({ step, review }: { step: Step; review: boolean }) {
         <p className="why__check">
           <span className="why__check-label">CHECK</span>
           <MathText text={check} bold />
+        </p>
+      )}
+      {note && (
+        <p className="why__note">
+          <MathText text={note} bold />
         </p>
       )}
     </section>

@@ -32,7 +32,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 19 | overview-1 | timeline | ✓ flat | ✓ 892 × 604 | ✓ 89% w · 73% h | ✓ 0 | ✓ ok |
 | 20 | overview-2 | module-map | ✓ flat | ✓ 892 × 604 | ✓ 78% w · 88% h | ✓ 0 | ✓ ok |
 | 21 | overview-3 | agenda | ✓ flat | ✓ 892 × 604 | ✓ 91% w · 44% h | ✓ 0 | ✓ ok |
-| 22 | expectations-1 | agenda | ✓ flat | ✓ 892 × 604 | ✓ 91% w · 32% h | ✓ 0 | ✓ ok |
+| 22 | expectations-1 | agenda | ✓ flat | ✓ 892 × 604 | ✓ 93% w · 33% h | ✓ 0 | ✓ ok |
 
 ## Class 1 (`class-01`)
 
@@ -151,12 +151,12 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 6 | n5 | loop-run | ✓ 3D nested-rows | ✓ 892 × 541 | ✓ 86% w · 75% h | ✓ 0 | ✓ ok |
 | 7 | n6 | loop-run | ✓ 3D nested-rows | ✓ 892 × 541 | ✓ 87% w · 76% h | ✓ 0 | ✓ ok |
 | 8 | n7 | loop-run | ✓ 3D nested-rows | ✓ 892 × 541 | ✓ 91% w · 78% h | ✓ 0 | ✓ ok |
-| 9 | n8 | loop-run | ✓ 3D nested-rows | ✓ 892 × 541 | ✓ 66% w · 79% h | ✓ 0 | ✓ ok |
+| 9 | n8 | loop-run | ✓ 3D nested-rows | ✓ 892 × 541 | ✓ 92% w · 78% h | ✓ 0 | ✓ ok |
 | 10 | n8-sum | derivation | ✓ flat derivation | ✓ 892 × 592 | ✓ 96% w · 37% h | ✓ 0 | ✓ ok |
 | 11 | hw1 | code-run | ✓ 3D nested-rows | ✓ 892 × 541 | ✓ 91% w · 78% h | ✓ 0 | ✓ ok |
 | 12 | hw2 | code-run | ✓ 3D nested-rows | ✓ 892 × 541 | ✓ 92% w · 78% h | ✓ 0 | ✓ ok |
-| 13 | hw3 | code-run | ✓ 3D nested-rows | ✓ 892 × 541 | ✓ 75% w · 77% h | ✓ 0 | ✓ ok |
-| 14 | hw4 | code-run | ✓ 3D nested-rows | ✓ 892 × 541 | ✓ 89% w · 76% h | ✓ 0 | ✓ ok |
+| 13 | hw3 | code-run | ✓ 3D nested-rows | ✓ 892 × 541 | ✓ 92% w · 78% h | ✓ 0 | ✓ ok |
+| 14 | hw4 | code-run | ✓ 3D nested-rows | ✓ 892 × 541 | ✓ 87% w · 75% h | ✓ 0 | ✓ ok |
 | 15 | hw5 | derivation | ✓ flat derivation | ✓ 892 × 592 | ✓ 96% w · 48% h | ✓ 0 | ✓ ok |
 
 ## Class 5 (`class-05`)
@@ -204,7 +204,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 15 | sc-2 | space-tally | ✓ learn: memory | ✓ 892 × 592 | ✓ 67% w · 87% h | ✓ 0 | ✓ ok |
 | 16 | sc-3 | space-tally | ✓ 3D memory cells | ✓ 892 × 513 | ✓ 96% w · 55% h | ✓ 0 | ✓ ok |
 | 17 | sc-maxarr | space-tally | ✓ learn: memory | ✓ 892 × 592 | ✓ 67% w · 87% h | ✓ 0 | ✓ ok |
-| 18 | trick | code-run | ✓ 3D nested-rows | ✓ 892 × 541 | ✓ 89% w · 76% h | ✓ 0 | ✓ ok |
+| 18 | trick | code-run | ✓ 3D nested-rows | ✓ 892 × 541 | ✓ 87% w · 75% h | ✓ 0 | ✓ ok |
 
 ## Class 6.5 (`class-06-5`)
 

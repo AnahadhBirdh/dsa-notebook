@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useSlot } from '../../lib/useSlot';
-import { POP_SLOT, popupTop, useV25Page } from '../../lib/v25';
+import { POP_SLOT, popupBox, useV25Page } from '../../lib/v25';
 import { laneResult, scenePanel } from '../../scenes/panels';
 import { useProvideStatePanel, type StatePanelData } from '../../lib/statePanel';
 import { readStorage, writeStorage } from '../../lib/storage';
@@ -229,8 +229,8 @@ function CheckpointBubble({ cp, mode, choice, rightBefore, onPick, onReplay, onC
 /** UI v2.5: a Learn checkpoint over the scene (a dialog; the scene waits for the answer). */
 function CheckpointPopup({ children }: { children: ReactNode }) {
   const card = useRef<HTMLDivElement>(null);
-  // measured once when it opens (it covers the scene, never the bubble bar)
-  const [top] = useState(popupTop);
+  // measured once when it opens (it covers the scene area, never the bubble bar or the tiles)
+  const [box] = useState(popupBox);
   useEffect(() => {
     const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     card.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
@@ -239,7 +239,7 @@ function CheckpointPopup({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <div className="qpop is-check" style={{ top }} data-overflow-ok="">
+    <div className="qpop is-check" style={box} data-overflow-ok="">
       <div ref={card} className="qpop__card" role="dialog" aria-modal="true" aria-label="Check: a question about this scene">
         {children}
       </div>

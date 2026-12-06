@@ -5,12 +5,13 @@
 // Guess first: Play stays locked and the tiles' formulas hidden until the guess.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { argStrings, buildCodeRun, DIAGRAM_RUNAWAY, usesRunAs, type RunLike } from '../../lib/codeRun';
-import { nestedRowsKey, rowsFromLoopRun, rowsFromTable, stepArgs } from '../../lib/nestedRows';
+import { innerValueAt, nestedRowsKey, rowsFromLoopRun, rowsFromTable, stepArgs, withCheck } from '../../lib/nestedRows';
 import { registerPlayer, unregisterPlayer, updatePlayer } from '../../lib/playerBus';
 import { langOfTag } from '../../lang';
 import { runJob } from '../../playground/runner';
 import { runScene } from '../../scenes/engine';
-import { nestedRowsScene, type NestedRowsParams } from '../../scenes/nested-rows/machine';
+import { nestedRowsScene, rowCheck, type NestedRowsParams } from '../../scenes/nested-rows/machine';
+import { fillCheck, loopCondition } from '../../lib/loopCheck';
 import type { CodeRunDiagram, LoopRunDiagram, LoopSummary, Step } from '../../types/lesson';
 import { usePredictGate } from '../../user/predict';
 import { useFrames } from '../diagrams/animation/useFrames';
@@ -18,7 +19,7 @@ import { AnimationControls } from '../diagrams/animation/AnimationControls';
 import { SceneFit } from '../diagrams/animation/SceneFit';
 import { createPortal } from 'react-dom';
 import { useSlot } from '../../lib/useSlot';
-import { testMark, useV25Page, VARS_SLOT } from '../../lib/v25';
+import { useV25Page, VARS_SLOT } from '../../lib/v25';
 import { GuideText } from '../guide/GuideText';
 import { NestedRowsScene } from '../scenes/NestedRowsScene';
 import { useCodeHighlight } from '../../lib/codeHighlight';
@@ -96,7 +97,8 @@ export function NestedStage({ step }: { step: Step }) {
   return <NestedStageReady step={step} params={load.params} />;
 }
 
-function NestedStageReady({ step, params }: { step: Step; params: NestedRowsParams }) {
+function NestedStageReady({ step, params: raw }: { step: Step; params: NestedRowsParams }) {
+  const params = useMemo(() => withCheck(raw, step), [raw, step]);
   const scene = useMemo(() => nestedRowsScene(params), [params]);
   const run = useMemo(() => runScene(scene), [scene]);
   const animation = 'animation' in step.diagram ? step.diagram.animation : undefined;
@@ -144,18 +146,28 @@ function NestedStageReady({ step, params }: { step: Step; params: NestedRowsPara
         : phase === 'start' || !state.ov
           ? 'No row yet.'
           : `${o} = ${String(state.ov)}: ${String(state.count)} of ${String(state.rowSize)} inner rounds so far.`;
+  // the inner variable on this beat (Part 28 items 4, 8): its first value when a row starts, the
+  // value tested on a cube beat, the value that fails the check on the "end" beat; "—" between rows
+  const curRow = params.rows[Number(state.row)];
+  const innerNow = innerValueAt(params, state);
   const vars: [string, string, boolean][] = [
     [o, phase === 'done' || !state.ov || phase === 'gap' ? '—' : String(state.ov), phase === 'row'],
-    [v, state.iv ? String(state.iv) : '—', phase === 'cube'],
+    [v, innerNow, phase === 'cube' || phase === 'end'],
     ...Object.entries(args).map(([k, x]) => [k, x, false] as [string, string, boolean]),
   ];
   const isExtraSummary = summary?.source !== 'notes';
   // the loop test of this beat ("j > 1 → 4 > 1 ✓"), from the code's own loop line
-  const tested = testedNow(step.code?.content, phase === 'row' ? params.lines?.outer : phase === 'cube' ? params.lines?.inner : undefined, {
-    [o]: state.ov,
-    [v]: state.iv,
-    ...args,
-  });
+  const testLine = phase === 'row' ? params.lines?.outer : phase === 'cube' || phase === 'end' ? params.lines?.inner : undefined;
+  const testCond = loopCondition(step.code?.content, testLine);
+  const filled =
+    testCond && curRow
+      ? phase === 'row'
+        ? fillCheck(testCond, { ...args, [o]: curRow.outer })
+        : innerNow !== '—'
+          ? rowCheck(params, curRow, innerNow)
+          : null
+      : null;
+  const tested = filled && testCond ? `${testCond.replace(/\s*(<=|>=|==|!=|<|>)\s*/, ' $1 ')} → ${filled.text} ${filled.result ? '✓' : '✗'}` : null;
   const varsCard = (
     <div className="nested-vars">
       <div className="v24-vars__grid vt-grid">
@@ -241,26 +253,4 @@ function NestedStageReady({ step, params }: { step: Step; params: NestedRowsPara
       )}
     </div>
   );
-}
-
-/** "j>1" on the loop line with j = 4 → "j > 1 → 4 > 1 ✓" (only simple tests between names and numbers). */
-function testedNow(code: string | undefined, line: number | undefined, values: Record<string, unknown>): string | null {
-  if (!code || !line) return null;
-  const text = code.split('\n')[line - 1] ?? '';
-  const m = /\bfor\s*\([^;]*;([^;]*);/.exec(text) ?? /\bwhile\s*\((.*)\)/.exec(text);
-  const cond = m?.[1]?.trim();
-  if (!cond || !/^[\w\s*/+%-]+(<=|>=|<|>|==|!=)[\w\s*/+%-]+$/.test(cond)) return null;
-  let missing = false;
-  const filled = cond.replace(/[A-Za-z_]\w*/g, (name) => {
-    const v = values[name];
-    if (v === undefined || v === null || v === '' || v === '—') {
-      missing = true;
-      return name;
-    }
-    return String(v);
-  });
-  if (missing) return null;
-  const pretty = (x: string) => x.replace(/\s*(<=|>=|==|!=|<|>)\s*/, ' $1 ').trim();
-  const shown = pretty(filled);
-  return `${pretty(cond)} → ${shown}${testMark(shown)}`;
 }

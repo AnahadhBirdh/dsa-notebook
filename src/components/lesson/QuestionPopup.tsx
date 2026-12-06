@@ -6,7 +6,7 @@
 // Esc or ✕ closes it; the Question chip in the title row opens it again. A step change closes it,
 // and an answered step does not pop up again. It is a dialog: focus moves into it and back.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { popupTop } from '../../lib/v25';
+import { popupBox } from '../../lib/v25';
 import { playPlayer } from '../../lib/playerBus';
 import { usePrefersReducedMotion } from '../diagrams/animation/usePrefersReducedMotion';
 import { whyFromAnswer } from '../../lib/stepText';
@@ -27,12 +27,25 @@ export function QuestionPopup({ step, state, onClose }: Props) {
   const card = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
   // the pop-up covers the scene, never the bubble bar with its controls
-  const [top, setTop] = useState(60);
+  const [box, setBox] = useState({ top: 60, bottom: 0 });
   useLayoutEffect(() => {
-    const place = () => setTop(popupTop());
+    // again whenever the card changes (a code run draws its scene a moment after the step opens)
+    const place = () => setBox((b) => {
+      const n = popupBox();
+      return n.top === b.top && n.bottom === b.bottom ? b : n;
+    });
     place();
+    const wrap = document.querySelector('.v25-cardwrap');
+    const ro = new ResizeObserver(place);
+    if (wrap) ro.observe(wrap);
+    const mo = new MutationObserver(place);
+    if (wrap) mo.observe(wrap, { childList: true, subtree: true });
     window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+      window.removeEventListener('resize', place);
+    };
   }, []);
 
   // focus into the card, and back to where it was on close
@@ -73,7 +86,7 @@ export function QuestionPopup({ step, state, onClose }: Props) {
   if (!predict) return null;
   const done = choice !== null;
   const right = predict.options[predict.correct] ?? '';
-  const { points, check } = whyFromAnswer(step.answer ?? []);
+  const { points, check, note } = whyFromAnswer(step.answer ?? []);
   const watch = () => {
     if (!done) choose(SKIPPED);
     onClose();
@@ -83,86 +96,94 @@ export function QuestionPopup({ step, state, onClose }: Props) {
 
   return (
     // data-overflow-ok: it lies over the scene on purpose (check:overflow's "text over text" rule)
-    <div className={`qpop${reduced ? ' is-still' : ''}`} style={{ top }} data-overflow-ok="">
+    <div className={`qpop${reduced ? ' is-still' : ''}`} style={box} data-overflow-ok="">
       <div ref={card} className="qpop__card" role="dialog" aria-modal="true" aria-labelledby="qpop-q">
-        <div className="qpop__top">
-          <span className="qpop__tag">GUESS FIRST</span>
-          <span className="qpop__sub">before you watch it run</span>
-          <button type="button" className="qpop__close" aria-label="Close the question" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <p id="qpop-q" className="qpop__q">
-          <MathText text={predict.question} />
-        </p>
-        <div className="qpop__options predict__options" role="group" aria-label="Your guess">
-          {predict.options.map((o, k) => {
-            const isRight = done && k === predict.correct;
-            const isWrongPick = done && k === choice && k !== predict.correct;
-            return (
-              <button
-                key={k}
-                type="button"
-                className={`qpop__option predict__option${isRight ? ' is-right' : ''}${isWrongPick ? ' is-wrong' : ''}${choice === k ? ' is-picked' : ''}`}
-                disabled={done}
-                aria-pressed={choice === k}
-                onClick={() => choose(k)}
-              >
-                <span className="predict__letter" aria-hidden="true">
-                  {letter(k)}
-                </span>
-                <MathText text={o} className="predict__text" />
-                <span className="predict__mark">{isRight ? (choice === k ? '✓ Your answer' : '✓ Answer') : isWrongPick ? '✗ Your pick' : ''}</span>
-              </button>
-            );
-          })}
-        </div>
-        {done && (
-          <div className={`qpop__verdict${choice === predict.correct ? ' is-right' : ''}`} aria-live="polite">
-            <p className="qpop__verdict-head">
-              {choice === predict.correct ? (
-                <>
-                  Right! <MathText text={right} />.
-                </>
-              ) : (
-                <>
-                  The answer is {letter(predict.correct)}: <MathText text={right} />.
-                </>
-              )}
-            </p>
-            {points.length > 0 ? (
-              <ol className="qpop__why" aria-label="Why: Extra, not from class notes">
-                {points.map((pt, i) => (
-                  <li key={i}>
-                    <span className="qpop__n" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <span>
-                      {pt.lead && (
-                        <strong>
-                          <MathText text={pt.lead} bold />
-                        </strong>
-                      )}{' '}
-                      <MathText text={pt.rest} bold />
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              predict.why && (
-                <p className="qpop__why-text">
-                  <MathText text={predict.why} bold />
-                </p>
-              )
-            )}
-            {check && (
-              <p className="qpop__check">
-                <span className="why__check-label">CHECK</span> <MathText text={check} bold />
-              </p>
-            )}
-            <p className="qpop__extra">Why: Extra, not from class notes</p>
+        {/* the question, the options, the verdict and Why scroll inside the card; the buttons stay */}
+        <div className="qpop__body">
+          <div className="qpop__top">
+            <span className="qpop__tag">GUESS FIRST</span>
+            <span className="qpop__sub">before you watch it run</span>
+            <button type="button" className="qpop__close" aria-label="Close the question" onClick={onClose}>
+              ✕
+            </button>
           </div>
-        )}
+          <p id="qpop-q" className="qpop__q">
+            <MathText text={predict.question} />
+          </p>
+          <div className="qpop__options predict__options" role="group" aria-label="Your guess">
+            {predict.options.map((o, k) => {
+              const isRight = done && k === predict.correct;
+              const isWrongPick = done && k === choice && k !== predict.correct;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  className={`qpop__option predict__option${isRight ? ' is-right' : ''}${isWrongPick ? ' is-wrong' : ''}${choice === k ? ' is-picked' : ''}`}
+                  disabled={done}
+                  aria-pressed={choice === k}
+                  onClick={() => choose(k)}
+                >
+                  <span className="predict__letter" aria-hidden="true">
+                    {letter(k)}
+                  </span>
+                  <MathText text={o} className="predict__text" />
+                  <span className="predict__mark">{isRight ? (choice === k ? '✓ Your answer' : '✓ Answer') : isWrongPick ? '✗ Your pick' : ''}</span>
+                </button>
+              );
+            })}
+          </div>
+          {done && (
+            <div className={`qpop__verdict${choice === predict.correct ? ' is-right' : ''}`} aria-live="polite">
+              <p className="qpop__verdict-head">
+                {choice === predict.correct ? (
+                  <>
+                    Right! <MathText text={right} />.
+                  </>
+                ) : (
+                  <>
+                    The answer is {letter(predict.correct)}: <MathText text={right} />.
+                  </>
+                )}
+              </p>
+              {points.length > 0 ? (
+                <ol className="qpop__why" aria-label="Why: Extra, not from class notes">
+                  {points.map((pt, i) => (
+                    <li key={i}>
+                      <span className="qpop__n" aria-hidden="true">
+                        {i + 1}
+                      </span>
+                      <span>
+                        {pt.lead && (
+                          <strong>
+                            <MathText text={pt.lead} bold />
+                          </strong>
+                        )}{' '}
+                        <MathText text={pt.rest} bold />
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                predict.why && (
+                  <p className="qpop__why-text">
+                    <MathText text={predict.why} bold />
+                  </p>
+                )
+              )}
+              {check && (
+                <p className="qpop__check">
+                  <span className="why__check-label">CHECK</span> <MathText text={check} bold />
+                </p>
+              )}
+              {note && (
+                <p className="qpop__note">
+                  <MathText text={note} bold />
+                </p>
+              )}
+              <p className="qpop__extra">Why: Extra, not from class notes</p>
+            </div>
+          )}
+        </div>
         <div className="qpop__actions">
           {done ? (
             <button type="button" className="qpop__link" onClick={onClose}>
