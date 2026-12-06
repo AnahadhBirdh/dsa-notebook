@@ -28,6 +28,7 @@ import './styles/stage-v24.css';
 import './styles/home-v22.css';
 import './styles/showcase.css';
 import './styles/scene-kinds.css';
+import './styles/lesson-v25.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element in index.html');

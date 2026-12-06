@@ -2,8 +2,8 @@
 // UI v2.2 (docs/UI_V2_2.md, PROMPTS-PART23.md Phases 88–90):
 //   · Phase 88: on every step of every lesson at 1440 × 900 and 1280 × 720, the Next button is fully
 //     inside the window without scrolling
-//   · Phase 89: on Class 6 sum4, tle-try and sc-maxarr the live state panel is inside the stage card,
-//     below the code panel, and not in the step panel
+//   · Phase 89 → UI v2.5: on Class 6 sum4, tle-try and sc-maxarr the live values are in the side
+//     column (Variables card, or the live card above the docked notebook), never in the scene card
 //   · Phase 90: on every step at 1440 × 900, the empty space inside the stage's scene area is at most
 //     120 px above or below its content (the report is printed)
 
@@ -35,7 +35,7 @@ for (const vp of [
         await page.locator('#step-title').waitFor();
         await page.evaluate(() => window.scrollTo(0, 0));
         const r = await page.evaluate(() => {
-          const b = document.querySelector('.step-col .nav-btn--primary')?.getBoundingClientRect();
+          const b = document.querySelector('.v25-next')?.getBoundingClientRect();
           return b ? { top: b.top, bottom: b.bottom, left: b.left, right: b.right, vh: innerHeight, vw: innerWidth } : null;
         });
         if (!r) problems.push(`${lesson.id} step ${k}: no Next button`);
@@ -45,28 +45,23 @@ for (const vp of [
     expect(problems).toEqual([]);
   });
 
-for (const [url, label, title] of [
-  ['/#/lesson/class-06/2', 'sum4', /Iterations|Variables/],
-  ['/#/lesson/class-06/8', 'tle-try', /Iteration budget/],
-  ['/#/lesson/class-06/17', 'sc-maxarr', /Memory/],
+for (const [url, label, sel, title] of [
+  ['/#/lesson/class-06/2', 'sum4', '.v25-vars', /Variables/],
+  ['/#/lesson/class-06/8', 'tle-try', '.v25-live', /Iteration budget/],
+  ['/#/lesson/class-06/17', 'sc-maxarr', '.v25-vars', /Variables/],
 ] as const)
-  test(`the live state panel is in the stage, under the code panel: ${label}`, async ({ page }) => {
+  test(`the live values are in the side column (UI v2.5), never in the scene card: ${label}`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(url);
-    const panel = page.locator('.stage-card .lane-state');
+    await page.locator('#step-title').waitFor();
+    if (await page.locator('.qpop__close').count()) await page.locator('.qpop__close').click();
+    const panel = page.locator(sel);
     await expect(panel).toBeVisible();
     await expect(panel).toHaveAttribute('aria-label', title);
-    await expect(page.locator('.step-col .state-panel, .step-col .vars')).toHaveCount(0);
-    // UI v2.4: under the scene card, beside the code (Code | Variables), never inside the card
-    const card = await page.locator('.stage-card .v24-card').first().boundingBox();
+    await expect(page.locator('.v25-cardwrap .state-panel, .v25-cardwrap .vars, .v25-cardwrap .v24-under')).toHaveCount(0);
+    const card = await page.locator('.v25-cardwrap .v24-card').first().boundingBox();
     const box = await panel.boundingBox();
-    expect((box?.y ?? 0) + 1).toBeGreaterThanOrEqual((card?.y ?? 0) + (card?.height ?? 0));
-    expect(await panel.evaluate((el) => el.closest('.v24-under') !== null)).toBe(true);
-    const codeBox = page.locator('.stage-card .lane-code');
-    if (await codeBox.count()) {
-      const code = await codeBox.boundingBox();
-      expect((box?.x ?? 0) + 1).toBeGreaterThanOrEqual((code?.x ?? 0) + (code?.width ?? 0));
-    }
+    expect((box?.x ?? 0) + 1).toBeGreaterThanOrEqual((card?.x ?? 0) + (card?.width ?? 0));
   });
 
 test('the scene area has at most 120 px of empty space above or below its content (every step, 1440 × 900)', async ({ page }) => {

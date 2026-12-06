@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { CodeBlock as CodeBlockData } from '../../types/lesson';
 import { isLineActive, type CodeLine } from '../../lib/codeHighlight';
 import { scrollWithin } from '../../lib/scrollWithin';
@@ -18,10 +18,45 @@ interface CodeBlockProps {
   running?: boolean;
   /** "Open in Playground →" footer link (only for code the playground runs). */
   playgroundPath?: string | null;
+  /** UI v2.5 side column: no tab bar (the card has its own header), lines wrap with a hanging
+   * indent instead of scrolling sideways. */
+  wrap?: boolean;
+}
+
+type Tokens = ReturnType<typeof tokenizeCode>[number];
+
+/** How many columns of leading white space a line has (a tab counts 4). */
+function leadingWidth(tokens: Tokens): number {
+  let w = 0;
+  for (const t of tokens) {
+    for (const ch of t.text) {
+      if (ch === ' ') w += 1;
+      else if (ch === '\t') w += 4;
+      else return w;
+    }
+  }
+  return 0;
+}
+
+/** The line without its leading white space. */
+function dropLeading(tokens: Tokens): Tokens {
+  const out: Tokens = [];
+  let started = false;
+  for (const t of tokens) {
+    if (started) out.push(t);
+    else {
+      const text = t.text.replace(/^[ \t]+/, '');
+      if (text !== '') {
+        started = true;
+        out.push({ ...t, text });
+      }
+    }
+  }
+  return out;
 }
 
 /** Code from the notes, exactly as written, with line numbers and simple colouring (UI v2: the editor look). */
-export function CodeBlock({ code, highlightLine, collapsible = false, running = false, playgroundPath = null }: CodeBlockProps) {
+export function CodeBlock({ code, highlightLine, collapsible = false, running = false, playgroundPath = null, wrap = false }: CodeBlockProps) {
   const lines = useMemo(() => tokenizeCode(code.content), [code.content]);
   const pre = useRef<HTMLPreElement>(null);
   const [full, setFull] = useState(false);
@@ -56,8 +91,8 @@ export function CodeBlock({ code, highlightLine, collapsible = false, running = 
   }, [compact]);
 
   return (
-    <figure className={`code-block${compact ? ' is-compact' : ''}`}>
-      <figcaption className="code-block__head">
+    <figure className={`code-block${compact ? ' is-compact' : ''}${wrap ? ' is-wrap' : ''}`}>
+      <figcaption className={wrap ? 'sr-only' : 'code-block__head'}>
         <span className="code-block__tab">{code.language}</span>
         {code.source && <span className="code-block__source">{code.source}</span>}
         {running && <span className="code-block__running">running</span>}
@@ -67,13 +102,16 @@ export function CodeBlock({ code, highlightLine, collapsible = false, running = 
         <code>
           {lines.map((tokens, i) => {
             const active = isLineActive(highlightLine, i + 1);
+            // wrap: the leading spaces become a padding, so a wrapped line keeps its indent
+            const lead = wrap ? leadingWidth(tokens) : 0;
+            const shown = wrap && lead > 0 ? dropLeading(tokens) : tokens;
             return (
-              <span key={i} className={`code-line${active ? ' is-active' : ''}`}>
+              <span key={i} className={`code-line${active ? ' is-active' : ''}`} style={wrap ? ({ '--indent': `${lead}ch` } as CSSProperties) : undefined}>
                 <span className="code-line__num" aria-hidden="true">
                   {i + 1}
                 </span>
                 <span className="code-line__text">
-                  {tokens.map((token, k) =>
+                  {shown.map((token, k) =>
                     token.kind === 'plain' ? (
                       token.text
                     ) : (

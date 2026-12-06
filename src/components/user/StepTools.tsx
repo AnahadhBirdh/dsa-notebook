@@ -86,7 +86,7 @@ export function StepTools({ stepKey, onOpenNotes }: StepToolsProps) {
           </div>
         )}
       </div>
-      <button type="button" className={`step-tool${count ? ' is-on' : ''}`} title="My notes for this step (n)" onClick={onOpenNotes}>
+      <button type="button" className={`step-tool${count ? ' is-on' : ''}`} title="My notes for this step" onClick={onOpenNotes}>
         <span aria-hidden="true">✎</span> <span className="step-tool__label">My notes{count ? ` (${count})` : ''}</span>
       </button>
     </div>

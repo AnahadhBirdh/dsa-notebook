@@ -8,7 +8,10 @@
 // replayFrom, playing to the checkpoint) and "Continue". Answers are remembered per step. Revise mode
 // shows the answer in the bubble directly. The code panel, step list and theory link stay usable.
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useSlot } from '../../lib/useSlot';
+import { POP_SLOT, popupTop, useV25Page } from '../../lib/v25';
 import { laneResult, scenePanel } from '../../scenes/panels';
 import { useProvideStatePanel, type StatePanelData } from '../../lib/statePanel';
 import { readStorage, writeStorage } from '../../lib/storage';
@@ -134,7 +137,13 @@ export function SceneView({ scene, storeKey }: Props) {
   }, [scene, state, goTo]);
   useProvideStatePanel(panelData);
 
-  const bubbleContent = cp ? <CheckpointBubble cp={cp} mode={mode} choice={choice} rightBefore={rightBefore} onPick={pick} onReplay={replay} onContinue={carryOn} /> : undefined;
+  // UI v2.5: an open question pops up over the scene (the bubble keeps the beat's sentence); the
+  // short answer lines (right, Revise, answered before) stay in the bubble
+  const v25 = useV25Page();
+  const popSlot = useSlot(POP_SLOT);
+  const asPopup = v25 && held && popSlot !== null;
+  const checkpoint = cp ? <CheckpointBubble cp={cp} mode={mode} choice={choice} rightBefore={rightBefore} onPick={pick} onReplay={replay} onContinue={carryOn} /> : undefined;
+  const bubbleContent = asPopup ? undefined : checkpoint;
   const draw = DRAW[scene.kind];
   const result = laneResult(scene.kind, state, scene.params);
   const laneExtras = result ? (
@@ -158,9 +167,10 @@ export function SceneView({ scene, storeKey }: Props) {
   ) : undefined;
   return (
     <div className="scene" data-scene={scene.kind}>
-      <AnimatedDiagram frames={shown} narration={run.says[k] ?? ''} who={beat.who ?? ''} anchorId={beat.at ?? null} bubbleContent={bubbleContent} laneExtras={laneExtras}>
+      <AnimatedDiagram frames={shown} narration={run.says[k] ?? ''} who={beat.who ?? ''} anchorId={beat.at ?? null} bubbleContent={bubbleContent} laneExtras={laneExtras} keyLines={[]}>
         {draw ? draw({ state, prev, params: scene.params, beat, frames }) : null}
       </AnimatedDiagram>
+      {asPopup && popSlot && createPortal(<CheckpointPopup key={cpKey}>{checkpoint}</CheckpointPopup>, popSlot)}
     </div>
   );
 }
@@ -211,6 +221,27 @@ function CheckpointBubble({ cp, mode, choice, rightBefore, onPick, onReplay, onC
             <GuideText text={o} />
           </button>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/** UI v2.5: a Learn checkpoint over the scene (a dialog; the scene waits for the answer). */
+function CheckpointPopup({ children }: { children: ReactNode }) {
+  const card = useRef<HTMLDivElement>(null);
+  // measured once when it opens (it covers the scene, never the bubble bar)
+  const [top] = useState(popupTop);
+  useEffect(() => {
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    card.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    return () => {
+      if (before?.isConnected) before.focus({ preventScroll: true });
+    };
+  }, []);
+  return (
+    <div className="qpop is-check" style={{ top }}>
+      <div ref={card} className="qpop__card" role="dialog" aria-modal="true" aria-label="Check: a question about this scene">
+        {children}
       </div>
     </div>
   );

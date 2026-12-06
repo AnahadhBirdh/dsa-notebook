@@ -24,7 +24,6 @@ import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames, type Frames } from './animation/useFrames';
 import { useDiagramContext, useNarration } from './diagramContext';
 import { IsoStrip, type StripItem } from '../scenes/IsoStrip';
-import { useSceneTable } from './animation/useSceneTable';
 import type { CounterTile } from './animation/CounterTiles';
 
 const loopLine = (l: Loop) =>
@@ -64,12 +63,10 @@ export function LoopRunDiagram({ diagram }: { diagram: LoopRunData }) {
   // UI v2.4: a single loop is a 3D strip of its values with the variable as a cube (the chips and
   // the table stay under Table); the counters become tiles
   const single = !loop.body;
-  const { table, switcher } = useSceneTable(single);
   const tiles: CounterTile[] | undefined = single ? singleTiles(loop, f) : undefined;
-  if (single && !table)
+  if (single)
     return (
       <AnimatedDiagram frames={frames} narration={narration[frames.frame]} tiles={tiles}>
-        {switcher}
         <SingleLoop3D loop={loop} f={f} />
         {f.kind === 'infinite' && <p className="lrun__stamp">∞ infinite loop</p>}
         {diagram.summary && <SummarySlots summary={diagram.summary} filled={isLast} />}
@@ -77,7 +74,6 @@ export function LoopRunDiagram({ diagram }: { diagram: LoopRunData }) {
     );
   return (
     <AnimatedDiagram frames={frames} narration={narration[frames.frame]}>
-      {switcher}
       <div className="lrun">
         {diagram.loops.length > 1 && (
           <p className="lrun__which">

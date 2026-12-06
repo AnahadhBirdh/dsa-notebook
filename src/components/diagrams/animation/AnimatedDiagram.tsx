@@ -13,6 +13,8 @@ import { VariablesPanel } from '../../lesson/VariablesPanel';
 import { MathText } from '../../lesson/MathText';
 import { howToRead } from '../../../lib/howToRead';
 import { CounterTiles, type CounterTile } from './CounterTiles';
+import { useV25Page } from '../../../lib/v25';
+import { SceneFit } from './SceneFit';
 
 interface AnimatedDiagramProps {
   frames: Frames;
@@ -29,12 +31,14 @@ interface AnimatedDiagramProps {
   laneExtras?: ReactNode;
   /** Under the scene: the type's counter tiles (UI v2.4). */
   tiles?: CounterTile[];
+  /** The KEY lines, when the picture is not the step diagram's own (a Learn scene). */
+  keyLines?: string[];
 }
 
 const START_HINT = 'Press ▶ to start, or use ▶| to go one step at a time.';
 
 /** Stage + dialog bubble (in its own lane) + control bar: the same frame for every animated diagram type. */
-export function AnimatedDiagram({ frames, narration, children, who, anchorId, bubbleContent, laneExtras, tiles }: AnimatedDiagramProps) {
+export function AnimatedDiagram({ frames, narration, children, who, anchorId, bubbleContent, laneExtras, tiles, keyLines: ownKey }: AnimatedDiagramProps) {
   const context = useDiagramContext();
   // A picture taller than its box (long tables on code steps) scrolls inside itself: keep the
   // current row / cell in view. Only the picture box scrolls, never the page.
@@ -71,11 +75,14 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
   if (frames.frame === 0 && !intro && !frames.playing && !frames.autoplays && frames.count > 1) opening = START_HINT;
 
   const body = useRef<HTMLDivElement>(null);
-  const laneCode = useLaneCode();
+  // UI v2.5: in the lesson page the code and the Variables live in the side column
+  const v25 = useV25Page();
+  const laneCodeFound = useLaneCode();
+  const laneCode = v25 ? null : laneCodeFound;
   const showBubble = Boolean(text || opening || bubbleContent);
   const { variables } = useCodeHighlight();
   const panel = useStatePanelData();
-  const laneState = variables ? (
+  const laneState = v25 ? null : variables ? (
     <section className="lane-state is-vars" aria-label="Variables">
       <VariablesPanel rows={variables} />
     </section>
@@ -83,7 +90,7 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
     <StatePanel className="lane-state" />
   ) : null;
   // How to read it (UI v2.4): the diagram's own `key` lines, else the type's default
-  const keyLines = howToRead(diagram);
+  const keyLines = ownKey ?? howToRead(diagram);
   return (
     <div className="anim v24-anim">
       {/* UI v2.4: one scene card: the bubble bar on top (never over the picture), the scene, the
@@ -98,14 +105,21 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
           )}
           {frames.count > 1 && (
             <div className="anim__dock">
-              <AnimationControls frames={frames} />
+              <AnimationControls frames={frames} compact={v25} />
             </div>
           )}
         </div>
         <div ref={stage} className="anim__stage v24-scene">
+          {v25 ? (
+            <SceneFit resetKey={context?.step.id ?? ''} hasKey={keyLines.length > 0}>
+              {children}
+            </SceneFit>
+          ) : (
+            children
+          )}
           {keyLines.length > 0 && (
             <div className="v24-key" data-zone="labels">
-              <p className="v24-key__title">HOW TO READ IT</p>
+              <p className="v24-key__title">{v25 ? 'KEY' : 'HOW TO READ IT'}</p>
               {keyLines.map((l, k) => (
                 <p key={k} className="v24-key__line">
                   <MathText text={l} />
@@ -113,7 +127,6 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
               ))}
             </div>
           )}
-          {children}
         </div>
         {(laneExtras || (tiles && tiles.length > 0)) && (
           <div className="v24-tiles lane-extras">

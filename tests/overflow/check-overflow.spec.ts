@@ -57,9 +57,14 @@ for (const lesson of lessons)
           const where = `${lesson.id}/${step.id} @${size.width}`;
           for (const f of await check(page)) failures.push(`${where} before: ${f}`);
           pages++;
-          const option = page.locator('.predict__option').first();
+          // UI v2.5: the question pop-up (pick, then close: the step as a reader then sees it)
+          const option = page.locator('.qpop__option').first();
           if (await option.count()) {
             await option.click();
+            await settle(page);
+            for (const f of await check(page)) failures.push(`${where} answer: ${f}`);
+            pages++;
+            await page.locator('.qpop').getByRole('button', { name: 'Close', exact: true }).click();
             await settle(page);
             for (const f of await check(page)) failures.push(`${where} after: ${f}`);
             pages++;

@@ -1,11 +1,11 @@
 /// <reference lib="dom" />
-// npm run check:v24 (docs/UI_V2_4_ALL.md section 4): for every step of every lesson at 1440 × 900,
-// after "Show answer" (so the whole step is visible):
-//   layout   the step uses the v2.4 scene card (or the nested-rows stage) and names its scene
+// npm run check:v24 (docs/UI_V2_4_ALL.md section 4, updated for UI v2.5): for every step of every
+// lesson at 1440 × 900, after the question pop-up's "Show me the answer" (so the whole step is visible):
+//   layout   the step uses the scene card in the v2.5 stage (no Table view) and names its scene
 //   size     the scene area is at least 800 × 400
 //   fill     the picture fills ≥ 65% of the width or ≥ 70% of the height (centred content)
 //   overflow the check:overflow rules on this page find nothing
-//   parts    no empty box in the stage or the step panel
+//   parts    no empty box in the stage, the side column or the notebook
 // One result file per lesson; tests/v24/summary.ts writes docs/v24-coverage.md.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -61,13 +61,18 @@ for (const lesson of lessons)
     for (const [k, step] of steps.entries()) {
       await page.goto(`/#/lesson/${lesson.id}/${k + 1}`);
       await page.locator('#step-title').waitFor();
-      const show = page.locator('.predict').getByRole('button', { name: 'Show answer' });
-      if (await show.count()) await show.click();
+      // UI v2.5: the question pop-up; the step as it looks after the answer
+      const show = page.locator('.qpop').getByRole('button', { name: 'Show me the answer' });
+      if (await show.count()) {
+        await show.click();
+        await page.locator('.qpop').getByRole('button', { name: 'Close', exact: true }).click();
+      }
       await page.waitForTimeout(400);
       await page.waitForFunction(() => !document.querySelector('.v24-loading, .narration')?.textContent?.includes('Running the code'), null, { timeout: 30_000 }).catch(() => undefined);
       const m = await page.evaluate(() => {
-        const scene = document.querySelector<HTMLElement>('.stage-card .v24-scene');
-        const learn = document.querySelector<HTMLElement>('.stage-card .scene[data-scene]')?.dataset.scene ?? null;
+        // UI v2.5: the scene card in the stage (no Table view is expected)
+        const scene = document.querySelector<HTMLElement>('.v25-cardwrap .v24-scene');
+        const learn = document.querySelector<HTMLElement>('.v25-cardwrap .scene[data-scene]')?.dataset.scene ?? null;
         if (!scene) return { scene: null, learn, w: 0, h: 0, fw: 0, fh: 0, empty: [] as string[] };
         const s = scene.getBoundingClientRect();
         let l = Infinity;
@@ -102,9 +107,11 @@ for (const lesson of lessons)
           }
           add(r0);
         };
-        for (const c of scene.children) if (!c.classList.contains('v24-key') && !c.classList.contains('view-switch')) content(c);
+        // the fitted content (UI v2.5 SceneFit), else the scene's own children
+        const fit = scene.querySelector(':scope > .v25-fit > .v25-fit__inner');
+        for (const c of fit ? fit.children : scene.children) if (!c.classList.contains('v24-key') && !c.classList.contains('view-switch')) content(c);
         const empty: string[] = [];
-        for (const sel of ['.notes2__paper', '.guess-card', '.why', '.callout2', '.v24-tiles', '.v24-code', '.v24-vars', '.v24-bar'])
+        for (const sel of ['.notes2__paper', '.why', '.callout2', '.v24-tiles', '.v25-code', '.v25-vars', '.v24-bar'])
           for (const el of document.querySelectorAll<HTMLElement>(sel)) if (!(el.textContent ?? '').trim() && el.getBoundingClientRect().height > 0) empty.push(sel);
         return { scene: 'v24', learn, w: s.width, h: s.height, fw: Number.isFinite(l) ? (r - l) / s.width : 0, fh: Number.isFinite(t) ? (b - t) / s.height : 0, empty };
       });

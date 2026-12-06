@@ -1,10 +1,11 @@
 /// <reference lib="dom" />
-// UI v2 / v2.1 app shell (docs/UI_V2.md sections 2, 5; UI_V2_1.md sections 4, 6): the header nav,
-// the three columns (step column under the lesson below 1100px, the steps drawer below 760px), the
+// UI v2 / v2.1 / v2.5 app shell (docs/UI_V2.md sections 2, 5; UI_V2_1.md sections 4, 6; UI_V2_5.md):
+// the header nav, the columns (the side column under the stage below 1000px, one column below 760px), the
 // steps tree in the sidebar (aria-current="step", keyboard), the step card's "Next: {title} →", and
 // the keys: Space plays / pauses, ← → beats, Shift + ← → steps.
 
 import { expect, test } from '@playwright/test';
+import { restart } from './v25';
 
 test('header: logo, the five nav pills, Learn / Revise, Ask', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -35,7 +36,7 @@ test('header: logo, the five nav pills, Learn / Revise, Ask', async ({ page }) =
 
 for (const [width, layout] of [
   [1440, 'three'],
-  [1024, 'two'],
+  [900, 'two'],
   [375, 'one'],
 ] as const) {
   test(`columns at ${width}px: ${layout}`, async ({ page }) => {
@@ -45,7 +46,8 @@ for (const [width, layout] of [
     const r = await page.evaluate(() => {
       const box = (s: string) => document.querySelector(s)?.getBoundingClientRect() ?? null;
       const tabs = document.querySelector('.rail__scroll');
-      return { main: box('.lesson-main'), step: box('.step-col'), rail: box('.rail-map'), railShown: tabs !== null && getComputedStyle(tabs).display !== 'none' };
+      // UI v2.5: the stage and the side column (under the stage below 1000px)
+      return { main: box('.v25-stage'), step: box('.v25-side'), rail: box('.rail-map'), railShown: tabs !== null && getComputedStyle(tabs).display !== 'none' };
     });
     const main = r.main as DOMRect;
     const step = r.step as DOMRect;
@@ -113,7 +115,7 @@ test('keyboard only: M opens the map, arrows move, Enter opens a step, Esc close
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#/lesson/class-06/8');
   await page.locator('#step-title').waitFor();
-  await page.locator('.stage-card__title').click();
+  await page.locator('#step-title').click();
   await page.keyboard.press('m');
   const card = page.locator('#map-card');
   await expect(card).toBeVisible();
@@ -135,16 +137,16 @@ test('keyboard only: M opens the map, arrows move, Enter opens a step, Esc close
   await expect(page.locator('.rail-tab.is-current')).toBeFocused();
 });
 
-test('step panel: STEP n / N and "Next: {next title}"; ← → beats, Shift + ← → steps', async ({ page }) => {
+test('notebook: STEP n / N; footer "Next: {next title}"; ← → beats, Shift + ← → steps', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/lesson/class-06/7');
-  await expect(page.locator('.step-panel__count')).toHaveText('STEP 7 / 18');
-  await expect(page.locator('.nav-btn--primary')).toContainText('Next: Try it: will it TLE?');
+  await expect(page.locator('.notebook__count')).toHaveText('STEP 7 / 18');
+  await expect(page.locator('.v25-next')).toContainText('Next: Try it: will it TLE?');
   const counter = page.locator('.diagram-panel .anim-counter').first();
-  await page.getByRole('button', { name: 'Restart' }).first().click();
+  await restart(page);
   if ((await page.locator('.anim-play').first().getAttribute('aria-label')) === 'Pause') await page.locator('.anim-play').first().click();
-  await page.locator('.stage-card__title').click();
+  await page.locator('#step-title').click();
   await page.keyboard.press('ArrowRight');
   await expect(counter).toHaveAttribute('aria-label', /Beat 2 of/);
   await page.keyboard.press('ArrowLeft');
@@ -158,7 +160,7 @@ test('step panel: STEP n / N and "Next: {next title}"; ← → beats, Shift + �
 test('the last step of a class: "Finish Class 6 ✓"', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#/lesson/class-06/18');
-  await expect(page.locator('.step-col .nav-btn--primary')).toContainText('Finish Class 6');
+  await expect(page.locator('.v25-next')).toContainText('Finish Class 6');
 });
 
 test('Space plays and pauses the step animation', async ({ page }) => {

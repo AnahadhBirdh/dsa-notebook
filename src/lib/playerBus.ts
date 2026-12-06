@@ -63,6 +63,14 @@ export function togglePlayer(): boolean {
   return true;
 }
 
+/** "Watch it run ▶": play the current animation from where it is (no-op while playing). */
+export function playPlayer(): boolean {
+  const p = players.at(-1);
+  if (!p || p.state.count <= 1) return false;
+  if (!p.state.playing) p.toggle();
+  return true;
+}
+
 /** ← → and R on the lesson page: the current animation's previous / next beat, restart. */
 export function playerAction(action: 'next' | 'prev' | 'restart'): boolean {
   const p = players.at(-1);

@@ -13,7 +13,8 @@
 //     window by design, with "Show full code": not checked there)
 // Failures save tests/e2e/screenshots/{lesson}-{step}-{width}[-s300].png; the run goes on, and
 // tests/e2e/summary.ts prints the summary after all workers finish.
-// Steps WITHOUT code have no code area (UI v2.2: the map rail marks the class, the step panel beside).
+// Steps WITHOUT code have no code area (UI v2.5: the map rail marks the class, the notebook docked
+// open in the side column).
 
 import { appendFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -52,13 +53,25 @@ async function check(page: Page, phone: boolean, lane = true): Promise<string[]>
     // UI v2.1: the code panel lives in the narration lane (beside the scene, else under it); the
     // Variables in the step column
     // UI v2.4: a two-level loop is the nested-rows stage: bubble bar, scene, tiles, then the code under the card
-    const v24 = q('.v24-stage') !== null;
-    const S = v24
+    // UI v2.5: the scene card in the stage, Code and Variables in the side column
+    const v25 = q('.lesson-v25') !== null && inLane;
+    const v24 = !v25 && q('.v24-stage') !== null;
+    const S = v25
+      ? { picture: '.v25-cardwrap .v24-scene', code: '.v25-code', block: '.v25-code .code-block' }
+      : v24
       ? { picture: '.v24-scene', code: '.v24-code', block: '.v24-code .code-block' }
       : inLane
         ? { picture: '.diagram-panel .anim__stage', code: '.diagram-panel .lane-code', block: '.diagram-panel .lane-code .code-block' }
         : { picture: '.lesson-stage .anim__stage', code: '.lesson-stage .code-dock', block: '.lesson-stage .code-dock .code-block' };
-    const parts: [string, HTMLElement | null][] = v24
+    const parts: [string, HTMLElement | null][] = v25
+      ? [
+          ['picture', q(S.picture)],
+          ['bubble bar', q('.v25-cardwrap .v24-bar, .v25-cardwrap .v24-bubble')],
+          ['counter tiles', q('.v25-cardwrap .v24-tiles')],
+          ['code panel', q(S.block)],
+          ['Variables', q('.v25-vars')],
+        ]
+      : v24
       ? [
           ['picture', q(S.picture)],
           ['bubble', q('.v24-bubble')],
@@ -73,7 +86,7 @@ async function check(page: Page, phone: boolean, lane = true): Promise<string[]>
           ['code panel', q(S.block)],
           ['Variables', inLane ? null : q('.lesson-stage .code-dock .vars')],
         ];
-    if (!q(S.code)) problems.push(v24 ? 'no code under the scene card' : inLane ? 'no code panel in the lane' : 'no code stage');
+    if (!q(S.code)) problems.push(v25 ? 'no Code card in the side column' : v24 ? 'no code under the scene card' : inLane ? 'no code panel in the lane' : 'no code stage');
     // the part of an element that is on screen: clipped by every ancestor that scrolls or hides
     // overflow (UI v2.1: the lane and the scene scroll inside a stage that fits the screen)
     const visibleBox = (el: HTMLElement) => {
@@ -135,8 +148,8 @@ async function check(page: Page, phone: boolean, lane = true): Promise<string[]>
       const l = line.getBoundingClientRect();
       if (l.top < a.top - 1 || l.bottom > a.bottom + 1) problems.push(`highlighted line outside the code panel (line ${Math.round(l.top)}–${Math.round(l.bottom)}, panel ${Math.round(a.top)}–${Math.round(a.bottom)})`);
     }
-    // ≤ 20 lines: the whole code is shown
-    if (pre && !isPhone) {
+    // ≤ 20 lines: the whole code is shown (UI v2.5: the Code card scrolls inside itself instead)
+    if (pre && !isPhone && !v25) {
       const lines = pre.querySelectorAll('.code-line').length;
       if (lines <= 20 && pre.scrollHeight > pre.clientHeight + 1) problems.push(`code panel cut off (${lines} lines)`);
     }
@@ -189,7 +202,8 @@ for (const lesson of lessons) {
             if (Math.abs(y - y0) > 1 && !(y < y0 && Math.abs(y - max) <= 1)) problems.push(`${when}: the page scrolled (${y0} → ${y})`);
           };
           await run('on load');
-          await press(page, 'Show answer'); // a "guess first" step: unlock the animation
+          // a "guess first" step: unlock the animation (UI v2.5: the question pop-up)
+          if (await press(page, 'Show me the answer')) await press(page, 'Close');
           if (await press(page, 'Play')) {
             const start = await frameNumber(page);
             await expect.poll(() => frameNumber(page), { timeout: 9000 }).toBeGreaterThanOrEqual(Math.min(start + 2, Number.MAX_SAFE_INTEGER));
@@ -285,10 +299,11 @@ for (const lesson of lessons) {
         await page.goto(`/#/lesson/${lesson.id}/${k + 1}`);
         await page.locator('#step-title').waitFor();
         const shape = await page.evaluate(() => ({
-          stage: document.querySelectorAll('.lane-code, .code-dock, .has-code').length,
+          stage: document.querySelectorAll('.lane-code, .code-dock, .has-code, .v25-code').length,
           codeArea: document.querySelectorAll('.code-block, .code-with-vars').length,
           tree: document.querySelector('.rail-tab.is-current') !== null || document.querySelector('.map-bar') !== null,
-          stepCard: document.querySelector('.step-col .step-panel') !== null,
+          // UI v2.5: the notebook is docked open in the side column
+          stepCard: document.querySelector('.v25-side .notebook.is-docked') !== null,
         }));
         expect(shape, `${lesson.id} step ${k + 1} at ${vp.width}`).toEqual({ stage: 0, codeArea: 0, tree: true, stepCard: true });
       }

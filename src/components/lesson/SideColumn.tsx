@@ -1,0 +1,132 @@
+// The side column of a step with code (docs/UI_V2_5.md section 1): the Code card above the
+// Variables card. Each scrolls inside itself; neither ever pushes the page.
+//   Code       "CODE" and "Class 4, page 9 · C++"; lines wrap with a hanging indent (no sideways
+//              scroll); the active line is highlighted; "Try it: edit & run →" at the bottom.
+//   Variables  one tile per variable (the changed one flashes, its old value struck through), the
+//              "tested now" line, arrays as a row of cells with indexes; a scene can add its own
+//              tiles and "This row" (NestedStage, through the slot).
+import { Link } from 'react-router';
+import { useCodeHighlight } from '../../lib/codeHighlight';
+import { usePlayerState } from '../../lib/playerBus';
+import { runnableCode } from '../../lib/runnableCode';
+import { useStatePanelData } from '../../lib/statePanel';
+import { languageName, testMark, VARS_SLOT } from '../../lib/v25';
+import type { VariableRow } from '../../lib/variables';
+import type { Step } from '../../types/lesson';
+import { CodeBlock } from './CodeBlock';
+import { StatePanel } from './StatePanel';
+import { ArrayCells } from './VariablesPanel';
+
+interface Props {
+  step: Step;
+  classNumber: number;
+  playgroundPath: string;
+}
+
+export function SideColumn({ step, classNumber, playgroundPath }: Props) {
+  const { line, variables } = useCodeHighlight();
+  const running = usePlayerState()?.playing === true;
+  const state = useStatePanelData();
+  const code = step.code;
+  if (!code) return null;
+  const run = runnableCode(step);
+  const meta = `${code.source ?? `Class ${classNumber}, page ${step.source.page}`} · ${languageName(code.language)}`;
+  const rows = variables && variables.length > 0 ? variables : null;
+  const hasState = !rows && state !== null && state.rows.length > 0;
+  return (
+    <>
+      <section className="v25-card v25-code" aria-label="Code">
+        <header className="v25-card__head">
+          <span className="v25-card__title">CODE</span>
+          <span className="v25-card__meta">{meta}</span>
+        </header>
+        <div className="v25-card__body">
+          <CodeBlock code={code} highlightLine={line} running={running} wrap />
+        </div>
+        {run.kind !== 'template' && (
+          <footer className="v25-card__foot">
+            {run.kind === 'coming-soon' ? (
+              <span className="v25-try is-soon">Try it: coming soon (the playground doesn&apos;t run {run.reason} yet)</span>
+            ) : (
+              <Link to={playgroundPath} className="v25-try">
+                Try it: edit &amp; run <span aria-hidden="true">→</span>
+              </Link>
+            )}
+          </footer>
+        )}
+      </section>
+      <section className="v25-card v25-vars" aria-label="Variables">
+        <header className="v25-card__head">
+          <span className="v25-card__title">VARIABLES</span>
+          <span className="v25-card__meta">{running ? 'live' : ''}</span>
+        </header>
+        <div className="v25-card__body v25-vars__body">
+          {rows && <VarTiles rows={rows} />}
+          {hasState && <StatePanel className="is-side" />}
+          <div id={VARS_SLOT} className="v25-vars__slot" />
+          {!rows && !hasState && <p className="v25-vars__empty">The values show here while the code runs.</p>}
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** The Variables as tiles, the tested expression as one line, arrays as cells. */
+export function VarTiles({ rows }: { rows: VariableRow[] }) {
+  const scalars = rows.filter((r) => !r.array && !r.tested);
+  const arrays = rows.filter((r) => r.array);
+  const tested = rows.filter((r) => r.tested && !r.array);
+  return (
+    <div className="vt">
+      {scalars.length > 0 && (
+        <div className="vt-grid">
+          {scalars.map((r) => (
+            <div key={r.name} className={`vt-tile${r.changed ? ' is-changed' : ''}${r.value === null ? ' is-unset' : ''}`}>
+              <span className="vt-tile__name">{r.name}</span>
+              <span className="vt-tile__row">
+                {r.old !== null && r.changed && (
+                  <s className="vt-tile__old">
+                    <span className="sr-only">was </span>
+                    {r.old}
+                  </s>
+                )}
+                <span key={`${r.name}-${r.value ?? ''}`} className={`vt-tile__value${r.changed ? ' flash' : ''}`}>
+                  {r.value ?? '—'}
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+      {arrays.map((r) => (
+        <div key={r.name} className="vt-array">
+          <span className="vt-tile__name">{r.name}</span>
+          {r.array && <ArrayCells name={r.name} array={r.array} />}
+        </div>
+      ))}
+      {tested.map((r) => (
+        <p key={r.name} className="vt-tested">
+          <span className="sr-only">Tested now: </span>
+          <code>
+            {r.name} → {r.value ?? '—'}
+            {testMark(r.value)}
+          </code>
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** Steps without code: the scene's live values (the tray's cases, the memory zones …) in a small
+ * card above the docked notebook; nothing when the scene has none. */
+export function SideLive() {
+  const state = useStatePanelData();
+  if (!state || state.rows.length === 0) return null;
+  return (
+    <section className="v25-card v25-live" aria-label={state.title}>
+      <div className="v25-card__body v25-vars__body">
+        <StatePanel className="is-side" />
+      </div>
+    </section>
+  );
+}

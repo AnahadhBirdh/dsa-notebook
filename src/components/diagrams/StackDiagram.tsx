@@ -3,7 +3,8 @@
 //   actionItem?, caption?, extra? }
 // UI v2.4 (docs/UI_V2_4_ALL.md section 2): plates (numbered slabs) in a 3D open box, the newest on
 // top in ink, waiting plates beside it; tiles Size and Top. A frame with `extra: true` is not in
-// the notes: it gets an "Extra" chip.
+// the notes: it gets an "Extra" chip. A frame's caption is the bubble's sentence (UI v2.5: never
+// printed again inside the picture).
 import type { StackDiagram as StackData } from '../../types/lesson';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { useFrames } from './animation/useFrames';
@@ -34,7 +35,6 @@ export function StackDiagram({ diagram }: { diagram: StackData }) {
         </span>
       )}
       <IsoPile items={frame.items} waiting={frame.waiting ?? []} capacity={capacity} popped={frame.action === 'pop' ? (frame.actionItem ?? null) : null} label={`A stack, bottom to top: ${frame.items.join(', ') || 'empty'}`} />
-      {frame.caption && <p className="stack-caption">{frame.caption}</p>}
     </AnimatedDiagram>
   );
 }

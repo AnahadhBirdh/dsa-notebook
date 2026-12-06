@@ -15,7 +15,7 @@ export function SourceBadge({ classNumber, source, prominent = false }: SourceBa
         <span className={prominent ? undefined : 'sr-only'}>Source: </span>
         Class {classNumber} · page {source.page}
       </span>
-      {source.note && <span className="source-badge__note">{source.note}</span>}
+      {source.note && prominent && <span className="source-badge__note">{source.note}</span>}
     </div>
   );
 }

@@ -1,0 +1,1939 @@
+/* UI v2.5 (docs/UI_V2_5.md): the whole lesson on one screen. Tokens only.
+   rail 64px | stage (flex) | side column 372px | notebook tab 44px, exactly one screen high under
+   the header; nothing on the page scrolls (cards scroll inside themselves). */
+
+/* ================= the page grid ================= */
+
+.lesson-v25 {
+  --v25-side: 372px;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+  height: calc(100dvh - var(--v25-top, var(--header-height)));
+  overflow: hidden;
+  padding: 14px 14px 14px 10px;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) var(--v25-side) 44px;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'rail stage side tab';
+  gap: 14px;
+}
+
+/* the footer line would make the page scroll: lesson screens (laptops) leave it out */
+@media (min-width: 1000px) {
+  body:has(.lesson-v25) .app-footer {
+    display: none;
+  }
+}
+
+.lesson-v25 > .rail {
+  grid-area: rail;
+  position: relative;
+  top: auto;
+  height: 100%;
+  min-height: 0;
+}
+
+.v25-stage {
+  grid-area: stage;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v25-side {
+  grid-area: side;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (max-width: 1179px) {
+  .lesson-v25 {
+    --v25-side: 320px;
+  }
+}
+
+/* ================= the title row ================= */
+
+.v25-title {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+/* the title keeps at least 280px; the chips beside it wrap to a second line when there is no room */
+.v25-title__text {
+  flex: 1 1 280px;
+  min-width: min(280px, 100%);
+}
+
+.v25-eyebrow {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v25-eyebrow__link {
+  color: var(--ink-green);
+  text-decoration: none;
+}
+
+.v25-eyebrow__link:hover {
+  text-decoration: underline;
+}
+
+.v25-h1 {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.25;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+
+.v25-h1 > .math-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v25-intro {
+  flex: 1 1 0;
+  min-width: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: 6px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  /* the guide style, quietly: no box in the title row */
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.v25-intro.is-review {
+  outline: 2px dashed var(--review-outline);
+  outline-offset: 2px;
+}
+
+.v25-title .stage-switch-slot:empty {
+  display: none;
+}
+
+.v25-title .view-switch {
+  flex: none;
+}
+
+/* the Question chip */
+.qchip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ink-tint);
+  background: var(--ink-soft);
+  color: var(--ink-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qchip:hover {
+  border-color: var(--ink);
+}
+
+.qchip.is-done {
+  border-color: var(--hl-border);
+  background: var(--hl-soft);
+  color: var(--hl-text);
+}
+
+/* ================= the scene card ================= */
+
+.v25-cardwrap {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lesson-v25 .diagram-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.lesson-v25 .diagram-panel > :not(.diagram-extra-label),
+.lesson-v25 .diagram-panel .scene,
+.lesson-v25 .v24-anim,
+.lesson-v25 .v24-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.lesson-v25 .diagram-extra-label {
+  flex: none;
+  margin: 6px 0 0;
+}
+
+.lesson-v25 .v24-card,
+.lesson-v25 .v24-anim > .v24-card {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.lesson-v25 .v24-anim .v24-card > :last-child {
+  margin-bottom: 0;
+}
+
+/* --- the bubble bar: one row --- */
+
+.lesson-v25 .v24-bar,
+.lesson-v25 .v24-bubble {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 14px;
+  min-height: 60px;
+  box-sizing: border-box;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--panel-2);
+}
+
+.lesson-v25 .v24-bar,
+.lesson-v25 .v24-bubble {
+  flex-wrap: wrap;
+}
+
+/* the sentence keeps at least 300px; on a narrow stage the controls go to a second line */
+.lesson-v25 .v24-bar .bubble {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.lesson-v25 .v24-bar .bubble__tail,
+.lesson-v25 .v24-bar .bubble__who,
+.lesson-v25 .v24-bar .bubble__beats {
+  display: none;
+}
+
+.lesson-v25 .v24-bar .bubble__head {
+  flex: none;
+  margin: 0;
+}
+
+.lesson-v25 .v24-bar .bubble__icon,
+.lesson-v25 .v24-bubble__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--ink);
+  stroke: var(--on-accent);
+  color: var(--on-accent);
+}
+
+.lesson-v25 .v24-bar .bubble > div:last-child,
+.lesson-v25 .v24-bar .bubble > .narration__line {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.lesson-v25 .v24-bar .narration__line,
+.lesson-v25 .v24-bubble__say {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.lesson-v25 .v24-bar .narration__opening {
+  margin: 0 0 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.lesson-v25 .v24-bar .anim__dock,
+.lesson-v25 .v24-bubble .anim-controls {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.lesson-v25 .v24-bar.is-static {
+  min-height: 52px;
+}
+
+/* the compact controls: Play pill · ‹ n / m › · speed */
+.anim-controls.is-compact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.anim-controls.is-compact .anim-play {
+  min-height: 38px;
+  padding: 0 16px;
+}
+
+.v25-beats {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.v25-beats button {
+  width: 34px;
+  height: 100%;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.v25-beats button:disabled {
+  color: var(--faded);
+  cursor: default;
+}
+
+.v25-beats .anim-counter {
+  min-width: 64px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.v25-speed {
+  position: relative;
+}
+
+.v25-speed__btn {
+  min-width: 42px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.v25-speed__btn[aria-expanded='true'] {
+  border-color: var(--ink);
+}
+
+.v25-speed__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  width: 250px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v25-speed__label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.v25-speed__row {
+  display: flex;
+  gap: 6px;
+}
+
+.v25-speed__row .anim-speed__btn {
+  flex: 1;
+  height: 32px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+
+.v25-speed__row .anim-speed__btn[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink-soft);
+  color: var(--ink-text);
+  font-weight: 700;
+}
+
+.v25-speed__menu .anim-step-toggle,
+.v25-speed__menu .anim-restart {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.v25-speed__keys {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* --- the scene area --- */
+
+.lesson-v25 .v24-scene {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  padding: 16px 16px 52px;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+}
+
+.lesson-v25 .v24-scene > :not(.v24-key):not(.stack-extra-chip) {
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+}
+
+/* the KEY strip: bottom-left, one line */
+.lesson-v25 .v24-scene > .v24-key {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  top: auto;
+  right: auto;
+  z-index: 2;
+  max-width: calc(100% - 28px);
+  margin: 0;
+  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: none;
+}
+
+.lesson-v25 .v24-key__title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--muted);
+}
+
+.lesson-v25 .v24-key__line {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lesson-v25 .v24-card {
+  position: relative;
+}
+
+/* the lock note: a small chip over the top of the scene (it takes no row of its own) */
+.lesson-v25 .v24-locked,
+.lesson-v25 .anim-locked {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- the counter tiles: one line each --- */
+
+.lesson-v25 .v24-tiles,
+.lesson-v25 .v24-anim .v24-tiles {
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.lesson-v25 .v24-tile {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 0;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  align-content: center;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.lesson-v25 .v24-tile__label {
+  flex: none;
+  margin: auto 0;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+}
+
+.lesson-v25 .v24-tile__row {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: auto 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.lesson-v25 .v24-tile__value {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 22px;
+}
+
+.lesson-v25 .v24-tile__formula {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lesson-v25 .v24-tile__hint {
+  display: none;
+}
+
+/* the result card / figure tiles that some scenes add (Learn) sit in the same row */
+.lesson-v25 .v24-tiles .result-card,
+.lesson-v25 .v24-tiles .fig-tile {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* ================= the footer nav ================= */
+
+.v25-foot {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(220px, 370px);
+  align-items: center;
+  gap: 16px;
+}
+
+.v25-back {
+  height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.v25-back:disabled {
+  color: var(--faded);
+  cursor: default;
+}
+
+.v25-dots {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.v25-dots__row {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.v25-dot {
+  flex: 0 1 8px;
+  min-width: 3px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line-2);
+}
+
+.v25-dot.is-done {
+  background: var(--hl);
+}
+
+.v25-dot.is-current {
+  flex: 0 0 24px;
+  background: var(--ink);
+}
+
+.v25-dots__label {
+  flex: none;
+  font-size: 13.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.v25-next {
+  min-width: 0;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--feature-dark);
+  color: var(--feature-dark-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v25-next__text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.v25-next__label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--feature-dark-muted);
+}
+
+.v25-next__title {
+  font-weight: 700;
+  font-size: 14.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v25-next__arrow {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--hl);
+  color: var(--on-hl);
+  font-weight: 700;
+}
+
+/* ================= the side column: Code + Variables ================= */
+
+.v25-card {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.v25-code {
+  flex: 1.25 1 0;
+}
+
+.v25-vars {
+  flex: 1 1 0;
+}
+
+.v25-card__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.v25-card__title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: var(--text-2);
+}
+
+.v25-card__meta {
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v25-card__body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.v25-card__foot {
+  flex: none;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.v25-try {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-text);
+  text-decoration: none;
+}
+
+.v25-try:hover {
+  text-decoration: underline;
+}
+
+.v25-try.is-soon {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* the code: wrapping lines with a hanging indent, never a sideways scroll */
+.code-block.is-wrap {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.code-block.is-wrap pre {
+  flex: 1 1 auto;
+  margin: 0;
+  max-height: none;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  background: none;
+  padding: 8px 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.code-block.is-wrap .code-line {
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr);
+  padding-right: 12px;
+}
+
+.code-block.is-wrap .code-line__num {
+  width: auto;
+  margin: 0;
+  padding: 0 12px 0 0;
+  text-align: right;
+}
+
+.code-block.is-wrap .code-line__text {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: calc(var(--indent, 0ch) + 2ch);
+  text-indent: -2ch;
+}
+
+/* the Variables card */
+.v25-vars__body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v25-vars__slot:empty {
+  display: none;
+}
+
+.v25-vars__slot:not(:empty) ~ .v25-vars__empty {
+  display: none;
+}
+
+.v25-vars__empty {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.vt {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vt-grid,
+.lesson-v25 .v24-vars__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+.vt-tile,
+.lesson-v25 .v24-var {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.vt-tile.is-changed,
+.lesson-v25 .v24-var.is-hot {
+  border-color: var(--ink-tint);
+  background: var(--ink-soft);
+}
+
+.vt-tile.is-unset .vt-tile__value {
+  color: var(--faded);
+}
+
+.vt-tile__name,
+.lesson-v25 .v24-var__name {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vt-tile__row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.vt-tile__old {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.vt-tile__value,
+.lesson-v25 .v24-var__value {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.vt-tile.is-changed .vt-tile__value,
+.lesson-v25 .v24-var.is-hot .v24-var__value {
+  color: var(--ink-text);
+}
+
+.vt-array {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.vt-tested {
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--ink-soft);
+  font-size: 13px;
+  color: var(--ink-text);
+  overflow-wrap: anywhere;
+}
+
+.vt-tested code {
+  font-family: var(--font-mono);
+}
+
+.lesson-v25 .nested-vars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lesson-v25 .nested-vars .v24-label {
+  margin: 4px 0 0;
+}
+
+.lesson-v25 .nested-vars .v24-row {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--text);
+}
+
+.lesson-v25 .state-panel.is-side {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+
+/* ================= the notebook ================= */
+
+.nb-tab {
+  grid-area: tab;
+  position: relative;
+  min-height: 0;
+}
+
+.nb-tab__btn {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.nb-tab__btn:hover {
+  border-color: var(--ink-tint);
+}
+
+.nb-tab.is-open .nb-tab__btn {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-accent);
+}
+
+.nb-tab.is-docked .nb-tab__btn {
+  cursor: default;
+}
+
+.nb-tab__icon {
+  flex: none;
+}
+
+.nb-tab__label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.nb-tab__key {
+  margin-top: auto;
+  font-size: 11px;
+  padding: 2px 6px;
+  border: 1px solid var(--kbd-line);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--text-2);
+}
+
+.nb-tab.is-glow .nb-tab__btn {
+  animation: v25-glow 1.6s ease-in-out 3;
+}
+
+@keyframes v25-glow {
+  50% {
+    box-shadow: 0 0 0 6px var(--ink-tint);
+  }
+}
+
+.nb-tab__tip {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 18px;
+  z-index: 8;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--feature-dark);
+  color: var(--feature-dark-text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+}
+
+.notebook {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.notebook.is-docked {
+  flex: 1 1 0;
+}
+
+/* over the side column (never over the scene) */
+.notebook.is-over {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  box-shadow: var(--shadow-md);
+  animation: v25-slide 0.22s ease-out;
+}
+
+@keyframes v25-slide {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notebook.is-over,
+  .qpop__card {
+    animation: none;
+  }
+
+  .nb-tab.is-glow .nb-tab__btn {
+    animation: none;
+    box-shadow: 0 0 0 4px var(--ink-tint);
+  }
+}
+
+.notebook__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.notebook__count {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.notebook__gap {
+  flex: 1;
+}
+
+.notebook__head .step-tools {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.notebook__head .tag-chip {
+  flex: none;
+}
+
+.notebook__head .step-tool__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.notebook__head .step-tool,
+.notebook__close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.notebook__body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.notebook__body > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* ================= the question pop-up ================= */
+
+.qpop {
+  position: absolute;
+  inset: 60px 0 0;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 16px;
+  overflow-y: auto;
+  border-radius: 0 0 16px 16px;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  backdrop-filter: blur(1.5px);
+}
+
+.qpop__card {
+  width: min(560px, 100%);
+  flex: none;
+  margin: auto 0;
+  box-sizing: border-box;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: v25-pop 0.22s ease-out;
+}
+
+.qpop.is-still .qpop__card {
+  animation: none;
+}
+
+@keyframes v25-pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
+.qpop__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qpop__tag {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--ink-soft);
+  color: var(--ink-text);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.qpop__sub {
+  flex: 1;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.qpop__close {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.qpop__q {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-strong);
+}
+
+.qpop__options {
+  gap: 10px;
+}
+
+.qpop__options .predict__option {
+  min-height: 50px;
+  background: var(--panel);
+}
+
+.qpop__verdict {
+  padding: 12px 14px;
+  border: 1px solid var(--ink-tint);
+  border-radius: 12px;
+  background: var(--ink-soft);
+}
+
+.qpop__verdict.is-right {
+  border-color: var(--hl-border);
+  background: var(--hl-soft);
+}
+
+.qpop__verdict-head {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-text);
+}
+
+.qpop__verdict.is-right .qpop__verdict-head {
+  color: var(--hl-text);
+}
+
+.qpop__why {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14.5px;
+  color: var(--text);
+}
+
+.qpop__why li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 6px;
+}
+
+.qpop__n {
+  font-weight: 700;
+  color: var(--ink-text);
+}
+
+.qpop__why-text,
+.qpop__check {
+  margin: 0;
+  font-size: 14.5px;
+}
+
+.qpop__extra {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--extra-ink);
+}
+
+.qpop__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.qpop__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qpop__watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 6px 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--feature-dark);
+  color: var(--feature-dark-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qpop__watch-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--hl);
+  color: var(--on-hl);
+  font-size: 12px;
+}
+
+/* ================= short laptop screens (720–800px high): tighter spacing ================= */
+
+@media (min-width: 1000px) and (max-height: 820px) {
+  .lesson-v25 {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    gap: 12px;
+  }
+
+  .v25-stage {
+    gap: 8px;
+  }
+
+  .v25-eyebrow {
+    font-size: 11px;
+    margin-bottom: 0;
+  }
+
+  .v25-h1 {
+    font-size: 21px;
+  }
+
+  .qchip {
+    min-height: 32px;
+  }
+
+  .lesson-v25 .v24-bar,
+  .lesson-v25 .v24-bubble {
+    min-height: 52px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .lesson-v25 .v24-bar .narration__line {
+    font-size: 14px;
+  }
+
+  .anim-controls.is-compact .anim-play,
+  .v25-beats,
+  .v25-speed__btn {
+    height: 34px;
+    min-height: 34px;
+  }
+
+  .lesson-v25 .v24-tiles,
+  .lesson-v25 .v24-anim .v24-tiles {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .lesson-v25 .v24-tile {
+    height: 40px;
+  }
+
+  .lesson-v25 .v24-tile__value {
+    font-size: 19px;
+  }
+
+  .v25-back {
+    height: 44px;
+  }
+
+  .v25-next {
+    height: 46px;
+  }
+
+  .v25-next__arrow {
+    width: 32px;
+    height: 32px;
+  }
+
+  .lesson-v25 .v24-locked,
+  .lesson-v25 .anim-locked {
+    top: 62px;
+  }
+
+  .qpop {
+    inset: 52px 0 0;
+  }
+}
+
+/* ================= tablets: the side column under the stage, the page scrolls ================= */
+
+@media (max-width: 999px) {
+  .lesson-v25 {
+    height: auto;
+    overflow: visible;
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      'rail stage'
+      'rail side';
+    padding-bottom: 40px;
+  }
+
+  .lesson-v25 > .rail {
+    position: sticky;
+    top: calc(var(--header-height) + 14px);
+    height: calc(100vh - var(--header-height) - 28px);
+  }
+
+  .v25-stage {
+    height: max(560px, calc(100dvh - var(--header-height) - 28px));
+  }
+
+  .nb-tab {
+    display: none;
+  }
+
+  /* the page scrolls here: every box takes its own height (no flex: 1 1 0 chains) */
+  .v25-side .v25-code,
+  .v25-side .v25-vars,
+  .v25-side .notebook.is-docked,
+  .v25-side .v25-live {
+    flex: none;
+    max-height: none;
+  }
+
+  .v25-side .v25-card__body,
+  .v25-side .notebook__body {
+    flex: none;
+    max-height: 420px;
+  }
+
+  .code-block.is-wrap,
+  .code-block.is-wrap pre {
+    height: auto;
+  }
+
+  .notebook.is-over {
+    position: static;
+    animation: none;
+    box-shadow: none;
+  }
+}
+
+/* ================= phones: one column, the rail is the bottom bar ================= */
+
+@media (max-width: 759px) {
+  .lesson-v25 {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'stage'
+      'side';
+    padding: 10px 10px 76px;
+    gap: 12px;
+  }
+
+  .lesson-v25 > .rail {
+    position: fixed;
+    width: 0;
+    height: 0;
+  }
+
+  .v25-stage {
+    height: auto;
+  }
+
+  .v25-cardwrap,
+  .lesson-v25 .diagram-panel,
+  .lesson-v25 .diagram-panel > :not(.diagram-extra-label),
+  .lesson-v25 .diagram-panel .scene,
+  .lesson-v25 .v24-anim,
+  .lesson-v25 .v24-stage,
+  .lesson-v25 .crun-scenarios,
+  .lesson-v25 .crun-scenarios > [role='tabpanel'],
+  .lesson-v25 .v24-card,
+  .lesson-v25 .v24-anim > .v24-card {
+    flex: none;
+  }
+
+  .lesson-v25 .v24-scene {
+    flex: none;
+    height: 340px;
+    min-height: 0;
+  }
+
+  .lesson-v25 .v24-bar,
+  .lesson-v25 .v24-bubble {
+    flex-wrap: wrap;
+  }
+
+  .lesson-v25 .v24-tiles {
+    grid-auto-flow: row;
+  }
+
+  .v25-title__text {
+    flex-basis: 100%;
+  }
+
+  .v25-h1 {
+    white-space: normal;
+    flex-wrap: wrap;
+    font-size: 21px;
+  }
+
+  .v25-h1 > .math-text {
+    overflow: visible;
+  }
+
+  .v25-intro {
+    flex-basis: 100%;
+    margin: 2px 0 0;
+    white-space: normal;
+  }
+
+  .v25-intro > [aria-hidden='true'] {
+    display: none;
+  }
+
+  .v25-foot {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .v25-dots {
+    display: none;
+  }
+
+  .qpop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    border-radius: 0;
+  }
+}
+
+/* a Learn checkpoint: the same card, with the scene's own Check styles inside */
+.v25-pop-slot:empty {
+  display: none;
+}
+
+.qpop.is-check .checkpoint {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qpop.is-check .checkpoint__tag {
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.qpop.is-check .checkpoint__q {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-strong);
+}
+
+.qpop.is-check .checkpoint__options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qpop.is-check .checkpoint__btn {
+  min-height: 48px;
+  width: 100%;
+  padding: 8px 14px;
+  border: 2px solid var(--line-2);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.qpop.is-check .checkpoint__btn:hover {
+  border-color: var(--ink-purple);
+}
+
+.qpop.is-check .checkpoint__btn.is-primary {
+  border-color: var(--feature-dark);
+  background: var(--feature-dark);
+  color: var(--feature-dark-text);
+}
+
+.qpop.is-check .checkpoint__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.qpop.is-check .checkpoint__actions .checkpoint__btn {
+  width: auto;
+}
+
+/* ================= scenes fit their box (section 4) ================= */
+
+.v25-fit,
+.lesson-v25 .v24-scene > .v25-fit {
+  position: absolute;
+  inset: 16px;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* 40px kept for the KEY strip */
+.v25-fit.has-key,
+.lesson-v25 .v24-scene > .v25-fit.has-key {
+  bottom: 56px;
+}
+
+.v25-fit__inner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: 50% 50%;
+}
+
+.v25-fit__inner[data-fit='svg'] {
+  left: 0;
+  top: 0;
+}
+
+.lesson-v25 .v25-fit__inner > * {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ================= space-tally: label column · cubes · bytes (section 4.2) ================= */
+
+.srows {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 6px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 14px 18px;
+}
+
+.srow {
+  display: contents;
+}
+
+.srow__decl {
+  justify-self: end;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.srow.is-current .srow__decl {
+  background: var(--ink-soft);
+  color: var(--ink-text);
+  font-weight: 700;
+}
+
+.srow__cubes {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.srow__cube {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  box-shadow: inset 0 -5px 0 var(--slab-edge);
+}
+
+.srow.is-red .srow__cube {
+  background: var(--bad-cube-top);
+  box-shadow: inset 0 -5px 0 var(--bad-cube-right);
+}
+
+.srow.is-blue .srow__cube {
+  background: var(--ink-tint);
+  box-shadow: inset 0 -5px 0 var(--ink);
+}
+
+.srow__more {
+  align-self: center;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.srow__bytes {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.srow.is-current .srow__bytes {
+  color: var(--ink-text);
+}
+
+/* the item the sentence talks about is outlined, but never the whole picture */
+.lesson-v25 .v25-fit.bubble-anchor,
+.lesson-v25 .v25-fit__inner.bubble-anchor,
+.lesson-v25 .v25-fit__inner > .bubble-anchor,
+.lesson-v25 .v25-fit__inner > * > .bubble-anchor,
+.lesson-v25 svg.bubble-anchor {
+  /* the base rule uses !important */
+  outline: none !important;
+  box-shadow: none;
+}
+
+/* the Extra label in the title row */
+.v25-extra-slot:empty {
+  display: none;
+}
+
+.v25-extra-slot {
+  flex: none;
+}
+
+.lesson-v25 .diagram-extra-label.is-chip {
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* scenario tabs (Best case / Worst case, N = 10 / N = 5): tabs and inputs in one row, the run below
+   (phones: every box takes its own height, see the phone rules) */
+.lesson-v25 .crun-scenarios {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lesson-v25 .crun-scenarios > .gc-tabs {
+  flex: none;
+  margin: 0;
+}
+
+.lesson-v25 .crun-scenarios > [role='tabpanel'] {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lesson-v25 .crun-scenarios .crun-args {
+  flex: none;
+  margin: 0;
+}
+
+/* Learn scenes' result card and figure tiles: one line each, like the counter tiles */
+.lesson-v25 .v24-tiles .result-card {
+  height: 46px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lesson-v25 .v24-tiles .result-card__icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+.lesson-v25 .v24-tiles .result-card > div {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.lesson-v25 .v24-tiles .result-card__verdict {
+  margin: 0;
+  flex: none;
+}
+
+.lesson-v25 .v24-tiles .result-card__small {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lesson-v25 .v24-tiles .fig-tile {
+  height: 46px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.lesson-v25 .v24-tiles .fig-tile__label,
+.lesson-v25 .v24-tiles .fig-tile__value {
+  margin: 0;
+}
+
+.lesson-v25 .v24-tiles .fig-tile__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v25-live {
+  flex: none;
+  max-height: 42%;
+}
+
+@media (max-width: 759px) {
+  .lesson-v25 .crun-scenarios,
+  .lesson-v25 .crun-scenarios > [role='tabpanel'] {
+    flex: none;
+  }
+
+  .lesson-v25 .v24-bar .bubble {
+    flex-basis: 100%;
+  }
+}
+
+/* the nested-rows bar: the same rule for its sentence */
+.lesson-v25 .v24-bubble__say {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+@media (max-width: 759px) {
+  .lesson-v25 .v24-bubble__say {
+    flex-basis: calc(100% - 50px);
+  }
+}

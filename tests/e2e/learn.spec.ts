@@ -32,17 +32,19 @@ for (const vp of [
       await page.goto(`/#/lesson/class-06/${stepNumber('class-06', 'tle-assume')}`);
       await expect(scene(page)).toBeVisible();
       // it plays to the checkpoint (beat index 3 → frame 4) and stops with the question
-      const question = scene(page).locator('.checkpoint__options');
+      // UI v2.5: the question pops up over the scene
+      const pop = page.locator('.qpop.is-check');
+      const question = pop.locator('.checkpoint__options');
       await expect(question).toBeVisible({ timeout: 20_000 });
       expect(await counter(page)).toBe(4);
-      await scene(page).getByRole('button', { name: '10⁹' }).click();
-      await expect(scene(page).locator('.checkpoint.is-wrong')).toContainText('Not quite.');
-      await scene(page).getByRole('button', { name: 'Watch that part again' }).click();
+      await pop.getByRole('button', { name: '10⁹' }).click();
+      await expect(pop.locator('.checkpoint.is-wrong')).toContainText('Not quite.');
+      await pop.getByRole('button', { name: 'Watch that part again' }).click();
       // back to beat 2 (frame 3): its narration plays again, then the question returns
       await expect.poll(() => counter(page)).toBe(3);
       await expect(scene(page).locator('.bubble')).toContainText('Now let 1 second run');
       await expect(question).toBeVisible({ timeout: 20_000 });
-      await scene(page).getByRole('button', { name: '10⁸' }).click();
+      await pop.getByRole('button', { name: '10⁸' }).click();
       // right: it goes on to beat 5 (frame 6: the Try it controls)
       await expect.poll(() => counter(page), { timeout: 20_000 }).toBe(6);
       await expect(scene(page).locator('.mach__controls')).toBeVisible();

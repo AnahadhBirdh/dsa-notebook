@@ -43,6 +43,19 @@ function mathParts(text: string): ReactNode[] {
   return parts;
 }
 
-export function MathText({ text, className }: { text: string; className?: string }) {
-  return <span className={className ? `math-text ${className}` : 'math-text'}>{mathParts(text)}</span>;
+/** `bold`: "**4 iterations**" is shown bold (guide and Extra text, UI v2.5 section 4.5); never
+ * used for the mentor's notes, which are shown exactly as written. */
+export function MathText({ text, className, bold = false }: { text: string; className?: string; bold?: boolean }) {
+  const parts = bold
+    ? text.split(/\*\*(.+?)\*\*/g).map((seg, k) =>
+        k % 2 === 1 ? (
+          <strong key={k} className="math-bold">
+            {mathParts(seg)}
+          </strong>
+        ) : (
+          <span key={k}>{mathParts(seg)}</span>
+        ),
+      )
+    : mathParts(text);
+  return <span className={className ? `math-text ${className}` : 'math-text'}>{parts}</span>;
 }

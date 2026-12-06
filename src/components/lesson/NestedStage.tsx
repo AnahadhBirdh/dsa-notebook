@@ -5,7 +5,7 @@
 // Guess first: Play stays locked and the tiles' formulas hidden until the guess.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { argStrings, buildCodeRun, DIAGRAM_RUNAWAY, usesRunAs, type RunLike } from '../../lib/codeRun';
-import { rowsFromLoopRun, rowsFromTable, stepArgs } from '../../lib/nestedRows';
+import { nestedRowsKey, rowsFromLoopRun, rowsFromTable, stepArgs } from '../../lib/nestedRows';
 import { registerPlayer, unregisterPlayer, updatePlayer } from '../../lib/playerBus';
 import { langOfTag } from '../../lang';
 import { runJob } from '../../playground/runner';
@@ -13,7 +13,12 @@ import { runScene } from '../../scenes/engine';
 import { nestedRowsScene, type NestedRowsParams } from '../../scenes/nested-rows/machine';
 import type { CodeRunDiagram, LoopRunDiagram, LoopSummary, Step } from '../../types/lesson';
 import { usePredictGate } from '../../user/predict';
-import { SPEEDS, useFrames } from '../diagrams/animation/useFrames';
+import { useFrames } from '../diagrams/animation/useFrames';
+import { AnimationControls } from '../diagrams/animation/AnimationControls';
+import { SceneFit } from '../diagrams/animation/SceneFit';
+import { createPortal } from 'react-dom';
+import { useSlot } from '../../lib/useSlot';
+import { testMark, useV25Page, VARS_SLOT } from '../../lib/v25';
 import { GuideText } from '../guide/GuideText';
 import { NestedRowsScene } from '../scenes/NestedRowsScene';
 import { useCodeHighlight } from '../../lib/codeHighlight';
@@ -119,7 +124,10 @@ function NestedStageReady({ step, params }: { step: Step; params: NestedRowsPara
   }, [togglePlay, next, prev, restart, frame, count, playing]);
 
   // the page's code panel (with "Open in Playground") sits under the card; its line follows the beat
-  const codePanel = useLaneCode();
+  const v25 = useV25Page();
+  const slot = useSlot(VARS_SLOT);
+  const laneCode = useLaneCode();
+  const codePanel = v25 ? null : laneCode;
   const { setLine, setVariables } = useCodeHighlight();
   const line = frames.locked ? null : (beat?.line ?? null);
   useEffect(() => {
@@ -142,6 +150,34 @@ function NestedStageReady({ step, params }: { step: Step; params: NestedRowsPara
     ...Object.entries(args).map(([k, x]) => [k, x, false] as [string, string, boolean]),
   ];
   const isExtraSummary = summary?.source !== 'notes';
+  // the loop test of this beat ("j > 1 → 4 > 1 ✓"), from the code's own loop line
+  const tested = testedNow(step.code?.content, phase === 'row' ? params.lines?.outer : phase === 'cube' ? params.lines?.inner : undefined, {
+    [o]: state.ov,
+    [v]: state.iv,
+    ...args,
+  });
+  const varsCard = (
+    <div className="nested-vars">
+      <div className="v24-vars__grid vt-grid">
+        {vars.map(([name, value, hot]) => (
+          <div key={name} className={`v24-var vt-tile${hot ? ' is-hot is-changed' : ''}`}>
+            <span className="v24-var__name vt-tile__name">{name}</span>
+            <span className="v24-var__value vt-tile__value">{value}</span>
+          </div>
+        ))}
+      </div>
+      {tested && (
+        <p className="vt-tested">
+          <span className="sr-only">Tested now: </span>
+          <code>{tested}</code>
+        </p>
+      )}
+      <p className="v24-label">THIS ROW</p>
+      <p className="v24-row">
+        <MathText text={thisRow} />
+      </p>
+    </div>
+  );
 
   return (
     <div className="v24-stage">
@@ -155,37 +191,27 @@ function NestedStageReady({ step, params }: { step: Step; params: NestedRowsPara
           <p className="v24-bubble__say" aria-live="polite">
             <GuideText text={say} />
           </p>
-          <div className="v24-bubble__controls">
-            <button type="button" className="v24-play" onClick={frames.togglePlay} disabled={frames.locked} aria-label={frames.playing ? 'Pause' : 'Play'}>
-              <span aria-hidden="true">{frames.playing ? '❚❚' : '▶'}</span>
-              <span>{frames.playing ? 'Pause' : 'Play'}</span>
-            </button>
-            <div className="v24-beats" role="group" aria-label="Beats">
-              <button type="button" onClick={frames.prev} disabled={frames.isFirst || frames.locked} aria-label="Back one beat">
-                ‹
-              </button>
-              <span className="v24-beats__n" aria-label={`Beat ${frames.frame + 1} of ${frames.count}`}>
-                {frames.frame + 1} / {frames.count}
-              </span>
-              <button type="button" onClick={frames.next} disabled={frames.isLast || frames.locked} aria-label="Next beat">
-                ›
-              </button>
-            </div>
-            <label className="v24-speed">
-              <span className="sr-only">Speed</span>
-              <select value={frames.speed} onChange={(e) => frames.setSpeed(Number(e.target.value) as (typeof SPEEDS)[number])}>
-                {SPEEDS.map((s) => (
-                  <option key={s} value={s}>
-                    {s}×
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          <AnimationControls frames={frames} compact />
         </div>
-        {frames.locked && <p className="v24-locked">🔒 Make your guess in the step panel (or press “Show answer”) to unlock Play.</p>}
+        {frames.locked && <p className="v24-locked">🔒 Answer the question first (the <strong>? Question</strong> chip) to unlock Play.</p>}
         <div className="v24-scene" data-beat={beat?.do}>
-          <NestedRowsScene state={state} params={params as unknown as Record<string, unknown>} />
+          {v25 ? (
+            <SceneFit resetKey={step.id} hasKey>
+              <NestedRowsScene state={state} params={params as unknown as Record<string, unknown>} inlineKey={false} />
+            </SceneFit>
+          ) : (
+            <NestedRowsScene state={state} params={params as unknown as Record<string, unknown>} />
+          )}
+          {v25 && (
+            <div className="v24-key" data-zone="labels">
+              <p className="v24-key__title">KEY</p>
+              {nestedRowsKey(o, v).map((l) => (
+                <p key={l} className="v24-key__line">
+                  <MathText text={l} />
+                </p>
+              ))}
+            </div>
+          )}
         </div>
         <div className="v24-tiles">
           <Tile label={`OUTER LOOP (${o})`} value={Number(state.outer ?? 0)} formula={answered ? summary?.outer : undefined} />
@@ -199,29 +225,42 @@ function NestedStageReady({ step, params }: { step: Step; params: NestedRowsPara
           />
         </div>
       </section>
-      <div className="v24-under">
-        {codePanel && (
-          <section className="v24-code" aria-label="Code">
-            <p className="v24-label">CODE</p>
-            {codePanel}
+      {v25 ? slot && createPortal(varsCard, slot) : (
+        <div className="v24-under">
+          {codePanel && (
+            <section className="v24-code" aria-label="Code">
+              <p className="v24-label">CODE</p>
+              {codePanel}
+            </section>
+          )}
+          <section className="v24-vars" aria-label="Variables">
+            <p className="v24-label">VARIABLES</p>
+            {varsCard}
           </section>
-        )}
-        <section className="v24-vars" aria-label="Variables">
-          <p className="v24-label">VARIABLES</p>
-          <div className="v24-vars__grid">
-            {vars.map(([name, value, hot]) => (
-              <div key={name} className={`v24-var${hot ? ' is-hot' : ''}`}>
-                <span className="v24-var__name">{name}</span>
-                <span className="v24-var__value">{value}</span>
-              </div>
-            ))}
-          </div>
-          <p className="v24-label">THIS ROW</p>
-          <p className="v24-row">
-            <MathText text={thisRow} />
-          </p>
-        </section>
-      </div>
+        </div>
+      )}
     </div>
   );
+}
+
+/** "j>1" on the loop line with j = 4 → "j > 1 → 4 > 1 ✓" (only simple tests between names and numbers). */
+function testedNow(code: string | undefined, line: number | undefined, values: Record<string, unknown>): string | null {
+  if (!code || !line) return null;
+  const text = code.split('\n')[line - 1] ?? '';
+  const m = /\bfor\s*\([^;]*;([^;]*);/.exec(text) ?? /\bwhile\s*\((.*)\)/.exec(text);
+  const cond = m?.[1]?.trim();
+  if (!cond || !/^[\w\s*/+%-]+(<=|>=|<|>|==|!=)[\w\s*/+%-]+$/.test(cond)) return null;
+  let missing = false;
+  const filled = cond.replace(/[A-Za-z_]\w*/g, (name) => {
+    const v = values[name];
+    if (v === undefined || v === null || v === '' || v === '—') {
+      missing = true;
+      return name;
+    }
+    return String(v);
+  });
+  if (missing) return null;
+  const pretty = (x: string) => x.replace(/\s*(<=|>=|==|!=|<|>)\s*/, ' $1 ').trim();
+  const shown = pretty(filled);
+  return `${pretty(cond)} → ${shown}${testMark(shown)}`;
 }

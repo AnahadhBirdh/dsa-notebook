@@ -9,6 +9,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { answerQuestion, restart } from './v25';
 
 interface Step {
   id: string;
@@ -28,11 +29,8 @@ const lessons = readdirSync(join(process.cwd(), 'src', 'lessons'))
 async function open(page: Page, lessonId: string, n: number): Promise<number> {
   await page.goto(`/#/lesson/${lessonId}/${n}`);
   await page.locator('#step-title').waitFor();
-  const show = page.locator('.predict').getByRole('button', { name: 'Show answer' }); // the step panel (UI v2.4)
-  if (await show.count()) await show.first().click();
-  // a two-level loop opens on its nested-rows scene (UI v2.4): the classic diagram is under Table
-  const table = page.locator('.view-switch').getByRole('button', { name: 'Table' });
-  if (await table.count()) await table.click();
+  await answerQuestion(page); // the question pop-up (UI v2.5)
+  // a two-level loop is the nested-rows scene (UI v2.5: no Table view, no .anim): not counted here
   const panel = page.locator('.diagram-panel');
   if (!(await panel.locator('.anim').count())) return 0;
   await expect(panel.locator('.narration').last()).not.toContainText('Running the code', { timeout: 30_000 });
@@ -40,8 +38,7 @@ async function open(page: Page, lessonId: string, n: number): Promise<number> {
   if (await pause.count()) await pause.first().click();
   const counter = panel.locator('.anim-counter').first();
   if (!(await counter.count())) return 1;
-  const restart = panel.getByRole('button', { name: 'Restart' }).first();
-  await restart.click();
+  await restart(page);
   if (await pause.count()) await pause.first().click();
   const text = (await counter.getAttribute('aria-label')) ?? '';
   await page.waitForTimeout(350); // the page settles (Restart scrolled it)

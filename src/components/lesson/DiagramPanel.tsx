@@ -11,6 +11,9 @@ import { useLearnMode } from '../../lib/learnMode';
 import { SceneView } from '../scenes/SceneView';
 import { usesNestedRows } from '../../lib/nestedRows';
 import { NestedStage } from './NestedStage';
+import { MathText } from './MathText';
+import { SceneFit } from '../diagrams/animation/SceneFit';
+import { useV25Page } from '../../lib/v25';
 
 /**
  * The diagram side of a step. A whole-Extra step (`extraOnly`) is treated like `filledByExtra`.
@@ -18,8 +21,8 @@ import { NestedStage } from './NestedStage';
  * the notes (they came from `extra`), so — like every Extra — they are labeled:
  *   - normal:      small "Diagram values added (Extra)" label under the diagram
  *   - Review mode: the panel is outlined and the label is prominent
- * A "guess first" step (`predict`): the question is in the step panel (UI v2.4); until it is
- * answered, the diagram's Play is locked and Extra answers stay hidden (PredictGateContext).
+ * A "guess first" step (`predict`): the question pops up over the scene (UI v2.5, QuestionPopup);
+ * until it is answered, the diagram's Play is locked and Extra answers stay hidden (PredictGateContext).
  */
 /** Diagram types without frames (no AnimatedDiagram): they get the scene card here. */
 const STATIC_TYPES = new Set(['agenda', 'io-box', 'module-map', 'poll', 'syllabus', 'timeline', 'algo-race']);
@@ -31,6 +34,7 @@ interface DiagramPanelProps {
 
 export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
   const review = useReviewMode();
+  const v25 = useV25Page();
   const extraOnly = step.extraOnly === true;
   const fromExtra = step.diagram.filledByExtra === true || extraOnly;
   const predict = usePredict(stepKey(lesson.id, step.id), step.interaction);
@@ -43,13 +47,12 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
   const view = picked?.key === viewKey ? picked.view : mode === 'learn' ? 'scene' : 'notes';
   const setView = (v: 'scene' | 'notes') => setPicked({ key: viewKey, view: v });
   const showScene = scene !== null && view === 'scene';
-  // UI v2.4: a two-level loop is the nested-rows scene; the old table stays under "Table"
+  // UI v2.4: a two-level loop is the nested-rows scene (UI v2.5: no Table view)
   const nested = usesNestedRows(step.diagram);
-  const tableKey = `${lesson.id}/${step.id}`;
-  const [tablePick, setTablePick] = useState<{ key: string; table: boolean } | null>(null);
-  const showTable = tablePick?.key === tableKey ? tablePick.table : false;
   // UI v2: the switch sits at the right of the stage card's head (LessonPage's slot), if there is one
   const slot = useSlot('stage-switch-slot');
+  // UI v2.5: the Extra label sits in the title row (it never takes a row from the scene)
+  const extraSlot = useSlot('v25-extra-slot');
   const inSlot = (node: ReactNode) => (slot ? createPortal(node, slot) : node);
 
   return (
@@ -57,16 +60,6 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
       className={`diagram-panel${fromExtra && review ? ' is-extra-review' : ''}`}
       aria-label="Diagram"
     >
-      {nested && inSlot(
-        <div className="view-switch" role="group" aria-label="View">
-          <button type="button" className={`view-switch__btn${!showTable ? ' is-on' : ''}`} aria-pressed={!showTable} onClick={() => setTablePick({ key: tableKey, table: false })}>
-            Scene
-          </button>
-          <button type="button" className={`view-switch__btn${showTable ? ' is-on' : ''}`} aria-pressed={showTable} onClick={() => setTablePick({ key: tableKey, table: true })}>
-            Table
-          </button>
-        </div>,
-      )}
       {!nested && scene && inSlot(
         <div className="view-switch" role="group" aria-label="View">
           <button type="button" className={`view-switch__btn${view === 'scene' ? ' is-on' : ''}`} aria-pressed={view === 'scene'} onClick={() => setView('scene')}>
@@ -78,7 +71,7 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
         </div>,
       )}
       <PredictGateContext.Provider value={{ locked: !predict.answered, answered: predict.answered }}>
-        {nested && !showTable ? (
+        {nested ? (
           <NestedStage key={`${lesson.id}/${step.id}`} step={step} />
         ) : !nested && showScene ? (
           <SceneView key={`${lesson.id}/${step.id}`} scene={scene} storeKey={`${lesson.id}/${step.id}`} />
@@ -87,8 +80,31 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
             // UI v2.4: a diagram without frames sits in the same scene card (no bubble bar: it has no narration)
             <div className="v24-anim is-static">
               <section className="v24-card" aria-label="Scene">
+                {/* UI v2.5: the bubble bar shows the step's intro (no Play: nothing moves) */}
+                {step.intro && (
+                  <div className="v24-bar is-static">
+                    <div className="bubble guide narration">
+                      <div className="bubble__head">
+                        <span className="bubble__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" strokeWidth="2.4">
+                            <path d="M4 5h16v11H9l-5 4z" />
+                          </svg>
+                        </span>
+                      </div>
+                      <p className="narration__line">
+                        <MathText text={step.intro} />
+                      </p>
+                    </div>
+                  </div>
+                )}
                 <div className="anim__stage v24-scene">
-                  <DiagramRenderer key={predict.answered ? 'open' : 'locked'} lesson={lesson} step={step} />
+                  {v25 ? (
+                    <SceneFit resetKey={step.id} hasKey={false}>
+                      <DiagramRenderer key={predict.answered ? 'open' : 'locked'} lesson={lesson} step={step} />
+                    </SceneFit>
+                  ) : (
+                    <DiagramRenderer key={predict.answered ? 'open' : 'locked'} lesson={lesson} step={step} />
+                  )}
                 </div>
               </section>
             </div>
@@ -97,11 +113,14 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
           )
         )}
       </PredictGateContext.Provider>
-      {fromExtra && (
-        <p className={`diagram-extra-label${review ? ' is-review' : ''}`}>
-          {extraOnly ? 'Extra step — not from class notes' : 'Diagram values added (Extra) — not from class notes'}
-        </p>
-      )}
+      {fromExtra &&
+        (v25 && extraSlot
+          ? createPortal(<p className={`diagram-extra-label is-chip${review ? ' is-review' : ''}`}>{extraOnly ? 'Extra step — not from class notes' : 'Diagram values added (Extra)'}</p>, extraSlot)
+          : (
+            <p className={`diagram-extra-label${review ? ' is-review' : ''}`}>
+              {extraOnly ? 'Extra step — not from class notes' : 'Diagram values added (Extra) — not from class notes'}
+            </p>
+          ))}
     </section>
   );
 }

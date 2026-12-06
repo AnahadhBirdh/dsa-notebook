@@ -48,6 +48,7 @@
 
 .rail {
   position: sticky;
+  /* under the header (UI v2.5 section 5): the header (z 25) is above it */
   top: calc(var(--header-height) + 16px);
   height: calc(100vh - var(--header-height) - 32px);
   z-index: 20;

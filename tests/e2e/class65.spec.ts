@@ -5,6 +5,7 @@
 // and sum in their own boxes; half(7) stops after printing 5. At 1280×800 and 375×812.
 
 import { expect, test, type Page } from '@playwright/test';
+import { restart } from './v25';
 
 const url = (n: number) => `/#/lesson/class-06-5/${n}`;
 const next = (page: Page) => page.getByRole('button', { name: 'Next beat' }).first().click();
@@ -48,7 +49,7 @@ for (const vp of [
     test('fact(4): a box "fact: n = 4" appears, returns 24, and is removed', async ({ page }) => {
       await page.goto(url(13));
       await page.locator('.crun').first().waitFor();
-      await expect(page.locator('.code-block__head').first()).toContainText('c');
+      await expect(page.locator('.v25-code .v25-card__meta')).toContainText('C');
       await stepUntil(page, 'fact(4): 4 is copied into n. fact gets its own box.');
       const top = page.locator('.cs-box.is-top');
       await expect(top).toContainText('fact');
@@ -63,7 +64,7 @@ for (const vp of [
       await page.goto(url(15));
       await page.locator('.crun').first().waitFor();
       await expect(page.locator('.crun .pg-error')).toContainText('Line 16: max(50,40) returns nothing (void)');
-      await expect(page.locator('.code-dock .code-line.is-active').first()).toContainText('printf("%d", max(50,40));');
+      await expect(page.locator('.v25-code .code-line.is-active').first()).toContainText('printf("%d", max(50,40));');
       await stepUntil(page, 'max = 50', 120);
       await expect(page.locator('.crun .pg-output__text').first()).toContainText('max 20\nmax = 50');
     });
@@ -73,10 +74,11 @@ for (const vp of [
       await expect(page.locator('.crun-locked')).toBeVisible();
       await expect(page.locator('.crun-stack')).toHaveCount(0);
       await expect(page.locator('.code-line.is-active')).toHaveCount(0);
-      await page.locator('.predict__option', { hasText: '300' }).first().click();
+      await page.locator('.qpop__option', { hasText: '300' }).first().click();
+      await page.locator('.qpop').getByRole('button', { name: 'Close', exact: true }).click();
       await expect(page.locator('.crun-locked')).toHaveCount(0);
       // after a guess the diagram shows the answer (its last frame): start the run from the top
-      await page.getByRole('button', { name: 'Restart' }).first().click();
+      await restart(page);
       await stepUntil(page, 'sum gets its own box');
       const boxes = page.locator('.cs-box');
       await expect(boxes).toHaveCount(2);
@@ -95,7 +97,7 @@ for (const vp of [
       await page.goto(url(30));
       await expect(page.locator('.crun-locked')).toBeVisible();
       await expect(page.locator('.crun .pg-error')).toHaveCount(0);
-      await page.locator('.predict__option', { hasText: 'Error' }).first().click();
+      await page.locator('.qpop__option', { hasText: 'Error' }).first().click();
       await expect(page.locator('.crun .pg-error')).toContainText('Line 2: a is already a variable of sum2');
     });
 
@@ -108,7 +110,7 @@ for (const vp of [
 
     test('Try it on factorial opens the playground in C with Input 4', async ({ page }) => {
       await page.goto(url(3));
-      await page.locator('.step-panel').getByRole('link', { name: /Try it/ }).first().click();
+      await page.locator('.v25-code').getByRole('link', { name: /Try it/ }).first().click();
       await expect(page.getByRole('combobox', { name: 'Language' })).toHaveValue('c');
       await page.getByRole('button', { name: '▶ Run' }).click();
       await expect(page.locator('.pg-output__text').first()).toHaveText('24');

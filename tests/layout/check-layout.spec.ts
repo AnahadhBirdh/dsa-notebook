@@ -184,14 +184,23 @@ async function frameCount(page: Page): Promise<number> {
 
 async function walk(page: Page, label: string, failures: string[]): Promise<number> {
   const panel = page.locator('.diagram-panel');
-  const show = page.locator('.predict').getByRole('button', { name: 'Show answer' }); // the step panel (UI v2.4)
-  if (await show.count()) await show.first().click();
-  const table = page.locator('.view-switch').getByRole('button', { name: 'Table' });
-  if (await table.count()) await table.click();
+  // UI v2.5: the question pop-up ("Show me the answer", Close); no Table view any more
+  const show = page.locator('.qpop').getByRole('button', { name: 'Show me the answer' });
+  if (await show.count()) {
+    await show.click();
+    await page.locator('.qpop').getByRole('button', { name: 'Close', exact: true }).click();
+  }
   if (!(await panel.locator('.anim').count())) return 0;
   await page.waitForFunction(() => !document.querySelector('.diagram-panel .narration')?.textContent?.includes('Running the code'), null, { timeout: 30_000 }).catch(() => undefined);
-  const restart = panel.getByRole('button', { name: 'Restart' });
-  if (await restart.count()) await restart.first().click();
+  // Restart is in the speed menu (UI v2.5)
+  const speed = panel.locator('.v25-speed__btn');
+  if (await speed.count()) {
+    await speed.first().click();
+    await page.locator('.v25-speed__menu').getByRole('button', { name: 'Restart' }).click();
+  } else {
+    const restart = panel.getByRole('button', { name: 'Restart' });
+    if (await restart.count()) await restart.first().click();
+  }
   const pause = panel.getByRole('button', { name: /^Pause/ });
   if (await pause.count()) await pause.first().click();
   const n = await frameCount(page);
@@ -199,10 +208,10 @@ async function walk(page: Page, label: string, failures: string[]): Promise<numb
     if (f > 0) {
       const next = panel.getByRole('button', { name: /^Next( beat)?$/ }).first();
       if (await next.isDisabled()) {
-        // a checkpoint: answer it (first option) and carry on
-        const opt = panel.locator('.checkpoint__options .checkpoint__btn').first();
+        // a checkpoint (UI v2.5: in the pop-up over the scene): answer it (first option) and carry on
+        const opt = page.locator('.qpop.is-check .checkpoint__options .checkpoint__btn, .diagram-panel .checkpoint__options .checkpoint__btn').first();
         if (await opt.count()) await opt.click();
-        const cont = panel.getByRole('button', { name: 'Continue' });
+        const cont = page.locator('.qpop.is-check, .diagram-panel').getByRole('button', { name: 'Continue' });
         if (await cont.count()) await cont.first().click();
         if (await pause.count()) await pause.first().click();
         if (await next.isDisabled()) break;

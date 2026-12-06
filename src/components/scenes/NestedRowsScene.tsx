@@ -16,7 +16,7 @@ const TOWER = 5;
 /** Floor columns a row needs (towers of 5 past 12 cubes). */
 const colsOf = (n: number) => (n > MAX_FLAT_CUBES ? Math.ceil(n / TOWER) : n);
 
-export function NestedRowsScene({ state, params, keyLines }: { state: SceneState; params: Record<string, unknown>; keyLines?: string[] }) {
+export function NestedRowsScene({ state, params, keyLines, inlineKey = true }: { state: SceneState; params: Record<string, unknown>; keyLines?: string[]; inlineKey?: boolean }) {
   const id = useId().replace(/:/g, '');
   const rows = (params.rows as NestedRowsRow[]) ?? [];
   const outerVar = String(params.outerVar ?? 'i');
@@ -120,7 +120,7 @@ export function NestedRowsScene({ state, params, keyLines }: { state: SceneState
   return (
     <svg className="nr-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Rows of cubes: ${String(state.outer)} rows so far, ${String(state.inner)} cubes`}>
       <IsoDefs id={id} />
-      <g className="nr-key" data-zone="labels">
+      {inlineKey && <g className="nr-key" data-zone="labels">
         <text className="nr-key__title" x={22} y={30}>
           HOW TO READ IT
         </text>
@@ -129,7 +129,7 @@ export function NestedRowsScene({ state, params, keyLines }: { state: SceneState
             {l}
           </text>
         ))}
-      </g>
+      </g>}
       {items.map((it) => it.node)}
     </svg>
   );

@@ -746,7 +746,7 @@
 }
 
 /* flat diagrams fill the card's width (docs/UI_V2_4_ALL.md section 2: "scaled to fill the card") */
-.v24-anim .v24-scene > :not(.v24-key):not(.view-switch):not(.v24-locked):not(.stack-extra-chip) {
+.v24-anim .v24-scene > :not(.v24-key):not(.view-switch):not(.v24-locked):not(.stack-extra-chip):not(.v25-fit) {
   width: 100%;
   max-width: none;
 }

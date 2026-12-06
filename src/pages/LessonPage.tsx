@@ -7,10 +7,13 @@
 // 5. Mark the step as seen (progress); on the last step, show the practice questions.
 // 6. The "Ask" AI assistant: told the current lesson and step on every render.
 // 7. My Notes (docs/MY_NOTES.md): bookmark / review / notes buttons, ★ ⟳ ✎ markers in the step
-//    list, the notes drawer, "Add to my notes" on selected text; keys b (bookmark) and n (notes).
+//    list, the notes drawer, "Add to my notes" on selected text; key b (bookmark).
 //    The mentor's Review mode never shows a student's notes.
+// 8. UI v2.5 (docs/UI_V2_5.md): the whole step on one screen: rail | stage | side column | notebook
+//    tab. The stage: title row, scene card, footer nav. The side column: Code + Variables on a
+//    step with code; the notebook docked open on a step without. N (or the tab) opens the notebook.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { AskAssistant } from '../components/assistant/AskAssistant';
 import { NotesDrawer } from '../components/user/NotesDrawer';
@@ -21,14 +24,14 @@ import { toggleBookmark } from '../user/actions';
 import { useUser } from '../user/context';
 import { notesForStep, stepKey } from '../user/model';
 import { usePredict } from '../user/predict';
-import { CodeDock } from '../components/lesson/CodeDock';
-import { LaneCodeContext } from '../lib/laneCode';
-import { runnableCode } from '../lib/runnableCode';
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
-import { StepPanel } from '../components/lesson/StepPanel';
-import { StageCard, StepColumn } from '../components/lesson/StageCard';
-import { useNoShrink } from '../lib/useNoShrink';
+import { Notebook, NotebookTab } from '../components/lesson/Notebook';
+import { SideColumn, SideLive } from '../components/lesson/SideColumn';
+import { StepFooter } from '../components/lesson/StepFooter';
 import { MathText } from '../components/lesson/MathText';
+import { V25PageContext } from '../lib/v25';
+import { useNotebookState } from '../lib/notebookState';
+import { QuestionChip, QuestionPopup } from '../components/lesson/QuestionPopup';
 import { CourseRail } from '../components/layout/CourseRail';
 import { playerAction, togglePlayer } from '../lib/playerBus';
 import { PracticeSection } from '../components/practice/PracticeSection';
@@ -38,7 +41,7 @@ import { APP_NAME } from '../config';
 import { CodeHighlightContext, type CodeHighlight, type CodeLine } from '../lib/codeHighlight';
 import type { VariableRow } from '../lib/variables';
 import { loadLessons } from '../lib/loadLessons';
-import { markStepSeen } from '../lib/progress';
+import { markStepSeen, useLessonProgress } from '../lib/progress';
 import { flattenSteps, parseStepNumber, stepPath } from '../lib/steps';
 import type { Lesson } from '../types/lesson';
 import { InvalidLessonPage } from './InvalidLessonPage';
@@ -102,9 +105,6 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       if (event.key === 'b') {
         event.preventDefault();
         update((d) => toggleBookmark(d, k));
-      } else if (event.key === 'n') {
-        event.preventDefault();
-        setNotesOpen(true);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -145,20 +145,34 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     [codeLine, codeVars, currentId, setLine, setVariables],
   );
 
-  // the code panel for the narration lane (UI v2.1): claimed by the animated diagram that shows it
-  const [laneClaims, setLaneClaims] = useState(0);
-  const claim = useCallback((on: boolean) => setLaneClaims((n) => Math.max(0, n + (on ? 1 : -1))), []);
-  const stepForCode = flat?.step;
-  const codePanel = useMemo(
-    () =>
-      stepForCode?.code ? (
-        <CodeDock code={stepForCode.code} withVariables={false} playgroundPath={['notes', 'runAs'].includes(runnableCode(stepForCode).kind) ? `/playground/${lesson.id}/${current}${search}` : null} />
-      ) : null,
-    [stepForCode, lesson.id, current, search],
-  );
-  const laneCode = useMemo(() => ({ code: codePanel, claim }), [codePanel, claim]);
+  // UI v2.5: the page is exactly one screen high under the header (and any banner above it)
   const pageRef = useRef<HTMLDivElement>(null);
-  useNoShrink(pageRef, `${lesson.id}/${flat?.step.id ?? ''}`);
+  useLayoutEffect(() => {
+    const el = pageRef.current;
+    if (!el) return;
+    const set = () => el.style.setProperty('--v25-top', `${Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY))}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    const header = document.querySelector('.app-header');
+    if (header) ro.observe(header);
+    window.addEventListener('resize', set);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', set);
+    };
+  }, []);
+  const progress = useLessonProgress(lesson.id);
+  const seenIds = useMemo(() => new Set(progress.seen), [progress.seen]);
+  const hasCode = Boolean(flat?.step.code);
+  const nb = useNotebookState(`${lesson.id}/${flat?.step.id ?? ''}`, !hasCode);
+  // the question pop-up: open when a step with an unanswered question opens; closed on a step
+  // change; an answered step does not pop up again (the chip reopens it)
+  const qKey = `${lesson.id}/${flat?.step.id ?? ''}`;
+  const hasQuestion = predictState.predict !== null;
+  const [question, setQuestion] = useState<{ key: string; open: boolean }>({ key: qKey, open: hasQuestion && !predictState.answered });
+  if (question.key !== qKey) setQuestion({ key: qKey, open: hasQuestion && !predictState.answered });
+  const questionOpen = question.key === qKey && question.open && hasQuestion;
+  const closeQuestion = useCallback(() => setQuestion({ key: qKey, open: false }), [qKey]);
 
   // Keys (docs/UI_V2_1.md section 6): Space play / pause · ← → previous / next beat · Shift + ← →
   // previous / next step (a step without an animation: ← → move steps too) · R restart. Ignored
@@ -224,71 +238,93 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   // Practice (docs/PRACTICE.md): the class card at the end, and "Practise this" on a step
   const practiceFile = practiceFileFor(lesson.id);
   const practiseCount = questionsForStep(lesson.id, flat.step.id).length;
-  const stepPanel = () => (
-    <StepPanel
+  const theory = (learnStep(lesson.id, flat.step.id)?.concepts ?? []).flatMap((id) => {
+    const page = conceptPage(id);
+    return page ? [{ id, title: page.meta.title, minutes: page.minutes, path: `/concept/${id}?from=${lesson.id}/${current}` }] : [];
+  });
+  const notebook = (
+    <Notebook
       step={flat.step}
       classNumber={lesson.classNumber}
-      prevPath={prevPath}
-      nextPath={nextPath}
-      homePath={homePath}
-      playgroundPath={`/playground/${lesson.id}/${current}${search}`}
-      tools={!mentorReview && key ? <StepTools stepKey={key} onOpenNotes={() => setNotesOpen(true)} /> : null}
-      answerShown={predictState.answered}
-      predict={predictState}
       stepNumber={current}
       stepCount={steps.length}
-      nextTitle={nextStep?.step.title}
+      tools={!mentorReview && key ? <StepTools stepKey={key} onOpenNotes={() => setNotesOpen(true)} /> : null}
+      predict={predictState}
       practiseThis={practiseCount > 0 ? { lessonId: lesson.id, stepId: flat.step.id, count: practiseCount } : null}
-      theory={(learnStep(lesson.id, flat.step.id)?.concepts ?? []).flatMap((id) => {
-        const page = conceptPage(id);
-        return page ? [{ id, title: page.meta.title, minutes: page.minutes, path: `/concept/${id}?from=${lesson.id}/${current}` }] : [];
-      })}
+      theory={theory}
+      docked={!hasCode}
+      onClose={nb.close}
+      after={isLast ? (practiceFile ? <PracticeClassCard file={practiceFile} classNumber={lesson.classNumber} /> : lesson.practice && <PracticeSection practice={lesson.practice} />) : null}
     />
   );
-  // UI v2.4 title row: "CLASS 4 · TIME COMPLEXITY 2 · HOMEWORK" and the step's short title (its
-  // title without a leading "Homework 1: " / "Formula 2: " label, which the tag already says)
+  // the title row: "CLASS 4 · TIME COMPLEXITY 2 · HOMEWORK 1"-style eyebrow, the step's short title
+  // (without a leading "Homework 1: " / "Formula 2: " label, which the eyebrow says) and the intro
   const eyebrow = `Class ${lesson.classNumber} · ${lesson.title.split(':')[0]} · ${flat.step.tag}`.toUpperCase();
   const shortTitle = flat.step.title.replace(/^[A-Z][A-Za-z ]{0,20} \d+(?:\.\d+)?[a-z]?: (?=\S)/, '');
 
   return (
-    <div ref={pageRef} className={`lesson-page lesson-v2${flat.step.code ? ' has-code' : ''}`}>
+    <div ref={pageRef} className={`lesson-page lesson-v25${hasCode ? ' has-code' : ' no-code'}${hasCode && nb.open ? ' nb-open' : ''}`}>
       <CourseRail currentLessonId={lesson.id} currentStep={current} search={search} markers={mentorReview ? undefined : markers} />
 
-      <div className="lesson-main">
-        <StageCard stepKey={`${lesson.id}/${flat.step.id}`}>
-          <div className="stage-card__head">
-            <div>
-            <p className="stage-card__eyebrow">
-              <Link to={homePath} className="stage-card__home">
+      <div className="v25-stage">
+        <header className="v25-title">
+          <div className="v25-title__text">
+            <p className="v25-eyebrow">
+              <Link to={homePath} className="v25-eyebrow__link">
                 {eyebrow}
               </Link>
               <span className="sr-only"> · {lesson.title} · step {current} of {steps.length}</span>
             </p>
-            <h1 id="lesson-h1" className="stage-card__title">
+            <h1 id="step-title" className="v25-h1">
               <MathText text={shortTitle} />
+              {flat.step.intro && (
+                <span className={`v25-intro guide${mentorReview ? ' is-review' : ''}`}>
+                  <span aria-hidden="true"> · </span>
+                  <span className="sr-only">. </span>
+                  <MathText text={flat.step.intro} />
+                </span>
+              )}
             </h1>
-            </div>
-            <span id="stage-switch-slot" className="stage-switch-slot" />
-
           </div>
+          <span id="v25-extra-slot" className="v25-extra-slot" />
+          <span id="stage-switch-slot" className="stage-switch-slot" />
+          {hasQuestion && <QuestionChip answered={predictState.choice !== null} onOpen={() => setQuestion({ key: qKey, open: true })} />}
+        </header>
+        <section className="v25-cardwrap" aria-labelledby="step-title">
           <CodeHighlightContext.Provider value={codeHighlight}>
-            {/* UI v2.1: a code step's code panel goes into the narration lane (LaneCodeContext); a
-                diagram without a lane leaves it unclaimed, and it is shown under the diagram */}
-            <LaneCodeContext.Provider value={laneCode}>
+            <V25PageContext.Provider value={true}>
               <DiagramPanel lesson={lesson} step={flat.step} />
-            </LaneCodeContext.Provider>
-            {codePanel && laneClaims === 0 && <div className="code-fallback">{codePanel}</div>}
+            </V25PageContext.Provider>
           </CodeHighlightContext.Provider>
-        </StageCard>
+          <div id="v25-pop-slot" className="v25-pop-slot" />
+          {questionOpen && <QuestionPopup key={qKey} step={flat.step} state={predictState} onClose={closeQuestion} />}
+        </section>
+        <StepFooter
+          prevPath={prevPath}
+          nextPath={nextPath}
+          homePath={homePath}
+          nextTitle={nextStep?.step.title}
+          stepNumber={current}
+          stepCount={steps.length}
+          seen={(n) => seenIds.has(steps[n - 1]?.step.id ?? '')}
+          classNumber={lesson.classNumber}
+        />
       </div>
 
-      <StepColumn stepKey={`${lesson.id}/${flat.step.id}`}>
-        <CodeHighlightContext.Provider value={codeHighlight}>{stepPanel()}</CodeHighlightContext.Provider>
-      </StepColumn>
-
-      <div className="lesson-after">
-      {isLast && (practiceFile ? <PracticeClassCard file={practiceFile} classNumber={lesson.classNumber} /> : lesson.practice && <PracticeSection practice={lesson.practice} />)}
-      </div>
+      <aside className="v25-side" aria-label={hasCode ? 'Code and variables' : 'Notebook'}>
+        {hasCode ? (
+          <CodeHighlightContext.Provider value={codeHighlight}>
+            <SideColumn step={flat.step} classNumber={lesson.classNumber} playgroundPath={`/playground/${lesson.id}/${current}${search}`} />
+          </CodeHighlightContext.Provider>
+        ) : (
+          <>
+            <SideLive />
+            {notebook}
+          </>
+        )}
+        {hasCode && nb.open && notebook}
+      </aside>
+      <NotebookTab open={!hasCode || nb.open} docked={!hasCode} onToggle={nb.toggle} glow={nb.glow && hasCode} />
 
       {/* Screen readers announce this whenever the step changes. */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">

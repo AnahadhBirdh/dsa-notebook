@@ -60,3 +60,8 @@ export function stepArgs(step: Step): Record<string, string> {
   if (d.type === 'loop-run' && typeof (d as LoopRunDiagram).n === 'number') return { N: String((d as LoopRunDiagram).n) };
   return {};
 }
+
+/** The default KEY lines for a nested-rows scene. */
+export function nestedRowsKey(outerVar: string, innerVar: string): string[] {
+  return [`row = one value of ${outerVar}`, 'cube = one round of the inner loop', `number = ${innerVar} before it changes`];
+}
