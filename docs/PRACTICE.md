@@ -88,6 +88,30 @@ Layout like a lesson step: question on the left, answer area on the right (one c
 - Migration (once, on first load): Phase 119's `dsa-notebook:problem-sheet-done:v1` list and any
   `problem-done-*` keys become `how: "self"` entries dated today, and the old keys are deleted.
 
+### Auto-detect solved problems (`src/progress/sync.ts`, PROMPTS-PART33.md Phase 121)
+- Settings on My Progress (`#/practice/progress`): **GeeksforGeeks username** and **LeetCode username**
+  (stored in `dsa-progress-v1` only; `/^[A-Za-z0-9_.-]{1,40}$/`), **Save** and **Sync now**.
+- Two serverless functions (no secrets, usernames never logged, 502 + a short message on any error):
+  - `GET /api/gfg-solved?u=` → `[{ slug }]`, from GFG's own practice API (the request the public
+    profile page makes: `POST practiceapi.geeksforgeeks.org/api/v1/user/problems/submissions/`).
+    `Cache-Control: s-maxage=600`.
+  - `GET /api/leetcode-recent?u=` → `[{ slug, timestamp }]`, LeetCode's public GraphQL
+    `recentAcSubmissionList(username, limit: 20)`. `Cache-Control: s-maxage=300`.
+- Matching: a problem's link `geeksforgeeks.org/problems/<slug>/…` or `leetcode.com/problems/<slug>/…`
+  (lowercase, no trailing slash, "/1", query). A link in several classes marks every one.
+- When: on app open and on opening My Progress, at most once every 10 minutes
+  (`dsa-progress-last-sync-v1`); Sync now always runs. The sync code loads only when a username is
+  saved.
+- Dates: LeetCode = the local date of the submission. GFG gives no dates: the **first** sync for a
+  username imports what's solved as `gfg-import` (no day: counted, not on the streak / heatmap);
+  later syncs date new GFG solves today (`gfg`). An earlier `doneAt` is never overwritten.
+- Toast after a sync: "🔥 2 new problems detected — streak 6 days"; a site that fails:
+  "Couldn't reach GeeksforGeeks right now" (its old data is kept; nothing retries in a loop).
+- The sheet: each row shows **✓ GFG / ✓ LeetCode / ✓ self** or an empty circle; class headers show
+  "3/5 done" and a thin bar. Manual ticks: GFG none (always detected); LeetCode "I solved this
+  before" (only the last 20 accepted are visible); other sites "Mark done". A manual tick asks "Did
+  you get it Accepted?" first (`self`); only `self` ticks can be undone (asks first).
+
 ## Question kinds and how they are checked
 
 | kind | The student… | Checked by |

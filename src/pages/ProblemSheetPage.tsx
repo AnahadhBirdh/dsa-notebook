@@ -4,7 +4,7 @@
 import { useId } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { classesOf, countTypes, loadRegistry, PLATFORM_NAME, platformOf } from '../lib/registry';
-import { markDone, markUndone, problemKey, useProgress, type ProgressData } from '../progress/store';
+import { markDone, markUndone, problemKey, useProgress, type How, type ProgressData, type SolvedEntry } from '../progress/store';
 import type { BatchId, PracticeClass, RegistryProblem } from '../types/registry';
 
 export default function ProblemSheetPage() {
@@ -50,6 +50,9 @@ export default function ProblemSheetPage() {
         <span>Classwork and homework problems from the batch&apos;s problem sheet: not from the class notes</span>
       </p>
       {registry.source && <p className="ps-source">Source: {registry.source}</p>}
+      <p className="ps-source">
+        GeeksforGeeks and LeetCode problems are ticked for you: add your usernames on <Link to="/practice/progress">My Progress</Link>.
+      </p>
 
       <div className="ps-tabs" role="tablist" aria-label="Semester">
         {registry.batches.map((b) => (
@@ -83,11 +86,17 @@ export default function ProblemSheetPage() {
   );
 }
 
-/** Done ↔ not done; undoing asks first, because it changes the streak. */
-function toggleDone(key: string, done: boolean): void {
-  if (!done) markDone(key, 'self');
-  else if (window.confirm('Undo? This removes it from your streak.')) markUndone(key);
+/** A manual tick: only after "Did you get it Accepted?" (how "self", dated today). */
+function tickSelf(key: string): void {
+  if (window.confirm('Did you get it Accepted?')) markDone(key, 'self');
 }
+
+/** Undoing a manual tick asks first, because it changes the streak. */
+function undoSelf(key: string): void {
+  if (window.confirm('Undo? This removes it from your streak.')) markUndone(key);
+}
+
+const HOW_LABEL: Record<How, string> = { gfg: '✓ GFG', 'gfg-import': '✓ GFG', leetcode: '✓ LeetCode', self: '✓ self' };
 
 function ClassRow({ item, progress }: { item: PracticeClass; progress: ProgressData }) {
   if (item.problems.length === 0)
@@ -99,6 +108,7 @@ function ClassRow({ item, progress }: { item: PracticeClass; progress: ProgressD
     );
   const t = countTypes(item.problems);
   const doneHere = item.problems.filter((p) => problemKey(item.id, p.name) in progress.solved).length;
+  const total = item.problems.length;
   return (
     <li className="ps-class" data-class={item.id}>
       <details>
@@ -106,13 +116,18 @@ function ClassRow({ item, progress }: { item: PracticeClass; progress: ProgressD
           <span className="ps-class__arrow" aria-hidden="true">▸</span>
           <span className="ps-class__title">{item.title}</span>
           <span className="ps-class__count">
-            {item.problems.length} problem{item.problems.length === 1 ? '' : 's'} · {t.classwork} CW · {t.homework} HW
-            {doneHere > 0 && <span className="ps-class__done"> · {doneHere} done ✓</span>}
+            {total} problem{total === 1 ? '' : 's'} · {t.classwork} CW · {t.homework} HW ·{' '}
+            <span className={doneHere > 0 ? 'ps-class__done' : undefined}>
+              {doneHere}/{total} done
+            </span>
+          </span>
+          <span className="ps-class__bar" aria-hidden="true">
+            <span style={{ width: `${(doneHere / total) * 100}%` }} />
           </span>
         </summary>
         <ul className="practice__problems ps-problems">
           {item.problems.map((p, k) => (
-            <ProblemRow key={`${k}-${p.name}`} problem={p} isDone={problemKey(item.id, p.name) in progress.solved} onToggle={() => toggleDone(problemKey(item.id, p.name), problemKey(item.id, p.name) in progress.solved)} />
+            <ProblemRow key={`${k}-${p.name}`} problem={p} problemId={problemKey(item.id, p.name)} entry={progress.solved[problemKey(item.id, p.name)]} />
           ))}
         </ul>
       </details>
@@ -120,15 +135,30 @@ function ClassRow({ item, progress }: { item: PracticeClass; progress: ProgressD
   );
 }
 
-function ProblemRow({ problem: p, isDone, onToggle }: { problem: RegistryProblem; isDone: boolean; onToggle: () => void }) {
+function ProblemRow({ problem: p, problemId, entry }: { problem: RegistryProblem; problemId: string; entry: SolvedEntry | undefined }) {
   const site = platformOf(p);
   const siteName = site ? PLATFORM_NAME[site] : null;
+  // GFG is always detected; LeetCode is detected for the last 20 accepted, so an older solve can be
+  // ticked once ("I solved this before"); other sites are ticked by hand
+  const action = entry
+    ? entry.how === 'self'
+      ? { label: 'Undo', aria: `Undo: ${p.name}`, run: () => undoSelf(problemId) }
+      : null
+    : site === 'gfg'
+      ? null
+      : site === 'leetcode'
+        ? { label: 'I solved this before', aria: `I solved this before: ${p.name}`, run: () => tickSelf(problemId) }
+        : { label: 'Mark done', aria: `Mark done: ${p.name}`, run: () => tickSelf(problemId) };
   return (
-    <li className={`practice__problem ps-problem${isDone ? ' is-done' : ''}`}>
-      <button type="button" className="ps-done" aria-pressed={isDone} onClick={onToggle}>
-        <span aria-hidden="true">{isDone ? '✓' : ''}</span>
-        <span className="sr-only">Done: {p.name}</span>
-      </button>
+    <li className={`practice__problem ps-problem${entry ? ' is-done' : ''}`}>
+      {entry ? (
+        <span className={`ps-status is-done is-${entry.how}`}>{HOW_LABEL[entry.how]}</span>
+      ) : (
+        <span className="ps-status" title={site === 'gfg' ? 'Ticked automatically from your GeeksforGeeks profile' : undefined}>
+          <span className="ps-circle" aria-hidden="true" />
+          <span className="sr-only">not done yet</span>
+        </span>
+      )}
       <span className={`practice__type is-${p.type}`} title={p.type === 'classwork' ? 'Classwork' : 'Homework'}>
         {p.type === 'classwork' ? 'CW' : 'HW'}
         <span className="sr-only"> ({p.type})</span>
@@ -157,6 +187,11 @@ function ProblemRow({ problem: p, isDone, onToggle }: { problem: RegistryProblem
             <span className="practice__chip">{siteName}</span>
           ))}
         <span className={`practice__chip is-${p.difficulty}`}>{p.difficulty}</span>
+        {action && (
+          <button type="button" className="ps-tick" aria-label={action.aria} onClick={action.run}>
+            {action.label}
+          </button>
+        )}
       </span>
     </li>
   );

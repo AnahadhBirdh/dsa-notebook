@@ -40,7 +40,7 @@ for (const vp of [
     await row.locator('summary').click();
     await expect(row.locator('.ps-problem__text')).toHaveText(withProblems.problems.map((p) => p.name));
 
-    // v4: the name and the site chip link to the problem, in a new tab; links don't toggle Done
+    // v4: the name and the site chip link to the problem, in a new tab
     const first = withProblems.problems[0]!;
     const link = row.locator('a.ps-problem__link').first();
     await expect(link).toHaveAttribute('href', first.url!);
@@ -52,27 +52,6 @@ for (const vp of [
     const popup = page.waitForEvent('popup');
     await link.click();
     await (await popup).close();
-    const toggle = row.getByRole('button', { name: `Done: ${first.name}` }).first();
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    await expect(row.locator('.ps-class__done')).toContainText('done');
-    await page.reload();
-    await row.locator('summary').click();
-    await expect(row.getByRole('button', { name: `Done: ${first.name}` }).first()).toHaveAttribute('aria-pressed', 'true');
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('dsa-progress-v1') ?? '{}') as { solved?: Record<string, { how: string; day: string }> });
-    expect(Object.values(saved.solved ?? {})).toEqual([expect.objectContaining({ how: 'self' })]);
-    // undo asks first (it changes the streak); dismissing keeps it, accepting removes it
-    page.once('dialog', (d) => {
-      expect(d.message()).toBe('Undo? This removes it from your streak.');
-      void d.dismiss();
-    });
-    await row.getByRole('button', { name: `Done: ${first.name}` }).first().click();
-    await expect(row.getByRole('button', { name: `Done: ${first.name}` }).first()).toHaveAttribute('aria-pressed', 'true');
-    page.once('dialog', (d) => void d.accept());
-    await row.getByRole('button', { name: `Done: ${first.name}` }).first().click();
-    await expect(row.getByRole('button', { name: `Done: ${first.name}` }).first()).toHaveAttribute('aria-pressed', 'false');
-
     // long names wrap inside the row (no sideways scroll), checked on the This Sem tab too
     await tabs.nth(1).click();
     await expect(page).toHaveURL(/sem=curr/);

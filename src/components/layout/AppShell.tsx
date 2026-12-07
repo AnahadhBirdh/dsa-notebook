@@ -10,6 +10,7 @@ import { ReviewBanner } from './ReviewBanner';
 import { BackupBanner } from '../user/BackupBanner';
 import { AskAssistant } from '../assistant/AskAssistant';
 import { GENERAL_ABOUT, useAskPage } from '../../lib/askAbout';
+import { SyncHost } from '../progress/SyncHost';
 
 /** The frame around every page: skip link, header, and the page itself (<Outlet />). */
 export function AppShell() {
@@ -55,6 +56,7 @@ export function AppShell() {
       </main>
       <Footer />
       <AskHost />
+      <SyncHost />
     </>
   );
 }
