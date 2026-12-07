@@ -14,6 +14,11 @@ interface ScreenRow {
   scene: number;
   ok: { scroll: boolean; scene: boolean; code: boolean; nav: boolean };
 }
+interface PageRow {
+  page: string;
+  size: string;
+  scroll: number;
+}
 interface FitRow {
   lesson: string;
   classNumber: number;
@@ -32,7 +37,7 @@ function section(name: string, body: string[]): void {
   const parts = new Map<string, string>();
   for (const m of old.matchAll(/<!-- (\w[\w-]*) -->\n([\s\S]*?)<!-- \/\1 -->/g)) parts.set(m[1] as string, m[2] as string);
   parts.set(name, `${body.join('\n')}\n`);
-  const order = ['one-screen', 'scene-fit'];
+  const order = ['one-screen', 'one-screen-pages', 'scene-fit'];
   const out = ['# UI v2.5 checks (`npm run check:one-screen`, `npm run check:scene-fit`)', '', 'docs/UI_V2_5.md section 6. Written by tests/v25/summary.ts.', ''];
   for (const k of order) if (parts.has(k)) out.push(`<!-- ${k} -->`, (parts.get(k) as string).trimEnd(), `<!-- /${k} -->`, '');
   writeFileSync(DOC, out.join('\n'));
@@ -43,6 +48,7 @@ export default function summary(): void {
   if (!existsSync(dir)) return;
   const files = readdirSync(dir);
   const screen = files.filter((f) => f.startsWith('one-screen-')).flatMap((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as ScreenRow[]);
+  const pages = files.filter((f) => f.startsWith('pages-')).flatMap((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as PageRow[]);
   const fit = files.filter((f) => f.startsWith('scene-fit-')).flatMap((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as FitRow[]);
   rmSync(dir, { recursive: true, force: true });
   const lines: string[] = [];
@@ -66,6 +72,24 @@ export default function summary(): void {
     }
     section('one-screen', body);
     lines.push(`One screen: ${screen.length} step × size runs, ${bad.length} failures`, ...bad.slice(0, 30).map((r) => `  ${r.lesson}/${r.n} ${r.id} @${r.size}: ${Object.entries(r.ok).filter(([, v]) => !v).map(([k]) => k).join(', ')} (scroll ${r.scroll}, scene ${r.scene})`));
+    if (bad.length) failed = true;
+  }
+
+  if (pages.length) {
+    const bad = pages.filter((r) => r.scroll > 0);
+    const body = [
+      '## check:one-screen: the other pages',
+      '',
+      'Playground (empty and after Run), practice (a code question, a choice question), every theory page and My Notes (docs/PAGES_V2_5.md section 6): no page scroll.',
+      '',
+      `**${pages.length} page × size runs, ${bad.length} with a ✗.**`,
+      '',
+      '| page | size | page scroll |',
+      '|---|---|---|',
+      ...pages.map((r) => `| ${r.page} | ${r.size} | ${r.scroll > 0 ? `✗ ${r.scroll}px` : '✓'} |`),
+    ];
+    section('one-screen-pages', body);
+    lines.push(`One screen (pages): ${pages.length} page × size runs, ${bad.length} failures`, ...bad.map((r) => `  ${r.page} @${r.size}: scroll ${r.scroll}px`));
     if (bad.length) failed = true;
   }
 

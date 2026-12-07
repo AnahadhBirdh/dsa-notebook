@@ -11,6 +11,7 @@ import { appendFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, type Page } from '@playwright/test';
 import { overflowProblems as check } from './checkPage';
+import { openPage, PAGES } from '../v25/pages';
 
 interface Lesson {
   id: string;
@@ -117,4 +118,21 @@ test('home page', async ({ page }) => {
       }
   }
   save('home', pages, failures);
+});
+
+// docs/PAGES_V2_5.md section 6: the playground, practice, theory and My Notes pages
+test('v2.5 pages', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const failures: string[] = [];
+  let pages = 0;
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
+    for (const c of PAGES) {
+      await openPage(page, c);
+      await settle(page);
+      for (const f of await check(page)) failures.push(`${c.name} @${size.width}: ${f}`);
+      pages++;
+    }
+  }
+  save('pages', pages, failures);
 });
