@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { loadRegistry } from '../lib/registry';
+import { badges, cellLabel, classProgress, classesComplete, heatmap, recentSolves, shadeOf, thisWeek, timeAgo, totals } from './stats';
+import { emptyProgress, problemKey, withDone, type ProgressData } from './store';
+
+const reg = (() => {
+  const r = loadRegistry();
+  if (!r.ok) throw new Error(r.errors.join('\n'));
+  return r.registry;
+})();
+const now = new Date(2026, 11, 7, 15); // Monday 7 Dec 2026
+const at = (m: number, d: number, h = 12) => new Date(2026, m - 1, d, h);
+
+describe('My Progress numbers', () => {
+  it('totals come from the registry (each problem once)', () => {
+    const t = totals(reg);
+    expect(t.easy + t.medium + t.hard).toBe(t.all);
+    // 528 rows; 4 repeat a problem already listed in the same class
+    expect(t.all).toBe(524);
+  });
+
+  it('this week: Monday to today, local', () => {
+    let d = withDone(emptyProgress(), 'a', 'self', at(12, 6)); // Sunday: last week
+    d = withDone(d, 'b', 'self', at(12, 7, 9));
+    expect(thisWeek(d, now)).toBe(1);
+    expect(thisWeek(d, new Date(2026, 11, 13, 12))).toBe(1); // Sunday 13 Dec still in the week of the 7th
+  });
+
+  it('heatmap: 53 × 7, Sunday first, today outlined, future empty, shades 0 / 1 / 2–3 / 4–5 / 6+', () => {
+    let d: ProgressData = emptyProgress();
+    for (let i = 0; i < 3; i++) d = withDone(d, `t${i}`, 'self', at(12, 7, 9 + i));
+    d = withDone(d, 'old', 'self', at(1, 2));
+    const h = heatmap(d, now);
+    expect(h.weeks).toHaveLength(53);
+    expect(h.weeks.every((w) => w.length === 7)).toBe(true);
+    expect(new Date(h.weeks[0]![0]!.day + 'T12:00').getDay()).toBe(0);
+    const today = h.weeks.flat().filter((c) => c.today);
+    expect(today).toEqual([expect.objectContaining({ day: '2026-12-07', count: 3, shade: 2 })]);
+    expect(h.weeks[52]!.filter((c) => c.future).length).toBe(5);
+    expect(h.total).toBe(4);
+    expect([0, 1, 2, 3, 4, 5, 6, 40].map(shadeOf)).toEqual([0, 1, 2, 2, 3, 3, 4, 4]);
+    expect(cellLabel(today[0]!)).toBe('3 problems on 7 Dec 2026');
+    expect(h.months.at(-1)!.label).toBe('Dec');
+  });
+
+  it('badges are computed: first solve, streaks, counts, class complete', () => {
+    expect(badges(emptyProgress(), reg, now).every((b) => !b.earned)).toBe(true);
+    const cls = reg.classes.find((c) => c.problems.length === 3)!;
+    let d = emptyProgress();
+    cls.problems.forEach((p, i) => (d = withDone(d, problemKey(cls.id, p.name), 'self', at(12, 5 + i))));
+    const b = Object.fromEntries(badges(d, reg, now).map((x) => [x.id, x]));
+    expect(b.first!.earned).toBe(true);
+    expect(b['streak-3']!.earned).toBe(true);
+    expect(b['streak-7']!.earned).toBe(false);
+    expect(b['solved-10']!.need).toBe('Solve 10 problems');
+    expect(b['class-complete']).toMatchObject({ earned: true, count: 1 });
+    expect(classesComplete(d, reg)).toBe(1);
+  });
+
+  it('recent: newest first, at most 20, with class and site', () => {
+    let d = emptyProgress();
+    const all = reg.classes.flatMap((c) => c.problems.map((p) => problemKey(c.id, p.name)));
+    all.slice(0, 25).forEach((k, i) => (d = withDone(d, k, i === 24 ? 'leetcode' : 'self', new Date(2026, 11, 1, 0, i))));
+    const r = recentSolves(d, reg);
+    expect(r).toHaveLength(20);
+    expect(r[0]!.key).toBe(all[24]);
+    expect(r[0]!.how).toBe('leetcode');
+    expect(r[0]!.classTitle).toMatch(/^Class /);
+  });
+
+  it('time ago', () => {
+    expect(timeAgo(new Date(now.getTime() - 30_000).toISOString(), now)).toBe('just now');
+    expect(timeAgo(new Date(now.getTime() - 2 * 3600_000).toISOString(), now)).toBe('2 h ago');
+    expect(timeAgo(new Date(now.getTime() - 3 * 86400_000).toISOString(), now)).toBe('3 days ago');
+    expect(timeAgo(new Date(2026, 0, 2, 12).toISOString(), now)).toBe('2 Jan 2026');
+  });
+
+  it('by class: every class of the batch, in order, done / total', () => {
+    const prev = classProgress(emptyProgress(), reg, 'prev');
+    expect(prev).toHaveLength(66);
+    expect(prev[0]).toMatchObject({ done: 0, total: 0 });
+    expect(classProgress(emptyProgress(), reg, 'curr')).toHaveLength(44);
+  });
+});

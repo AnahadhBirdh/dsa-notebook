@@ -46,7 +46,13 @@ for (const theme of ['light', 'night'] as const)
   test(`${theme} theme: home, a lesson step, a theory page, practice, playground`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/#/');
-    await page.evaluate((t) => localStorage.setItem('dsa-notebook:theme:v1', t), theme);
+    await page.evaluate((t) => {
+      localStorage.setItem('dsa-notebook:theme:v1', t);
+      // one solve, so My Progress shows its full page (ring, heatmap, badges, lists)
+      const day = new Date();
+      const d = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+      localStorage.setItem('dsa-progress-v1', JSON.stringify({ version: 1, solved: { 'prev-class-1-intro-to-datastructures-algorithms-and-optimisations::bulb-switcher': { doneAt: day.toISOString(), day: d, how: 'leetcode' } } }));
+    }, theme);
     await page.reload();
     for (const [url, label] of [
       ['/#/', 'home'],
@@ -54,6 +60,8 @@ for (const theme of ['light', 'night'] as const)
       ['/#/lesson/class-03/15', 'a code step'],
       ['/#/concept/instructions-and-tle', 'theory page'],
       ['/#/practice', 'practice'],
+      ['/#/practice/problems', 'problem sheet'],
+      ['/#/practice/progress', 'my progress'],
       ['/#/playground', 'playground'],
     ] as const) {
       await page.goto(url);

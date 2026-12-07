@@ -72,7 +72,7 @@
 .pp-btn.is-primary {
   border-color: var(--ink);
   background: var(--ink);
-  color: var(--feature-dark-text);
+  color: var(--on-accent);
 }
 
 .pp-btn:disabled {
@@ -195,4 +195,378 @@
   display: block;
   height: 100%;
   background: var(--hl-dim);
+}
+
+/* ---------- My Progress: layout ---------- */
+
+.pp .pp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 12px;
+}
+
+@media (min-width: 960px) {
+  .pp .pp-grid {
+    grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.pp-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pp-empty .pp-btn {
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+/* ---------- You ---------- */
+
+.pp-solved-line {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.pp-solved-line strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--text-strong);
+}
+
+.pp-stats {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.pp-stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line-3);
+  font-size: 14px;
+}
+
+.pp-stats dt {
+  color: var(--text-2);
+}
+
+.pp-stats dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.pp-btn.is-on {
+  border-color: var(--ink-text);
+  background: var(--ink-soft);
+}
+
+/* ---------- Solved ring + tiles ---------- */
+
+.pp-solved {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.pp-ring {
+  width: 128px;
+  height: 128px;
+  flex: none;
+}
+
+.pp-ring__track,
+.pp-ring__fill {
+  fill: none;
+  stroke-width: 10;
+}
+
+.pp-ring__track {
+  stroke: var(--line-3);
+}
+
+.pp-ring__fill {
+  stroke: var(--hl-dim);
+  stroke-linecap: round;
+}
+
+.pp-ring__num {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  fill: var(--text-strong);
+}
+
+.pp-ring__label {
+  font-size: 12px;
+  fill: var(--text-2);
+}
+
+.pp-tiles {
+  flex: 1 1 200px;
+  display: grid;
+  gap: 8px;
+}
+
+.pp-tile {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.pp-tile__label {
+  font-weight: 700;
+}
+
+.pp-tile.is-easy .pp-tile__label {
+  color: var(--hl-text);
+}
+
+.pp-tile.is-medium .pp-tile__label {
+  color: var(--warn-text);
+}
+
+.pp-tile.is-hard .pp-tile__label {
+  color: var(--bad-text);
+}
+
+.pp-tile__num {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+/* ---------- Heatmap ---------- */
+
+.pp-heat__scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.pp-heat__grid,
+.pp-heat__months {
+  display: grid;
+  grid-template-columns: repeat(53, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  min-width: 560px;
+}
+
+.pp-heat__week {
+  display: grid;
+  gap: 2px;
+}
+
+.pp-heat__grid .pp-heat__cell {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.pp-heat__cell {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--line-3);
+}
+
+.pp-heat__cell.s1 {
+  background: color-mix(in srgb, var(--hl-dim) 30%, var(--line-3));
+}
+
+.pp-heat__cell.s2 {
+  background: color-mix(in srgb, var(--hl-dim) 55%, var(--line-3));
+}
+
+.pp-heat__cell.s3 {
+  background: color-mix(in srgb, var(--hl-dim) 78%, var(--line-3));
+}
+
+.pp-heat__cell.s4 {
+  background: var(--hl-dim);
+}
+
+.pp-heat__cell.is-future {
+  visibility: hidden;
+}
+
+.pp-heat__cell.is-today {
+  outline: 2px solid var(--ink-text);
+  outline-offset: 1px;
+}
+
+.pp-heat__months {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.pp-heat__months span {
+  white-space: nowrap;
+}
+
+.pp-heat__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.pp-heat__readout {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.pp-heat__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+/* ---------- Badges ---------- */
+
+.pp-badges__count {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+.pp-badges {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.pp-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border: 1px dashed var(--line-2);
+  border-radius: 12px;
+  background: var(--panel-2);
+  text-align: center;
+}
+
+/* locked: greyed by a muted tile and a grey icon (text keeps full contrast) */
+.pp-badge:not(.is-earned) .pp-badge__icon {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.pp-badge:not(.is-earned) .pp-badge__title {
+  color: var(--text-2);
+}
+
+.pp-badge.is-earned {
+  border-style: solid;
+  border-color: var(--hl-border);
+  background: var(--hl-soft-2);
+}
+
+.pp-badge__icon {
+  font-size: 22px;
+}
+
+.pp-badge__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.pp-badge__need {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* ---------- Recent | By class ---------- */
+
+.pp-recent,
+.pp-byclass {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.pp-recent li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-3);
+}
+
+.pp-recent__name {
+  font-weight: 700;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.pp-recent__meta {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.pp-verified {
+  padding: 1px 8px;
+  border: 1px solid var(--hl-border);
+  border-radius: var(--radius-pill);
+  background: var(--hl-soft);
+  color: var(--hl-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pp-batch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.pp-byclass li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-3);
+  font-size: 14px;
+}
+
+.pp-byclass li.is-empty {
+  opacity: 0.55;
+}
+
+.pp-byclass__title {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.pp-byclass__count {
+  color: var(--text-2);
 }

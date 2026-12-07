@@ -112,6 +112,25 @@ Layout like a lesson step: question on the left, answer area on the right (one c
   before" (only the last 20 accepted are visible); other sites "Mark done". A manual tick asks "Did
   you get it Accepted?" first (`self`); only `self` ticks can be undone (asks first).
 
+### My Progress (`#/practice/progress`, PROMPTS-PART33.md Phase 122)
+- Linked from the Practice page header ("My Progress →") and the Problem sheet. Two columns on
+  desktop (≥ 960 px), stacked on phones. Numbers come from `src/progress/stats.ts` (pure, tested).
+- **Left:** "You" card: optional display name (local), **Solved X / 524** (the sheet's distinct
+  problems: 528 rows, 4 of which repeat a problem already listed in the same class), Current streak
+  🔥, Max streak, Active days, Problems this week (Monday to today), Export / Import progress (JSON
+  file; import merges) with "Progress is saved in this browser. Export it to move devices.". Then
+  the GFG / LeetCode settings (Phase 121).
+- **Right:** a ring with the % solved ("X solved") and Easy / Med. / Hard tiles (a/b, totals from the
+  registry); the heatmap "N problems solved in the past year" (53 weeks × 7 days, Sunday first, CSS
+  grid, month labels under it, shades 0 / 1 / 2–3 / 4–5 / 6+, today outlined, hover or tap a day →
+  "3 problems on 7 Dec 2026"; on a phone it scrolls sideways, starting at this week); badges, computed
+  each time and never stored (First Solve; 3 / 7 / 30 / 100-day streak; 10 / 50 / 100 / 250 solved;
+  Class complete ×N), locked ones greyed with the requirement; tabs **Recent** (last 20: name,
+  class, site, "2 h ago", "✓ LeetCode-verified" for LeetCode-detected solves) and **By class**
+  (done / total bar for every class, Prev Sem / This Sem).
+- Nothing solved: "Nothing solved yet" + "Go to Problem sheet" (the settings stay, to bring in
+  GFG / LeetCode solves).
+
 ## Question kinds and how they are checked
 
 | kind | The student… | Checked by |

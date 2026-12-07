@@ -1,0 +1,166 @@
+// My Progress numbers (PROMPTS-PART33.md, Phase 122): totals from the registry, the year heatmap,
+// badges (computed every time, never stored), recent solves and per-class progress. Pure helpers.
+import { platformOf, PLATFORM_NAME } from '../lib/registry';
+import type { BatchId, PracticeClass, PracticeRegistry, RegistryProblem } from '../types/registry';
+import { activityByDay, addDays, currentStreak, localDay, maxStreak, problemKey, type How, type ProgressData } from './store';
+
+export type Difficulty = RegistryProblem['difficulty'];
+
+/** Every sheet problem once (by key), with its class. */
+export function sheetProblems(registry: PracticeRegistry): { key: string; cls: PracticeClass; problem: RegistryProblem }[] {
+  const seen = new Set<string>();
+  const out: { key: string; cls: PracticeClass; problem: RegistryProblem }[] = [];
+  for (const cls of registry.classes)
+    for (const problem of cls.problems) {
+      const key = problemKey(cls.id, problem.name);
+      if (seen.has(key)) continue; // the sheet lists a few problems twice in one class
+      seen.add(key);
+      out.push({ key, cls, problem });
+    }
+  return out;
+}
+
+export function totals(registry: PracticeRegistry): { all: number } & Record<Difficulty, number> {
+  const out = { all: 0, easy: 0, medium: 0, hard: 0 };
+  for (const { problem } of sheetProblems(registry)) {
+    out.all += 1;
+    out[problem.difficulty] += 1;
+  }
+  return out;
+}
+
+/** Solves dated in the current week (Monday to today, local). */
+export function thisWeek(data: ProgressData, now: Date): number {
+  const today = localDay(now);
+  const monday = addDays(today, -((now.getDay() + 6) % 7));
+  return Object.values(data.solved).filter((e) => e.day !== null && e.day >= monday && e.day <= today).length;
+}
+
+// ---------------------------------------------------------------- heatmap
+
+export interface HeatCell {
+  day: string;
+  count: number;
+  /** 0 (none), 1 (1), 2 (2–3), 3 (4–5), 4 (6+). */
+  shade: 0 | 1 | 2 | 3 | 4;
+  future: boolean;
+  today: boolean;
+}
+
+export function shadeOf(count: number): HeatCell['shade'] {
+  if (count <= 0) return 0;
+  if (count === 1) return 1;
+  if (count <= 3) return 2;
+  if (count <= 5) return 3;
+  return 4;
+}
+
+/**
+ * 53 weeks × 7 days (Sunday first), the last column holding this week: a column per week, each
+ * day's count from the last 365 days. Days after today are marked future (drawn empty).
+ */
+export function heatmap(data: ProgressData, now: Date): { weeks: HeatCell[][]; total: number; months: { week: number; label: string }[] } {
+  const today = localDay(now);
+  const activity = activityByDay(data, now);
+  const firstSunday = addDays(today, -now.getDay() - 52 * 7);
+  const weeks: HeatCell[][] = [];
+  const months: { week: number; label: string }[] = [];
+  let lastMonth = -1;
+  for (let w = 0; w < 53; w++) {
+    const col: HeatCell[] = [];
+    for (let d = 0; d < 7; d++) {
+      const day = addDays(firstSunday, w * 7 + d);
+      const future = day > today;
+      const count = future ? 0 : (activity.get(day) ?? 0);
+      col.push({ day, count, shade: shadeOf(count), future, today: day === today });
+    }
+    const month = Number((col[0] as HeatCell).day.slice(5, 7)) - 1;
+    if (month !== lastMonth) {
+      if (w > 0 || Number((col[0] as HeatCell).day.slice(8)) <= 7) months.push({ week: w, label: MONTHS[month] as string });
+      lastMonth = month;
+    }
+    weeks.push(col);
+  }
+  const total = [...activity.values()].reduce((a, b) => a + b, 0);
+  return { weeks, total, months };
+}
+
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "3 problems on 7 Dec 2026". */
+export function cellLabel(c: HeatCell): string {
+  const [y, m, d] = c.day.split('-').map(Number) as [number, number, number];
+  return `${c.count === 0 ? 'No' : c.count} problem${c.count === 1 ? '' : 's'} on ${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+// ---------------------------------------------------------------- badges
+
+export interface Badge {
+  id: string;
+  title: string;
+  /** The requirement, shown under a locked badge. */
+  need: string;
+  earned: boolean;
+  /** For "Class complete": how many classes. */
+  count?: number;
+}
+
+export function classesComplete(data: ProgressData, registry: PracticeRegistry): number {
+  return registry.classes.filter((c) => c.problems.length > 0 && c.problems.every((p) => problemKey(c.id, p.name) in data.solved)).length;
+}
+
+export function badges(data: ProgressData, registry: PracticeRegistry, now: Date): Badge[] {
+  const keys = new Set(sheetProblems(registry).map((x) => x.key));
+  const solved = Object.keys(data.solved).filter((k) => keys.has(k)).length;
+  const best = Math.max(maxStreak(data), currentStreak(data, now));
+  const complete = classesComplete(data, registry);
+  return [
+    { id: 'first', title: 'First Solve', need: 'Solve 1 problem', earned: solved >= 1 },
+    ...[3, 7, 30, 100].map((n) => ({ id: `streak-${n}`, title: `${n}-day streak`, need: `Solve on ${n} days in a row`, earned: best >= n })),
+    ...[10, 50, 100, 250].map((n) => ({ id: `solved-${n}`, title: `${n} solved`, need: `Solve ${n} problems`, earned: solved >= n })),
+    { id: 'class-complete', title: 'Class complete', need: 'Solve every problem of one class', earned: complete > 0, count: complete },
+  ];
+}
+
+// ---------------------------------------------------------------- lists
+
+export interface RecentSolve {
+  key: string;
+  name: string;
+  classTitle: string;
+  site: string | null;
+  doneAt: string;
+  how: How;
+}
+
+/** The last `n` solves, newest first. */
+export function recentSolves(data: ProgressData, registry: PracticeRegistry, n = 20): RecentSolve[] {
+  const byKey = new Map(sheetProblems(registry).map((x) => [x.key, x]));
+  return Object.entries(data.solved)
+    .flatMap(([key, e]) => {
+      const x = byKey.get(key);
+      if (!x) return [];
+      const site = platformOf(x.problem);
+      return [{ key, name: x.problem.name, classTitle: x.cls.title, site: site ? PLATFORM_NAME[site] : null, doneAt: e.doneAt, how: e.how }];
+    })
+    .sort((a, b) => (a.doneAt < b.doneAt ? 1 : a.doneAt > b.doneAt ? -1 : 0))
+    .slice(0, n);
+}
+
+/** "just now", "5 min ago", "2 h ago", "3 days ago", else the date. */
+export function timeAgo(iso: string, now: Date): string {
+  const s = Math.max(0, (now.getTime() - Date.parse(iso)) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  const days = Math.floor(s / 86400);
+  if (days < 30) return `${days} day${days === 1 ? '' : 's'} ago`;
+  const d = new Date(iso);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+export function classProgress(data: ProgressData, registry: PracticeRegistry, batch: BatchId): { cls: PracticeClass; done: number; total: number }[] {
+  return registry.classes
+    .filter((c) => c.batch === batch)
+    .map((cls) => ({ cls, done: cls.problems.filter((p) => problemKey(cls.id, p.name) in data.solved).length, total: cls.problems.length }));
+}

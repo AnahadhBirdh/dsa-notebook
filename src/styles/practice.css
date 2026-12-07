@@ -771,6 +771,12 @@
 
 /* ================= #/practice/problems: the batch's problem sheet ================= */
 
+.pr2-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
 .pr2-sheet {
   align-self: flex-start;
   font-size: 13px;
