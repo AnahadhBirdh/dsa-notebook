@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadRegistry } from '../lib/registry';
-import { badges, cellLabel, MIN_LABEL_GAP, MONTHS, sheetProblems, classProgress, classesComplete, heatmap, recentSolves, shadeOf, thisWeek, timeAgo, totals } from './stats';
+import { badges, cellLabel, countBreakdown, totals, undetectedLeetCode, MIN_LABEL_GAP, MONTHS, sheetProblems, classProgress, classesComplete, heatmap, recentSolves, shadeOf, thisWeek, timeAgo } from './stats';
 import { combinedActivity } from './calendar';
 import { emptyProgress, canonicalId, withDone, type ProgressData } from './store';
 
@@ -104,5 +104,28 @@ describe('My Progress numbers', () => {
     expect(prev).toHaveLength(66);
     expect(prev[0]).toMatchObject({ done: 0, total: 0 });
     expect(classProgress(emptyProgress(), reg, 'curr')).toHaveLength(44);
+  });
+});
+
+describe('how the count is made (Phase 129)', () => {
+  it('totals per site come from the registry by link host', () => {
+    const b = countBreakdown(emptyProgress(), reg);
+    expect([b.gfg.total, b.leetcode.total, b.other.total]).toEqual([272, 212, 20]);
+    expect(b.gfg.total + b.leetcode.total + b.other.total).toBe(totals(reg).all);
+  });
+
+  it('detected vs ticked, and the LeetCode catch-up list leaves out what is solved', () => {
+    let d = withDone(emptyProgress(), 'gfg:prime-number2314', 'gfg-import', now);
+    d = withDone(d, 'leetcode:bulb-switcher', 'leetcode', now);
+    d = withDone(d, 'leetcode:reverse-integer', 'self', now);
+    d = withDone(d, 'interviewbit:loopcmpl', 'self', now);
+    const b = countBreakdown(d, reg);
+    expect(b.gfg).toMatchObject({ detected: 1, ticked: 0 });
+    expect(b.leetcode).toMatchObject({ detected: 1, ticked: 1 });
+    expect(b.other).toMatchObject({ detected: 0, ticked: 1 });
+    const left = undetectedLeetCode(d, reg).flatMap((g) => g.problems.map((p) => p.key));
+    expect(left).toHaveLength(212 - 2);
+    expect(left).not.toContain('leetcode:bulb-switcher');
+    expect(new Set(left).size).toBe(left.length);
   });
 });

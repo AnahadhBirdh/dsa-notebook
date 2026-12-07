@@ -3,13 +3,13 @@
 // difficulty tiles, the year heatmap, badges (computed, never stored), Recent | By class.
 // Opening it syncs GFG and LeetCode (at most once every 10 minutes). Everything lives only in this
 // browser; not from the class notes.
-import { useEffect, useId, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type CSSProperties, type RefObject } from 'react';
 import { Link } from 'react-router';
 import { ProgressSettings } from '../components/progress/ProgressSettings';
 import { loadRegistry } from '../lib/registry';
-import { badges, cellLabel, logUniqueTotal, classProgress, heatmap, recentSolves, sheetProblems, thisWeek, timeAgo, totals, type HeatCell } from '../progress/stats';
+import { badges, cellLabel, countBreakdown, logUniqueTotal, undetectedLeetCode, classProgress, heatmap, recentSolves, sheetProblems, thisWeek, timeAgo, totals, type HeatCell } from '../progress/stats';
 import { combinedActivity, maxStreakOf, streakOf, useCalendars } from '../progress/calendar';
-import { exportJSON, importJSON, localDay, solvedByDifficulty, updateProgress, useProgress, type ProgressData } from '../progress/store';
+import { exportJSON, importJSON, localDay, markDone, solvedByDifficulty, updateProgress, useProgress, type ProgressData } from '../progress/store';
 import { runSync } from '../progress/sync';
 import type { BatchId, PracticeRegistry } from '../types/registry';
 
@@ -46,6 +46,7 @@ export default function MyProgressPage() {
         <Link to="/practice/problems">← Problem sheet</Link>
       </p>
       <h1 className="ps-h1">My Progress</h1>
+      <p className="ps-source">This counts problems from the 25B problem sheet only, so it can differ from other sites&apos; totals.</p>
       <p className="ps-source">Your problem-sheet progress. It is saved only in this browser.</p>
       <div className="pp-grid">
         <div className="pp-col">
@@ -62,8 +63,11 @@ export default function MyProgressPage() {
               </Link>
             </section>
           ) : (
+            <SolvedCard progress={progress} registry={registry} solved={solved} />
+          )}
+          <HowCounted progress={progress} registry={registry} leetcodeTotal={calendars.leetcode && progress.leetcodeUsername && calendars.leetcode.user.toLowerCase() === progress.leetcodeUsername.toLowerCase() ? calendars.leetcode.totalSolved : undefined} />
+          {(solved > 0 || activity.size > 0) && (
             <>
-              <SolvedCard progress={progress} registry={registry} solved={solved} />
               <Heatmap activity={activity} now={now} />
               <Badges progress={progress} registry={registry} now={now} activity={activity} />
               <Lists progress={progress} registry={registry} now={now} />
@@ -195,6 +199,113 @@ function SolvedCard({ progress, registry, solved }: { progress: ProgressData; re
         ))}
       </div>
     </section>
+  );
+}
+
+// ---------------------------------------------------------------- how the count is made (Phase 129)
+
+function HowCounted({ progress, registry, leetcodeTotal }: { progress: ProgressData; registry: PracticeRegistry; leetcodeTotal: number | undefined }) {
+  const b = countBreakdown(progress, registry);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const ticked = (n: number) => (n > 0 ? ` (+${n} ticked by you)` : '');
+  return (
+    <section className="pp-card pp-how" aria-labelledby="pp-how-h">
+      <h2 id="pp-how-h" className="pp-card__title">
+        How your count is made
+      </h2>
+      <ul className="pp-how__list">
+        <li data-site="gfg">
+          <strong>GeeksforGeeks:</strong>{' '}
+          {progress.gfgUsername ? (
+            <>
+              detected {b.gfg.detected} of {b.gfg.total} sheet problems ✓ (full history){ticked(b.gfg.ticked)}
+            </>
+          ) : (
+            <>add your GeeksforGeeks username below to detect your {b.gfg.total} sheet problems (full history)</>
+          )}
+        </li>
+        <li data-site="leetcode">
+          <strong>LeetCode:</strong>{' '}
+          {progress.leetcodeUsername ? (
+            <>
+              detected {b.leetcode.detected} of {b.leetcode.total} sheet problems{ticked(b.leetcode.ticked)}
+            </>
+          ) : (
+            <>add your LeetCode username below to detect your {b.leetcode.total} sheet problems</>
+          )}
+          <span className="pp-how__warn">⚠ LeetCode only shares your last 20 accepted submissions, so older solves can&apos;t be seen.</span>
+          <button type="button" className="pp-linkbtn" onClick={() => dialog.current?.showModal()}>
+            Tick older LeetCode solves
+          </button>
+          {leetcodeTotal !== undefined && <span className="pp-how__total">Your LeetCode profile says {leetcodeTotal} solved in total (all problems, not just this sheet).</span>}
+        </li>
+        <li data-site="other">
+          <strong>InterviewBit / HackerRank:</strong> {b.other.ticked} of {b.other.total} — tick them yourself.
+        </li>
+      </ul>
+      <LeetCodeCatchUp dialog={dialog} progress={progress} registry={registry} />
+    </section>
+  );
+}
+
+/**
+ * The one-time catch-up for LeetCode solves older than the last 20 accepted: the sheet's LeetCode
+ * problems not solved yet, by class, with a search box; the selected ones are marked solved (self).
+ */
+function LeetCodeCatchUp({ dialog, progress, registry }: { dialog: RefObject<HTMLDialogElement>; progress: ProgressData; registry: PracticeRegistry }) {
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const groups = undetectedLeetCode(progress, registry);
+  const q = query.trim().toLowerCase();
+  const shown = groups.map((g) => ({ ...g, problems: g.problems.filter((p) => !q || p.problem.name.toLowerCase().includes(q)) })).filter((g) => g.problems.length > 0);
+  const toggle = (key: string) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  const close = () => {
+    dialog.current?.close();
+    setPicked(new Set());
+    setQuery('');
+  };
+  const save = () => {
+    const now = new Date();
+    for (const key of picked) markDone(key, 'self', now);
+    close();
+  };
+  return (
+    <dialog ref={dialog} className="pp-dialog" aria-labelledby="pp-catchup-h" onClose={() => setPicked(new Set())}>
+      <h2 id="pp-catchup-h" className="pp-card__title">
+        Tick older LeetCode solves
+      </h2>
+      <p className="pp-note">Only the sheet&apos;s LeetCode problems not found yet. Tick the ones you got Accepted before; from now on LeetCode is detected for you.</p>
+      <input className="pp-dialog__search" type="search" placeholder="Search problems" aria-label="Search LeetCode problems" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <div className="pp-dialog__list">
+        {shown.length === 0 && <p className="pp-note">{groups.length === 0 ? 'Every LeetCode problem on the sheet is already solved.' : 'No problem matches that search.'}</p>}
+        {shown.map((g) => (
+          <fieldset key={g.cls.id} className="pp-dialog__group">
+            <legend>{g.cls.title}</legend>
+            {g.problems.map(({ key, problem }) => (
+              <label key={key} className="pp-dialog__item">
+                <input type="checkbox" checked={picked.has(key)} onChange={() => toggle(key)} />
+                <span>{problem.name}</span>
+                <span className={`practice__chip is-${problem.difficulty}`}>{problem.difficulty}</span>
+              </label>
+            ))}
+          </fieldset>
+        ))}
+      </div>
+      <div className="pp-actions">
+        <button type="button" className="pp-btn is-primary" disabled={picked.size === 0} onClick={save}>
+          Mark selected as solved{picked.size > 0 ? ` (${picked.size})` : ''}
+        </button>
+        <button type="button" className="pp-btn" onClick={close}>
+          Cancel
+        </button>
+      </div>
+    </dialog>
   );
 }
 

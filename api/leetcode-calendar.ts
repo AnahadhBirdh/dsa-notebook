@@ -4,13 +4,24 @@
 // submissionCalendar is a JSON string { "<unix seconds>": count }; each key is the start of a day in
 // UTC (LeetCode's own day buckets), so it becomes that UTC date (a local conversion would move every
 // day back by one west of UTC).
-//   200 { "YYYY-MM-DD": count }   400 bad username · 405 not GET · 502 LeetCode failed
+// It also returns the profile's public total of accepted problems (submitStatsGlobal, "All"),
+// shown on My Progress as "Your LeetCode profile says N solved in total" (Phase 129).
+//   200 { days: { "YYYY-MM-DD": count }, totalSolved: number | null }
+//   400 bad username · 405 not GET · 502 LeetCode failed
 // No secrets. Usernames are never logged. Cached at the edge for 10 minutes.
 import { queryValue, USERNAME, type ApiRequest, type ApiResponse } from './gfg-solved.js';
 
 const LEETCODE_GRAPHQL = 'https://leetcode.com/graphql';
 const TIMEOUT_MS = 10_000;
-const QUERY = 'query cal($u: String!, $y: Int) { matchedUser(username: $u) { userCalendar(year: $y) { submissionCalendar } } }';
+const QUERY = 'query cal($u: String!, $y: Int) { matchedUser(username: $u) { userCalendar(year: $y) { submissionCalendar } submitStatsGlobal { acSubmissionNum { difficulty count } } } }';
+
+/** The profile's total accepted ("All"); null when the answer doesn't have it. */
+export function leetcodeTotal(body: unknown): number | null {
+  const list = (body as { data?: { matchedUser?: { submitStatsGlobal?: { acSubmissionNum?: unknown } } | null } } | null)?.data?.matchedUser?.submitStatsGlobal?.acSubmissionNum;
+  if (!Array.isArray(list)) return null;
+  const all = list.find((x) => (x as { difficulty?: unknown })?.difficulty === 'All') as { count?: unknown } | undefined;
+  return typeof all?.count === 'number' && Number.isInteger(all.count) && all.count >= 0 ? all.count : null;
+}
 
 /** One year's answer → { day: count }; null when it isn't that shape (or the user doesn't exist). */
 export function leetcodeCalendar(body: unknown): Record<string, number> | null {
@@ -34,14 +45,17 @@ export function leetcodeCalendar(body: unknown): Record<string, number> | null {
   return out;
 }
 
-async function year(u: string, y: number): Promise<Record<string, number> | null> {
+async function year(u: string, y: number): Promise<{ days: Record<string, number>; total: number | null } | null> {
   const r = await fetch(LEETCODE_GRAPHQL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Referer: 'https://leetcode.com' },
     body: JSON.stringify({ query: QUERY, variables: { u, y } }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  return r.ok ? leetcodeCalendar(await r.json().catch(() => null)) : null;
+  if (!r.ok) return null;
+  const body: unknown = await r.json().catch(() => null);
+  const days = leetcodeCalendar(body);
+  return days ? { days, total: leetcodeTotal(body) } : null;
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
@@ -64,7 +78,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       return;
     }
     res.setHeader('Cache-Control', 's-maxage=600');
-    res.status(200).json({ ...b, ...a });
+    res.status(200).json({ days: { ...b.days, ...a.days }, totalSolved: a.total ?? b.total });
   } catch {
     res.status(502).json({ error: 'Could not reach LeetCode.' });
   }

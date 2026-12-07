@@ -99,6 +99,7 @@ describe('applying a sync', () => {
     expect(toastLines({ added: 2, failed: [], streak: 6 })).toEqual(['🔥 2 new problems detected — streak 6 days']);
     expect(toastLines({ added: 0, failed: ['GeeksforGeeks'], streak: 0 })).toEqual(["Couldn't reach GeeksforGeeks right now"]);
     expect(toastLines({ added: 0, failed: [], streak: 3 })).toEqual([]);
+    expect(toastLines({ added: 1, failed: [], streak: 0 })).toEqual(['1 new problem detected']);
   });
 });
 

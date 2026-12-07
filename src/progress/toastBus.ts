@@ -20,7 +20,8 @@ export function emitSyncToast(t: SyncToastInfo): void {
 /** The toast lines: new solves first, then one line per site that couldn't be reached. */
 export function toastLines(t: SyncToastInfo): string[] {
   const lines: string[] = [];
-  if (t.added > 0) lines.push(`🔥 ${t.added} new problem${t.added === 1 ? '' : 's'} detected — streak ${t.streak} day${t.streak === 1 ? '' : 's'}`);
+  // no "streak 0 days" (a solve found today with an old date doesn't start a streak)
+  if (t.added > 0) lines.push(`${t.streak > 0 ? '🔥 ' : ''}${t.added} new problem${t.added === 1 ? '' : 's'} detected${t.streak > 0 ? ` — streak ${t.streak} day${t.streak === 1 ? '' : 's'}` : ''}`);
   for (const site of t.failed) lines.push(`Couldn't reach ${site} right now`);
   return lines;
 }

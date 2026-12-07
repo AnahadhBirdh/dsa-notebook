@@ -659,3 +659,97 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* ---------- How your count is made + the LeetCode catch-up (Phase 129) ---------- */
+
+.pp-how__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.pp-how__warn,
+.pp-how__total,
+.pp-how__list .pp-linkbtn {
+  display: block;
+  margin-top: 4px;
+}
+
+.pp-how__warn {
+  font-size: 13px;
+  color: var(--warn-text);
+}
+
+.pp-how__total {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.pp-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(80vh, 720px);
+  padding: 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.pp-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pp-dialog::backdrop {
+  background: color-mix(in srgb, var(--shadow-ellipse) 45%, transparent);
+}
+
+.pp-dialog__search {
+  padding: 8px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.pp-dialog__list {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pp-dialog__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pp-dialog__group legend {
+  padding: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.pp-dialog__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.pp-dialog__item > span:first-of-type {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

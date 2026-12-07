@@ -208,8 +208,11 @@ export function runSync({ force = false, fetcher = (u: string) => fetch(u), now 
       else fail('GeeksforGeeks');
     }
     if (lcUser) {
-      const c = calendarDays(lcCal);
-      if (c) saveCalendar('leetcode', { user: lcUser, days: c, fetchedAt: now().getTime() });
+      // { days, totalSolved } (Phase 129); a plain { day: count } map is read the same way
+      const wrapped = typeof lcCal === 'object' && lcCal !== null && 'days' in lcCal;
+      const c = calendarDays(wrapped ? (lcCal as { days: unknown }).days : lcCal);
+      const total = wrapped ? (lcCal as { totalSolved?: unknown }).totalSolved : undefined;
+      if (c) saveCalendar('leetcode', { user: lcUser, days: c, fetchedAt: now().getTime(), ...(typeof total === 'number' ? { totalSolved: total } : {}) });
       else fail('LeetCode');
     }
     let added = 0;

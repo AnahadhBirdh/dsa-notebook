@@ -12,6 +12,8 @@ export interface SiteCalendar {
   /** "YYYY-MM-DD" → submissions that day. */
   days: Record<string, number>;
   fetchedAt: number;
+  /** The site's own total of solved problems, when it shares one (LeetCode, Phase 129). */
+  totalSolved?: number;
 }
 
 export interface Calendars {
@@ -36,7 +38,10 @@ export function parseCalendars(text: string | null): Calendars {
     for (const site of ['gfg', 'leetcode'] as const) {
       const c = raw?.[site] as Partial<SiteCalendar> | undefined;
       const days = cleanDays(c?.days);
-      if (c && typeof c.user === 'string' && days && typeof c.fetchedAt === 'number') out[site] = { user: c.user, days, fetchedAt: c.fetchedAt };
+      if (c && typeof c.user === 'string' && days && typeof c.fetchedAt === 'number') {
+        out[site] = { user: c.user, days, fetchedAt: c.fetchedAt };
+        if (typeof c.totalSolved === 'number') out[site].totalSolved = c.totalSolved;
+      }
     }
     return out;
   } catch {

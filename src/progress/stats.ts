@@ -188,3 +188,44 @@ export function classProgress(data: ProgressData, registry: PracticeRegistry, ba
     .filter((c) => c.batch === batch)
     .map((cls) => ({ cls, done: cls.problems.filter((p) => canonicalId(p) in data.solved).length, total: cls.problems.length }));
 }
+
+// ---------------------------------------------------------------- where the count comes from
+
+export interface SiteCount {
+  /** Sheet problems on this site (unique, by the link's host). */
+  total: number;
+  /** Found by the site's sync (gfg / gfg-import / leetcode). */
+  detected: number;
+  /** Ticked by the student (self). */
+  ticked: number;
+}
+
+/**
+ * "How your count is made" (PROMPTS-PART35.md, Phase 129): per site, how many sheet problems there
+ * are (from the registry by link host, never hard-coded), how many were detected, how many ticked.
+ */
+export function countBreakdown(data: ProgressData, registry: PracticeRegistry): { gfg: SiteCount; leetcode: SiteCount; other: SiteCount } {
+  const out = { gfg: { total: 0, detected: 0, ticked: 0 }, leetcode: { total: 0, detected: 0, ticked: 0 }, other: { total: 0, detected: 0, ticked: 0 } };
+  for (const { key, problem } of sheetProblems(registry)) {
+    const site = platformOf(problem);
+    const bucket = site === 'gfg' ? out.gfg : site === 'leetcode' ? out.leetcode : out.other;
+    bucket.total += 1;
+    const e = data.solved[key];
+    if (!e) continue;
+    if (e.how === 'self') bucket.ticked += 1;
+    else bucket.detected += 1;
+  }
+  return out;
+}
+
+/** The sheet's LeetCode problems not solved yet, grouped by the first class that lists each. */
+export function undetectedLeetCode(data: ProgressData, registry: PracticeRegistry): { cls: PracticeClass; problems: { key: string; problem: RegistryProblem }[] }[] {
+  const groups = new Map<string, { cls: PracticeClass; problems: { key: string; problem: RegistryProblem }[] }>();
+  for (const { key, cls, problem } of sheetProblems(registry)) {
+    if (platformOf(problem) !== 'leetcode' || key in data.solved) continue;
+    const g = groups.get(cls.id) ?? { cls, problems: [] };
+    g.problems.push({ key, problem });
+    groups.set(cls.id, g);
+  }
+  return [...groups.values()];
+}

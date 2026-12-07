@@ -191,3 +191,40 @@ for (const width of [375, 1440])
     await page.locator('.pp-heat__title').hover();
     await expect(page.locator('.pp-heat__readout')).toHaveText('');
   });
+
+// Phase 129: where the number comes from, and the one-time LeetCode catch-up
+test('how the count is made: per-site numbers, the LeetCode total, ticking older LeetCode solves', async ({ page }) => {
+  await page.route('**/api/gfg-solved?**', (r) => r.fulfill({ json: [{ slug: 'prime-number2314', date: '2026-02-18' }] }));
+  await page.route('**/api/leetcode-recent?**', (r) => r.fulfill({ json: [] }));
+  await page.route('**/api/gfg-calendar?**', (r) => r.fulfill({ json: { '2026-02-18': 1 } }));
+  await page.route('**/api/leetcode-calendar?**', (r) => r.fulfill({ json: { days: { '2026-02-18': 8 }, totalSolved: 0 } }));
+  await page.goto('/#/practice/progress');
+  await expect(page.getByText("This counts problems from the 25B problem sheet only, so it can differ from other sites' totals.")).toBeVisible();
+  await page.getByLabel('GeeksforGeeks username').fill('anahadh');
+  await page.getByLabel('LeetCode username').fill('AnahadhBirdh');
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  const how = page.locator('.pp-how');
+  await expect(how.locator('[data-site="gfg"]')).toContainText('detected 1 of 272 sheet problems ✓ (full history)');
+  await expect(how.locator('[data-site="leetcode"]')).toContainText('detected 0 of 212 sheet problems');
+  await expect(how.locator('[data-site="leetcode"]')).toContainText('LeetCode only shares your last 20 accepted submissions');
+  await expect(how.locator('[data-site="leetcode"]')).toContainText('Your LeetCode profile says 0 solved in total (all problems, not just this sheet).');
+  await expect(how.locator('[data-site="other"]')).toContainText('0 of 20 — tick them yourself.');
+
+  await how.getByRole('button', { name: 'Tick older LeetCode solves' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Tick older LeetCode solves' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('searchbox').fill('two sum');
+  await dialog.getByRole('checkbox', { name: /^Two Sum/ }).check();
+  await dialog.getByRole('searchbox').fill('bulb');
+  await dialog.getByRole('checkbox', { name: /^Bulb Switcher/ }).check();
+  await dialog.getByRole('button', { name: 'Mark selected as solved (2)' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(how.locator('[data-site="leetcode"]')).toContainText('detected 0 of 212 sheet problems (+2 ticked by you)');
+  await expect(page.locator('.pp-solved-line strong')).toHaveText('3 / 504');
+  // ticked ones leave the list
+  await how.getByRole('button', { name: 'Tick older LeetCode solves' }).click();
+  await dialog.getByRole('searchbox').fill('bulb');
+  await expect(dialog.getByRole('checkbox')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+});

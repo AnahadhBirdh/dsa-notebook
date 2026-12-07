@@ -149,7 +149,7 @@ Layout like a lesson step: question on the left, answer area on the right (one c
   - `GET /api/gfg-calendar?u=&year=` → `{ "YYYY-MM-DD": count }`: GFG's submissions endpoint with
     `requestType: "getYearwiseUserSubmissions"` (what the profile's "N Submissions in Year" heatmap
     uses). The app asks for this year and last year.
-  - `GET /api/leetcode-calendar?u=` → `{ "YYYY-MM-DD": count }` for this year and last year:
+  - `GET /api/leetcode-calendar?u=` → `{ days: { "YYYY-MM-DD": count }, totalSolved }` for this year and last year:
     `matchedUser(username) { userCalendar(year) { submissionCalendar } }`. Its keys are the start of
     a day in **UTC** (LeetCode's own day buckets), so each becomes that UTC date; converting to local
     time would move every day back by one west of UTC.
@@ -162,6 +162,23 @@ Layout like a lesson step: question on the left, answer area on the right (one c
   fails keeps its last good calendar.
 - Heatmap title: "N submissions in the past year", with an ⓘ tooltip "Activity from GeeksforGeeks
   + LeetCode + problems you ticked here.".
+
+### How your count is made (PROMPTS-PART35.md, Phase 129)
+- Under the page title: "This counts problems from the 25B problem sheet only, so it can differ
+  from other sites' totals."
+- A card under the solved ring, from `countBreakdown` (per site by the link's host, from the
+  registry, never hard-coded; today 272 GFG, 212 LeetCode, 20 InterviewBit / HackerRank):
+  - GeeksforGeeks: "detected X of 272 sheet problems ✓ (full history)" (+ ticked by you).
+  - LeetCode: "detected Y of 212 sheet problems", "⚠ LeetCode only shares your last 20 accepted
+    submissions, so older solves can't be seen.", **Tick older LeetCode solves**, and the profile's
+    own total: "Your LeetCode profile says N solved in total (all problems, not just this sheet)."
+    (`submitStatsGlobal.acSubmissionNum` "All", returned by `/api/leetcode-calendar` as
+    `{ days, totalSolved }`).
+  - InterviewBit / HackerRank: "Z of 20 — tick them yourself."
+- **Tick older LeetCode solves**: a dialog listing only the sheet's LeetCode problems not solved yet,
+  grouped by class, with a search box and "Mark selected as solved" (how `self`): a one-time
+  catch-up; after it LeetCode is detected for you.
+- The sync toast leaves out "streak N days" when the streak is 0.
 
 ### My Progress (`#/practice/progress`, PROMPTS-PART33.md Phase 122)
 - Linked from the Practice page header ("My Progress →") and the Problem sheet. Two columns on
