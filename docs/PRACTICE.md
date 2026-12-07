@@ -93,6 +93,20 @@ Layout like a lesson step: question on the left, answer area on the right (one c
 - Migration (once, on first load): Phase 119's `dsa-notebook:problem-sheet-done:v1` list and any
   `problem-done-*` keys become `how: "self"` entries dated today, and the old keys are deleted.
 
+### Progress per account (`src/progress/store.ts`, PROMPTS-PART35.md Phase 127)
+- Progress belongs to the usernames: each account (GFG + LeetCode usernames, lowercased, "" when
+  blank) has its own store `dsa-progress-v1::<gfg>|<leetcode>`; the active one is in
+  `dsa-progress-active`. **Save** with other usernames switches to that account's store (created
+  empty if new) and runs a full sync at once; the same usernames in another case stay one account.
+  A sync that started for one account and finishes after a switch is dropped.
+- Manual ticks (`self`) stay with the account they were made in; export / import work on the open
+  account.
+- Migration: the single `dsa-progress-v1` of Phases 120–126 becomes the account of its usernames;
+  its auto-detected entries are dropped (the next sync finds them again), manual ticks kept.
+- Under the buttons: "Synced as anahadh · AnahadhBirdh — 23:10" (local time, `syncedAt` in the
+  account's store, also the 10-minute limit), and "Reset auto-detected for this account" (asks
+  first, clears GFG / LeetCode entries, resyncs).
+
 ### Auto-detect solved problems (`src/progress/sync.ts`, PROMPTS-PART33.md Phase 121)
 - Settings on My Progress (`#/practice/progress`): **GeeksforGeeks username** and **LeetCode username**
   (stored in `dsa-progress-v1` only; `/^[A-Za-z0-9_.-]{1,40}$/`), **Save** and **Sync now**.
@@ -104,8 +118,8 @@ Layout like a lesson step: question on the left, answer area on the right (one c
     `recentAcSubmissionList(username, limit: 20)`. `Cache-Control: s-maxage=300`.
 - Matching: a problem's link `geeksforgeeks.org/problems/<slug>/…` or `leetcode.com/problems/<slug>/…`
   (lowercase, no trailing slash, "/1", query). A link in several classes marks every one.
-- When: on app open and on opening My Progress, at most once every 10 minutes
-  (`dsa-progress-last-sync-v1`); Sync now always runs. The sync code loads only when a username is
+- When: on app open and on opening My Progress, at most once every 10 minutes (the account's
+  `syncedAt`); Sync now and Save always run. The sync code loads only when a username is
   saved.
 - Dates: LeetCode = the local date of the submission. GFG gives no dates: the **first** sync for a
   username imports what's solved as `gfg-import` (no day: counted, not on the streak / heatmap);

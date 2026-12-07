@@ -4,8 +4,8 @@ import { gfgCalendar } from '../../api/gfg-calendar';
 import { leetcodeCalendar } from '../../api/leetcode-calendar';
 import leetcodeHandler, { leetcodeRecent } from '../../api/leetcode-recent';
 import { loadRegistry } from '../lib/registry';
-import { applyGfg, applyLeetCode, gfgSlug, leetcodeSlug, runSync, LAST_SYNC_KEY } from './sync';
-import { emptyProgress, getProgress, localDay, canonicalId, resetProgressCache, STORAGE_KEY, type ProgressData } from './store';
+import { applyGfg, applyLeetCode, gfgSlug, leetcodeSlug, runSync } from './sync';
+import { emptyProgress, getProgress, localDay, switchAccount, canonicalId, resetProgressCache, STORAGE_KEY, type ProgressData } from './store';
 import { onSyncToast, toastLines } from './toastBus';
 import { combinedActivity, getCalendars, resetCalendarCache } from './calendar';
 
@@ -187,7 +187,8 @@ describe('runSync', () => {
     expect(solved[keyOf('power-using-recursion')]).toMatchObject({ how: 'gfg', day: '2026-02-18' });
     expect(solved[keyOf('number-of-factors1435')]).toMatchObject({ how: 'gfg-import', day: null });
     expect(toasts).toEqual([['🔥 3 new problems detected — streak 1 day']]);
-    expect(Number(m.get(LAST_SYNC_KEY))).toBe(now.getTime());
+    expect(getProgress().syncedAt).toBe(now.getTime());
+    expect(m.get('dsa-progress-active')).toBe('g_user|l_user');
     const cals = getCalendars();
     expect(cals.gfg).toMatchObject({ user: 'g_user', days: { '2026-02-18': 1 } });
     expect(cals.leetcode!.days['2026-02-18']).toBe(8);
@@ -206,6 +207,27 @@ describe('runSync', () => {
     expect(r.failed).toEqual(['GeeksforGeeks']);
     expect(getProgress().solved[keyOf('number-of-factors1435')]).toBeDefined();
     expect(getCalendars().gfg!.days).toEqual({ '2026-02-18': 1 });
+  });
+
+  it('switching account during a sync: the old answer is dropped; the new account syncs', async () => {
+    const now = new Date(2026, 11, 7, 10);
+    fakeWindow({});
+    switchAccount('akashwakfij6', 'Akash_7890');
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const slow = vi.fn(async (url: string) => {
+      await gate;
+      return apis(now)(url);
+    });
+    const first = runSync({ force: true, fetcher: slow, now: () => now });
+    switchAccount('anahadh', 'AnahadhBirdh');
+    const second = runSync({ force: true, fetcher: apis(now, { '/api/gfg-solved': new Response('[]'), '/api/leetcode-recent': new Response('[]') }), now: () => now });
+    expect(second).not.toBe(first);
+    await second;
+    release();
+    expect((await first).ran).toBe(false);
+    expect(getProgress().gfgUsername).toBe('anahadh');
+    expect(getProgress().solved).toEqual({});
   });
 
   it('does nothing without usernames', async () => {

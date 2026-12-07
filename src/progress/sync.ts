@@ -6,11 +6,10 @@ import { canonicalId, loadRegistry } from '../lib/registry';
 import type { PracticeRegistry } from '../types/registry';
 import { emitSyncToast } from './toastBus';
 import { combinedActivity, getCalendars, saveCalendar, streakOf } from './calendar';
-import { getProgress, localDay, updateProgress, withDone, type ProgressData } from './store';
+import { activeAccount, getProgress, localDay, updateProgress, withDone, type ProgressData } from './store';
 
 export const USERNAME = /^[A-Za-z0-9_.-]{1,40}$/;
 export const SYNC_EVERY_MS = 10 * 60 * 1000;
-export const LAST_SYNC_KEY = 'dsa-progress-last-sync-v1';
 
 // ---------------------------------------------------------------- slugs
 
@@ -115,22 +114,6 @@ async function getJson(fetcher: Fetch, url: string): Promise<unknown> {
   return r.json();
 }
 
-function readLastSync(): number {
-  try {
-    return Number(window.localStorage.getItem(LAST_SYNC_KEY)) || 0;
-  } catch {
-    return 0;
-  }
-}
-
-function writeLastSync(t: number): void {
-  try {
-    window.localStorage.setItem(LAST_SYNC_KEY, String(t));
-  } catch {
-    // not remembered: the next open syncs again
-  }
-}
-
 export interface SyncResult {
   ran: boolean;
   added: number;
@@ -138,22 +121,26 @@ export interface SyncResult {
   streak: number;
 }
 
-let running: Promise<SyncResult> | null = null;
+/** The sync in progress and its account (a switch starts a new one; the old one is dropped). */
+let running: { account: string; promise: Promise<SyncResult> } | null = null;
 
 /**
  * Syncs both sites (each only when its username is set). Without `force`, at most once every
  * 10 minutes. A site that fails keeps the old data and is reported; nothing throws.
  */
 export function runSync({ force = false, fetcher = (u: string) => fetch(u), now = () => new Date() }: { force?: boolean; fetcher?: Fetch; now?: () => Date } = {}): Promise<SyncResult> {
-  if (running) return running;
+  if (running && running.account === activeAccount()) return running.promise;
   const start = getProgress();
   const none: SyncResult = { ran: false, added: 0, failed: [], streak: streakOf(combinedActivity(start, getCalendars()), now()) };
   if (!start.gfgUsername && !start.leetcodeUsername) return Promise.resolve(none);
-  if (!force && now().getTime() - readLastSync() < SYNC_EVERY_MS) return Promise.resolve(none);
-  running = (async () => {
+  if (!force && now().getTime() - (start.syncedAt ?? 0) < SYNC_EVERY_MS) return Promise.resolve(none);
+  const account = activeAccount();
+  // a sync answers for the account it started in: if the student switches meanwhile, it's dropped
+  const same = () => activeAccount() === account;
+  const promise = (async () => {
     const reg = loadRegistry();
     if (!reg.ok) return none;
-    writeLastSync(now().getTime());
+    updateProgress((d) => ({ ...d, syncedAt: now().getTime() }));
     const failed: SyncResult['failed'] = [];
     const gfgUser = start.gfgUsername && USERNAME.test(start.gfgUsername) ? start.gfgUsername : null;
     const lcUser = start.leetcodeUsername && USERNAME.test(start.leetcodeUsername) ? start.leetcodeUsername : null;
@@ -166,6 +153,7 @@ export function runSync({ force = false, fetcher = (u: string) => fetch(u), now 
       gfgUser ? get(`/api/gfg-calendar?u=${encodeURIComponent(gfgUser)}&year=${year - 1}`) : Promise.resolve(undefined),
       lcUser ? get(`/api/leetcode-calendar?u=${encodeURIComponent(lcUser)}`) : Promise.resolve(undefined),
     ]);
+    if (!same()) return none;
     const fail = (site: SyncResult['failed'][number]) => {
       if (!failed.includes(site)) failed.push(site);
     };
@@ -216,7 +204,8 @@ export function runSync({ force = false, fetcher = (u: string) => fetch(u), now 
     emitSyncToast(result);
     return result;
   })().finally(() => {
-    running = null;
+    if (running?.promise === promise) running = null;
   });
-  return running;
+  running = { account, promise };
+  return promise;
 }

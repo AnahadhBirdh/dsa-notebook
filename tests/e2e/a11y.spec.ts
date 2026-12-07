@@ -51,7 +51,8 @@ for (const theme of ['light', 'night'] as const)
       // one solve, so My Progress shows its full page (ring, heatmap, badges, lists)
       const day = new Date();
       const d = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
-      localStorage.setItem('dsa-progress-v1', JSON.stringify({ version: 1, solved: { 'leetcode:bulb-switcher': { doneAt: day.toISOString(), day: d, how: 'leetcode' } } }));
+      localStorage.setItem('dsa-progress-active', '|');
+      localStorage.setItem('dsa-progress-v1::|', JSON.stringify({ version: 1, solved: { 'leetcode:bulb-switcher': { doneAt: day.toISOString(), day: d, how: 'leetcode' } } }));
     }, theme);
     await page.reload();
     for (const [url, label] of [

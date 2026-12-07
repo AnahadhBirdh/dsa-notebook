@@ -26,6 +26,12 @@ import {
   solvedByDifficulty,
   solvedCount,
   STORAGE_KEY,
+  ACTIVE_KEY,
+  activeAccount,
+  resetAutoDetected,
+  storageKeyFor,
+  switchAccount,
+  syncedLine,
   withDone,
   withoutDone,
   type ProgressData,
@@ -213,10 +219,70 @@ describe('the shared store (localStorage)', () => {
     expect(m.has(OLD_DONE_KEY)).toBe(false);
     expect([...m.keys()].some((k) => k.startsWith('problem-done-'))).toBe(false);
     markUndone(key);
-    expect(JSON.parse(m.get(STORAGE_KEY)!).solved).toEqual({});
+    const own = storageKeyFor('|');
+    expect(JSON.parse(m.get(own)!).solved).toEqual({});
     markDone(key);
-    expect(Object.keys(JSON.parse(m.get(STORAGE_KEY)!).solved)).toEqual([key]);
+    expect(Object.keys(JSON.parse(m.get(own)!).solved)).toEqual([key]);
     expect(importJSON('not json')).toBe(false);
+  });
+
+  // Phase 127: progress belongs to the usernames
+  it('the one store of Phases 120–126 becomes its account: auto-detected dropped, own ticks kept', () => {
+    const m = fakeWindow({
+      [STORAGE_KEY]: JSON.stringify({
+        version: 1,
+        gfgUsername: 'akashwakfij6',
+        leetcodeUsername: 'Akash_7890',
+        gfgImportedFor: 'akashwakfij6',
+        solved: {
+          'gfg:a': { doneAt: '2026-12-01T10:00:00.000Z', day: null, how: 'gfg-import' },
+          'leetcode:b': { doneAt: '2026-12-01T10:00:00.000Z', day: '2026-12-01', how: 'leetcode' },
+          'interviewbit:c': { doneAt: '2026-12-02T10:00:00.000Z', day: '2026-12-02', how: 'self' },
+        },
+      }),
+    });
+    expect(Object.keys(getProgress().solved)).toEqual(['interviewbit:c']);
+    expect(activeAccount()).toBe('akashwakfij6|akash_7890');
+    expect(m.get(ACTIVE_KEY)).toBe('akashwakfij6|akash_7890');
+    expect(m.has(STORAGE_KEY)).toBe(false);
+    expect(getProgress().gfgImportedFor).toBeUndefined();
+  });
+
+  it('A → B → A: each account keeps its own numbers; ticks stay where they were made', () => {
+    const m = fakeWindow({});
+    expect(switchAccount('anahadh', 'AnahadhBirdh')).toBe(true);
+    markDone('gfg:prime-number2314', 'gfg', new Date(2026, 1, 18, 12), '2026-02-18');
+    markDone('interviewbit:loopcmpl', 'self');
+    expect(solvedCount(getProgress(), reg)).toBe(2);
+
+    expect(switchAccount('akashwakfij6', 'Akash_7890')).toBe(true);
+    expect(getProgress().solved).toEqual({});
+    expect(getProgress()).toMatchObject({ gfgUsername: 'akashwakfij6', leetcodeUsername: 'Akash_7890' });
+    for (const k of ['gfg:number-of-factors1435', 'leetcode:bulb-switcher', 'leetcode:two-sum-not-on-sheet']) markDone(k, 'leetcode');
+    expect(solvedCount(getProgress(), reg)).toBe(2);
+
+    expect(switchAccount('ANAHADH', 'anahadhbirdh')).toBe(true);
+    expect(Object.keys(getProgress().solved).sort()).toEqual(['gfg:prime-number2314', 'interviewbit:loopcmpl']);
+    expect(solvedCount(getProgress(), reg)).toBe(2);
+    // same usernames, other case: same account, names updated
+    expect(switchAccount('anahadh', 'AnahadhBirdh')).toBe(false);
+    expect(getProgress().gfgUsername).toBe('anahadh');
+    expect(m.get(ACTIVE_KEY)).toBe('anahadh|anahadhbirdh');
+    expect(m.has(storageKeyFor('akashwakfij6|akash_7890'))).toBe(true);
+
+    // a reload reads the active account
+    resetProgressCache();
+    expect(Object.keys(getProgress().solved).length).toBe(2);
+
+    // reset auto-detected: own ticks stay
+    resetAutoDetected();
+    expect(Object.keys(getProgress().solved)).toEqual(['interviewbit:loopcmpl']);
+  });
+
+  it('the synced line', () => {
+    expect(syncedLine({ ...emptyProgress(), gfgUsername: 'anahadh', leetcodeUsername: 'AnahadhBirdh', syncedAt: new Date(2026, 11, 7, 23, 10).getTime() })).toBe('Synced as anahadh · AnahadhBirdh — 23:10');
+    expect(syncedLine({ ...emptyProgress(), leetcodeUsername: 'x', syncedAt: new Date(2026, 11, 7, 9, 5).getTime() })).toBe('Synced as x — 09:05');
+    expect(syncedLine(emptyProgress())).toBeNull();
   });
 });
 

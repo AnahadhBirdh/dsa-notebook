@@ -58,7 +58,8 @@ for (const vp of [
     await expect(lcRow.locator('.ps-problem', { hasText: LC.p.name }).locator('.ps-status')).toHaveText('✓ LeetCode');
     await expect(gfgRow.locator('.ps-class__count')).toContainText('done');
 
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('dsa-progress-v1') ?? '{}') as { solved: Record<string, { how: string; day: string | null }> });
+    expect(await page.evaluate(() => localStorage.getItem('dsa-progress-active'))).toBe('student_gfg|student_lc');
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('dsa-progress-v1::student_gfg|student_lc') ?? '{}') as { solved: Record<string, { how: string; day: string | null }> });
     expect(Object.values(saved.solved).map((e) => e.how).sort()).toEqual(['gfg-import', 'leetcode']);
     expect(Object.values(saved.solved).find((e) => e.how === 'gfg-import')?.day).toBeNull();
     expect(errors).toEqual([]);
@@ -68,11 +69,14 @@ for (const vp of [
 test('a failing site: toast, old data kept, no crash', async ({ page }) => {
   await fakeApis(page, false);
   await page.goto('/#/practice/progress');
-  await page.evaluate(() => localStorage.setItem('dsa-progress-v1', JSON.stringify({ version: 1, solved: { 'x::y': { doneAt: '2026-12-01T10:00:00.000Z', day: '2026-12-01', how: 'self' } }, gfgUsername: 'student_gfg' })));
+  await page.evaluate(() => {
+    localStorage.setItem('dsa-progress-active', 'student_gfg|');
+    localStorage.setItem('dsa-progress-v1::student_gfg|', JSON.stringify({ version: 1, solved: { 'x::y': { doneAt: '2026-12-01T10:00:00.000Z', day: '2026-12-01', how: 'self' } }, gfgUsername: 'student_gfg' }));
+  });
   await page.reload();
   await page.getByRole('button', { name: 'Sync now' }).click();
   await expect(page.locator('.sync-toast')).toContainText("Couldn't reach GeeksforGeeks right now");
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('dsa-progress-v1') ?? '{}') as { solved: Record<string, unknown> });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('dsa-progress-v1::student_gfg|') ?? '{}') as { solved: Record<string, unknown> });
   expect(Object.keys(saved.solved)).toEqual(['x::y']);
 });
 
@@ -110,4 +114,37 @@ test('manual ticks: InterviewBit asks "Did you get it Accepted?"; LeetCode offer
   const lcRow = page.locator(`.ps-class[data-class="${LC.c.id}"]`);
   if (LC.c.id !== ib.c.id) await lcRow.locator('summary').click();
   await expect(lcRow.locator('.ps-problem', { hasText: LC.p.name }).getByRole('button', { name: `I solved this before: ${LC.p.name}` })).toBeVisible();
+});
+
+// Phase 127 + the final check: progress belongs to the usernames. Switching between two accounts
+// (twice) changes every number; nothing of one shows under the other's names.
+test('switching accounts: each account shows only its own numbers (twice)', async ({ page }) => {
+  const solved: Record<string, { slug: string }[]> = {
+    anahadh: [{ slug: 'prime-number2314' }],
+    akashwakfij6: [{ slug: 'number-of-factors1435' }, { slug: 'prime-number2314' }, { slug: 'power-using-recursion' }],
+  };
+  await page.route('**/api/gfg-solved?**', (r) => r.fulfill({ json: solved[new URL(r.request().url()).searchParams.get('u') ?? ''] ?? [] }));
+  await page.route('**/api/leetcode-recent?**', (r) => r.fulfill({ json: [] }));
+  await page.route('**/api/gfg-calendar?**', (r) => r.fulfill({ json: {} }));
+  await page.route('**/api/leetcode-calendar?**', (r) => r.fulfill({ json: {} }));
+  await page.goto('/#/practice/progress');
+
+  const as = async (gfg: string, lc: string, n: number) => {
+    await page.getByLabel('GeeksforGeeks username').fill(gfg);
+    await page.getByLabel('LeetCode username').fill(lc);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.locator('.pp-solved-line strong')).toHaveText(`${n} / 505`);
+    await expect(page.locator('.pp-synced')).toHaveText(new RegExp(`^Synced as ${gfg} · ${lc} — \\d{2}:\\d{2}$`));
+    expect(await page.evaluate(() => localStorage.getItem('dsa-progress-active'))).toBe(`${gfg}|${lc}`.toLowerCase());
+  };
+  for (let round = 0; round < 2; round++) {
+    await as('akashwakfij6', 'Akash_7890', 3);
+    await as('anahadh', 'AnahadhBirdh', 1);
+  }
+  await expect(page.locator('.pp-badge[data-badge="first"]')).toHaveClass(/is-earned/);
+
+  // reset auto-detected (asks first), then it's found again by the resync
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Reset auto-detected for this account' }).click();
+  await expect(page.locator('.pp-solved-line strong')).toHaveText('1 / 505');
 });

@@ -3,12 +3,14 @@
 import { useEffect, useState } from 'react';
 import { onSyncToast, toastLines } from '../../progress/toastBus';
 
-const STORAGE_KEY = 'dsa-progress-v1';
-
-/** True when saved progress has a GFG or LeetCode username (a cheap check, no parsing of solves). */
+/** True when a GFG or LeetCode username is saved (a cheap check, without loading the sheet). */
 function hasUsername(): boolean {
   try {
-    return /"(gfgUsername|leetcodeUsername)"\s*:\s*"[^"]+"/.test(window.localStorage.getItem(STORAGE_KEY) ?? '');
+    const ls = window.localStorage;
+    // the active account id is "<gfg>|<leetcode>"; before Phase 127, the one store held the names
+    const active = ls.getItem('dsa-progress-active');
+    if (active !== null) return active !== '|';
+    return /"(gfgUsername|leetcodeUsername)"\s*:\s*"[^"]+"/.test(ls.getItem('dsa-progress-v1') ?? '');
   } catch {
     return false;
   }

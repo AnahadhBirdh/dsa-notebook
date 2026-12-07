@@ -32,6 +32,8 @@ export interface ProgressData {
   /** The GFG username whose first sync (the "gfg-import") is done; a new username imports again. */
   gfgImportedFor?: string;
   displayName?: string;
+  /** When this account last synced (ms); also the 10-minute sync limit (Phase 127). */
+  syncedAt?: number;
 }
 
 export const HOWS: readonly How[] = ['self', 'leetcode', 'gfg', 'gfg-import'];
@@ -182,6 +184,7 @@ export function parseProgress(text: string): ProgressData | null {
   }
   const out: ProgressData = { version: 1, solved };
   for (const f of ['leetcodeUsername', 'gfgUsername', 'gfgImportedFor', 'displayName'] as const) if (typeof raw[f] === 'string') out[f] = raw[f];
+  if (typeof raw.syncedAt === 'number' && Number.isFinite(raw.syncedAt)) out.syncedAt = raw.syncedAt;
   return out;
 }
 
@@ -257,6 +260,33 @@ export function migrateOld(data: ProgressData, oldList: readonly string[], oldKe
   return out;
 }
 
+// ---------------------------------------------------------------- accounts (Phase 127)
+
+/**
+ * Progress belongs to an account: the GFG and LeetCode usernames, lowercased ("" when blank).
+ * Each account has its own store "dsa-progress-v1::<gfg>|<leetcode>"; the active account id is
+ * saved in "dsa-progress-active". Switching usernames switches stores, so one student's numbers
+ * never show under another's names. Manual ticks stay with the account they were made in.
+ */
+export const ACTIVE_KEY = 'dsa-progress-active';
+
+export function accountId(gfg?: string, leetcode?: string): string {
+  return `${(gfg ?? '').trim().toLowerCase()}|${(leetcode ?? '').trim().toLowerCase()}`;
+}
+
+export function storageKeyFor(id: string): string {
+  return `${STORAGE_KEY}::${id}`;
+}
+
+/** Keeps only the manual ticks (auto-detected solves are found again by the next sync). */
+export function onlySelf(data: ProgressData): ProgressData {
+  const solved = Object.fromEntries(Object.entries(data.solved).filter(([, e]) => e.how === 'self'));
+  const out: ProgressData = { ...data, solved };
+  delete out.gfgImportedFor;
+  delete out.syncedAt;
+  return out;
+}
+
 // ---------------------------------------------------------------- the shared store
 
 function storage(): Storage | null {
@@ -267,12 +297,27 @@ function storage(): Storage | null {
   }
 }
 
+let activeId: string | null = null;
+
+function readActiveId(): string {
+  try {
+    return storage()?.getItem(ACTIVE_KEY) ?? accountId();
+  } catch {
+    return accountId();
+  }
+}
+
 function save(data: ProgressData): void {
   try {
-    storage()?.setItem(STORAGE_KEY, JSON.stringify(data));
+    storage()?.setItem(storageKeyFor(activeId ?? readActiveId()), JSON.stringify(data));
   } catch {
     // storage full or blocked: progress just isn't remembered
   }
+}
+
+function readAccount(id: string): ProgressData {
+  const raw = storage()?.getItem(storageKeyFor(id)) ?? null;
+  return (raw && parseProgress(raw)) || emptyProgress();
 }
 
 function loadFromStorage(): ProgressData {
@@ -280,8 +325,18 @@ function loadFromStorage(): ProgressData {
   if (!ls) return emptyProgress();
   let data: ProgressData = emptyProgress();
   try {
-    const raw = ls.getItem(STORAGE_KEY);
-    data = (raw && parseProgress(raw)) || emptyProgress();
+    // Phase 127: the one store of Phases 120–126 → the account of its usernames. Auto-detected
+    // entries are dropped (the next sync finds them again); manual ticks are kept.
+    const single = ls.getItem(STORAGE_KEY);
+    if (single !== null && ls.getItem(ACTIVE_KEY) === null) {
+      const old = parseProgress(single);
+      const id = accountId(old?.gfgUsername, old?.leetcodeUsername);
+      if (old) ls.setItem(storageKeyFor(id), JSON.stringify(onlySelf(old)));
+      ls.setItem(ACTIVE_KEY, id);
+    }
+    if (single !== null) ls.removeItem(STORAGE_KEY);
+    activeId = readActiveId();
+    data = readAccount(activeId);
     // Phase 124: row keys → one key per problem
     if (hasLegacyKeys(data)) {
       const reg = loadRegistry();
@@ -326,20 +381,26 @@ function current(): ProgressData {
   return state;
 }
 
+function notify(): void {
+  listeners.forEach((l) => l());
+}
+
 function set(next: ProgressData): void {
   if (next === state) return;
   state = next;
   save(next);
-  listeners.forEach((l) => l());
+  notify();
 }
 
 function subscribe(l: () => void): () => void {
   listeners.add(l);
-  // another tab changed progress
+  // another tab changed this account's progress, or switched account
   const onStorage = (e: StorageEvent) => {
-    if (e.key !== STORAGE_KEY) return;
-    state = (e.newValue && parseProgress(e.newValue)) || emptyProgress();
-    l();
+    if (e.key === ACTIVE_KEY || (activeId !== null && e.key === storageKeyFor(activeId))) {
+      state = null;
+      activeId = null;
+      l();
+    }
   };
   window.addEventListener('storage', onStorage);
   return () => {
@@ -350,6 +411,63 @@ function subscribe(l: () => void): () => void {
 
 export function getProgress(): ProgressData {
   return current();
+}
+
+/** The active account's id ("<gfg>|<leetcode>", lowercased). */
+export function activeAccount(): string {
+  current();
+  return activeId ?? accountId();
+}
+
+/**
+ * Saves usernames. Different usernames switch to that account's own store (created empty if new);
+ * the same ones (any case) only update how they are written. Returns true when the account changed.
+ */
+export function switchAccount(gfg: string | undefined, leetcode: string | undefined): boolean {
+  const now = current();
+  const id = accountId(gfg, leetcode);
+  const withNames = (d: ProgressData): ProgressData => {
+    const out = { ...d };
+    if (gfg?.trim()) out.gfgUsername = gfg.trim();
+    else delete out.gfgUsername;
+    if (leetcode?.trim()) out.leetcodeUsername = leetcode.trim();
+    else delete out.leetcodeUsername;
+    return out;
+  };
+  if (id === activeAccount()) {
+    set(withNames(now));
+    return false;
+  }
+  activeId = id;
+  try {
+    storage()?.setItem(ACTIVE_KEY, id);
+  } catch {
+    // not remembered: the next visit opens the previous account
+  }
+  let next: ProgressData;
+  try {
+    next = readAccount(id);
+  } catch {
+    next = emptyProgress();
+  }
+  state = withNames(next);
+  save(state);
+  notify();
+  return true;
+}
+
+
+/** "Synced as anahadh · AnahadhBirdh — 23:10" (local time), or null before the first sync. */
+export function syncedLine(d: ProgressData): string | null {
+  if (!d.syncedAt || (!d.gfgUsername && !d.leetcodeUsername)) return null;
+  const t = new Date(d.syncedAt);
+  const names = [d.gfgUsername, d.leetcodeUsername].filter(Boolean).join(' · ');
+  return `Synced as ${names} — ${pad(t.getHours())}:${pad(t.getMinutes())}`;
+}
+
+/** Clears this account's GFG / LeetCode entries (manual ticks stay); the caller then resyncs. */
+export function resetAutoDetected(): void {
+  set(onlySelf(current()));
 }
 
 export function markDone(key: string, how: How = 'self', now: Date = new Date(), day?: string | null): void {
@@ -368,22 +486,25 @@ export function updateProgress(fn: (d: ProgressData) => ProgressData): void {
   set(fn(current()));
 }
 
-/** Imports a progress file, merged into the current progress. false: not a progress file. */
+/** Imports a progress file, merged into the current account's progress. false: not a progress file. */
 export function importJSON(text: string): boolean {
   let parsed = parseProgress(text);
   if (!parsed) return false;
   const reg = loadRegistry();
   if (reg.ok) parsed = migrateKeys(parsed, reg.registry);
-  set(mergeProgress(current(), parsed));
+  // the file's usernames don't switch the account: its solves join the one open now
+  const cur = current();
+  set({ ...mergeProgress(cur, parsed), gfgUsername: cur.gfgUsername, leetcodeUsername: cur.leetcodeUsername, gfgImportedFor: cur.gfgImportedFor });
   return true;
 }
 
 /** For tests: forget the in-memory copy (the next read loads from localStorage again). */
 export function resetProgressCache(): void {
   state = null;
+  activeId = null;
 }
 
-/** The current progress, re-rendering when it changes (in this tab or another). */
+/** The current account's progress, re-rendering when it changes (in this tab or another). */
 export function useProgress(): ProgressData {
   return useSyncExternalStore(subscribe, current, () => EMPTY);
 }

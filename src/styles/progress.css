@@ -632,3 +632,30 @@
 .pp-info__btn:focus + .pp-info__tip {
   display: block;
 }
+
+/* ---------- settings: synced line, reset link (Phase 127) ---------- */
+
+.pp-synced {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hl-text);
+}
+
+.pp-linkbtn {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-text);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pp-linkbtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

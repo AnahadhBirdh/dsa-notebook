@@ -3,9 +3,7 @@
 // functions; progress never leaves the browser.
 import { useId, useState, type FormEvent } from 'react';
 import { runSync, USERNAME, type SyncResult } from '../../progress/sync';
-import { updateProgress, useProgress } from '../../progress/store';
-
-type Field = 'gfgUsername' | 'leetcodeUsername';
+import { resetAutoDetected, switchAccount, syncedLine, useProgress } from '../../progress/store';
 
 export function ProgressSettings() {
   const progress = useProgress();
@@ -32,17 +30,18 @@ export function ProgressSettings() {
   const save = (e: FormEvent) => {
     e.preventDefault();
     if (bad(gfg) || bad(lc)) return;
-    const value = (v: string) => v.trim() || undefined;
-    updateProgress((d) => {
-      const next = { ...d };
-      for (const [f, v] of [['gfgUsername', value(gfg)], ['leetcodeUsername', value(lc)]] as [Field, string | undefined][]) {
-        if (v) next[f] = v;
-        else delete next[f];
-      }
-      return next;
-    });
+    // other usernames = another account: its own progress, then a full sync (Phase 127)
+    switchAccount(gfg.trim() || undefined, lc.trim() || undefined);
     void sync();
   };
+
+  const reset = () => {
+    if (!window.confirm('Clear the GeeksforGeeks and LeetCode solves found for this account and sync again? Problems you ticked yourself stay.')) return;
+    resetAutoDetected();
+    void sync();
+  };
+
+  const synced = syncedLine(progress);
 
   return (
     <form className="pp-card pp-settings" onSubmit={save} aria-labelledby={`${id}-h`}>
@@ -79,6 +78,12 @@ export function ProgressSettings() {
       <p className="pp-status" aria-live="polite">
         {status}
       </p>
+      {synced && <p className="pp-synced">{synced}</p>}
+      {(progress.gfgUsername || progress.leetcodeUsername) && (
+        <button type="button" className="pp-linkbtn" onClick={reset} disabled={busy}>
+          Reset auto-detected for this account
+        </button>
+      )}
     </form>
   );
 }
