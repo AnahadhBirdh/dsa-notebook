@@ -570,3 +570,59 @@
 .pp-byclass__count {
   color: var(--text-2);
 }
+
+/* ---------- heatmap title: the "what is counted" tooltip ---------- */
+
+.pp-heat__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pp-info {
+  position: relative;
+  display: inline-flex;
+}
+
+.pp-info__btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+
+.pp-info__tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  width: max-content;
+  max-width: min(260px, 70vw);
+  padding: 8px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--shadow-ellipse) 16%, transparent);
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 400;
+  transform: translateX(-50%);
+  visibility: hidden;
+  opacity: 0;
+}
+
+.pp-info:hover .pp-info__tip,
+.pp-info__btn:focus-visible + .pp-info__tip,
+.pp-info__btn:focus + .pp-info__tip {
+  visibility: visible;
+  opacity: 1;
+}

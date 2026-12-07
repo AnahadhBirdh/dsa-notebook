@@ -5,7 +5,8 @@
 import { canonicalId, loadRegistry } from '../lib/registry';
 import type { PracticeRegistry } from '../types/registry';
 import { emitSyncToast } from './toastBus';
-import { currentStreak, getProgress, localDay, updateProgress, withDone, type ProgressData } from './store';
+import { combinedActivity, getCalendars, saveCalendar, streakOf } from './calendar';
+import { getProgress, localDay, updateProgress, withDone, type ProgressData } from './store';
 
 export const USERNAME = /^[A-Za-z0-9_.-]{1,40}$/;
 export const SYNC_EVERY_MS = 10 * 60 * 1000;
@@ -76,16 +77,22 @@ export function applyLeetCode(data: ProgressData, registry: PracticeRegistry, su
  * already solved (how "gfg-import", no day: counted, not on the streak); later syncs date new solves
  * today (how "gfg"). An earlier doneAt is never overwritten.
  */
-export function applyGfg(data: ProgressData, registry: PracticeRegistry, slugs: readonly string[], now: Date): Applied {
+export function applyGfg(data: ProgressData, registry: PracticeRegistry, solves: readonly (string | { slug: string; date?: string })[], now: Date): Applied {
   const bySlug = idsBySlug(registry, gfgSlug);
   const first = data.gfgImportedFor !== data.gfgUsername;
   let out = data;
   const added: string[] = [];
-  for (const slug of new Set(slugs.map((s) => s.toLowerCase()))) {
-    const key = bySlug.get(slug);
-    if (!key || key in out.solved) continue;
-    out = withDone(out, key, first ? 'gfg-import' : 'gfg', now);
-    added.push(key);
+  for (const s of solves) {
+    const { slug, date } = typeof s === 'string' ? { slug: s, date: undefined } : s;
+    const key = bySlug.get(slug.toLowerCase());
+    if (!key) continue;
+    const had = key in out.solved;
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      // GFG shows the solve's date (Phase 125): use it, on any sync (an earlier doneAt still wins)
+      const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+      out = withDone(out, key, 'gfg', new Date(y, m - 1, d, 12), date);
+    } else if (!had) out = withDone(out, key, first ? 'gfg-import' : 'gfg', now);
+    if (!had && key in out.solved) added.push(key);
   }
   return { data: { ...out, gfgImportedFor: data.gfgUsername }, added };
 }
@@ -93,6 +100,14 @@ export function applyGfg(data: ProgressData, registry: PracticeRegistry, slugs: 
 // ---------------------------------------------------------------- running a sync
 
 type Fetch = (url: string) => Promise<Response>;
+
+/** A calendar answer { "YYYY-MM-DD": count } → the same, checked; null when it isn't one. */
+function calendarDays(v: unknown): Record<string, number> | null {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return null;
+  const out: Record<string, number> = {};
+  for (const [d, n] of Object.entries(v as Record<string, unknown>)) if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isInteger(n) && (n as number) > 0) out[d] = n as number;
+  return out;
+}
 
 async function getJson(fetcher: Fetch, url: string): Promise<unknown> {
   const r = await fetcher(url);
@@ -132,7 +147,7 @@ let running: Promise<SyncResult> | null = null;
 export function runSync({ force = false, fetcher = (u: string) => fetch(u), now = () => new Date() }: { force?: boolean; fetcher?: Fetch; now?: () => Date } = {}): Promise<SyncResult> {
   if (running) return running;
   const start = getProgress();
-  const none: SyncResult = { ran: false, added: 0, failed: [], streak: currentStreak(start, now()) };
+  const none: SyncResult = { ran: false, added: 0, failed: [], streak: streakOf(combinedActivity(start, getCalendars()), now()) };
   if (!start.gfgUsername && !start.leetcodeUsername) return Promise.resolve(none);
   if (!force && now().getTime() - readLastSync() < SYNC_EVERY_MS) return Promise.resolve(none);
   running = (async () => {
@@ -140,14 +155,41 @@ export function runSync({ force = false, fetcher = (u: string) => fetch(u), now 
     if (!reg.ok) return none;
     writeLastSync(now().getTime());
     const failed: SyncResult['failed'] = [];
-    const [gfg, lc] = await Promise.all([
-      start.gfgUsername && USERNAME.test(start.gfgUsername) ? getJson(fetcher, `/api/gfg-solved?u=${encodeURIComponent(start.gfgUsername)}`).catch(() => null) : Promise.resolve(undefined),
-      start.leetcodeUsername && USERNAME.test(start.leetcodeUsername) ? getJson(fetcher, `/api/leetcode-recent?u=${encodeURIComponent(start.leetcodeUsername)}`).catch(() => null) : Promise.resolve(undefined),
+    const gfgUser = start.gfgUsername && USERNAME.test(start.gfgUsername) ? start.gfgUsername : null;
+    const lcUser = start.leetcodeUsername && USERNAME.test(start.leetcodeUsername) ? start.leetcodeUsername : null;
+    const year = now().getFullYear();
+    const get = (url: string) => getJson(fetcher, url).catch(() => null);
+    const [gfg, lc, gfgThis, gfgLast, lcCal] = await Promise.all([
+      gfgUser ? get(`/api/gfg-solved?u=${encodeURIComponent(gfgUser)}`) : Promise.resolve(undefined),
+      lcUser ? get(`/api/leetcode-recent?u=${encodeURIComponent(lcUser)}`) : Promise.resolve(undefined),
+      gfgUser ? get(`/api/gfg-calendar?u=${encodeURIComponent(gfgUser)}&year=${year}`) : Promise.resolve(undefined),
+      gfgUser ? get(`/api/gfg-calendar?u=${encodeURIComponent(gfgUser)}&year=${year - 1}`) : Promise.resolve(undefined),
+      lcUser ? get(`/api/leetcode-calendar?u=${encodeURIComponent(lcUser)}`) : Promise.resolve(undefined),
     ]);
+    const fail = (site: SyncResult['failed'][number]) => {
+      if (!failed.includes(site)) failed.push(site);
+    };
+    // calendars: saved only when good, so a failing site keeps its last good data
+    if (gfgUser) {
+      const a = calendarDays(gfgThis);
+      const b = calendarDays(gfgLast);
+      if (a && b) saveCalendar('gfg', { user: gfgUser, days: { ...b, ...a }, fetchedAt: now().getTime() });
+      else fail('GeeksforGeeks');
+    }
+    if (lcUser) {
+      const c = calendarDays(lcCal);
+      if (c) saveCalendar('leetcode', { user: lcUser, days: c, fetchedAt: now().getTime() });
+      else fail('LeetCode');
+    }
     let added = 0;
     if (gfg !== undefined) {
-      const slugs = Array.isArray(gfg) ? gfg.flatMap((x: unknown) => (typeof (x as { slug?: unknown })?.slug === 'string' ? [(x as { slug: string }).slug] : [])) : null;
-      if (slugs === null) failed.push('GeeksforGeeks');
+      const slugs = Array.isArray(gfg)
+        ? gfg.flatMap((x: unknown) => {
+            const r = x as { slug?: unknown; date?: unknown };
+            return typeof r?.slug === 'string' ? [typeof r.date === 'string' ? { slug: r.slug, date: r.date } : { slug: r.slug }] : [];
+          })
+        : null;
+      if (slugs === null) fail('GeeksforGeeks');
       else
         updateProgress((d) => {
           const r = applyGfg(d, reg.registry, slugs, now());
@@ -162,7 +204,7 @@ export function runSync({ force = false, fetcher = (u: string) => fetch(u), now 
             return typeof s?.slug === 'string' && typeof s.timestamp === 'number' ? [{ slug: s.slug, timestamp: s.timestamp }] : [];
           })
         : null;
-      if (subs === null) failed.push('LeetCode');
+      if (subs === null) fail('LeetCode');
       else
         updateProgress((d) => {
           const r = applyLeetCode(d, reg.registry, subs);
@@ -170,7 +212,7 @@ export function runSync({ force = false, fetcher = (u: string) => fetch(u), now 
           return r.data;
         });
     }
-    const result: SyncResult = { ran: true, added, failed, streak: currentStreak(getProgress(), now()) };
+    const result: SyncResult = { ran: true, added, failed, streak: streakOf(combinedActivity(getProgress(), getCalendars()), now()) };
     emitSyncToast(result);
     return result;
   })().finally(() => {

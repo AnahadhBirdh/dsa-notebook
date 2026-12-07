@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadRegistry } from '../lib/registry';
 import { badges, cellLabel, sheetProblems, classProgress, classesComplete, heatmap, recentSolves, shadeOf, thisWeek, timeAgo, totals } from './stats';
+import { combinedActivity } from './calendar';
 import { emptyProgress, canonicalId, withDone, type ProgressData } from './store';
 
 const reg = (() => {
@@ -30,7 +31,7 @@ describe('My Progress numbers', () => {
     let d: ProgressData = emptyProgress();
     for (let i = 0; i < 3; i++) d = withDone(d, `t${i}`, 'self', at(12, 7, 9 + i));
     d = withDone(d, 'old', 'self', at(1, 2));
-    const h = heatmap(d, now);
+    const h = heatmap(combinedActivity(d, {}), now);
     expect(h.weeks).toHaveLength(53);
     expect(h.weeks.every((w) => w.length === 7)).toBe(true);
     expect(new Date(h.weeks[0]![0]!.day + 'T12:00').getDay()).toBe(0);
@@ -39,7 +40,7 @@ describe('My Progress numbers', () => {
     expect(h.weeks[52]!.filter((c) => c.future).length).toBe(5);
     expect(h.total).toBe(4);
     expect([0, 1, 2, 3, 4, 5, 6, 40].map(shadeOf)).toEqual([0, 1, 2, 2, 3, 3, 4, 4]);
-    expect(cellLabel(today[0]!)).toBe('3 problems on 7 Dec 2026');
+    expect(cellLabel(today[0]!)).toBe('3 submissions on 7 Dec 2026');
     expect(h.months.at(-1)!.label).toBe('Dec');
   });
 

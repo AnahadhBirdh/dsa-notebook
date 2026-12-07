@@ -25,7 +25,7 @@ for (const vp of [
     await page.setViewportSize(vp);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.route('**/api/**', (r) => r.fulfill({ json: [] }));
+    await page.route('**/api/**', (r) => r.fulfill({ json: /calendar/.test(r.request().url()) ? {} : [] }));
 
     // linked from the Practice page; empty state
     await page.goto('/#/practice');
@@ -50,7 +50,7 @@ for (const vp of [
       await expect(today).toHaveClass(new RegExp(`\\bs${n === 1 ? 1 : 2}\\b`));
     };
     await check(2);
-    await expect(page.locator('.pp-heat .pp-card__title')).toHaveText('2 problems solved in the past year');
+    await expect(page.locator('.pp-heat .pp-card__title')).toContainText('2 submissions in the past year');
     await expect(page.locator('.pp-badge[data-badge="first"]')).toHaveClass(/is-earned/);
     await expect(page.locator('.pp-badge[data-badge="streak-3"]')).toContainText('Solve on 3 days in a row');
     await expect(page.locator('.pp-recent li')).toHaveCount(2);
@@ -62,7 +62,7 @@ for (const vp of [
 
     // the cell readout
     await page.locator('.pp-heat__cell.is-today').click();
-    await expect(page.locator('.pp-heat__readout')).toHaveText(/^2 problems on \d+ \w{3} \d{4}$/);
+    await expect(page.locator('.pp-heat__readout')).toHaveText(/^2 submissions on \d+ \w{3} \d{4}$/);
 
     // refresh keeps it
     await page.reload();
@@ -122,4 +122,28 @@ test('night theme: the page uses the night tokens', async ({ page }) => {
   const panel = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--panel').trim());
   expect(panel).not.toBe('#ffffff');
   expect(bg).not.toBe('rgb(255, 255, 255)');
+});
+
+test('the heatmap shows the sites’ own activity (Phase 125): 1 GFG + 8 LeetCode on one day', async ({ page }) => {
+  const d = new Date();
+  d.setDate(d.getDate() - 40);
+  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  await page.route('**/api/gfg-solved?**', (r) => r.fulfill({ json: [{ slug: 'prime-number2314', date: day }] }));
+  await page.route('**/api/leetcode-recent?**', (r) => r.fulfill({ json: [] }));
+  await page.route('**/api/gfg-calendar?**', (r) => r.fulfill({ json: { [day]: 1 } }));
+  await page.route('**/api/leetcode-calendar?**', (r) => r.fulfill({ json: { [day]: 8 } }));
+  await page.goto('/#/practice/progress');
+  await page.getByLabel('GeeksforGeeks username').fill('anahadh');
+  await page.getByLabel('LeetCode username').fill('AnahadhBirdh');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('.pp-heat .pp-heat__title')).toContainText('9 submissions in the past year');
+  const cell = page.locator(`.pp-heat__cell[data-day="${day}"]`);
+  await expect(cell).toHaveAttribute('data-count', '9');
+  await expect(cell).toHaveClass(/\bs4\b/);
+  await expect(page.locator('.pp-stats > div', { hasText: 'Active days' }).locator('dd')).toHaveText('1');
+  await expect(page.locator('.pp-solved-line strong')).toHaveText('1 / 505');
+  // the "what is counted" tooltip
+  await page.getByRole('button', { name: 'What is counted' }).focus();
+  await expect(page.getByRole('tooltip')).toHaveText('Activity from GeeksforGeeks + LeetCode + problems you ticked here.');
+  await expect(page.getByRole('tooltip')).toBeVisible();
 });

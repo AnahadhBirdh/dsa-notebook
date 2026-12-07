@@ -2,7 +2,8 @@
 // badges (computed every time, never stored), recent solves and per-class progress. Pure helpers.
 import { canonicalId, platformOf, PLATFORM_NAME } from '../lib/registry';
 import type { BatchId, PracticeClass, PracticeRegistry, RegistryProblem } from '../types/registry';
-import { activityByDay, addDays, currentStreak, localDay, maxStreak, type How, type ProgressData } from './store';
+import { lastYear, maxStreakOf, streakOf } from './calendar';
+import { addDays, currentStreak, localDay, maxStreak, type How, type ProgressData } from './store';
 
 export type Difficulty = RegistryProblem['difficulty'];
 
@@ -71,9 +72,10 @@ export function shadeOf(count: number): HeatCell['shade'] {
  * 53 weeks × 7 days (Sunday first), the last column holding this week: a column per week, each
  * day's count from the last 365 days. Days after today are marked future (drawn empty).
  */
-export function heatmap(data: ProgressData, now: Date): { weeks: HeatCell[][]; total: number; months: { week: number; label: string }[] } {
+/** `activity`: the combined calendar (calendar.ts combinedActivity), day → submissions. */
+export function heatmap(allActivity: Map<string, number>, now: Date): { weeks: HeatCell[][]; total: number; months: { week: number; label: string }[] } {
   const today = localDay(now);
-  const activity = activityByDay(data, now);
+  const activity = lastYear(allActivity, now);
   const firstSunday = addDays(today, -now.getDay() - 52 * 7);
   const weeks: HeatCell[][] = [];
   const months: { week: number; label: string }[] = [];
@@ -102,7 +104,7 @@ export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', '
 /** "3 problems on 7 Dec 2026". */
 export function cellLabel(c: HeatCell): string {
   const [y, m, d] = c.day.split('-').map(Number) as [number, number, number];
-  return `${c.count === 0 ? 'No' : c.count} problem${c.count === 1 ? '' : 's'} on ${d} ${MONTHS[m - 1]} ${y}`;
+  return `${c.count === 0 ? 'No' : c.count} submission${c.count === 1 ? '' : 's'} on ${d} ${MONTHS[m - 1]} ${y}`;
 }
 
 // ---------------------------------------------------------------- badges
@@ -121,10 +123,11 @@ export function classesComplete(data: ProgressData, registry: PracticeRegistry):
   return registry.classes.filter((c) => c.problems.length > 0 && c.problems.every((p) => canonicalId(p) in data.solved)).length;
 }
 
-export function badges(data: ProgressData, registry: PracticeRegistry, now: Date): Badge[] {
+/** Streak badges use the combined calendar (`activity`); without one, the sheet's own solves. */
+export function badges(data: ProgressData, registry: PracticeRegistry, now: Date, activity?: Map<string, number>): Badge[] {
   const keys = new Set(sheetProblems(registry).map((x) => x.key));
   const solved = Object.keys(data.solved).filter((k) => keys.has(k)).length;
-  const best = Math.max(maxStreak(data), currentStreak(data, now));
+  const best = activity ? Math.max(maxStreakOf(activity), streakOf(activity, now)) : Math.max(maxStreak(data), currentStreak(data, now));
   const complete = classesComplete(data, registry);
   return [
     { id: 'first', title: 'First Solve', need: 'Solve 1 problem', earned: solved >= 1 },

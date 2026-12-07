@@ -18,6 +18,12 @@ const LC = find('/problems/bulb-switcher');
 async function fakeApis(page: Page, gfgOk = true) {
   await page.route('**/api/gfg-solved?**', (r) => (gfgOk ? r.fulfill({ json: [{ slug: 'number-of-factors1435' }] }) : r.fulfill({ status: 502, json: { error: 'down' } })));
   await page.route('**/api/leetcode-recent?**', (r) => r.fulfill({ json: [{ slug: 'bulb-switcher', timestamp: Math.floor(Date.now() / 1000) - 60 }] }));
+  await page.route('**/api/gfg-calendar?**', (r) => (gfgOk ? r.fulfill({ json: {} }) : r.fulfill({ status: 502, json: { error: 'down' } })));
+  // LeetCode's calendar holds today's accepted submission too
+  await page.route('**/api/leetcode-calendar?**', (r) => {
+    const d = new Date();
+    return r.fulfill({ json: { [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`]: 1 } });
+  });
 }
 
 for (const vp of [

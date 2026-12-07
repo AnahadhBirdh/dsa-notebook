@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import gfgHandler, { gfgSlugs } from '../../api/gfg-solved';
+import gfgHandler, { gfgSlugs, gfgSolved } from '../../api/gfg-solved';
+import { gfgCalendar } from '../../api/gfg-calendar';
+import { leetcodeCalendar } from '../../api/leetcode-calendar';
 import leetcodeHandler, { leetcodeRecent } from '../../api/leetcode-recent';
 import { loadRegistry } from '../lib/registry';
 import { applyGfg, applyLeetCode, gfgSlug, leetcodeSlug, runSync, LAST_SYNC_KEY } from './sync';
-import { emptyProgress, getProgress, canonicalId, resetProgressCache, STORAGE_KEY, type ProgressData } from './store';
+import { emptyProgress, getProgress, localDay, canonicalId, resetProgressCache, STORAGE_KEY, type ProgressData } from './store';
 import { onSyncToast, toastLines } from './toastBus';
+import { combinedActivity, getCalendars, resetCalendarCache } from './calendar';
 
 const reg = (() => {
   const r = loadRegistry();
@@ -94,6 +97,13 @@ describe('the server functions', () => {
   it('read GFG and LeetCode answers, and refuse anything else', () => {
     expect(gfgSlugs({ status: 'success', result: { Easy: { 1: { slug: 'Number-Of-Factors1435', pname: 'x' } }, Medium: {} } })).toEqual(['number-of-factors1435']);
     expect(gfgSlugs({ status: 'failed', result: {} })).toBeNull();
+    expect(gfgSolved({ status: 'success', result: { Easy: { 703954: { slug: 'prime-number2314', pname: 'Prime Number', lang: 'c', user_subtime: '2026-02-18 04:38:11' } } } })).toEqual([{ slug: 'prime-number2314', date: '2026-02-18' }]);
+    expect(gfgCalendar({ status: 'success', result: { '2026-02-18': 1, bad: 3 } })).toEqual({ '2026-02-18': 1 });
+    expect(gfgCalendar({ status: 'success', result: [] })).toEqual({});
+    expect(gfgCalendar({ status: 'failed', result: {} })).toBeNull();
+    // LeetCode's keys are UTC day starts: 1771372800 = 18 Feb 2026 00:00 UTC (8 submissions)
+    expect(leetcodeCalendar({ data: { matchedUser: { userCalendar: { submissionCalendar: '{"1771372800": 8}' } } } })).toEqual({ '2026-02-18': 8 });
+    expect(leetcodeCalendar({ data: { matchedUser: null } })).toBeNull();
     expect(leetcodeRecent({ data: { recentAcSubmissionList: [{ titleSlug: 'two-sum', timestamp: '1733500000' }] } })).toEqual([{ slug: 'two-sum', timestamp: 1733500000 }]);
     expect(leetcodeRecent({ data: { recentAcSubmissionList: null }, errors: [{}] })).toBeNull();
   });
@@ -124,6 +134,7 @@ describe('runSync', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     resetProgressCache();
+    resetCalendarCache();
   });
 
   function fakeWindow(initial: Record<string, string>) {
@@ -139,33 +150,62 @@ describe('runSync', () => {
     };
     vi.stubGlobal('window', { localStorage, addEventListener() {}, removeEventListener() {} });
     resetProgressCache();
+    resetCalendarCache();
     return m;
   }
 
-  it('syncs both sites, toasts, then waits 10 minutes unless forced; a failing site keeps old data', async () => {
+  /** The five /api answers (each can be swapped for a failure). */
+  function apis(now: Date, over: Record<string, Response | undefined> = {}) {
+    const today = localDay(now);
+    const answers: Record<string, () => Response> = {
+      '/api/gfg-solved': () => new Response(JSON.stringify([{ slug: 'number-of-factors1435' }, { slug: 'power-using-recursion', date: '2026-02-18' }])),
+      '/api/leetcode-recent': () => new Response(JSON.stringify([{ slug: 'bulb-switcher', timestamp: now.getTime() / 1000 }])),
+      '/api/gfg-calendar': () => new Response(JSON.stringify({ '2026-02-18': 1 })),
+      '/api/leetcode-calendar': () => new Response(JSON.stringify({ '2026-02-18': 8, [today]: 1 })),
+    };
+    return vi.fn(async (url: string) => {
+      const path = url.split('?')[0] as string;
+      return over[path] ?? (answers[path] as () => Response)();
+    });
+  }
+
+  it('syncs solves and calendars, toasts, then waits 10 minutes unless forced', async () => {
     const now = new Date(2026, 11, 7, 10);
     const m = fakeWindow({ [STORAGE_KEY]: JSON.stringify({ version: 1, solved: {}, gfgUsername: 'g_user', leetcodeUsername: 'l_user' }) });
-    const fetcher = vi.fn(async (url: string) =>
-      url.startsWith('/api/gfg-solved')
-        ? new Response(JSON.stringify([{ slug: 'number-of-factors1435' }]))
-        : new Response(JSON.stringify([{ slug: 'bulb-switcher', timestamp: now.getTime() / 1000 }])),
-    );
+    const fetcher = apis(now);
     const toasts: string[][] = [];
     const off = onSyncToast((t) => toasts.push(toastLines(t)));
     const r = await runSync({ fetcher, now: () => now });
-    expect(r).toMatchObject({ ran: true, added: 2, failed: [], streak: 1 });
+    expect(r).toMatchObject({ ran: true, added: 3, failed: [], streak: 1 });
     expect(fetcher).toHaveBeenCalledWith('/api/gfg-solved?u=g_user');
-    expect(getProgress().solved[keyOf('bulb-switcher')]!.how).toBe('leetcode');
-    expect(toasts).toEqual([['🔥 2 new problems detected — streak 1 day']]);
+    expect(fetcher).toHaveBeenCalledWith('/api/gfg-calendar?u=g_user&year=2026');
+    expect(fetcher).toHaveBeenCalledWith('/api/gfg-calendar?u=g_user&year=2025');
+    expect(fetcher).toHaveBeenCalledWith('/api/leetcode-calendar?u=l_user');
+    const solved = getProgress().solved;
+    expect(solved[keyOf('bulb-switcher')]!.how).toBe('leetcode');
+    // GFG's own date is used when it gives one; without one, the first sync imports (no day)
+    expect(solved[keyOf('power-using-recursion')]).toMatchObject({ how: 'gfg', day: '2026-02-18' });
+    expect(solved[keyOf('number-of-factors1435')]).toMatchObject({ how: 'gfg-import', day: null });
+    expect(toasts).toEqual([['🔥 3 new problems detected — streak 1 day']]);
     expect(Number(m.get(LAST_SYNC_KEY))).toBe(now.getTime());
+    const cals = getCalendars();
+    expect(cals.gfg).toMatchObject({ user: 'g_user', days: { '2026-02-18': 1 } });
+    expect(cals.leetcode!.days['2026-02-18']).toBe(8);
+    expect(combinedActivity(getProgress(), cals).get('2026-02-18')).toBe(9);
 
     expect((await runSync({ fetcher, now: () => new Date(now.getTime() + 5 * 60_000) })).ran).toBe(false);
-
-    const failing = vi.fn(async (url: string) => (url.startsWith('/api/gfg-solved') ? new Response('{}', { status: 502 }) : new Response('[]')));
-    const r2 = await runSync({ force: true, fetcher: failing, now: () => now });
-    expect(r2.failed).toEqual(['GeeksforGeeks']);
-    expect(getProgress().solved[keyOf('number-of-factors1435')]).toBeDefined();
     off();
+  });
+
+  it('a failing site: reported, and its last good solves and calendar are kept', async () => {
+    const now = new Date(2026, 11, 7, 10);
+    fakeWindow({ [STORAGE_KEY]: JSON.stringify({ version: 1, solved: {}, gfgUsername: 'g_user', leetcodeUsername: 'l_user' }) });
+    await runSync({ force: true, fetcher: apis(now), now: () => now });
+    const down = () => new Response('{}', { status: 502 });
+    const r = await runSync({ force: true, fetcher: apis(now, { '/api/gfg-solved': down(), '/api/gfg-calendar': down() }), now: () => now });
+    expect(r.failed).toEqual(['GeeksforGeeks']);
+    expect(getProgress().solved[keyOf('number-of-factors1435')]).toBeDefined();
+    expect(getCalendars().gfg!.days).toEqual({ '2026-02-18': 1 });
   });
 
   it('does nothing without usernames', async () => {

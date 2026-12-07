@@ -117,6 +117,26 @@ Layout like a lesson step: question on the left, answer area on the right (one c
   before" (only the last 20 accepted are visible); other sites "Mark done". A manual tick asks "Did
   you get it Accepted?" first (`self`); only `self` ticks can be undone (asks first).
 
+### Activity calendars (`src/progress/calendar.ts`, PROMPTS-PART34.md Phase 125)
+- The heatmap, current / max streak and active days come from the sites' own activity (real dates),
+  not only from sheet solves:
+  - `GET /api/gfg-calendar?u=&year=` → `{ "YYYY-MM-DD": count }`: GFG's submissions endpoint with
+    `requestType: "getYearwiseUserSubmissions"` (what the profile's "N Submissions in Year" heatmap
+    uses). The app asks for this year and last year.
+  - `GET /api/leetcode-calendar?u=` → `{ "YYYY-MM-DD": count }` for this year and last year:
+    `matchedUser(username) { userCalendar(year) { submissionCalendar } }`. Its keys are the start of
+    a day in **UTC** (LeetCode's own day buckets), so each becomes that UTC date; converting to local
+    time would move every day back by one west of UTC.
+  - `/api/gfg-solved` also returns each solve's `date` (GFG's `user_subtime`), so GFG solves are
+    dated (`how: "gfg"`) instead of the undated first-sync import whenever GFG gives a date.
+- Per day: GFG count + LeetCode count + problems ticked here (`self`). A site with no calendar (no
+  username, never fetched) falls back to its dated solves, so nothing disappears. A calendar saved
+  for another username is ignored.
+- Cached in localStorage `dsa-progress-calendar-v1`, refreshed with the 10-minute sync; a site that
+  fails keeps its last good calendar.
+- Heatmap title: "N submissions in the past year", with an ⓘ tooltip "Activity from GeeksforGeeks
+  + LeetCode + problems you ticked here.".
+
 ### My Progress (`#/practice/progress`, PROMPTS-PART33.md Phase 122)
 - Linked from the Practice page header ("My Progress →") and the Problem sheet. Two columns on
   desktop (≥ 960 px), stacked on phones. Numbers come from `src/progress/stats.ts` (pure, tested).

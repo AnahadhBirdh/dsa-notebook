@@ -8,13 +8,15 @@ import { Link } from 'react-router';
 import { ProgressSettings } from '../components/progress/ProgressSettings';
 import { loadRegistry } from '../lib/registry';
 import { badges, cellLabel, logUniqueTotal, classProgress, heatmap, recentSolves, sheetProblems, thisWeek, timeAgo, totals, type HeatCell } from '../progress/stats';
-import { activeDays, currentStreak, exportJSON, importJSON, localDay, maxStreak, solvedByDifficulty, updateProgress, useProgress, type ProgressData } from '../progress/store';
+import { combinedActivity, maxStreakOf, streakOf, useCalendars } from '../progress/calendar';
+import { exportJSON, importJSON, localDay, solvedByDifficulty, updateProgress, useProgress, type ProgressData } from '../progress/store';
 import { runSync } from '../progress/sync';
 import type { BatchId, PracticeRegistry } from '../types/registry';
 
 export default function MyProgressPage() {
   const result = loadRegistry();
   const progress = useProgress();
+  const calendars = useCalendars();
   useEffect(() => {
     void runSync();
   }, []);
@@ -35,6 +37,8 @@ export default function MyProgressPage() {
   const now = new Date();
   const keys = new Set(sheetProblems(registry).map((x) => x.key));
   const solved = Object.keys(progress.solved).filter((k) => keys.has(k)).length;
+  // the heatmap, streaks and active days: GFG + LeetCode calendars + ticks here (Phase 125)
+  const activity = combinedActivity(progress, calendars);
 
   return (
     <div className="page pp">
@@ -45,11 +49,11 @@ export default function MyProgressPage() {
       <p className="ps-source">Your problem-sheet progress. It is saved only in this browser.</p>
       <div className="pp-grid">
         <div className="pp-col">
-          <YouCard progress={progress} solved={solved} total={keys.size} now={now} />
+          <YouCard progress={progress} solved={solved} total={keys.size} now={now} activity={activity} />
           <ProgressSettings />
         </div>
         <div className="pp-col">
-          {solved === 0 ? (
+          {solved === 0 && activity.size === 0 ? (
             <section className="pp-card pp-empty">
               <h2 className="pp-card__title">Nothing solved yet</h2>
               <p className="pp-note">Solve a problem from the sheet, or add your GeeksforGeeks / LeetCode username to bring in what you have already solved.</p>
@@ -60,8 +64,8 @@ export default function MyProgressPage() {
           ) : (
             <>
               <SolvedCard progress={progress} registry={registry} solved={solved} />
-              <Heatmap progress={progress} now={now} />
-              <Badges progress={progress} registry={registry} now={now} />
+              <Heatmap activity={activity} now={now} />
+              <Badges progress={progress} registry={registry} now={now} activity={activity} />
               <Lists progress={progress} registry={registry} now={now} />
             </>
           )}
@@ -73,7 +77,7 @@ export default function MyProgressPage() {
 
 // ---------------------------------------------------------------- left column
 
-function YouCard({ progress, solved, total, now }: { progress: ProgressData; solved: number; total: number; now: Date }) {
+function YouCard({ progress, solved, total, now, activity }: { progress: ProgressData; solved: number; total: number; now: Date; activity: Map<string, number> }) {
   const id = useId();
   const [name, setName] = useState(progress.displayName ?? '');
   const [status, setStatus] = useState<string | null>(null);
@@ -109,9 +113,9 @@ function YouCard({ progress, solved, total, now }: { progress: ProgressData; sol
   };
 
   const stats: [string, string][] = [
-    ['Current streak', `${currentStreak(progress, now)} 🔥`],
-    ['Max streak', String(maxStreak(progress))],
-    ['Active days', String(activeDays(progress))],
+    ['Current streak', `${streakOf(activity, now)} 🔥`],
+    ['Max streak', String(maxStreakOf(activity))],
+    ['Active days', String(activity.size)],
     ['Problems this week', String(thisWeek(progress, now))],
   ];
 
@@ -194,8 +198,8 @@ function SolvedCard({ progress, registry, solved }: { progress: ProgressData; re
   );
 }
 
-function Heatmap({ progress, now }: { progress: ProgressData; now: Date }) {
-  const { weeks, total, months } = heatmap(progress, now);
+function Heatmap({ activity, now }: { activity: Map<string, number>; now: Date }) {
+  const { weeks, total, months } = heatmap(activity, now);
   const [picked, setPicked] = useState<HeatCell | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   // on a phone the grid scrolls sideways: start at this week
@@ -205,8 +209,16 @@ function Heatmap({ progress, now }: { progress: ProgressData; now: Date }) {
   }, []);
   return (
     <section className="pp-card pp-heat">
-      <h2 className="pp-card__title">
-        {total} problem{total === 1 ? '' : 's'} solved in the past year
+      <h2 className="pp-card__title pp-heat__title">
+        {total} submission{total === 1 ? '' : 's'} in the past year
+        <span className="pp-info">
+          <button type="button" className="pp-info__btn" aria-label="What is counted" aria-describedby="pp-heat-info">
+            i
+          </button>
+          <span id="pp-heat-info" role="tooltip" className="pp-info__tip">
+            Activity from GeeksforGeeks + LeetCode + problems you ticked here.
+          </span>
+        </span>
       </h2>
       <div className="pp-heat__scroll" ref={scroller}>
         <div className="pp-heat__grid" role="img" aria-label={`Heatmap of the past year: ${total} problems solved`}>
@@ -247,8 +259,8 @@ function Heatmap({ progress, now }: { progress: ProgressData; now: Date }) {
   );
 }
 
-function Badges({ progress, registry, now }: { progress: ProgressData; registry: PracticeRegistry; now: Date }) {
-  const list = badges(progress, registry, now);
+function Badges({ progress, registry, now, activity }: { progress: ProgressData; registry: PracticeRegistry; now: Date; activity: Map<string, number> }) {
+  const list = badges(progress, registry, now, activity);
   return (
     <section className="pp-card" aria-labelledby="pp-badges-h">
       <h2 id="pp-badges-h" className="pp-card__title">
