@@ -3,7 +3,7 @@
 // difficulty tiles, the year heatmap, badges (computed, never stored), Recent | By class.
 // Opening it syncs GFG and LeetCode (at most once every 10 minutes). Everything lives only in this
 // browser; not from the class notes.
-import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { ProgressSettings } from '../components/progress/ProgressSettings';
 import { loadRegistry } from '../lib/registry';
@@ -202,7 +202,7 @@ function Heatmap({ activity, now }: { activity: Map<string, number>; now: Date }
   const { weeks, total, months } = heatmap(activity, now);
   const [picked, setPicked] = useState<HeatCell | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  // on a phone the grid scrolls sideways: start at this week
+  // on a phone the grid scrolls sideways: start at the right, with today in view
   useEffect(() => {
     const el = scroller.current;
     if (el) el.scrollLeft = el.scrollWidth;
@@ -221,40 +221,40 @@ function Heatmap({ activity, now }: { activity: Map<string, number>; now: Date }
         </span>
       </h2>
       <div className="pp-heat__scroll" ref={scroller}>
-        <div className="pp-heat__grid" role="img" aria-label={`Heatmap of the past year: ${total} problems solved`}>
-          {weeks.map((w, i) => (
-            <div key={i} className="pp-heat__week">
-              {w.map((cell) => (
+        <div className="pp-heat__inner" style={{ '--weeks': weeks.length } as CSSProperties}>
+          {/* 7 rows (Sun..Sat), filled column by column: one column per week */}
+          <div className="pp-heat__grid" role="img" aria-label={`Activity heatmap: ${total} submissions in the past year`} onMouseLeave={() => setPicked(null)}>
+            {weeks.flat().map((cell) =>
+              cell.outside ? (
+                <span key={cell.day} className="pp-heat__cell is-outside" />
+              ) : (
                 <span
                   key={cell.day}
-                  className={`pp-heat__cell s${cell.shade}${cell.today ? ' is-today' : ''}${cell.future ? ' is-future' : ''}`}
-                  title={cell.future ? undefined : cellLabel(cell)}
+                  className={`pp-heat__cell s${cell.shade}${cell.today ? ' is-today' : ''}`}
+                  title={cellLabel(cell)}
                   data-day={cell.day}
                   data-count={cell.count}
-                  onMouseEnter={() => !cell.future && setPicked(cell)}
-                  onClick={() => !cell.future && setPicked(cell)}
+                  onMouseEnter={() => setPicked(cell)}
+                  onClick={() => setPicked(cell)}
                 />
-              ))}
-            </div>
-          ))}
-        </div>
-        <div className="pp-heat__months" aria-hidden="true">
-          {months.map((m) => (
-            // a label in the last columns ends at the grid's edge instead of spilling past it
-            <span key={`${m.week}-${m.label}`} style={m.week >= 50 ? { gridColumn: '51 / -1', textAlign: 'right' } : { gridColumnStart: m.week + 1 }}>
-              {m.label}
-            </span>
-          ))}
+              ),
+            )}
+          </div>
+          <div className="pp-heat__months" aria-hidden="true">
+            {months.map((m) => (
+              <span key={`${m.week}-${m.label}`} data-week={m.week} style={{ gridColumn: m.week + 1 }}>
+                {m.label}
+              </span>
+            ))}
+          </div>
+          <div className="pp-heat__legend" aria-hidden="true">
+            Less {[0, 1, 2, 3, 4].map((s) => <span key={s} className={`pp-heat__swatch s${s}`} />)} More
+          </div>
         </div>
       </div>
-      <div className="pp-heat__foot">
-        <p className="pp-heat__readout" aria-live="polite">
-          {picked ? cellLabel(picked) : 'Hover or tap a day.'}
-        </p>
-        <span className="pp-heat__legend" aria-hidden="true">
-          Less {[0, 1, 2, 3, 4].map((s) => <span key={s} className={`pp-heat__cell s${s}`} />)} More
-        </span>
-      </div>
+      <p className="pp-heat__readout" aria-live="polite">
+        {picked ? cellLabel(picked) : ''}
+      </p>
     </section>
   );
 }

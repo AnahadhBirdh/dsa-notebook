@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadRegistry } from '../lib/registry';
-import { badges, cellLabel, sheetProblems, classProgress, classesComplete, heatmap, recentSolves, shadeOf, thisWeek, timeAgo, totals } from './stats';
+import { badges, cellLabel, MIN_LABEL_GAP, MONTHS, sheetProblems, classProgress, classesComplete, heatmap, recentSolves, shadeOf, thisWeek, timeAgo, totals } from './stats';
 import { combinedActivity } from './calendar';
 import { emptyProgress, canonicalId, withDone, type ProgressData } from './store';
 
@@ -27,21 +27,44 @@ describe('My Progress numbers', () => {
     expect(thisWeek(d, new Date(2026, 11, 13, 12))).toBe(1); // Sunday 13 Dec still in the week of the 7th
   });
 
-  it('heatmap: 53 × 7, Sunday first, today outlined, future empty, shades 0 / 1 / 2–3 / 4–5 / 6+', () => {
+  it('heatmap (Phase 126): Sun..Sat rows, week of today − 364 to week of today, outside days not drawn', () => {
     let d: ProgressData = emptyProgress();
     for (let i = 0; i < 3; i++) d = withDone(d, `t${i}`, 'self', at(12, 7, 9 + i));
     d = withDone(d, 'old', 'self', at(1, 2));
     const h = heatmap(combinedActivity(d, {}), now);
+    // today = Mon 7 Dec 2026; first day = Mon 8 Dec 2025, in the week starting Sun 7 Dec 2025
     expect(h.weeks).toHaveLength(53);
     expect(h.weeks.every((w) => w.length === 7)).toBe(true);
-    expect(new Date(h.weeks[0]![0]!.day + 'T12:00').getDay()).toBe(0);
+    expect(h.weeks[0]![0]).toMatchObject({ day: '2025-12-07', outside: true });
+    expect(h.weeks[0]![1]).toMatchObject({ day: '2025-12-08', outside: false });
+    expect(h.weeks.at(-1)!.map((c) => c.outside)).toEqual([false, false, true, true, true, true, true]);
     const today = h.weeks.flat().filter((c) => c.today);
     expect(today).toEqual([expect.objectContaining({ day: '2026-12-07', count: 3, shade: 2 })]);
-    expect(h.weeks[52]!.filter((c) => c.future).length).toBe(5);
     expect(h.total).toBe(4);
     expect([0, 1, 2, 3, 4, 5, 6, 40].map(shadeOf)).toEqual([0, 1, 2, 2, 3, 3, 4, 4]);
     expect(cellLabel(today[0]!)).toBe('3 submissions on 7 Dec 2026');
-    expect(h.months.at(-1)!.label).toBe('Dec');
+    // one label per month, at the column whose week holds the 1st; evenly spaced (4–5 columns)
+    expect(h.months.map((m) => m.label)).toEqual(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
+    for (const m of h.months) {
+      const firstOfMonth = h.weeks[m.week]!.find((c) => c.day.endsWith('-01'));
+      expect(firstOfMonth?.day.slice(5, 7)).toBe(String(MONTHS.indexOf(m.label) + 1).padStart(2, '0'));
+    }
+    const gaps = h.months.slice(1).map((m, i) => m.week - h.months[i]!.week);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4);
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(5);
+  });
+
+  it('heatmap: 54 columns when the year spans 54 weeks; a label too close to the previous is skipped', () => {
+    // today = Sat 2 Jan 2027; the first day (364 days before) = Sat 3 Jan 2026
+    const h = heatmap(new Map(), new Date(2027, 0, 2, 12));
+    expect(h.weeks[0]!.find((c) => !c.outside)!.day).toBe('2026-01-03');
+    expect(h.weeks.at(-1)!.find((c) => c.today)!.day).toBe('2027-01-02');
+    expect(h.weeks.length).toBeGreaterThanOrEqual(53);
+    // 1 Jan 2026 is before the first day, so the first label is Feb
+    expect(h.months[0]!.label).toBe('Feb');
+    const close = heatmap(new Map(), new Date(2026, 11, 3, 12)); // 1 Dec is in the last column's week
+    const last = close.months.at(-1)!;
+    expect(last.week - close.months.at(-2)!.week).toBeGreaterThanOrEqual(MIN_LABEL_GAP);
   });
 
   it('badges are computed: first solve, streaks, counts, class complete', () => {

@@ -56,7 +56,8 @@ export interface HeatCell {
   count: number;
   /** 0 (none), 1 (1), 2 (2–3), 3 (4–5), 4 (6+). */
   shade: 0 | 1 | 2 | 3 | 4;
-  future: boolean;
+  /** Before the first day (today − 364) or after today: kept for the grid's shape, never drawn. */
+  outside: boolean;
   today: boolean;
 }
 
@@ -68,30 +69,38 @@ export function shadeOf(count: number): HeatCell['shade'] {
   return 4;
 }
 
+/** Month labels closer than this many columns to the previous one are skipped (they'd overlap). */
+export const MIN_LABEL_GAP = 3;
+
 /**
- * 53 weeks × 7 days (Sunday first), the last column holding this week: a column per week, each
- * day's count from the last 365 days. Days after today are marked future (drawn empty).
+ * The year heatmap (PROMPTS-PART34.md, Phase 126): 7 rows (Sun..Sat) × one column per week, from the
+ * week containing today − 364 days to the week containing today (53 or 54 columns). Days outside
+ * that range are marked `outside` (not drawn). One label per month, at the first column whose week
+ * contains the 1st of that month (skipped when < MIN_LABEL_GAP columns after the previous label).
+ * `allActivity`: the combined calendar (calendar.ts combinedActivity), day → submissions.
  */
-/** `activity`: the combined calendar (calendar.ts combinedActivity), day → submissions. */
 export function heatmap(allActivity: Map<string, number>, now: Date): { weeks: HeatCell[][]; total: number; months: { week: number; label: string }[] } {
   const today = localDay(now);
+  const first = addDays(today, -364);
   const activity = lastYear(allActivity, now);
-  const firstSunday = addDays(today, -now.getDay() - 52 * 7);
+  const [fy, fm, fd] = first.split('-').map(Number) as [number, number, number];
+  const firstSunday = addDays(first, -new Date(fy, fm - 1, fd).getDay());
   const weeks: HeatCell[][] = [];
   const months: { week: number; label: string }[] = [];
-  let lastMonth = -1;
-  for (let w = 0; w < 53; w++) {
+  for (let w = 0; ; w++) {
+    const start = addDays(firstSunday, w * 7);
+    if (start > today) break;
     const col: HeatCell[] = [];
     for (let d = 0; d < 7; d++) {
-      const day = addDays(firstSunday, w * 7 + d);
-      const future = day > today;
-      const count = future ? 0 : (activity.get(day) ?? 0);
-      col.push({ day, count, shade: shadeOf(count), future, today: day === today });
-    }
-    const month = Number((col[0] as HeatCell).day.slice(5, 7)) - 1;
-    if (month !== lastMonth) {
-      if (w > 0 || Number((col[0] as HeatCell).day.slice(8)) <= 7) months.push({ week: w, label: MONTHS[month] as string });
-      lastMonth = month;
+      const day = addDays(start, d);
+      const outside = day < first || day > today;
+      const count = outside ? 0 : (activity.get(day) ?? 0);
+      col.push({ day, count, shade: shadeOf(count), outside, today: day === today });
+      // the 1st of a month, inside the range: a label on this column
+      if (!outside && day.endsWith('-01')) {
+        const prev = months.at(-1);
+        if (!prev || w - prev.week >= MIN_LABEL_GAP) months.push({ week: w, label: MONTHS[Number(day.slice(5, 7)) - 1] as string });
+      }
     }
     weeks.push(col);
   }

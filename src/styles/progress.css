@@ -347,97 +347,105 @@
   color: var(--text-strong);
 }
 
-/* ---------- Heatmap ---------- */
+/* ---------- Heatmap (Phase 126) ---------- */
 
+/* the card's width sets the cell size (container query units); narrow cards scroll sideways */
 .pp-heat__scroll {
+  container-type: inline-size;
   overflow-x: auto;
   padding-bottom: 4px;
 }
 
-.pp-heat__grid,
-.pp-heat__months {
+.pp-heat__inner {
+  --gap: 3px;
+  /* room at the right for a month label that starts in one of the last columns */
+  --label-room: 24px;
+  --cell: clamp(8px, calc((100cqw - var(--label-room) - (var(--weeks) - 1) * var(--gap)) / var(--weeks)), 14px);
+  width: max-content;
+  padding-right: var(--label-room);
+}
+
+.pp-heat__grid {
   display: grid;
-  grid-template-columns: repeat(53, minmax(0, 1fr));
-  gap: 2px;
-  width: 100%;
-  min-width: 560px;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, var(--cell));
+  grid-auto-columns: var(--cell);
+  gap: var(--gap);
 }
 
-.pp-heat__week {
-  display: grid;
-  gap: 2px;
-}
-
-.pp-heat__grid .pp-heat__cell {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-}
-
-.pp-heat__cell {
-  display: inline-block;
-  width: 11px;
-  height: 11px;
+.pp-heat__cell,
+.pp-heat__swatch {
+  display: block;
   border-radius: 2px;
   background: var(--line-3);
 }
 
-.pp-heat__cell.s1 {
+.pp-heat__cell {
+  width: var(--cell);
+  height: var(--cell);
+}
+
+.pp-heat__swatch {
+  width: 11px;
+  height: 11px;
+}
+
+.pp-heat .s1 {
   background: color-mix(in srgb, var(--hl-dim) 30%, var(--line-3));
 }
 
-.pp-heat__cell.s2 {
+.pp-heat .s2 {
   background: color-mix(in srgb, var(--hl-dim) 55%, var(--line-3));
 }
 
-.pp-heat__cell.s3 {
+.pp-heat .s3 {
   background: color-mix(in srgb, var(--hl-dim) 78%, var(--line-3));
 }
 
-.pp-heat__cell.s4 {
+.pp-heat .s4 {
   background: var(--hl-dim);
 }
 
-.pp-heat__cell.is-future {
+.pp-heat__cell.is-outside {
   visibility: hidden;
 }
 
+/* drawn inside the cell, so nothing sticks out or gets clipped */
 .pp-heat__cell.is-today {
-  outline: 2px solid var(--ink-text);
-  outline-offset: 1px;
+  box-shadow: inset 0 0 0 2px var(--ink-text);
 }
 
 .pp-heat__months {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), var(--cell));
+  column-gap: var(--gap);
   margin-top: 4px;
   font-size: 11px;
+  line-height: 1.2;
   color: var(--text-2);
 }
 
 .pp-heat__months span {
+  grid-row: 1;
   white-space: nowrap;
 }
 
-.pp-heat__foot {
+.pp-heat__legend {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  gap: 8px;
+  gap: 3px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-2);
 }
 
 .pp-heat__readout {
+  min-height: 1.3em;
   margin: 0;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-strong);
-}
-
-.pp-heat__legend {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 11px;
-  color: var(--text-2);
 }
 
 /* ---------- Badges ---------- */
@@ -603,10 +611,11 @@
 .pp-info__tip {
   position: absolute;
   top: calc(100% + 6px);
-  left: 50%;
+  right: -8px;
   z-index: 5;
+  display: none;
   width: max-content;
-  max-width: min(260px, 70vw);
+  max-width: min(260px, calc(100vw - 48px));
   padding: 8px 10px;
   border: 1px solid var(--line-2);
   border-radius: 10px;
@@ -615,14 +624,11 @@
   color: var(--text-strong);
   font-size: 13px;
   font-weight: 400;
-  transform: translateX(-50%);
-  visibility: hidden;
-  opacity: 0;
 }
 
+/* hidden = display: none, so it never widens the page on a phone */
 .pp-info:hover .pp-info__tip,
 .pp-info__btn:focus-visible + .pp-info__tip,
 .pp-info__btn:focus + .pp-info__tip {
-  visibility: visible;
-  opacity: 1;
+  display: block;
 }
