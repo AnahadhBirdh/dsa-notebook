@@ -14,6 +14,8 @@ export interface Measure {
   code: string;
   param: string;
   counts: { n: number; count: number | null }[];
+  /** Part 30: N is the size of this array / vector parameter (filled with random values). */
+  sizeOf?: string;
 }
 
 interface Props {
@@ -78,6 +80,11 @@ export function PgComplexity({ analysis, failure, measuring, measure, onExplain,
         {measure && (
           <div className="pg2-bars" aria-label="Iterations it really ran">
             <p className="pg2-bars__title">Iterations it really ran</p>
+            {measure.sizeOf && (
+              <p className="pg2-bars__note">
+                N = the size of <code>{measure.sizeOf}</code> (random values)
+              </p>
+            )}
             {measure.counts.map((c) => (
               <p key={c.n} className="pg2-bar">
                 <span className="pg2-bar__n">
@@ -117,7 +124,7 @@ export function PgComplexity({ analysis, failure, measuring, measure, onExplain,
           ✦ Explain my code
         </button>
         <Link to={explainHref} className="pg2-cx__page">
-          Line-by-line explanation page →
+          Line by line →
         </Link>
       </footer>
     </section>

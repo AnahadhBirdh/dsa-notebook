@@ -32,7 +32,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 19 | overview-1 | timeline | ✓ flat | ✓ 892 × 607 | ✓ 89% w · 73% h | ✓ 0 | ✓ ok |
 | 20 | overview-2 | module-map | ✓ flat | ✓ 892 × 607 | ✓ 78% w · 88% h | ✓ 0 | ✓ ok |
 | 21 | overview-3 | agenda | ✓ flat | ✓ 892 × 607 | ✓ 91% w · 44% h | ✓ 0 | ✓ ok |
-| 22 | expectations-1 | agenda | ✓ flat | ✓ 892 × 607 | ✓ 91% w · 32% h | ✓ 0 | ✓ ok |
+| 22 | expectations-1 | agenda | ✓ flat | ✓ 892 × 607 | ✓ 93% w · 33% h | ✓ 0 | ✓ ok |
 
 ## Class 1 (`class-01`)
 
@@ -131,13 +131,13 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | # | step | diagram | scene | size | fill | overflow | panel |
 |---|---|---|---|---|---|---|---|
 | 1 | hw-intro | agenda | ✓ flat | ✓ 892 × 607 | ✓ 93% w · 79% h | ✓ 0 | ✓ ok |
-| 2 | q1 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 55% h | ✓ 0 | ✓ ok |
-| 3 | q2 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 49% h | ✓ 0 | ✓ ok |
-| 4 | q3 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 44% h | ✓ 0 | ✓ ok |
-| 5 | q4 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 44% h | ✓ 0 | ✓ ok |
-| 6 | q5 | code-run | ✓ 3D variable boxes | ✓ 892 × 503 | ✓ 96% w · 55% h | ✓ 0 | ✓ ok |
-| 7 | q6 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 44% h | ✓ 0 | ✓ ok |
-| 8 | q7 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 44% h | ✓ 0 | ✓ ok |
+| 2 | q1 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 55% w · 86% h | ✓ 0 | ✓ ok |
+| 3 | q2 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 63% w · 86% h | ✓ 0 | ✓ ok |
+| 4 | q3 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 66% w · 86% h | ✓ 0 | ✓ ok |
+| 5 | q4 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 66% w · 86% h | ✓ 0 | ✓ ok |
+| 6 | q5 | code-run | ✓ 3D variable boxes | ✓ 892 × 503 | ✓ 67% w · 86% h | ✓ 0 | ✓ ok |
+| 7 | q6 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 66% w · 86% h | ✓ 0 | ✓ ok |
+| 8 | q7 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 76% w · 86% h | ✓ 0 | ✓ ok |
 
 ## Class 4 (`class-04`)
 
@@ -156,7 +156,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 11 | hw1 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 91% w · 78% h | ✓ 0 | ✓ ok |
 | 12 | hw2 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 92% w · 77% h | ✓ 0 | ✓ ok |
 | 13 | hw3 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 92% w · 77% h | ✓ 0 | ✓ ok |
-| 14 | hw4 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 87% w · 75% h | ✓ 0 | ✓ ok |
+| 14 | hw4 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 69% w · 78% h | ✓ 0 | ✓ ok |
 | 15 | hw5 | derivation | ✓ flat derivation | ✓ 892 × 595 | ✓ 96% w · 47% h | ✓ 0 | ✓ ok |
 
 ## Class 5 (`class-05`)
@@ -179,8 +179,8 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 14 | issue1 | trace-table | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 39% h | ✓ 0 | ✓ ok |
 | 15 | issue1-con | growth-chart | ✓ flat chart | ✓ 892 × 595 | ✓ 81% w · 92% h | ✓ 0 | ✓ ok |
 | 16 | issue2 | growth-chart | ✓ flat chart | ✓ 892 × 595 | ✓ 81% w · 92% h | ✓ 0 | ✓ ok |
-| 17 | search | code-run | ✓ 3D variable boxes | ✓ 892 × 503 | ✓ 96% w · 59% h | ✓ 0 | ✓ ok |
-| 18 | max4 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 58% h | ✓ 0 | ✓ ok |
+| 17 | search | code-run | ✓ 3D variable boxes | ✓ 892 × 503 | ✓ 96% w · 53% h | ✓ 0 | ✓ ok |
+| 18 | max4 | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 52% h | ✓ 0 | ✓ ok |
 | 19 | tle | factor-scan | ✓ 3D number strip | ✓ 892 × 516 | ✓ 83% w · 80% h | ✓ 0 | ✓ ok |
 
 ## Class 6 (`class-06`)
@@ -196,7 +196,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 7 | tle-rule | trace-table | ✓ learn: machine | ✓ 892 × 516 | ✓ 79% w · 85% h | ✓ 0 | ✓ ok |
 | 8 | tle-try | tle-check | ✓ learn: tray | ✓ 892 × 497 | ✓ 68% w · 87% h | ✓ 0 | ✓ ok |
 | 9 | con-q | derivation | ✓ learn: range-meter | ✓ 892 × 576 | ✓ 71% w · 87% h | ✓ 0 | ✓ ok |
-| 10 | con-code | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 58% h | ✓ 0 | ✓ ok |
+| 10 | con-code | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 83% h | ✓ 0 | ✓ ok |
 | 11 | con-try | code-run | ✓ learn: range-meter | ✓ 892 × 576 | ✓ 71% w · 87% h | ✓ 0 | ✓ ok |
 | 12 | con-q2 | derivation | ✓ learn: range-meter | ✓ 892 × 576 | ✓ 71% w · 87% h | ✓ 0 | ✓ ok |
 | 13 | sc-def | io-box | ✓ flat | ✓ 892 × 607 | ✓ 96% w · 25% h | ✓ 0 | ✓ ok |
@@ -204,7 +204,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 15 | sc-2 | space-tally | ✓ learn: memory | ✓ 892 × 595 | ✓ 68% w · 88% h | ✓ 0 | ✓ ok |
 | 16 | sc-3 | space-tally | ✓ 3D memory cells | ✓ 892 × 516 | ✓ 96% w · 55% h | ✓ 0 | ✓ ok |
 | 17 | sc-maxarr | space-tally | ✓ learn: memory | ✓ 892 × 595 | ✓ 68% w · 88% h | ✓ 0 | ✓ ok |
-| 18 | trick | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 87% w · 75% h | ✓ 0 | ✓ ok |
+| 18 | trick | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 69% w · 78% h | ✓ 0 | ✓ ok |
 
 ## Class 6.5 (`class-06-5`)
 
@@ -212,10 +212,10 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 |---|---|---|---|---|---|---|---|
 | 1 | agenda-1 | agenda | ✓ flat | ✓ 892 × 607 | ✓ 93% w · 44% h | ✓ 0 | ✓ ok |
 | 2 | fact-def | trace-table | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 33% h | ✓ 0 | ✓ ok |
-| 3 | fact-main | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 40% h | ✓ 0 | ✓ ok |
-| 4 | fact-try | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 40% h | ✓ 0 | ✓ ok |
+| 3 | fact-main | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 67% w · 86% h | ✓ 0 | ✓ ok |
+| 4 | fact-try | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 67% w · 86% h | ✓ 0 | ✓ ok |
 | 5 | ncr-def | trace-table | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 27% h | ✓ 0 | ✓ ok |
-| 6 | ncr-main | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 40% h | ✓ 0 | ✓ ok |
+| 6 | ncr-main | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 54% w · 86% h | ✓ 0 | ✓ ok |
 | 7 | ncr-repeat | derivation | ✓ flat derivation | ✓ 892 × 595 | ✓ 96% w · 37% h | ✓ 0 | ✓ ok |
 | 8 | fn-screw | derivation | ✓ flat derivation | ✓ 892 × 595 | ✓ 96% w · 37% h | ✓ 0 | ✓ ok |
 | 9 | fn-box | io-box | ✓ flat | ✓ 892 × 607 | ✓ 96% w · 30% h | ✓ 0 | ✓ ok |
@@ -226,11 +226,11 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 14 | fn-sum | code-run | ✓ 3D call stack | ✓ 892 × 516 | ✓ 65% w · 86% h | ✓ 0 | ✓ ok |
 | 15 | fn-void | code-run | ✓ 3D call stack | ✓ 892 × 516 | ✓ 60% w · 86% h | ✓ 0 | ✓ ok |
 | 16 | se-q | derivation | ✓ flat derivation | ✓ 892 × 595 | ✓ 96% w · 37% h | ✓ 0 | ✓ ok |
-| 17 | se-jump | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 29% h | ✓ 0 | ✓ ok |
-| 18 | se-check | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 40% h | ✓ 0 | ✓ ok |
+| 17 | se-jump | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 76% w · 76% h | ✓ 0 | ✓ ok |
+| 18 | se-check | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 90% w · 86% h | ✓ 0 | ✓ ok |
 | 19 | se-compare | growth-chart | ✓ flat chart | ✓ 892 × 595 | ✓ 81% w · 92% h | ✓ 0 | ✓ ok |
 | 20 | mr-end | derivation | ✓ flat derivation | ✓ 892 × 595 | ✓ 96% w · 27% h | ✓ 0 | ✓ ok |
-| 21 | mr-void-return | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 40% h | ✓ 0 | ✓ ok |
+| 21 | mr-void-return | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 76% w · 86% h | ✓ 0 | ✓ ok |
 | 22 | mr-memory | stack | ✓ 3D plate stack | ✓ 892 × 516 | ✓ 93% w · 69% h | ✓ 0 | ✓ ok |
 | 23 | q8 | code-run | ✓ 3D call stack | ✓ 892 × 516 | ✓ 60% w · 86% h | ✓ 0 | ✓ ok |
 | 24 | q9 | code-run | ✓ 3D call stack | ✓ 892 × 516 | ✓ 60% w · 86% h | ✓ 0 | ✓ ok |
@@ -241,12 +241,12 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 29 | q14 | code-run | ✓ 3D call stack | ✓ 892 × 516 | ✓ 60% w · 86% h | ✓ 0 | ✓ ok |
 | 30 | q15 | code-run | ✓ 3D call stack | ✓ 892 × 503 | ✓ 96% w · 28% h | ✓ 0 | ✓ ok |
 | 31 | lc | io-box | ✓ flat | ✓ 892 × 607 | ✓ 96% w · 31% h | ✓ 0 | ✓ ok |
-| 32 | cf-void | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 29% h | ✓ 0 | ✓ ok |
+| 32 | cf-void | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 85% w · 86% h | ✓ 0 | ✓ ok |
 | 33 | cf-nonvoid | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 47% h | ✓ 0 | ✓ ok |
-| 34 | lp-inc | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 40% h | ✓ 0 | ✓ ok |
-| 35 | lp-dec | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 40% h | ✓ 0 | ✓ ok |
-| 36 | lp-even | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 40% h | ✓ 0 | ✓ ok |
+| 34 | lp-inc | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 67% w · 86% h | ✓ 0 | ✓ ok |
+| 35 | lp-dec | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 67% w · 86% h | ✓ 0 | ✓ ok |
+| 36 | lp-even | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 67% w · 86% h | ✓ 0 | ✓ ok |
 | 37 | ps-q | trace-table | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 42% h | ✓ 0 | ✓ ok |
 | 38 | ps-approach | trace-table | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 47% h | ✓ 0 | ✓ ok |
-| 39 | ps-bug | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 40% h | ✓ 0 | ✓ ok |
-| 40 | ps-ok | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 40% h | ✓ 0 | ✓ ok |
+| 39 | ps-bug | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 90% w · 86% h | ✓ 0 | ✓ ok |
+| 40 | ps-ok | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 90% w · 86% h | ✓ 0 | ✓ ok |

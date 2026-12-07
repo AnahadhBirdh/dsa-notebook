@@ -27,6 +27,18 @@ export function languageName(lang: string): string {
 }
 
 /** "8 <= 16" → ✓, "17 <= 16" → ✗; anything else: no mark. */
+/**
+ * The tested-now value, short: "height[0] = 5, height[9] = 6, 5 < 6 → true" → "5 < 6" (the
+ * comparison with the numbers, which testMark marks ✓ / ✗). Anything else stays as it is.
+ */
+export function shortTested(value: string | null): string | null {
+  if (value === null) return null;
+  const m = /^(.*?)\s*→\s*(true|false)$/.exec(value);
+  if (!m) return value;
+  const last = (m[1] ?? '').split(/,\s*/).at(-1) ?? '';
+  return testMark(last) ? last : value;
+}
+
 export function testMark(value: string | null): string {
   const m = /^\s*(-?\d+(?:\.\d+)?)\s*(<=|>=|<|>|==|!=|≤|≥)\s*(-?\d+(?:\.\d+)?)\s*$/.exec(value ?? '');
   if (!m) return '';

@@ -2529,3 +2529,167 @@ body:has(.pg2) .app-footer {
     border-radius: 0;
   }
 }
+
+/* Part 30: an array parameter is ONE line under the run row (⤢ opens a bigger box), so the
+   editor keeps most of the column; the function and Run stay on the first line */
+.pg2-run .pg-field--array {
+  order: 5;
+  flex: 1 1 100%;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.pg2-run .pg-field--array.is-big {
+  flex-wrap: wrap;
+}
+
+.pg2-run .pg-field--array label {
+  flex: none;
+  white-space: nowrap;
+}
+
+.pg2-run .pg-field--array input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 8px;
+  font-size: 13.5px;
+}
+
+.pg2-run .pg-array-big {
+  flex: 1 1 100%;
+  order: 9;
+  min-height: 96px;
+  padding: 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  resize: vertical;
+}
+
+.pg-array-expand {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text-2);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.pg2-run .pg-array-fill {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.pg2-run .pg-array-fill .pg-btn--small {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 8px;
+  font-size: 12.5px;
+}
+
+.pg2-run .pg-array-warn {
+  order: 10;
+}
+
+.pg2-bars__note {
+  margin: -2px 0 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Part 30: the Variables card with an array: compact cells that fit the card (scroll past ~12) */
+.v25-vars .vars-arr__table {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 2px;
+}
+
+.v25-vars .vars-arr__cell {
+  min-width: 22px;
+  padding: 3px 0;
+  font-size: 13px;
+}
+
+.v25-vars .vars-arr__pointers td {
+  font-size: 10.5px;
+  overflow: visible;
+}
+
+.v25-vars .vars-arr__indexes td {
+  font-size: 10.5px;
+}
+
+/* the playground's right column is tight: smaller value tiles, three to a row */
+.pg2-right .vt-grid {
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 6px;
+}
+
+.pg2-right .vt-tile {
+  padding: 6px 10px;
+}
+
+.pg2-right .vt-tile__value {
+  font-size: 19px;
+}
+
+.pg2-cx__body {
+  padding: 10px 14px;
+  gap: 8px;
+}
+
+/* Part 30: room for an array and five values in Variables, and for Will it TLE? in Complexity */
+.pg2-right .vt-tile {
+  padding: 4px 9px;
+  gap: 0;
+}
+
+.pg2-right .vt-tile__value {
+  font-size: 17px;
+}
+
+.pg2-right .vt {
+  gap: 8px;
+}
+
+.pg2-cx__chip {
+  padding: 6px 12px;
+}
+
+.pg2-cx__foot {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.pg2-cx__foot .pg2-explain {
+  flex: 1 1 auto;
+  height: 36px;
+}
+
+.pg2-cx__foot .pg2-cx__page {
+  flex: none;
+  font-size: 12.5px;
+}
+
+/* a pointer over the first / last cell is written inward (never cut at the card's edge) */
+.v25-vars .vars-arr__pointers td:first-child {
+  text-align: left;
+}
+
+.v25-vars .vars-arr__pointers td:last-child {
+  text-align: right;
+  direction: rtl;
+}

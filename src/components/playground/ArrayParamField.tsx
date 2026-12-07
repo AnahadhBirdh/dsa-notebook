@@ -1,8 +1,9 @@
 // An array parameter's input box in the playground (docs/PLAYGROUND.md, v2-arrays "Inputs"):
 // values separated by commas, buttons that fill it with N values, and a warning when there are fewer
-// values than N (the code would read past the end).
+// values than N (the code would read past the end). Part 30: one line (⤢ opens a bigger box), so
+// the editor keeps most of the column.
 
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { DEFAULT_ARRAY } from '../../playground/interpreter';
 
 interface Props {
@@ -36,20 +37,37 @@ export function ArrayParamField({ name, dims, value, onChange, n, nName }: Props
   const id = useId();
   const count = dims === 1 ? countValues(value) : null;
   const short = count !== null && nName !== null && count < n;
+  const [big, setBig] = useState(false);
   return (
-    <div className="pg-field pg-field--array">
+    <div className={`pg-field pg-field--array${big ? ' is-big' : ''}`}>
       <label htmlFor={id}>
         <code>{name}</code> =
       </label>
-      <input
-        id={id}
-        type="text"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={dims === 1 ? DEFAULT_ARRAY : '[[1, 2], [3, 4]]'}
-        aria-describedby={short ? `${id}-warn` : undefined}
-        spellCheck={false}
-      />
+      {big ? (
+        <textarea
+          id={id}
+          className="pg-array-big"
+          value={value}
+          rows={4}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={dims === 1 ? DEFAULT_ARRAY : '[[1, 2], [3, 4]]'}
+          aria-describedby={short ? `${id}-warn` : undefined}
+          spellCheck={false}
+        />
+      ) : (
+        <input
+          id={id}
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={dims === 1 ? DEFAULT_ARRAY : '[[1, 2], [3, 4]]'}
+          aria-describedby={short ? `${id}-warn` : undefined}
+          spellCheck={false}
+        />
+      )}
+      <button type="button" className="pg-array-expand" aria-expanded={big} aria-label={big ? `Make the ${name} box one line again` : `Open a bigger box for ${name}`} title={big ? 'One line' : 'Bigger box'} onClick={() => setBig((b) => !b)}>
+        {big ? '⤡' : '⤢'}
+      </button>
       {dims === 1 && (
         <span className="pg-array-fill" role="group" aria-label={`Fill ${name} with ${Math.min(n, MAX_FILL)} values`}>
           <button type="button" className="pg-btn pg-btn--quiet pg-btn--small" onClick={() => onChange(fill('random', n))}>

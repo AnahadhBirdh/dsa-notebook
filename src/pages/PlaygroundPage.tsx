@@ -196,11 +196,11 @@ function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
     cancelMore.current = [];
     setRunning('run');
     const input = { source: code, entry, args: argValues, lang, stdin };
-    const t0 = performance.now();
+    const t0 = clock();
     const job = runJob(input, false);
     cancel.current = job.cancel;
     const outcome = await job.promise;
-    setRunTime((performance.now() - t0) / 1000);
+    setRunTime((clock() - t0) / 1000);
     setRunning(null);
     setRunFailure(outcome.ok ? null : outcome.message === 'Stopped.' ? null : outcome.message);
     setRunResult(outcome.ok ? outcome.value : null);
@@ -221,19 +221,23 @@ function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
     setRunning((r) => (r === 'analyze' ? null : r));
     if (done.ok) setAnalysis({ result: done.value, code: analysed });
     else if (done.message !== 'Stopped.') setAnalysisFailure(done.message);
-    // … and "Iterations it really ran" at N = 10, 100, 1000
-    if (!nParam) {
+    // … and "Iterations it really ran" at N = 10, 100, 1000: N itself, or (Part 30) the size of the
+    // array / vector parameter, filled with random values (both when there are both)
+    const arrayParam = otherParams.find((p) => p.dims === 1)?.name ?? null;
+    if (!nParam && !arrayParam) {
       setMeasure(null);
       return;
     }
     const counts: { n: number; count: number | null }[] = [];
+    const sizeOf = !nParam && arrayParam ? arrayParam : null;
     for (const n of MEASURE_N) {
-      const m = runJob({ ...input, args: { ...argValues, [nParam]: String(n) } }, false);
+      const sized = { ...argValues, ...(nParam ? { [nParam]: String(n) } : {}), ...(arrayParam ? { [arrayParam]: randomValues(n) } : {}) };
+      const m = runJob({ ...input, args: sized }, false);
       cancelMore.current.push(m.cancel);
       const r = await m.promise;
       const value = r.ok && !r.value.error ? (r.value.loops.length ? r.value.loops.reduce((t, l) => t + l.total, 0) : r.value.work) : null;
       counts.push({ n, count: value });
-      setMeasure({ code: analysed, param: nParam, counts: [...counts] });
+      setMeasure({ code: analysed, param: nParam ?? 'N', counts: [...counts], ...(sizeOf ? { sizeOf } : {}) });
     }
   };
 
@@ -473,6 +477,16 @@ function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
 }
 
 /** How many values an array input should have: the value of a parameter named N (else 10). */
+/** The time in ms, for "ran in 0.03 s" (only read in the Run handler). */
+function clock(): number {
+  return performance.now();
+}
+
+/** n random values from 1 to 99, as an array parameter's text ("[5, 2, 8]"). */
+function randomValues(n: number): string {
+  return `[${Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 99)).join(', ')}]`;
+}
+
 function arrayLength(fn: FunctionInfo | null, values: Record<string, string>): { n: number; nName: string | null } {
   const nName = fn?.params.find((q) => !q.dims && (q.name === 'N' || q.name === 'n'))?.name ?? null;
   const n = nName ? Number(values[nName]) : 10;

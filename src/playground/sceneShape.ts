@@ -5,18 +5,32 @@ import type { ArgValue } from '../types/lesson';
 /** Largest size the scene animates (above it: counts only). */
 export const MAX_SCENE_N = 64;
 
-export type SceneShape = 'nested' | 'calls' | 'trace';
+export type SceneShape = 'nested' | 'calls' | 'array' | 'trace';
 
-/** The code's shape, from a run's loops and calls. */
-export function shapeOf(run: RunInfo): SceneShape {
+/**
+ * Part 30: the code reads an array or a vector at an index held in a variable (`height[left]`,
+ * `a[i]`), and that array is a vector / an `int a[]` parameter or a local array.
+ */
+export function indexesAnArray(source: string): boolean {
+  const code = source.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const arrays = new Set<string>();
+  for (const m of code.matchAll(/\bvector\s*<\s*(?:int|long long|long|double|char|bool)\s*>\s*&?\s*([A-Za-z_]\w*)/g)) arrays.add(m[1] as string);
+  for (const m of code.matchAll(/\b(?:int|long long|long|double|char|bool)\s+([A-Za-z_]\w*)\s*\[/g)) arrays.add(m[1] as string);
+  return [...arrays].some((a) => new RegExp(`\\b${a}\\s*\\[\\s*[A-Za-z_]\\w*\\s*(?:[+-]\\s*\\d+\\s*)?\\]`).test(code));
+}
+
+/** The code's shape, from a run's loops and calls (and the source, for arrays). */
+export function shapeOf(run: RunInfo, source = ''): SceneShape {
   if (run.loops.some((l) => l.parentLine !== null && l.runs.length > 0)) return 'nested';
   if (run.maxDepth > 1) return 'calls';
+  if (indexesAnArray(source)) return 'array';
   return 'trace';
 }
 
 export const SHAPE_TEXT: Record<SceneShape, string> = {
   nested: "picked by the code's shape: nested loops",
   calls: "picked by the code's shape: function calls",
+  array: "picked by the code's shape: an array with indexes",
   trace: "picked by the code's shape: step by step",
 };
 

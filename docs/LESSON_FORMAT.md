@@ -537,6 +537,18 @@ execution. Use it whenever `loop-run` can't express the code (conditions on othe
     count" fills row by row, with counters for Outer loop / Inner loop / Total
   - `trace`: frames = the interpreter's trace events (as in the playground's Step through), with line
     highlight, Variables panel and generated narration; long runs compress like `loop-run`
+  - The trace's scene (UI v2.5, PROMPTS-PART30.md) is **never empty**: a 1D array or a vector of
+    numbers is drawn as the **array-pointers** scene; a 2D array as the trace board's grid; plain
+    variables as one paper tile each; nothing in scope yet as one tile saying so.
+  - **array-pointers**: one row of 3D paper tiles (value on top, index under; up to 40 cells, then
+    "…" and the last 3) or, with the scene's Cells | Bars switch, bars of those heights (Bars first
+    when the array is called `height` / `heights` / `h` or the code compares two of its elements).
+    Every int variable used as an index of it (`height[left]`) is a labelled pointer above its cell
+    (first in --ink, then green, then orange); the cell read now is outlined blue, a written cell
+    green. When two pointers walk toward each other over the run, the cells between them are shaded
+    (still to check) and the ones outside faded. KEY: "cell = one element · ↓ left / ↓ right = the
+    indexes · shaded = still to check". Narration for a compare on array cells: "left = 1,
+    right = 9: height[1] = 2 < height[9] = 6, so the left side moves." (src/playground/narrateArrays.ts)
 - `summary?`: `{ outer?: string, inner?: string, total?: string, source: "notes" | "extra", page?: number }`:
   shown on the last frame in the notes' "# Outer loop / # Inner loop / # Total" slots; with
   `source: "extra"` it is hidden until the step's `predict` is answered

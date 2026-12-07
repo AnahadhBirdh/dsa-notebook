@@ -45,7 +45,7 @@ for (const vp of [
       await page.getByRole('button', { name: '▶ Run' }).click();
       await expect(page.locator('.pg-output__text').first()).toHaveText('24\n120\n720\nsum = 30\nmax 20\nmax = 50\n');
       // Explain my code, in C (the line-by-line page, from the Complexity card)
-      await page.getByRole('link', { name: 'Line-by-line explanation page →' }).click();
+      await page.getByRole('link', { name: 'Line by line →' }).click();
       await page.locator('.lesson-stage .anim__stage').waitFor({ timeout: 30_000 });
       await expect(page.getByRole('combobox', { name: 'Language' })).toHaveValue('c');
       await expect(page.locator('.ex-summary')).toBeVisible();

@@ -1,0 +1,199 @@
+/* array-pointers scene (PROMPTS-PART30.md, Phase 116) and the v2.5 trace scene */
+
+.trace-scene {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.aps {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.aps-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 6px;
+}
+
+.aps-name {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.aps-size {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.aps-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--panel-2);
+}
+
+.aps-switch__btn {
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.aps-switch__btn.is-on {
+  background: var(--panel);
+  color: var(--text-strong);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+.aps-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  overflow: visible;
+}
+
+.aps-range {
+  fill: var(--ink-soft);
+  stroke: var(--ink-tint);
+  stroke-width: 1.5;
+}
+
+.aps-cell__face {
+  fill: var(--paper);
+  stroke: var(--slab-1-line);
+  stroke-width: 1.5;
+}
+
+.aps-cell__side {
+  fill: var(--slab-1);
+  stroke: var(--slab-1-line);
+  stroke-width: 1;
+}
+
+.aps-cell__value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  fill: var(--text-strong);
+}
+
+.aps-cell__index {
+  font-family: var(--font-mono);
+  fill: var(--muted);
+}
+
+.aps-gap {
+  font-weight: 700;
+  fill: var(--muted);
+}
+
+/* the cell being read: outlined blue; a written cell: green */
+.aps-cell.is-read .aps-cell__face {
+  fill: var(--cell-read);
+  stroke: var(--ink-blue);
+  stroke-width: 3;
+}
+
+.aps-cell.is-write .aps-cell__face {
+  fill: var(--cell-write);
+  stroke: var(--hl-text);
+  stroke-width: 3;
+}
+
+/* cells already done (outside the range still to check) */
+.aps-cell.is-done {
+  opacity: 0.4;
+}
+
+.aps-cell.is-unset .aps-cell__value {
+  fill: var(--muted);
+}
+
+.aps-ptr__name {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.aps-ptr__line {
+  stroke-width: 2.5;
+}
+
+.aps-ptr.is-ink .aps-ptr__name,
+.aps-ptr.is-ink .aps-ptr__tip {
+  fill: var(--ink);
+}
+
+.aps-ptr.is-ink .aps-ptr__line {
+  stroke: var(--ink);
+}
+
+.aps-ptr.is-green .aps-ptr__name,
+.aps-ptr.is-green .aps-ptr__tip {
+  fill: var(--ink-green);
+}
+
+.aps-ptr.is-green .aps-ptr__line {
+  stroke: var(--ink-green);
+}
+
+.aps-ptr.is-orange .aps-ptr__name,
+.aps-ptr.is-orange .aps-ptr__tip {
+  fill: var(--ink-orange);
+}
+
+.aps-ptr.is-orange .aps-ptr__line {
+  stroke: var(--ink-orange);
+}
+
+/* the other variables, small boxes under the array */
+.trace-scene__vars {
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.trace-scene__var {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--panel);
+  font-size: 14px;
+}
+
+.trace-scene__var code {
+  color: var(--text-2);
+}
+
+.trace-scene__var strong {
+  font-family: var(--font-mono);
+  color: var(--text-strong);
+}
+
+.trace-scene__var.is-changed {
+  border-color: var(--hl-border);
+  background: var(--hl-soft);
+}

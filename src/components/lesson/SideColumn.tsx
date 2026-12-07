@@ -10,7 +10,7 @@ import { useCodeHighlight } from '../../lib/codeHighlight';
 import { usePlayerState } from '../../lib/playerBus';
 import { runnableCode } from '../../lib/runnableCode';
 import { useStatePanelData } from '../../lib/statePanel';
-import { languageName, testMark, VARS_SLOT } from '../../lib/v25';
+import { languageName, shortTested, testMark, VARS_SLOT } from '../../lib/v25';
 import type { VariableRow } from '../../lib/variables';
 import type { Step } from '../../types/lesson';
 import { CodeBlock } from './CodeBlock';
@@ -88,6 +88,13 @@ export function VarTiles({ rows }: { rows: VariableRow[] }) {
   const tested = rows.filter((r) => r.tested && !r.array);
   return (
     <div className="vt">
+      {/* Part 30: arrays first (their cells and pointers are the picture), then the plain values */}
+      {arrays.map((r) => (
+        <div key={r.name} className="vt-array">
+          <span className="vt-tile__name">{r.name}</span>
+          {r.array && <ArrayCells name={r.name} array={r.array} />}
+        </div>
+      ))}
       {scalars.length > 0 && (
         <div className="vt-grid">
           {scalars.map((r) => (
@@ -108,18 +115,12 @@ export function VarTiles({ rows }: { rows: VariableRow[] }) {
           ))}
         </div>
       )}
-      {arrays.map((r) => (
-        <div key={r.name} className="vt-array">
-          <span className="vt-tile__name">{r.name}</span>
-          {r.array && <ArrayCells name={r.name} array={r.array} />}
-        </div>
-      ))}
       {tested.map((r) => (
         <p key={r.name} className="vt-tested">
           <span className="sr-only">Tested now: </span>
           <code>
-            {r.name} → {r.value ?? '—'}
-            {testMark(r.value)}
+            {r.name} → {shortTested(r.value) ?? '—'}
+            {testMark(shortTested(r.value))}
           </code>
         </p>
       ))}

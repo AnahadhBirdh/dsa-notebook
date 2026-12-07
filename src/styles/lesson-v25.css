@@ -486,10 +486,10 @@
   margin: 0;
   padding: 5px 12px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-  white-space: nowrap;
-  overflow: hidden;
+  column-gap: 14px;
+  row-gap: 2px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--panel);
@@ -504,12 +504,12 @@
   color: var(--muted);
 }
 
+/* Part 30: never cut off: a line that does not fit goes to the next row of the strip */
 .lesson-v25 .v24-key__line {
   margin: 0;
   font-size: 12.5px;
   color: var(--text-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .lesson-v25 .v24-card {

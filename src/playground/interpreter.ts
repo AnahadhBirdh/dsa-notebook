@@ -104,6 +104,8 @@ export interface TraceArray {
   write: [number, number][];
   /** Loop variables used as an index of this array, and the cell they point at now (1D). */
   pointers: { name: string; index: number }[];
+  /** A 1D array longer than the kept cells: its last 3 cells (drawn after "…"). */
+  tail?: string[];
 }
 
 export interface TraceVar {
@@ -281,6 +283,8 @@ interface Runtime {
   runawayAt: number;
   /** Array cells read / written since the last trace event. */
   access: { arr: ArrayValue; flat: number; write: boolean }[];
+  /** Part 30: `v[i]` on a vector of numbers, read or written (drawn like an array's cells). */
+  vecAccess: { vec: unknown; index: number; write: boolean }[];
   /** The Input (stdin) box, and how much of it has been read. */
   stdin: string;
   inPos: number;
@@ -532,10 +536,14 @@ class Compiler {
     const visible = scope.visible();
     const reads = visible.map((v) => ({ v, name: v.name, type: v.type, read: this.reader(v) }));
     const names = this.indexNames;
-    return (env) => {
+    const snap = (env: Env) => {
       const out: TraceVar[] = reads.map((r) => {
         const value = r.read(env);
-        if (r.v.vt) return objTraceVar(r.name, value, r.v.vt);
+        if (r.v.vt) {
+          const tv = objTraceVar(r.name, value, r.v.vt);
+          const cells = vectorCells(value, r.v.vt);
+          return cells ? { ...tv, array: cells } : tv;
+        }
         if (r.v.dims > 0) {
           if (value === undefined) return { name: r.name, value: '—' };
           return { name: r.name, value: arrayText(value as ArrayValue), array: traceArray(value as ArrayValue) };
@@ -555,6 +563,8 @@ class Compiler {
       });
       return out;
     };
+    // the raw values, in the same order (record() matches a vector access to its variable)
+    return Object.assign(snap, { raw: (env: Env) => reads.map((r) => r.read(env)) });
   }
 
   private record(line: number, code: string, snap: (env: Env) => TraceVar[], env: Env, detail: TraceDetail): void {
@@ -576,6 +586,16 @@ class Compiler {
         (acc.write ? target.write : target.read).push(cell);
       }
       RT.access.length = 0;
+    }
+    if (RT.vecAccess.length) {
+      const values = snapValues(snap, env);
+      for (const acc of RT.vecAccess) {
+        const k = values.findIndex((x) => x === acc.vec);
+        const target = k >= 0 ? vars[k]?.array : undefined;
+        const list = target ? (acc.write ? target.write : target.read) : null;
+        if (list && !list.some(([, c]) => c === acc.index)) list.push([0, acc.index]);
+      }
+      RT.vecAccess.length = 0;
     }
     trace.push({ line, code, detail, vars, output: RT.out.join(''), depth: RT.depth });
   }
@@ -2230,6 +2250,15 @@ class Compiler {
       const iConv = it === 'll' ? (x: unknown) => Number(x as bigint) : (x: unknown) => (typeof x === 'boolean' ? (x ? 1 : 0) : (x as number));
       const iEv = idx.ev;
       const name = this.text(e.array);
+      // Part 30: `height[left]` → left points into height (as for arrays)
+      if (e.array.kind === 'var' && e.index.kind === 'var') {
+        const v = scope.lookup(e.array.name);
+        if (v) {
+          const set = this.indexNames.get(v) ?? new Set<string>();
+          set.add(e.index.name);
+          this.indexNames.set(v, set);
+        }
+      }
       const cell = (env: Env): [VecV, number] => {
         const c = objEv(env) as VecV;
         const i = iConv(iEv(env));
@@ -2239,10 +2268,12 @@ class Compiler {
       const place: Place = {
         get: (env) => {
           const [c, i] = cell(env);
+          if (RT.trace) RT.vecAccess.push({ vec: c, index: i, write: false });
           return c.data[i];
         },
         set: (env, v) => {
           const [c, i] = cell(env);
+          if (RT.trace) RT.vecAccess.push({ vec: c, index: i, write: true });
           c.data[i] = v;
         },
       };
@@ -3420,9 +3451,28 @@ function arrayText(a: ArrayValue): string {
   return `[${out.join(', ')}${(a.dims[0] ?? 0) > 4 ? ', …' : ''}]`;
 }
 
+/** The raw values of a snapshot, in the order of its variables. */
+function snapValues(snap: (env: Env) => TraceVar[], env: Env): unknown[] {
+  const raw = (snap as { raw?: (env: Env) => unknown[] }).raw;
+  return raw ? raw(env) : [];
+}
+
+/** The scene draws up to SCENE_CELLS cells of a 1D array or vector, then "…" and the last TAIL_CELLS. */
+const SCENE_CELLS = 40;
+const TAIL_CELLS = 3;
+
+/** Part 30: a vector of numbers as an array's cells (null: not a vector of numbers). */
+function vectorCells(value: unknown, t: ObjT): TraceArray | null {
+  if (t.k !== 'vector' || isStl(t.of) || !STL.isObj(value) || value.t !== 'vec') return null;
+  const text = (x: unknown) => STL.valueText(x, t.of, 4);
+  const data = value.data;
+  return { dims: [data.length], cells: [data.slice(0, SCENE_CELLS).map(text)], read: [], write: [], pointers: [], ...(data.length > SCENE_CELLS ? { tail: data.slice(-TAIL_CELLS).map(text) } : {}) };
+}
+
 function traceArray(a: ArrayValue): TraceArray {
   const cell = (x: unknown) => (x === undefined ? '—' : formatValue(x, a.type));
-  if (a.dims.length === 1) return { dims: [...a.dims], cells: [a.data.slice(0, TRACE_CELLS).map(cell)], read: [], write: [], pointers: [] };
+  if (a.dims.length === 1)
+    return { dims: [...a.dims], cells: [a.data.slice(0, SCENE_CELLS).map(cell)], read: [], write: [], pointers: [], ...(a.data.length > SCENE_CELLS ? { tail: a.data.slice(-TAIL_CELLS).map(cell) } : {}) };
   const cols = a.dims[1] ?? 0;
   const cells: string[][] = [];
   for (let r = 0; r < Math.min(a.dims[0] ?? 0, TRACE_GRID); r++) cells.push(a.data.slice(r * cols, r * cols + Math.min(cols, TRACE_GRID)).map(cell));
@@ -3636,7 +3686,7 @@ export function defaultContainerArg(t: StlType): string {
 export function run(source: string | Program, options: RunOptions = {}): RunResult {
   RT = {
     out: [], outLen: 0, outputCut: false, warnings: [], warned: new Set(), loopIters: [], totalIters: 0, calls: 0, depth: 0,
-    maxWork: options.maxWork ?? Infinity, globals: [], ret: undefined, trace: options.trace ? [] : null, traceCut: false, lastCallLine: 0, maxDepth: 0, mem: 0, peakMem: 0, libWork: 0, runawayAt: options.runawayAt ?? RUNAWAY_ITERATIONS, access: [], stdin: options.stdin ?? '', inPos: 0, entryName: null, callSites: [],
+    maxWork: options.maxWork ?? Infinity, globals: [], ret: undefined, trace: options.trace ? [] : null, traceCut: false, lastCallLine: 0, maxDepth: 0, mem: 0, peakMem: 0, libWork: 0, runawayAt: options.runawayAt ?? RUNAWAY_ITERATIONS, access: [], vecAccess: [], stdin: options.stdin ?? '', inPos: 0, entryName: null, callSites: [],
   };
   STL.memHook.add = (bytes) => {
     RT.mem += bytes;

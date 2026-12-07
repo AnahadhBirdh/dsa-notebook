@@ -4,6 +4,7 @@
 // SVG shapes and text, and HTML elements with their own text, border or background, that are
 // visible (the part a scrolling box inside the scene shows; v25-fit itself does not count as one,
 // so anything it would cut off is still found). The question pop-up is answered first ("Show me the answer"), so the scene is unlocked.
+// Part 30: a scene is never empty: beat 1 must draw at least one element (besides the KEY).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from '@playwright/test';
@@ -97,6 +98,21 @@ for (const lesson of lessons)
             if (r.left < s.left - t || r.right > s.right + t || r.top < s.top - t || r.bottom > s.bottom + t) out.push(`beat ${beat + 1}: ${name} outside the scene`);
             else if (key && r.left < key.right - t && r.right > key.left + t && r.top < key.bottom - t && r.bottom > key.top + t) out.push(`beat ${beat + 1}: ${name} over the KEY`);
             if (out.length > 3) break;
+          }
+          // Part 30: beat 1 draws something (an SVG shape or text, or an HTML box with text, a
+          // border or a background), the KEY strip not counted
+          if (beat === 0) {
+            const drawn = [...scene.querySelectorAll<Element>('*')].some((el) => {
+              if (el.closest('.v24-key')) return false;
+              const cs = getComputedStyle(el);
+              if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+              const r = el.getBoundingClientRect();
+              if (r.width < 1 || r.height < 1) return false;
+              if (el instanceof SVGElement) return !el.closest('defs, clipPath, mask, pattern, marker') && el.tagName !== 'svg' && el.tagName !== 'g';
+              const own = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim());
+              return own || cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0;
+            });
+            if (!drawn) out.push('beat 1: the scene draws nothing');
           }
           return out;
         }, b);

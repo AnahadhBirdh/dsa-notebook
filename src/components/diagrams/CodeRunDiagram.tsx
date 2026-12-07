@@ -19,6 +19,8 @@ import { ExtraLabel } from '../lesson/ExtraBox';
 import { tokenizeCode } from '../lesson/codeTokens';
 import { SummarySlots } from './LoopRunDiagram';
 import { TraceBoard } from './TraceBoard';
+import { TraceScene, type ArrayRunInfo } from './TraceScene';
+import { arrayKey, convergingPair, defaultView, pointerTones } from '../../lib/arrayScene';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { useV25Page } from '../../lib/v25';
 import { createPortal } from 'react-dom';
@@ -123,6 +125,19 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
   }, [code, diagram, trace, args, scenario, lang]);
 
   const plan = load.status === 'done' ? load.plan : null;
+  // Part 30: every 1D array / vector of the run: its pointers' colours, a pair walking toward each
+  // other (the shaded range), and Cells or Bars to start with
+  const arrays = useMemo(() => {
+    const out = new Map<string, ArrayRunInfo>();
+    if (!plan) return out;
+    const all = plan.frames.map((f) => f.rows);
+    for (const rows of all)
+      for (const r of rows ?? [])
+        if (r.array && r.array.dims.length === 1 && !out.has(r.name)) out.set(r.name, { pair: convergingPair(all, r.name), tones: pointerTones(all, r.name), view: defaultView(r.name, code) });
+    return out;
+  }, [plan, code]);
+  const firstArray = [...arrays.entries()][0];
+  const arrayKeyLines = firstArray && trace ? arrayKey([...firstArray[1].tones.keys()], firstArray[1].pair !== null) : undefined;
   const frames = useFrames(plan ? plan.frames.length : 1, diagram.animation, { resetKey: plan ? 'ready' : 'loading' });
   const frame = plan?.frames[frames.frame] ?? null;
   const isLast = plan !== null && frames.frame === plan.frames.length - 1;
@@ -183,7 +198,7 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
   }
 
   return (
-    <AnimatedDiagram frames={frames} narration={narration} tiles={tiles}>
+    <AnimatedDiagram frames={frames} narration={narration} tiles={tiles} keyLines={v25 ? arrayKeyLines : undefined}>
       <div className="crun" {...(frame && (frame.kind === 'loops' || frame.kind === 'empty') ? { 'data-bubble-anchor': '' } : {})}>
         {frame?.kind === 'error' && (
           <p className="pg-error" role="alert" data-bubble-anchor="">
@@ -241,7 +256,11 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
         {/* UI v2.5 section 4.4: the Variables card shows the plain values; the scene keeps the
             arrays (and memory, output, call boxes) */}
         {v25 ? (
-          frame?.rows && frame.kind !== 'loops' && frame.rows.some((r) => r.array) && <TraceBoard rows={frame.rows.filter((r) => r.array)} />
+          frame?.stack ? (
+            frame.rows && frame.kind !== 'loops' && frame.rows.some((r) => r.array) && <TraceBoard rows={frame.rows.filter((r) => r.array)} />
+          ) : (
+            scene3d && frame?.rows && frame.kind !== 'loops' && <TraceScene rows={frame.rows} arrays={arrays} transition={transitionFor(frames, { duration: 0.35 })} />
+          )
         ) : scene3d && !frame?.stack && frame?.rows && frame.rows.length > 0 && frame.kind !== 'loops' && !frame.rows.some((r) => r.array) ? (
           <IsoStrip
             items={frame.rows.map((r) => ({ top: r.value ?? '—', sub: r.name, tone: r.changed ? 'on' : r.tested ? 'good' : r.value === null ? 'later' : 'done' }))}
@@ -253,7 +272,8 @@ function CodeRunView({ diagram, args, scenario }: { diagram: CodeRunData; args: 
           /* UI v2.1: the variables and arrays drawn big in the scene (the step column has the panel too) */
           frame?.rows && frame.rows.length > 0 && frame.kind !== 'loops' && <TraceBoard rows={frame.rows} />
         )}
-        {frame && (frame.kind === 'event' || frame.kind === 'gap' || frame.kind === 'infinite' || (frame.kind === 'error' && frame.output !== '')) && (
+        {/* v2.5: an empty "Output so far" box would only take room from the scene (the Output card has it) */}
+        {frame && !(v25 && frame.output === '') && (frame.kind === 'event' || frame.kind === 'gap' || frame.kind === 'infinite' || (frame.kind === 'error' && frame.output !== '')) && (
           <div>
             <p className="pg-output__label">Output so far</p>
             <pre className="pg-output__text is-big" tabIndex={0} {...(frame.printed ? { 'data-bubble-anchor': '' } : {})}>

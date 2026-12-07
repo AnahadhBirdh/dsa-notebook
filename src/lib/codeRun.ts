@@ -12,6 +12,7 @@
 
 import type { LoopStat, TraceEvent } from '../playground/interpreter';
 import { narrateEvent, traceRows } from '../playground/narrate';
+import { narrateArrayEvent } from '../playground/narrateArrays';
 import type { CodeRunDiagram } from '../types/lesson';
 import type { VariableRow } from './variables';
 
@@ -125,7 +126,7 @@ function traceFrames(run: RunLike, infinite: boolean, boxes = false): CodeRunFra
   const stacks = boxes ? callBoxes(events, run.entryCall ?? 'main()') : null;
   const frame = (e: TraceEvent, k: number): CodeRunFrame => ({
     kind: 'event',
-    say: narrateEvent(e),
+    say: narrateArrayEvent(events, k) ?? narrateEvent(e),
     line: e.line,
     rows: traceRows(e, k > 0 ? (events[k - 1] ?? null) : null),
     output: e.output,

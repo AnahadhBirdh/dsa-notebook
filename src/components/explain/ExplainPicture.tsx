@@ -10,6 +10,8 @@ import type { ExplainFrame } from '../../lib/explain/frames';
 import { PICTURE_NAMES, type PictureFacts } from '../../lib/explain/picture';
 import { arraysNow, containerState, rangeState, roundsSoFar, stackState, tableState, trackState } from '../../lib/explain/pictureState';
 import { ArrayCells } from '../lesson/VariablesPanel';
+import { ArrayPointersScene } from '../scenes/ArrayPointersScene';
+import { convergingPair, defaultView, pointerTones } from '../../lib/arrayScene';
 import { transitionFor, type Frames } from '../diagrams/animation/useFrames';
 
 interface Props {
@@ -35,6 +37,8 @@ export function ExplainPicture({ facts, events, frame, history, entryCall, frame
         <RangeCells events={events} upto={upto} facts={facts} fn={fn} />
       ) : facts.picture === 'call-stack' ? (
         <CallStack events={events} upto={upto} entryCall={entryCall} frames={frames} />
+      ) : (facts.picture === 'array-cells' || facts.picture === 'vector-cells') && pointerArray(events, facts) ? (
+        <PointerArray events={events} upto={upto} name={pointerArray(events, facts) as string} frames={frames} />
       ) : (facts.picture === 'vector-cells' || facts.picture === 'hash-table' || facts.picture === 'sorted-row' || facts.picture === 'pair-box') && facts.container ? (
         <ContainerPicture events={events} upto={upto} name={facts.container} frames={frames} />
       ) : facts.picture === 'iterations-table' && facts.loopLine && facts.inner ? (
@@ -49,6 +53,27 @@ export function ExplainPicture({ facts, events, frame, history, entryCall, frame
       {frame.stamp && <Stamp frame={frame} frames={frames} />}
     </div>
   );
+}
+
+/**
+ * Part 30: the array (or a vector whose size never changes) read through index variables: drawn as
+ * the array-pointers scene (null: none, or a vector that grows, whose picture shows the capacity).
+ */
+function pointerArray(events: readonly TraceEvent[], facts: PictureFacts): string | null {
+  const name = facts.picture === 'vector-cells' ? facts.container : (facts.arrays[0] ?? null);
+  if (!name) return null;
+  const resized = events.some((e) => e.detail.kind === 'container' && e.detail.name === name && ['push', 'pop', 'insert', 'erase'].includes(e.detail.detail.op));
+  if (resized) return null;
+  const pointed = events.some((e) => e.vars.some((v) => v.name === name && v.array && v.array.dims.length === 1 && v.array.pointers.length > 0));
+  return pointed ? name : null;
+}
+
+function PointerArray({ events, upto, name, frames }: { events: readonly TraceEvent[]; upto: number; name: string; frames: Frames }) {
+  const all = useMemo(() => events.map((e) => e.vars), [events]);
+  const info = useMemo(() => ({ pair: convergingPair(all, name), tones: pointerTones(all, name) }), [all, name]);
+  const array = events[Math.min(upto, events.length - 1)]?.vars.find((v) => v.name === name)?.array;
+  if (!array) return <p className="pg-muted">{name} is not in this function yet.</p>;
+  return <ArrayPointersScene name={name} array={array} tones={info.tones} pair={info.pair} initialView={defaultView(name, '')} transition={transitionFor(frames, { duration: 0.35 })} />;
 }
 
 function Stamp({ frame, frames }: { frame: ExplainFrame; frames: Frames }) {

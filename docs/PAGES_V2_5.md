@@ -41,8 +41,10 @@ Three columns under a title row.
 - **Middle:** the same scene card as lessons: bubble bar (narration from the interpreter trace,
   Play/Pause, `‹ beat ›`), the scene, KEY, and counter tiles. **The scene is picked from the
   code's shape**: one loop → loop-machine; two nested loops → nested-rows; a halving or doubling
-  loop → halving rows; arrays → memory cells; function calls → call stack; anything else → the
-  trace view. The KEY says which ("picked by the code's shape: nested loops"). Big N (10³,
+  loop → halving rows; an array or vector read at a variable index → array-pointers (cells or bars
+  with the index pointers, PROMPTS-PART30.md); function calls → call stack; anything else → the
+  trace view, which still draws every array as cells and every variable as a box (a scene is never
+  empty). The KEY says which ("picked by the code's shape: nested loops"). Big N (10³,
   10⁵): no animation, only counts.
 - **Right (300px):** Variables (tiles + tested-now line) and **Complexity**: Time and Space chips
   (from the existing complexity analyser), "Iterations it really ran" bars for N = 10, 100, 1000

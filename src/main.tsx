@@ -30,6 +30,7 @@ import './styles/showcase.css';
 import './styles/scene-kinds.css';
 import './styles/lesson-v25.css';
 import './styles/pages-v25.css';
+import './styles/scene-array.css';
 
 // Part 29: the Learn / Revise switch is gone; its stored setting is cleared once
 try {
