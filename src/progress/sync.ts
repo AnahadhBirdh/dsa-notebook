@@ -2,7 +2,7 @@
 // list (/api/gfg-solved) and last 20 LeetCode accepted submissions (/api/leetcode-recent), matched
 // to the problem sheet by the slug in each problem's link. Only the usernames go to our functions;
 // progress itself never leaves the browser.
-import { canonicalId, loadRegistry } from '../lib/registry';
+import { canonicalId, loadRegistry, platformOf } from '../lib/registry';
 import type { PracticeRegistry } from '../types/registry';
 import { emitSyncToast } from './toastBus';
 import { combinedActivity, getCalendars, saveCalendar, streakOf } from './calendar';
@@ -26,9 +26,52 @@ function slugAfterProblems(url: string, host: RegExp): string | null {
   return m ? decodeURIComponent(m[1] as string).toLowerCase() : null;
 }
 
-/** geeksforgeeks.org/problems/<slug>/1 → <slug>; null for any other link. */
+/**
+ * geeksforgeeks.org/problems/<slug>/1 → <slug>; null for any other link. Any GFG host counts
+ * (geeksforgeeks.org, www., practice.): only the slug matters.
+ */
 export function gfgSlug(url: string): string | null {
   return slugAfterProblems(url, /(^|\.)geeksforgeeks\.org$/i);
+}
+
+/**
+ * A GFG slug as the solved list gives it → the same form as gfgSlug (Phase 128): lowercase, no
+ * trailing "/0" or "/1", slashes, query or hash; a whole link is reduced to its slug.
+ */
+export function normalizeGfgSlug(s: string): string {
+  const t = s.trim();
+  if (/^https?:\/\//i.test(t)) return gfgSlug(t) ?? '';
+  return t
+    .replace(/[?#].*$/, '')
+    .replace(/^\/?problems\//i, '')
+    .replace(/(\/(0|1))?\/*$/, '')
+    .split('/')[0]!
+    .toLowerCase();
+}
+
+/** Drops trailing digits ("prime-number2314" → "prime-number"): only to find near misses. */
+const stem = (slug: string) => slug.replace(/[-_]?\d+$/, '');
+
+/**
+ * How the student's GFG solves meet the sheet (Phase 128): how many match, the sheet's GFG links
+ * without a /problems/ slug (they can never be detected), and solved slugs that look like a sheet
+ * slug but didn't match (same text without trailing digits).
+ */
+export function gfgMatchReport(registry: PracticeRegistry, solvedSlugs: readonly string[]): { matched: number; sheetWithoutSlug: string[]; nearMisses: { solved: string; sheet: string[] }[] } {
+  const sheet = new Set<string>();
+  const sheetWithoutSlug: string[] = [];
+  for (const c of registry.classes)
+    for (const p of c.problems) {
+      if (!p.url || platformOf(p) !== 'gfg') continue;
+      const slug = gfgSlug(p.url);
+      if (slug) sheet.add(slug);
+      else sheetWithoutSlug.push(p.url);
+    }
+  const byStem = new Map<string, string[]>();
+  for (const s of sheet) byStem.set(stem(s), [...(byStem.get(stem(s)) ?? []), s]);
+  const solved = new Set(solvedSlugs.map(normalizeGfgSlug).filter(Boolean));
+  const nearMisses = [...solved].filter((s) => !sheet.has(s) && byStem.has(stem(s))).map((s) => ({ solved: s, sheet: byStem.get(stem(s)) as string[] }));
+  return { matched: [...solved].filter((s) => sheet.has(s)).length, sheetWithoutSlug, nearMisses };
 }
 
 /** leetcode.com/problems/<slug>/(description/) → <slug>; null for any other link. */
@@ -83,7 +126,7 @@ export function applyGfg(data: ProgressData, registry: PracticeRegistry, solves:
   const added: string[] = [];
   for (const s of solves) {
     const { slug, date } = typeof s === 'string' ? { slug: s, date: undefined } : s;
-    const key = bySlug.get(slug.toLowerCase());
+    const key = bySlug.get(normalizeGfgSlug(slug));
     if (!key) continue;
     const had = key in out.solved;
     if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -178,12 +221,18 @@ export function runSync({ force = false, fetcher = (u: string) => fetch(u), now 
           })
         : null;
       if (slugs === null) fail('GeeksforGeeks');
-      else
+      else {
+        if (import.meta.env.DEV) {
+          // dev only: what didn't match, so the sheet or the matching can be fixed (never usernames)
+          const r = gfgMatchReport(reg.registry, slugs.map((x) => x.slug));
+          console.info(`GFG matching: ${r.matched} of ${slugs.length} solves are on the sheet`, { sheetLinksWithoutSlug: r.sheetWithoutSlug, nearMisses: r.nearMisses });
+        }
         updateProgress((d) => {
           const r = applyGfg(d, reg.registry, slugs, now());
           added += r.added.length;
           return r.data;
         });
+      }
     }
     if (lc !== undefined) {
       const subs = Array.isArray(lc)

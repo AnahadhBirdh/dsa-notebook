@@ -47,8 +47,9 @@ describe('problem sheet (practice-registry.json v2)', () => {
     if (!r.ok) expect(r.errors.join()).toContain('must be an https link');
   });
 
-  it('the site comes from the sheet, else from the link', () => {
-    expect(platformOf({ name: 'a', type: 'classwork', difficulty: 'easy', platform: 'leetcode', url: 'https://www.geeksforgeeks.org/x' })).toBe('leetcode');
+  it('the site comes from the link, else from the sheet (Phase 128: 3 sheet rows disagree with their link)', () => {
+    expect(platformOf({ name: 'a', type: 'classwork', difficulty: 'easy', platform: 'leetcode', url: 'https://www.geeksforgeeks.org/x' })).toBe('gfg');
+    expect(platformOf({ name: 'a', type: 'classwork', difficulty: 'easy', platform: 'leetcode', url: 'https://example.com/' })).toBe('leetcode');
     expect(platformOf({ name: 'a', type: 'classwork', difficulty: 'easy', platform: '', url: 'https://www.interviewbit.com/problems/loopcmpl/' })).toBe('interviewbit');
     expect(platformOf({ name: 'a', type: 'classwork', difficulty: 'easy', platform: '', url: 'https://example.com/' })).toBeNull();
     expect(platformOf({ name: 'a', type: 'classwork', difficulty: 'easy', platform: '' })).toBeNull();

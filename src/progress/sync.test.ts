@@ -4,7 +4,7 @@ import { gfgCalendar } from '../../api/gfg-calendar';
 import { leetcodeCalendar } from '../../api/leetcode-calendar';
 import leetcodeHandler, { leetcodeRecent } from '../../api/leetcode-recent';
 import { loadRegistry } from '../lib/registry';
-import { applyGfg, applyLeetCode, gfgSlug, leetcodeSlug, runSync } from './sync';
+import { applyGfg, applyLeetCode, gfgMatchReport, gfgSlug, leetcodeSlug, normalizeGfgSlug, runSync } from './sync';
 import { emptyProgress, getProgress, localDay, switchAccount, canonicalId, resetProgressCache, STORAGE_KEY, type ProgressData } from './store';
 import { onSyncToast, toastLines } from './toastBus';
 import { combinedActivity, getCalendars, resetCalendarCache } from './calendar';
@@ -33,6 +33,34 @@ describe('slugs from real problem-sheet links', () => {
     const links = reg.classes.flatMap((c) => c.problems.map((p) => p.url ?? ''));
     expect(links.filter((u) => u.includes('geeksforgeeks.org') && !gfgSlug(u))).toEqual([]);
     expect(links.filter((u) => u.includes('leetcode.com') && !leetcodeSlug(u))).toEqual([]);
+  });
+});
+
+describe('GFG matching (Phase 128)', () => {
+  it('normalises both sides the same way: any GFG host, case, /0 /1, slashes, query, hash', () => {
+    for (const u of [
+      'https://www.geeksforgeeks.org/problems/prime-number2314/1',
+      'https://geeksforgeeks.org/problems/prime-number2314/0',
+      'https://practice.geeksforgeeks.org/problems/Prime-Number2314/1/?page=1#x',
+    ])
+      expect(gfgSlug(u)).toBe('prime-number2314');
+    for (const s of ['prime-number2314', 'Prime-Number2314/1', 'prime-number2314/0/', '/problems/prime-number2314/1?x=1', 'https://practice.geeksforgeeks.org/problems/prime-number2314/1'])
+      expect(normalizeGfgSlug(s)).toBe('prime-number2314');
+  });
+
+  it('reads every difficulty group GFG sends (School, Basic, Easy, Medium, Hard)', () => {
+    const body = { status: 'success', count: 5, result: Object.fromEntries(['School', 'Basic', 'Easy', 'Medium', 'Hard'].map((g, i) => [g, { [i]: { slug: `p-${g.toLowerCase()}` } }])) };
+    expect(gfgSlugs(body)).toEqual(['p-school', 'p-basic', 'p-easy', 'p-medium', 'p-hard']);
+  });
+
+  it('the match report: matches, sheet links without a slug, near misses (same text, other digits)', () => {
+    const r = gfgMatchReport(reg, ['Prime-Number2314', 'prime-number999', 'not-on-sheet-at-all', 'number-of-factors1435/1']);
+    expect(r.matched).toBe(2);
+    expect(r.sheetWithoutSlug).toEqual([]);
+    expect(r.nearMisses).toEqual([{ solved: 'prime-number999', sheet: ['prime-number2314'] }]);
+    // every sheet GFG problem can be detected
+    const gfgRows = reg.classes.flatMap((c) => c.problems).filter((p) => p.url?.includes('geeksforgeeks.org'));
+    expect(gfgRows.every((p) => gfgSlug(p.url!))).toBe(true);
   });
 });
 

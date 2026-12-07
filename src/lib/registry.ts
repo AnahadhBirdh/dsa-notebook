@@ -100,17 +100,20 @@ const HOSTS: [RegExp, Exclude<RegistryProblem['platform'], ''>][] = [
   [/(^|\.)hackerrank\.com$/, 'hackerrank'],
 ];
 
-/** The problem's site: the sheet's platform, or else the one its link points to (null: unknown). */
+/** The problem's site: the one its link points to, or else the sheet's platform (null: unknown). */
 export function platformOf(p: RegistryProblem): Exclude<RegistryProblem['platform'], ''> | null {
-  if (p.platform) return p.platform;
-  if (!p.url) return null;
-  let host: string;
-  try {
-    host = new URL(p.url).hostname;
-  } catch {
-    return null;
+  // the link is what the student opens, so its site wins; the sheet's platform field is a fallback
+  // (3 rows of the 25B sheet name one site and link to another)
+  if (p.url) {
+    try {
+      const host = new URL(p.url).hostname;
+      const site = HOSTS.find(([re]) => re.test(host))?.[1];
+      if (site) return site;
+    } catch {
+      // not a link: use the field
+    }
   }
-  return HOSTS.find(([re]) => re.test(host))?.[1] ?? null;
+  return p.platform || null;
 }
 
 /** "Count Odd and Even" → "count-odd-and-even". */

@@ -16,8 +16,8 @@ describe('My Progress numbers', () => {
   it('totals come from the registry (each problem once)', () => {
     const t = totals(reg);
     expect(t.easy + t.medium + t.hard).toBe(t.all);
-    // 528 rows, 505 problems: some are listed in two or three classes (one problem, one count)
-    expect(t.all).toBe(505);
+    // 528 rows, 504 problems: some are listed in two or three classes (one problem, one count)
+    expect(t.all).toBe(504);
   });
 
   it('this week: Monday to today, local', () => {

@@ -46,7 +46,7 @@ for (const vp of [
 
     const stat = (k: string) => page.locator('.pp-stats > div', { hasText: k }).locator('dd');
     const check = async (n: number) => {
-      await expect(page.locator('.pp-solved-line strong')).toHaveText(`${n} / 505`);
+      await expect(page.locator('.pp-solved-line strong')).toHaveText(`${n} / 504`);
       await expect(stat('Current streak')).toHaveText('1 🔥');
       await expect(page.locator('.pp-tile.is-easy .pp-tile__num')).toHaveText(new RegExp(`^${n}/`));
       const today = page.locator('.pp-heat__cell.is-today');
@@ -110,7 +110,7 @@ for (const vp of [
       localStorage.setItem(key, JSON.stringify(d));
     });
     await page.reload();
-    await expect(page.locator('.pp-solved-line strong')).toHaveText('2 / 505');
+    await expect(page.locator('.pp-solved-line strong')).toHaveText('2 / 504');
     await page.goto('/#/practice/problems');
     for (const id of ['prev-class-1-intro-to-datastructures-algorithms-and-optimisations', 'prev-class-10-loops-3']) {
       const row = page.locator(`.ps-class[data-class="${id}"]`);
@@ -179,7 +179,7 @@ for (const width of [375, 1440])
     await expect(cell).toHaveAttribute('data-count', '9');
     await expect(cell).toHaveClass(/\bs4\b/);
     await expect(page.locator('.pp-stats > div', { hasText: 'Active days' }).locator('dd')).toHaveText('1');
-    await expect(page.locator('.pp-solved-line strong')).toHaveText('1 / 505');
+    await expect(page.locator('.pp-solved-line strong')).toHaveText('1 / 504');
     // the "what is counted" tooltip
     await page.getByRole('button', { name: 'What is counted' }).focus();
     await expect(page.getByRole('tooltip')).toHaveText('Activity from GeeksforGeeks + LeetCode + problems you ticked here.');

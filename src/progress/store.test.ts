@@ -321,9 +321,9 @@ describe('Phase 124: each problem counted once', () => {
     expect(mergeEntries({ doneAt: 'b', day: null, how: 'leetcode' }, { doneAt: 'a', day: '2026-01-01', how: 'self' })).toEqual({ doneAt: 'a', day: '2026-01-01', how: 'leetcode' });
   });
 
-  it('every sheet row has a canonical id; 505 unique problems', () => {
+  it('every sheet row has a canonical id; 504 unique problems', () => {
     const ids = new Set(rows.map(({ p }) => canonicalId(p)));
-    expect(ids.size).toBe(505);
+    expect(ids.size).toBe(504);
     expect([...ids].filter((id) => id.startsWith('other:'))).toEqual([]);
   });
 });

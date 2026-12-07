@@ -70,6 +70,10 @@ Layout like a lesson step: question on the left, answer area on the right (one c
   see "Progress store" below). Ticking marks the problem done today (how "self"); un-ticking asks
   "Undo? This removes it from your streak." first. Clicking a link never toggles Done.
 - Names, titles and labels are shown exactly as in the file, nothing added (duplicates included).
+- **The site is the link's** (Phase 128): `platformOf` reads the link's host first and the sheet's
+  `platform` field only when the link has no known site. Three 25B rows name one site and link to
+  another (Class 29 "Sum of Subarray Ranges": gfg → LeetCode link; Class 40 "Count Odd Factors" and
+  This Sem Class 30 "Merge k Sorted Arrays": leetcode → GFG links).
   Labelled "not from the class notes".
 - The file must pass the schema and its totals (`batches[].classCount`, `totalClasses`,
   `classesWithProblems`, `totalProblems`, `problemsWithUrl`, `seqInBatch`, `batchLabel`) must agree with its classes;
@@ -118,6 +122,14 @@ Layout like a lesson step: question on the left, answer area on the right (one c
     `recentAcSubmissionList(username, limit: 20)`. `Cache-Control: s-maxage=300`.
 - Matching: a problem's link `geeksforgeeks.org/problems/<slug>/…` or `leetcode.com/problems/<slug>/…`
   (lowercase, no trailing slash, "/1", query). A link in several classes marks every one.
+  GFG (Phase 128): both sides are normalised the same way (`gfgSlug` for links,
+  `normalizeGfgSlug` for the solved list): any GFG host (geeksforgeeks.org, www., practice.), the
+  segment after `/problems/`, lowercase, no "/0" "/1", trailing slash, query or hash. The solved list
+  is one answer with every difficulty group (School, Basic, Easy, Medium, Hard); there are no pages.
+  In dev builds the console lists sheet GFG links without a `/problems/` slug and solved slugs that
+  differ from a sheet slug only by trailing digits (`gfgMatchReport`). Checked with a real account
+  (141 GFG solves, 121 on the sheet): 121 matched before and after, no near misses, every sheet GFG
+  link has a slug.
 - When: on app open and on opening My Progress, at most once every 10 minutes (the account's
   `syncedAt`); Sync now and Save always run. The sync code loads only when a username is
   saved.
@@ -154,7 +166,7 @@ Layout like a lesson step: question on the left, answer area on the right (one c
 ### My Progress (`#/practice/progress`, PROMPTS-PART33.md Phase 122)
 - Linked from the Practice page header ("My Progress →") and the Problem sheet. Two columns on
   desktop (≥ 960 px), stacked on phones. Numbers come from `src/progress/stats.ts` (pure, tested).
-- **Left:** "You" card: optional display name (local), **Solved X / 505** (unique problems by
+- **Left:** "You" card: optional display name (local), **Solved X / 504** (unique problems by
   canonicalId: the sheet has 528 rows; the unique total is logged once in the browser console), Current streak
   🔥, Max streak, Active days, Problems this week (Monday to today), Export / Import progress (JSON
   file; import merges) with "Progress is saved in this browser. Export it to move devices.". Then

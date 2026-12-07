@@ -133,7 +133,7 @@ test('switching accounts: each account shows only its own numbers (twice)', asyn
     await page.getByLabel('GeeksforGeeks username').fill(gfg);
     await page.getByLabel('LeetCode username').fill(lc);
     await page.getByRole('button', { name: 'Save' }).click();
-    await expect(page.locator('.pp-solved-line strong')).toHaveText(`${n} / 505`);
+    await expect(page.locator('.pp-solved-line strong')).toHaveText(`${n} / 504`);
     await expect(page.locator('.pp-synced')).toHaveText(new RegExp(`^Synced as ${gfg} · ${lc} — \\d{2}:\\d{2}$`));
     expect(await page.evaluate(() => localStorage.getItem('dsa-progress-active'))).toBe(`${gfg}|${lc}`.toLowerCase());
   };
@@ -146,5 +146,5 @@ test('switching accounts: each account shows only its own numbers (twice)', asyn
   // reset auto-detected (asks first), then it's found again by the resync
   page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Reset auto-detected for this account' }).click();
-  await expect(page.locator('.pp-solved-line strong')).toHaveText('1 / 505');
+  await expect(page.locator('.pp-solved-line strong')).toHaveText('1 / 504');
 });
