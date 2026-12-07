@@ -1105,3 +1105,14 @@
   color: var(--muted);
   text-align: center;
 }
+
+/* "How we know": steps ÷ the curve as N doubles (recursion fix) */
+.pg2-ratio {
+  margin: 8px 0 12px;
+}
+
+.pg2-ratio__verdict {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+}

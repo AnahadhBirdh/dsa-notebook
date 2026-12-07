@@ -1346,6 +1346,46 @@
         ],
         "bestFit": "O(N)"
       }
+    },
+    {
+      "id": "merge-sort-vector",
+      "title": "Merge sort on a vector (temp filled with push_back, main passes a.size() - 1)",
+      "code": "void merge(vector<int>& a, int l, int mid, int r) {\n    vector<int> temp;\n    int i = l, j = mid + 1;\n    while (i <= mid && j <= r) {\n        if (a[i] <= a[j]) temp.push_back(a[i++]);\n        else temp.push_back(a[j++]);\n    }\n    while (i <= mid) temp.push_back(a[i++]);\n    while (j <= r) temp.push_back(a[j++]);\n    for (int k = l; k <= r; k++) a[k] = temp[k - l];\n}\n\nvoid mergeSort(vector<int>& a, int l, int r) {\n    if (l >= r) return;\n    int mid = (l + r) / 2;\n    mergeSort(a, l, mid);\n    mergeSort(a, mid + 1, r);\n    merge(a, l, mid, r);\n}\n",
+      "focus": "mergeSort",
+      "size": "r",
+      "time": "O(N log N)",
+      "aux": "O(N)",
+      "note": "T(N) = 2T(N/2) + N → O(N log N) (Master theorem). Aux: merge's temp gets r − l + 1 elements by push_back (N at the top call) + log₂N + 1 stack frames → O(N). The vector holds r + 1 values: it grows with r (the range end), never on its own. Loop bodies alone are exactly 2·N·log₂N for N a power of 2 (g++: 48 … 20480 for N = 8 … 1024).",
+      "tags": [
+        "recursion",
+        "divide-and-conquer",
+        "pass-by-reference",
+        "push_back-in-helper"
+      ],
+      "verdictKind": "exact",
+      "requires": "v4-stl",
+      "sampleMain": "vector<int> a = {5, 2, 9, 1, 7, 3, 8, 6}; mergeSort(a, 0, a.size() - 1); for (int x : a) cout << x << \" \";",
+      "sampleOutput": "1 2 3 5 6 7 8 9 ",
+      "measuredLoops": {
+        "N": [
+          64,
+          256,
+          1024,
+          4096
+        ],
+        "loopBodiesAndCalls": [
+          958,
+          4862,
+          23550,
+          110590
+        ],
+        "maxStackDepth": [
+          7,
+          9,
+          11,
+          13
+        ]
+      }
     }
   ]
 }

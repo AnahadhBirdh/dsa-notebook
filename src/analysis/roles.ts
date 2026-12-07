@@ -366,9 +366,12 @@ function computeRoles(fn: FunctionDecl): SizeRoles {
         boundsArrayOf.set(p, (boundsArrayOf.get(p) ?? new Set()).add(a));
       }
     }
-    // a vector knows its own length: only a loop bound that indexes it can name another parameter as it
+    // a vector knows its own length: only a loop bound that indexes it can name another parameter as
+    // it; or, when the function works on a range (lo, hi) of it and never reads its .size(), the
+    // range end (mergeSort(vector<int>& a, int l, int r): a has r + 1 elements, like int a[])
+    const readsOwnSize = exprs.some((e) => isSizeCall(e) && e.kind === 'method' && isVarE(e.obj, a));
     const pick = vectors.has(a)
-      ? (found.find((p) => LENGTH_NAMES.test(p) && !windows.has(p)) ?? null)
+      ? (found.find((p) => LENGTH_NAMES.test(p) && !windows.has(p)) ?? (range && !readsOwnSize ? range.hi : null))
       : ((range && found.includes(range.hi) ? range.hi : null) ?? found.find((p) => LENGTH_NAMES.test(p)) ?? found.find((p) => !windows.has(p)) ?? found[0] ?? (range ? range.hi : null) ?? [...candidates].find((p) => LENGTH_NAMES.test(p)) ?? (candidates.size === 1 ? [...candidates][0] : null));
     if (pick) arrayLength.set(a, pick);
   }

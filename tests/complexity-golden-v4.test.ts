@@ -1,4 +1,4 @@
-// The v4 golden suite (docs/STL_V4.md "Tests", release rule: 0 wrong): 23 STL and LeetCode-format
+// The v4 golden suite (docs/STL_V4.md "Tests", release rule: 0 wrong): 24 STL and LeetCode-format
 // programs, each checked with g++ (tests/make-v4-key.py). For every case:
 //   · the interpreter prints exactly what g++ printed for its sample main (`sampleOutput`)
 //   · the analyzer picks the expected focus function and size input
@@ -39,7 +39,7 @@ const same = (part: Part, want: string) => {
 const rows: { id: string; ok: boolean; note: string }[] = [];
 
 describe('golden complexity suite v4 (STL and LeetCode format)', () => {
-  it('has the 23 cases', () => expect(golden.cases.length).toBe(23));
+  it('has the 24 cases (23 + merge-sort-vector)', () => expect(golden.cases.length).toBe(24));
 
   it.each(golden.cases.map((c) => [c.id, c] as const))('%s', { timeout: 120_000 }, (_id, c) => {
     const problems: string[] = [];

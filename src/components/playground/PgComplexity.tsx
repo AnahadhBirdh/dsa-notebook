@@ -10,6 +10,8 @@ import { withCommas } from '../../playground/format';
 import { at1e5 as estimateAt1e5, growthName } from '../../lib/measuredGrowth';
 import type { AnalysisInfo } from '../../playground/protocol';
 import { MathText } from '../lesson/MathText';
+import { formatCx, type Cx } from '../../analysis/cx';
+import { curveLabel, ratios } from '../../lib/measurePlan';
 
 export interface Measure {
   code: string;
@@ -17,6 +19,9 @@ export interface Measure {
   counts: { n: number; count: number | null }[];
   /** Part 30: N is the size of this array / vector parameter (filled with random values). */
   sizeOf?: string;
+  /** The check under "How we know": steps at N = 8, 16, …, 1024 and the time's curve they are divided by. */
+  series?: { n: number; count: number | null }[];
+  curve?: Cx;
 }
 
 interface Props {
@@ -105,6 +110,7 @@ export function PgComplexity({ analysis, failure, measuring, measure, onExplain,
         {details && (
           <details className="pg2-cx__details">
             <summary>How we know (reasons and measurements)</summary>
+            {measure?.series && measure.curve && <RatioCheck series={measure.series} curve={measure.curve} param={measure.param} />}
             {details}
           </details>
         )}
@@ -118,5 +124,40 @@ export function PgComplexity({ analysis, failure, measuring, measure, onExplain,
         </Link>
       </footer>
     </section>
+  );
+}
+
+/** "steps ÷ (N·log₂N)" at N = 8 … 1024: a flat column is the running program agreeing with the curve. */
+function RatioCheck({ series, curve, param }: { series: { n: number; count: number | null }[]; curve: Cx; param: string }) {
+  const { rows, flat } = ratios(series, curve);
+  if (rows.length < 3) return null;
+  const label = curveLabel(curve);
+  return (
+    <div className="pg2-ratio">
+      <p className="pg-output__label">
+        Steps ÷ {label} as {param} doubles
+      </p>
+      <table className="pg-cx__table">
+        <thead>
+          <tr>
+            <th scope="col">{param}</th>
+            <th scope="col">steps</th>
+            <th scope="col">÷ {label}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.n}>
+              <td>{withCommas(r.n)}</td>
+              <td>{withCommas(r.count)}</td>
+              <td>{r.ratio.toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="pg2-ratio__verdict">
+        {flat ? `The ratio stays flat → the steps grow like ${label}: ${formatCx(curve)}.` : `The ratio doesn't settle yet at these sizes: this check alone can't confirm ${formatCx(curve)}.`}
+      </p>
+    </div>
   );
 }

@@ -1349,7 +1349,14 @@ function specialLoop(s: LoopStmt, ctx: Ctx): Cx | null {
       ctx.reasons.push(`Line ${line}: \`return\` / \`break\` can stop this loop early → the count below is the worst case${upperWhy ? ` (${upperWhy})` : ''}`);
     }
     const before = new Map(ctx.env);
+    // the body is read once, outside ctx.loops: what it adds to a container (push_back) happens
+    // every round, so it is scaled by the rounds (merge's temp gets about N elements, not 3)
+    const grownBefore = new Map([...ctx.growth].map(([k, v]) => [k, v.length]));
     const per = bodyCost(s, ctx);
+    for (const [k, list] of ctx.growth) {
+      const from = grownBefore.get(k) ?? 0;
+      for (let i = from; i < list.length; i++) list[i] = mul(list[i] as Cx, count);
+    }
     const total = mul(count, per);
     ctx.reasons.push(`Line ${line}: ${reason}${cxEqual(per, ONE) ? '' : `, each round about ${formatCx(per).slice(2, -1)}`} → ${formatCx(total)}`);
     countersAfter(s, count, ctx, before);
@@ -1985,9 +1992,33 @@ function solveRecursion(program: Program, fn: FunctionDecl, callStack: string[],
     depth = logOf(letter);
     const b = amount;
     time = master(a, b, f, letter);
-    reasons.push(`Line ${line}: \`${fn.name}\` calls itself ${a === 1 ? 'once' : `${a} times`} with ${call} → T(${letter}) = ${a === 1 ? '' : a}T(${letter}/${b}) + ${fText} → ${formatCx(time)} (Master theorem); the stack is log${subscript(b)}${letter} calls deep`);
+    reasons.push(`Line ${line}: \`${fn.name}\` calls itself ${a === 1 ? 'once' : `${a} times`} with ${call} → T(${letter}) = ${a === 1 ? '' : a}T(${letter}/${b}) + ${fText} → ${formatCx(time)} (Master theorem); the stack is log${subscript(b)}${letter} + 1 calls deep`);
+    const tree = recursionTree(a, b, f, letter, time);
+    if (tree) reasons.push(`Line ${line}: ${tree}`);
   }
   return { time, depth };
+}
+
+/**
+ * The recursion-tree working behind the Master theorem, in words (for "How we know"): level k has
+ * a^k calls on N/b^k, each doing f(N/b^k); compare the levels' work. null when f has a log factor.
+ */
+export function recursionTree(a: number, b: number, f: Cx, letter: string, time: Cx): string | null {
+  const fm = simplify(f)[0];
+  if (!fm || simplify(f).length !== 1 || Object.keys(fm.log).length || Object.keys(fm.exp).length || fm.fact.length) return null;
+  const d = fm.pow[letter] ?? 0;
+  const p = Math.log(a) / Math.log(b);
+  const sub = subscript(b);
+  const N = letter;
+  const calls = a === 1 ? '1 call' : `${a}^k calls`;
+  const size = `${N}/${b}^k`;
+  const each = d === 0 ? 'constant work' : `about ${d === 1 ? size : `(${size})^${d}`} work`;
+  const levels = `log${sub}${N} + 1 levels`;
+  const per = d === 0 ? (a === 1 ? 'constant' : `${a}^k`) : a === b ** d ? (d === 1 ? N : `${N}^${d}`) : `(${a}/${b ** d})^k · ${d === 1 ? N : `${N}^${d}`}`;
+  const head = `Recursion tree: level k has ${calls} on ${size} elements, each doing ${each} → ${per} per level; there are ${levels}`;
+  if (Math.abs(d - p) < 1e-9) return `${head}, all doing the same → ${per === 'constant' ? `(${levels.replace(' levels', '')})` : `${per} × (log${sub}${N} + 1)`} → ${formatCx(time)}`;
+  if (d < p) return `${head}; the work grows towards the bottom, where the ${a}^(log${sub}${N}) = ${N}${p === 1 ? '' : `^${Math.round(p)}`} leaves dominate → ${formatCx(time)}`;
+  return `${head}; the work shrinks level by level, so the top call's ${formatCx(f).slice(2, -1)} dominates → ${formatCx(time)}`;
 }
 
 /** The Master theorem: T(N) = a·T(N/b) + f(N). */
@@ -2185,10 +2216,26 @@ function calleePeak(program: Program, fn: FunctionDecl, env: Map<string, Poly | 
   for (const call of allExprs(fn.body).filter((e): e is Expr & { kind: 'call' } => e.kind === 'call' && e.name !== fn.name)) {
     const callee = program.functions.find((f) => f.name === call.name);
     if (!callee || isRecursive(callee) || seen.includes(callee.name)) continue;
-    const calleeEnv = paramEnv(callee, sizeRoles(callee), call.args.map((a) => polyOf(a, lookup)));
+    const argPolys = call.args.map((a) => polyOf(a, lookup));
+    const calleeEnv = paramEnv(callee, sizeRoles(callee), argPolys);
     const own: SpaceItem[] = [];
     const params = constant(callee.params.reduce((sum, p) => sum + (p.dims ? 8 : BYTES[p.type]), 0));
-    const locals = localsPeak(callee, calleeEnv, own, new Set());
+    // a helper with its own containers (merge's `vector<int> temp` filled by push_back): their sizes
+    // with the caller's values, from the same reading the time uses (the rounds of the loops that add)
+    const ownContainers = [...stmts(callee.body)].some((x) => x.kind === 'decl' && x.stl !== undefined && x.stl.k !== 'class');
+    const outer = SPACE_CONTAINERS;
+    if (ownContainers) {
+      const argSizes = call.args.map((a) => (a.kind === 'var' && outer?.sizes.has(a.name) ? { size: outer.sizes.get(a.name) ?? null, cols: outer.cols.get(a.name) ?? null } : null));
+      const sub = newCtx(program, callee, [fn.name], [], null, argPolys, [], argSizes);
+      runBody(callee.body, sub);
+      SPACE_CONTAINERS = { sizes: new Map([...sub.kinds.keys()].map((k) => [k, containerSize(k, sub)])), cols: new Map(sub.cols) };
+    }
+    let locals: Poly;
+    try {
+      locals = localsPeak(callee, calleeEnv, own, new Set());
+    } finally {
+      SPACE_CONTAINERS = outer;
+    }
     const frame = plus(plus(params, locals), calleePeak(program, callee, calleeEnv, [], [...seen, fn.name]));
     if (!items.some((x) => x.name === `${callee.name}(…)`)) items.push({ name: `${callee.name}(…)`, bytes: bytesText(frame), kind: 'aux' });
     peak = maxPoly(peak, frame);

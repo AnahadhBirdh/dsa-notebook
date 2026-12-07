@@ -99,6 +99,21 @@ measured with g++.
   time/space, however big the number (golden `freq-fixed-table`: time O(N), aux O(1)).
 - **Divide and conquer with a local array of the range size** (merge sort's `int tmp[r - l + 1]`):
   time O(N log N); aux = largest live array (N) + stack (log N) → O(N).
+- **The same on a vector** (`mergeSort(vector<int>& a, int l, int r)`, main passes `a.size() - 1`;
+  merge fills `vector<int> temp` with `push_back`; golden `merge-sort-vector` in v4):
+  - a vector worked on as a range (lo, hi) whose `.size()` the function never reads has hi + 1
+    elements: ONE size (r), grown with the vector (N values, l = 0, r = N − 1), never two;
+  - `push_back` inside a loop counted by the "pointers only move forward" rule (and the leftover
+    loops) adds one element **per round** (the loop's rounds × 1), so merge's temp is N, not 3;
+  - a helper with its own containers is sized with the caller's values for the space (merge(…) =
+    4N + 32 B), so aux = largest temp (N) + stack frames (log₂N + 1) → O(N);
+  - "How we know" shows the recurrence and the recursion tree ("level k has 2^k calls on N/2^k
+    elements … N per level; log₂N + 1 levels → N × (log₂N + 1) → O(N log N)"; the leaves or the top
+    call dominate when a ≠ b^d; no tree text when f(N) has a log factor);
+  - the Playground's "Iterations it really ran" runs the ANALYSED function (not main's fixed data),
+    and "How we know" adds steps ÷ the curve at N = 8, 16, …, 1024: merge sort gives exactly 2.00
+    at every N (loop bodies = 2·N·log₂N), the same as g++ (Apple clang 17); stack depth log₂N + 1,
+    largest temp N.
 
 ## Space: input, output, auxiliary (revised)
 

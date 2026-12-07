@@ -36,6 +36,8 @@ import { parseSource, type LangId } from '../lang';
 import { useLangPref, readsInput } from '../lib/langPref';
 import { InputBox, LanguageHint } from '../components/lang/LanguagePicker';
 import { chooseFocus } from '../analysis/roles';
+import { measurePlan, RATIO_N } from '../lib/measurePlan';
+import type { Program } from '../playground/ast';
 import type { AnalysisInfo, RunInfo } from '../playground/protocol';
 import { explainPath } from '../lib/explain/share';
 import { originFor, type PlaygroundOrigin } from '../playground/origin';
@@ -175,13 +177,7 @@ function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
   const unsupportedNow = useMemo(() => (parsed.error ? detectUnsupported(code) : null), [parsed.error, code]);
   const entry = entryChoice !== null && parsed.functions.some((f) => f.name === entryChoice) ? entryChoice : parsed.entry;
   const fn = parsed.functions.find((f) => f.name === entry) ?? null;
-  const argValues = useMemo(
-    () =>
-      Object.fromEntries(
-        (fn?.params ?? []).map((p) => [p.name, args[p.name] ?? (p.stl ? defaultParamText(p.stl) : p.dims ? (p.dims === 2 ? '[[1, 2], [3, 4]]' : DEFAULT_ARRAY) : String(defaultArg(p.name)))]),
-      ),
-    [fn, args],
-  );
+  const argValues = useMemo(() => paramDefaults(fn, args), [fn, args]);
   const nParam = fn?.params.find((p) => !p.dims && !p.stl && /^n$/i.test(p.name))?.name ?? null;
   const otherParams = (fn?.params ?? []).filter((p) => p.name !== nParam);
   /** The error to ask about: a syntax error while typing, or the last run's error. */
@@ -221,24 +217,42 @@ function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
     setRunning((r) => (r === 'analyze' ? null : r));
     if (done.ok) setAnalysis({ result: done.value, code: analysed });
     else if (done.message !== 'Stopped.') setAnalysisFailure(done.message);
-    // … and "Iterations it really ran" at N = 10, 100, 1000: N itself, or (Part 30) the size of the
-    // array / vector parameter, filled with random values (both when there are both)
-    const arrayParam = otherParams.find((p) => p.dims === 1)?.name ?? null;
-    if (!nParam && !arrayParam) {
+    // … and "Iterations it really ran" at N = 10, 100, 1000, on the ANALYSED function (mergeSort,
+    // not main with its fixed data): N itself, or the size of its array / vector parameter filled with
+    // random values, with a range's end following it (l = 0, r = N − 1)
+    let program: Program;
+    try {
+      program = parseSource(code, lang);
+    } catch {
       setMeasure(null);
       return;
     }
-    const counts: { n: number; count: number | null }[] = [];
-    const sizeOf = !nParam && arrayParam ? arrayParam : null;
-    for (const n of MEASURE_N) {
-      const sized = { ...argValues, ...(nParam ? { [nParam]: String(n) } : {}), ...(arrayParam ? { [arrayParam]: randomValues(n) } : {}) };
-      const m = runJob({ ...input, args: sized }, false);
+    const focusName = done.ok ? (done.value.focus ?? done.value.entry) : null;
+    const target = program.functions.find((f) => f.name === (focusName ?? entry)) ?? null;
+    const plan = target ? measurePlan(target) : null;
+    if (!target || !plan) {
+      setMeasure(null);
+      return;
+    }
+    const base = target.name === entry ? argValues : paramDefaults(parsed.functions.find((f) => f.name === target.name) ?? null, {});
+    const steps = async (n: number): Promise<number | null> => {
+      const m = runJob({ ...input, entry: target.name, args: { ...base, ...plan.argsFor(n, randomValues) } }, false);
       cancelMore.current.push(m.cancel);
       const r = await m.promise;
-      const value = r.ok && !r.value.error ? (r.value.loops.length ? r.value.loops.reduce((t, l) => t + l.total, 0) : r.value.work) : null;
-      counts.push({ n, count: value });
-      setMeasure({ code: analysed, param: nParam ?? 'N', counts: [...counts], ...(sizeOf ? { sizeOf } : {}) });
+      return r.ok && !r.value.error ? (r.value.loops.length ? r.value.loops.reduce((t, l) => t + l.total, 0) : r.value.work) : null;
+    };
+    const counts: { n: number; count: number | null }[] = [];
+    const shown = { code: analysed, param: plan.param, ...(plan.sizeOf ? { sizeOf: plan.sizeOf } : {}) };
+    for (const n of MEASURE_N) {
+      counts.push({ n, count: await steps(n) });
+      setMeasure({ ...shown, counts: [...counts] });
     }
+    // the check under "How we know": steps ÷ the time's curve at N = 8, 16, …, 1024 stays flat
+    const curve = done.ok ? done.value.time.cx : null;
+    if (!curve) return;
+    const series: { n: number; count: number | null }[] = [];
+    for (const n of RATIO_N) series.push({ n, count: await steps(n) });
+    setMeasure({ ...shown, counts: [...counts], series, curve });
   };
 
   const editCode = (next: string) => {
@@ -483,6 +497,13 @@ function clock(): number {
 }
 
 /** n random values from 1 to 99, as an array parameter's text ("[5, 2, 8]"). */
+/** Each parameter's text: what the reader typed, else its default (an array, a vector, a number). */
+function paramDefaults(fn: FunctionInfo | null, args: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    (fn?.params ?? []).map((p) => [p.name, args[p.name] ?? (p.stl ? defaultParamText(p.stl) : p.dims ? (p.dims === 2 ? '[[1, 2], [3, 4]]' : DEFAULT_ARRAY) : String(defaultArg(p.name)))]),
+  );
+}
+
 function randomValues(n: number): string {
   return `[${Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 99)).join(', ')}]`;
 }
