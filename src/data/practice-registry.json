@@ -1,0 +1,4278 @@
+{
+  "schemaVersion": 2,
+  "source": "Batch 25B Google Sheet",
+  "extractedAt": "2026-12-07T07:57:07Z",
+  "batches": [
+    {
+      "id": "prev",
+      "label": "Prev Sem (Class 0–65)",
+      "classCount": 66
+    },
+    {
+      "id": "curr",
+      "label": "This Sem",
+      "classCount": 44
+    }
+  ],
+  "totalClasses": 110,
+  "classesWithProblems": 98,
+  "totalProblems": 528,
+  "classes": [
+    {
+      "id": "prev-class-0-expectation-setting",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 1,
+      "rawTitle": "Class 0 : Expectation Setting",
+      "title": "Class 0 : Expectation Setting",
+      "problems": []
+    },
+    {
+      "id": "prev-class-1-intro-to-datastructures-algorithms-and-optimisations",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 2,
+      "rawTitle": "Class 1 : Intro to DataStructures Algorithms and optimisations",
+      "title": "Class 1 : Intro to DataStructures Algorithms and optimisations",
+      "problems": [
+        {
+          "name": "Number of factors",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "gfg"
+        },
+        {
+          "name": "Prime Number",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "gfg"
+        },
+        {
+          "name": "Bulb Switcher",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-2-algorithm-intro-and-curricuum-overview",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 3,
+      "rawTitle": "Class 2 : Algorithm Intro and Curricuum Overview",
+      "title": "Class 2 : Algorithm Intro and Curricuum Overview",
+      "problems": []
+    },
+    {
+      "id": "prev-class-3-iterations-calculation-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 4,
+      "rawTitle": "Class 3 : Iterations Calculation 1",
+      "title": "Class 3 : Iterations Calculation 1",
+      "problems": []
+    },
+    {
+      "id": "prev-class-4-iterations-calculation-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 5,
+      "rawTitle": "Class 4 : Iterations Calculation 2",
+      "title": "Class 4 : Iterations Calculation 2",
+      "problems": []
+    },
+    {
+      "id": "prev-class-5-time-complexity-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 6,
+      "rawTitle": "Class 5 : Time Complexity 1",
+      "title": "Class 5 : Time Complexity 1",
+      "problems": [
+        {
+          "name": "LOOP_CMPL",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "NESTED_CMPL",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "NESTED_CMPL2",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "CHOOSE4",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "WHILE_CMPL",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "NESTED_CMPL3",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "LOOP_CMPL2",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "CHOOSE3",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "CHOOSE2",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "CHOOSE1",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-6-time-complexity-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 7,
+      "rawTitle": "Class 6 : Time Complexity 2",
+      "title": "Class 6 : Time Complexity 2",
+      "problems": []
+    },
+    {
+      "id": "prev-class-7-c-to-cpp-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 8,
+      "rawTitle": "Class 7 : C to CPP 1",
+      "title": "Class 7 : C to CPP 1",
+      "problems": []
+    },
+    {
+      "id": "prev-class-8-loops-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 9,
+      "rawTitle": "Class 8 : Loops 1",
+      "title": "Class 8 : Loops 1",
+      "problems": [
+        {
+          "name": "Count Digits",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Reverse Integer",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Palindrome Number",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Armstrong Numbers",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Find the Number which contain the digit d",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-9-loops-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 10,
+      "rawTitle": "Class 9: Loops 2",
+      "title": "Class 9: Loops 2",
+      "problems": [
+        {
+          "name": "Sum of Digit Modified",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Perfect Number",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Pronic Number",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Divide the number",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Is digital root of N a prime?",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Factorial Number",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-10-loops-3",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 11,
+      "rawTitle": "Class 10 : Loops 3",
+      "title": "Class 10 : Loops 3",
+      "problems": [
+        {
+          "name": "LCM and GCD",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Prime Number",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Sum of all divisors",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Check perfect square",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Three distinct factors",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Factorial",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-11-loops-4",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 12,
+      "rawTitle": "Class 11 : Loops 4",
+      "title": "Class 11 : Loops 4",
+      "problems": [
+        {
+          "name": "Factorial Trailing Zeroes",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-12-c-to-c-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 13,
+      "rawTitle": "Class 12 : C to C++ 2",
+      "title": "Class 12 : C to C++ 2",
+      "problems": [
+        {
+          "name": "Check if array is sorted",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Palindromic Array",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Elements before which no element is bigger",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Count Odd and Even",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Array insert at index",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Count Odd and Even",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Type of array",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Balanced Array",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Maximum Perimeter of Triangle from array",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-13-arrays-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 14,
+      "rawTitle": "Class 13 : Arrays 1",
+      "title": "Class 13 : Arrays 1",
+      "problems": [
+        {
+          "name": "Reverse sub array",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Reverse an Array",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Rotate Array by One",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-14-arrays-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 15,
+      "rawTitle": "Class 14 : Arrays 2",
+      "title": "Class 14 : Arrays 2",
+      "problems": [
+        {
+          "name": "Quick Left Rotation",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Rotate Array",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-15-arrays-3",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 16,
+      "rawTitle": "Class 15 : Arrays 3",
+      "title": "Class 15 : Arrays 3",
+      "problems": []
+    },
+    {
+      "id": "prev-class-16-arrays-4",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 17,
+      "rawTitle": "Class 16 : Arrays 4",
+      "title": "Class 16 : Arrays 4",
+      "problems": [
+        {
+          "name": "Even occurring elements",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Last duplicate element in a sorted array",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Sum of distinct elements",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Find distinct elements",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Count Elements With at Least K Greater Values",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Smallest number repeating K times",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-17-arrays-5",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 18,
+      "rawTitle": "Class 17 : Arrays 5",
+      "title": "Class 17 : Arrays 5",
+      "problems": [
+        {
+          "name": "Sum of Unique Elements",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Find distinct elements",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Unique Number of Occurrences",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Find N Unique Integers Sum up to Zero",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "First Unique Even Element",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Maximize Sum of At Most K Distinct Elements",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-18-arrays-6",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 19,
+      "rawTitle": "Class 18 : Arrays 6",
+      "title": "Class 18 : Arrays 6",
+      "problems": []
+    },
+    {
+      "id": "prev-class-19-2d-mat-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 20,
+      "rawTitle": "Class 19 : 2D Mat 1",
+      "title": "Class 19 : 2D Mat 1",
+      "problems": [
+        {
+          "name": "Magic Triplets",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Count Special Triplets",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Sum of elements in a matrix",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Diagonal sum",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Row Sum in a Matrix",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Column Sum in a Matrix",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Print Diagonally",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Count Sorted Rows",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-20-2d-mat-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 21,
+      "rawTitle": "Class 20 : 2D Mat 2",
+      "title": "Class 20 : 2D Mat 2",
+      "problems": [
+        {
+          "name": "Transpose Matrix",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Transpose of Matrix",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Sum of upper and lower triangles",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Identical Matrices",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Sums of i-th row and i-th column",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Squares in a Matrix",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Addition of two square matrices",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Find difference between sum of diagonals",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Starting Point",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-21-2d-mat-3",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 22,
+      "rawTitle": "Class 21 : 2D Mat 3",
+      "title": "Class 21 : 2D Mat 3",
+      "problems": [
+        {
+          "name": "Multiply 2 matrices",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Swapping Triangles",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Rotate by 90 degree",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Transpose of Matrix",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Interchanging the rows of a Matrix",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Rotate a Matrix by 180 Counterclockwise",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Reversing the columns of a Matrix",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Magic Square",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-22-2d-mat-4",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 23,
+      "rawTitle": "Class 22 : 2D Mat 4",
+      "title": "Class 22 : 2D Mat 4",
+      "problems": [
+        {
+          "name": "Boundary Elements of Matrix",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Spiral Matrix II",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Spiral Matrix",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Matrix Boundary Traversal",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Spirally traversing a matrix",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Reverse Spiral Form of Matrix",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Spiral Matrix III",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-23-strings",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 24,
+      "rawTitle": "Class 23 : Strings",
+      "title": "Class 23 : Strings",
+      "problems": [
+        {
+          "name": "Palindrome String",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Length of Last Word",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "C++ Strings",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Parenthesis Checker",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Reverse Words",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Reverse String",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Isomorphic Strings",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Remove vowels from string",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Longest Common Prefix of Strings",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-24-carry-foward-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 25,
+      "rawTitle": "Class 24 : Carry Foward 1",
+      "title": "Class 24 : Carry Foward 1",
+      "problems": [
+        {
+          "name": "Array Leaders",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "gfg"
+        },
+        {
+          "name": "Best Time to Buy and Sell Stock",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-25-carrry-forward-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 26,
+      "rawTitle": "Class 25 : Carrry Forward 2",
+      "title": "Class 25 : Carrry Forward 2",
+      "problems": [
+        {
+          "name": "Equilibrium index of an array",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Ways to Make a Fair Array",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Number of Arithmetic Triplets",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Count Partitions with Even Sum Difference",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-26-prefix-sum-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 27,
+      "rawTitle": "Class 26 : Prefix Sum 1",
+      "title": "Class 26 : Prefix Sum 1",
+      "problems": [
+        {
+          "name": "Running Sum of 1d Array",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Prefix Sum Queries 1",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "hackerrank"
+        },
+        {
+          "name": "Average of Prefix",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "gfg"
+        },
+        {
+          "name": "Maximum prefix sum for a given range",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "gfg"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-27-prefix-sum-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 28,
+      "rawTitle": "Class 27 : Prefix Sum 2",
+      "title": "Class 27 : Prefix Sum 2",
+      "problems": []
+    },
+    {
+      "id": "prev-class-28-subarray-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 29,
+      "rawTitle": "Class 28 : Subarray 1",
+      "title": "Class 28 : Subarray 1",
+      "problems": [
+        {
+          "name": "Split an array into two equal Sum subarrays",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Sum of All Odd Length Subarrays",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Shortest un-ordered subarray",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "gfg"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-29-subarray-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 30,
+      "rawTitle": "Class 29 : Subarray 2",
+      "title": "Class 29 : Subarray 2",
+      "problems": [
+        {
+          "name": "Sum of Subarray Ranges",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "gfg"
+        },
+        {
+          "name": "Minimum distance in an Array",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "gfg"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-30-subarray-3",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 31,
+      "rawTitle": "Class 30 : Subarray 3",
+      "title": "Class 30 : Subarray 3",
+      "problems": [
+        {
+          "name": "Sum of Subarrays",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Maximum Subarray",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Max Non Negative SubArray",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "interviewbit"
+        },
+        {
+          "name": "Smallest sum contiguous subarray",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-31-subarray-4",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 32,
+      "rawTitle": "Class 31 : Subarray 4",
+      "title": "Class 31 : Subarray 4",
+      "problems": [
+        {
+          "name": "Max Sum Subarray of size K",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Maximum average subarray I",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Increasing Triplet Sequence",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Pick from both sides!",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Minimum swaps and K together",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-32-bit-manipulation-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 33,
+      "rawTitle": "Class 32 : Bit Manipulation 1",
+      "title": "Class 32 : Bit Manipulation 1",
+      "problems": [
+        {
+          "name": "Add Binary Strings",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-33-bit-manipulation-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 34,
+      "rawTitle": "Class 33 : Bit Manipulation 2",
+      "title": "Class 33 : Bit Manipulation 2",
+      "problems": [
+        {
+          "name": "K-th Bit is Set or Not",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Unique Number I",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Exceptionally odd",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Missing in Array",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "First Set Bit",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Find position of set bit",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "First and last Bit",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Find one extra character",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Play With OR",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-34-bit-manipulation-3",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 35,
+      "rawTitle": "Class 34 : Bit Manipulation 3",
+      "title": "Class 34 : Bit Manipulation 3",
+      "problems": [
+        {
+          "name": "Number of 1 Bits",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Bit Manipulation",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Count unset bits in a given Range",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Set all the bits in given range of a number",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Bit Difference",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Longest Consecutive 1's",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Power of 2",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "C++ Nega Bit",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Bitwise OR in a given Range",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Is Binary Number Multiple of 3",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Bleak Numbers",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-35-bit-manipulation-4",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 36,
+      "rawTitle": "Class 35 : Bit Manipulation 4",
+      "title": "Class 35 : Bit Manipulation 4",
+      "problems": [
+        {
+          "name": "Unique Number III",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Unique Number II",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Akku and Binary Numbers",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-36-bit-manipulation-5",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 37,
+      "rawTitle": "Class 36 : Bit Manipulation 5",
+      "title": "Class 36 : Bit Manipulation 5",
+      "problems": [
+        {
+          "name": "Even Subsets",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Missing And Repeating",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Print all bitwise subsets of a number N",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-37-maths-1-modular-arthmetic",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 38,
+      "rawTitle": "Class 37 : Maths 1 : Modular Arthmetic",
+      "title": "Class 37 : Maths 1 : Modular Arthmetic",
+      "problems": []
+    },
+    {
+      "id": "prev-class-38-maths-2-modular-arthmetic",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 39,
+      "rawTitle": "Class 38 : Maths 2 : Modular Arthmetic",
+      "title": "Class 38 : Maths 2 : Modular Arthmetic",
+      "problems": [
+        {
+          "name": "Count pairs in array divisible by K",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Product of Primes",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Product of an Array",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Excel Sheet Column Number",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-39-maths-3-modular-arthmetic",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 40,
+      "rawTitle": "Class 39 : Maths 3 : Modular Arthmetic",
+      "title": "Class 39 : Maths 3 : Modular Arthmetic",
+      "problems": [
+        {
+          "name": "Frequencies in a Limited Array",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Rearrange an array with O(1) extra space",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-40-maths-4-primes",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 41,
+      "rawTitle": "Class 40 : Maths 4 : Primes",
+      "title": "Class 40 : Maths 4 : Primes",
+      "problems": [
+        {
+          "name": "Count Primes",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Closest Prime Numbers in Range",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "N-divisors",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Sum 1 to n Divisors",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Count Odd Factors",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Prime Pairs With Target Sum",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Distinct Prime Factors of Product of Array",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-41-maths-5-permutations-and-combinatinos",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 42,
+      "rawTitle": "Class 41 : Maths 5 : Permutations and Combinatinos",
+      "title": "Class 41 : Maths 5 : Permutations and Combinatinos",
+      "problems": [
+        {
+          "name": "Pascal Triangle",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "nCr",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Rank The Permutations",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-42-hashing-1-intro",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 43,
+      "rawTitle": "Class 42 : Hashing 1 : Intro",
+      "title": "Class 42 : Hashing 1 : Intro",
+      "problems": []
+    },
+    {
+      "id": "prev-class-43-hashing-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 44,
+      "rawTitle": "Class 43 : Hashing 2",
+      "title": "Class 43 : Hashing 2",
+      "problems": [
+        {
+          "name": "Array Subset",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Check Arithmetic Progression",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Find unique element",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Difference between highest and lowest occurrence",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Distinct Elements in a Stream",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Count number of elements between two given elements in array",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Anagram Palindrome",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Repeated Character",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Contains Duplicate",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Intersection of Two Arrays",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Intersection of Two Arrays II",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Find the Difference",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Remove duplicates in array",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-44-hashing-3",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 45,
+      "rawTitle": "Class 44 : Hashing 3",
+      "title": "Class 44 : Hashing 3",
+      "problems": [
+        {
+          "name": "Find distinct elements",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Subarray with 0 sum",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Largest subarray with 0 sum",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Zero Sum Subarrays",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Subarray Sum Equals K",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Unique Number of Occurrences",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Sum of Unique Elements",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Majority Element",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Ransom Note",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Longest Palindrome",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-45-hashing-4",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 46,
+      "rawTitle": "Class 45 : Hashing 4",
+      "title": "Class 45 : Hashing 4",
+      "problems": [
+        {
+          "name": "Contiguous Array",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Two Sum",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Count pairs with given sum",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Count Number of Pairs With Absolute Difference K",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Pairs with difference k",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Count distinct elements in every window",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Maximum Sum of Distinct Subarrays With Length K",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-46-recursion-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 47,
+      "rawTitle": "Class 46 : Recursion 1",
+      "title": "Class 46 : Recursion 1",
+      "problems": [
+        {
+          "name": "Factorial",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Print N to 1 without loop",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Print 1 to n without using loops",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Print GFG n times",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-47-recursion-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 48,
+      "rawTitle": "Class 47 : Recursion 2",
+      "title": "Class 47 : Recursion 2",
+      "problems": [
+        {
+          "name": "Fibonacci Number",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Sum of Digits of a Number",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Count Total Digits in a Number",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Recursive sequence",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "G.F Series",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-48-recursion-3",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 49,
+      "rawTitle": "Class 48 : Recursion 3",
+      "title": "Class 48 : Recursion 3",
+      "problems": [
+        {
+          "name": "Power Using Recursion",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Modular Exponentiation for large numbers",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Super Pow",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Digital Root",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Super Pow",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-49-recursion-4",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 50,
+      "rawTitle": "Class 49 : Recursion 4",
+      "title": "Class 49 : Recursion 4",
+      "problems": [
+        {
+          "name": "REC_CMPL1",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "REC_CMPL2",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "REC_CMPL3",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-50-recursion-5",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 51,
+      "rawTitle": "Class 50 : Recursion 5",
+      "title": "Class 50 : Recursion 5",
+      "problems": [
+        {
+          "name": "Recamans sequence",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Print Pattern",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Josephus problem",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Juggler Sequence",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-51-sorting-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 52,
+      "rawTitle": "Class 51 : Sorting 1",
+      "title": "Class 51 : Sorting 1",
+      "problems": [
+        {
+          "name": "Bubble Sort",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Selection Sort",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Maximum product of two numbers",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Maximum Product of Three Numbers",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Stable Sort and Position",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Maximum Perimeter of Triangle from array",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Largest three distinct elements",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-52-sorting-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 53,
+      "rawTitle": "Class 52 : Sorting 2",
+      "title": "Class 52 : Sorting 2",
+      "problems": [
+        {
+          "name": "Insertion Sort",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Merge Sorted Array",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Merging two unsorted arrays in sorted order",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Squares of a Sorted Array",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Merge and Sort",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Intersection of Two arrays with Duplicate Elements",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Sort the Half Sorted",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-53-sorting-3",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 54,
+      "rawTitle": "Class 53 : Sorting 3",
+      "title": "Class 53 : Sorting 3",
+      "problems": [
+        {
+          "name": "Merge Sort",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Count Inversions",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Count of Smaller Numbers After Self",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Maximum number of partitions that can be sorted individually to make sorted",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Equalize an array in minimum operations",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Reverse Pairs",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Smallest Positive Integer that can not be represented as Sum",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-54-searching-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 55,
+      "rawTitle": "Class 54 : Searching 1",
+      "title": "Class 54 : Searching 1",
+      "problems": [
+        {
+          "name": "Sorted Array Search",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Search Insert Position",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Floor in a Sorted Array",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Implement Lower Bound",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "First 1 in a Sorted Binary Array",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Find First and Last Position of Element in Sorted Array",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "k sorted array",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Find the closest number",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Missing element of AP",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-55-searching-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 56,
+      "rawTitle": "Class 55 : Searching 2",
+      "title": "Class 55 : Searching 2",
+      "problems": [
+        {
+          "name": "Find Peak Element",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Bitonic Point",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-56-searching-3",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 57,
+      "rawTitle": "Class 56 : Searching 3",
+      "title": "Class 56 : Searching 3",
+      "problems": [
+        {
+          "name": "Single Element in a Sorted Array",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Sqrt(x)",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Valid Perfect Square",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "First Bad Version",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Guess Number Higher or Lower",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-57-searching-4",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 58,
+      "rawTitle": "Class 57 : Searching 4",
+      "title": "Class 57 : Searching 4",
+      "problems": [
+        {
+          "name": "Capacity To Ship Packages Within D Days",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Split Array Largest Sum",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "The Painter's Partition Problem-II",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Cube root of a number",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-58-searching-5",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 59,
+      "rawTitle": "Class 58 : Searching 5",
+      "title": "Class 58 : Searching 5",
+      "problems": [
+        {
+          "name": "Aggressive Cows",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Find the Smallest Divisor Given a Threshold",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Koko Eating Bananas",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Minimum Speed to Arrive on Time",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Magnetic Force Between Two Balls",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "prev-class-59-2-pointer-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 60,
+      "rawTitle": "Class 59 : 2 Pointer 1",
+      "title": "Class 59 : 2 Pointer 1",
+      "problems": [
+        {
+          "name": "Two Sum - Pair with Given Sum",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Pair with given sum in a sorted array",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Count pairs with given sum",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "K-diff Pairs in an Array",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Valid Pair Sum",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-60-2-pointer-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 61,
+      "rawTitle": "Class 60 : 2 Pointer 2",
+      "title": "Class 60 : 2 Pointer 2",
+      "problems": [
+        {
+          "name": "Closest Pair Sum in an unsorted Array",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Happiest Triplet",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Find the closest pair from two arrays",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Minimize Maximum Pair Sum in Array",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Maximum Distance Between a Pair of Values",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Find all pairs with a given sum",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-61-2-pointer-3",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 62,
+      "rawTitle": "Class 61 : 2 Pointer 3",
+      "title": "Class 61 : 2 Pointer 3",
+      "problems": [
+        {
+          "name": "Two Sum - Pair with Given Sum",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Pair with given sum in a sorted array",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Count pairs with given sum",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "K-diff Pairs in an Array",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Valid Pair Sum",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-62-linked-list-1",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 63,
+      "rawTitle": "Class 62 : Linked List 1",
+      "title": "Class 62 : Linked List 1",
+      "problems": [
+        {
+          "name": "Array to Linked List",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Search in Linked List",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Print Linked List",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Count Linked List Nodes",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-63-linked-list-2",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 64,
+      "rawTitle": "Class 63 : Linked List 2",
+      "title": "Class 63 : Linked List 2",
+      "problems": [
+        {
+          "name": "Is Linked List Length Even?",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Modular Node",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Insert in Middle of Linked List",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Linked List Insertion At End",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Kth from End of Linked List",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Identical Linked Lists",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Insert in a Sorted List",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Remove Linked List Elements",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Remove Duplicates from Sorted List",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Delete Node in a Linked List",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Remove Duplicates from a Sorted Linked List",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-64-linked-list-3",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 65,
+      "rawTitle": "Class 64 : Linked List 3",
+      "title": "Class 64 : Linked List 3",
+      "problems": [
+        {
+          "name": "Reverse Linked List",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Reverse a Linked List in Groups",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Reverse Nodes in k-Group",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Middle of the Linked List",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Palindrome Linked List",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Reorder List",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Odd Even Linked List",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Longest Palindrome in Linked List",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "prev-class-65-linked-list-4",
+      "batch": "prev",
+      "batchLabel": "Prev Sem (Class 0–65)",
+      "seqInBatch": 66,
+      "rawTitle": "Class 65 : Linked List 4",
+      "title": "Class 65 : Linked List 4",
+      "problems": [
+        {
+          "name": "Linked List Cycle",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Linked List Cycle II",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Remove loop in Linked List",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Intersection of Two Linked Lists",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Remove Nth Node From End of List",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-1-stacks-1",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 1,
+      "rawTitle": "Class 1 : Stacks 1",
+      "title": "Class 1 : Stacks 1",
+      "problems": [
+        {
+          "name": "Valid Parentheses",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Remove All Adjacent Duplicates In String",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Remove Outermost Parentheses",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Make The String Great",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Crawler Log Folder",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Remove All Adjacent Duplicates in String II",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Removing Stars From a String",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-2-stacks-2",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 2,
+      "rawTitle": "Class 2 : Stacks 2",
+      "title": "Class 2 : Stacks 2",
+      "problems": [
+        {
+          "name": "Evaluate Reverse Polish Notation",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Infix to Postfix",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Basic Calculator",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-3-stacks-3",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 3,
+      "rawTitle": "Class 3 : Stacks 3",
+      "title": "Class 3 : Stacks 3",
+      "problems": [
+        {
+          "name": "Min Stack",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Maximum Frequency Stack",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Get Max from Stack",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-4-adv-stacks-1",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 4,
+      "rawTitle": "Class 4 : Adv Stacks 1",
+      "title": "Class 4 : Adv Stacks 1",
+      "problems": [
+        {
+          "name": "Next Greater Element I",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Help Classmates",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Smaller on Left",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Next Greater Element I",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Online Stock Span",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Daily Temperatures",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Next Greater Node In Linked List",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-5-adv-stacks-2",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 5,
+      "rawTitle": "Class 5 : Adv Stacks 2",
+      "title": "Class 5 : Adv Stacks 2",
+      "problems": [
+        {
+          "name": "Largest Rectangle in Histogram",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Maximal Rectangle",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Maximal Square",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-6-adv-stacks-3",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 6,
+      "rawTitle": "Class 6 : Adv Stacks 3",
+      "title": "Class 6 : Adv Stacks 3",
+      "problems": [
+        {
+          "name": "Sum of Max of Subarrays",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Sum of Subarray Minimums",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Sum of Subarray Ranges",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Sum of Total Strength of Wizards",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-7-queues",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 7,
+      "rawTitle": "Class 7 : Queues",
+      "title": "Class 7 : Queues",
+      "problems": [
+        {
+          "name": "Reverse First K elements of Queue",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Number of Students Unable to Eat Lunch",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Queue using Linked List",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-8-adv-queue-1",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 8,
+      "rawTitle": "Class 8 : Adv Queue 1",
+      "title": "Class 8 : Adv Queue 1",
+      "problems": [
+        {
+          "name": "Stream First Non-repeating",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "First negative in every window of size k",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Design MinMax Queue",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-9-adv-deque-1",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 9,
+      "rawTitle": "Class 9 : Adv Deque 1",
+      "title": "Class 9 : Adv Deque 1",
+      "problems": [
+        {
+          "name": "Sliding Window Maximum",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Implementation of Deque using doubly linked list",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Continuous Subarrays",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-10-trees-1",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 10,
+      "rawTitle": "Class 10 : Trees 1",
+      "title": "Class 10 : Trees 1",
+      "problems": [
+        {
+          "name": "Binary Tree Representation",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Binary Tree Preorder Traversal",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Binary Tree Inorder Traversal",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Binary Tree Postorder Traversal",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "N-ary Tree Preorder Traversal",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "N-ary Tree Postorder Traversal",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Same Tree",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Symmetric Tree",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-11-trees-2",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 11,
+      "rawTitle": "Class 11 : Trees 2",
+      "title": "Class 11 : Trees 2",
+      "problems": [
+        {
+          "name": "Size of Binary Tree",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Sum of Binary Tree",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Height of Binary Tree",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Maximum Depth of Binary Tree",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Max and min element in Binary Tree",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Sum of Leaf Nodes",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Count Non-Leaf Nodes in Tree",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Count Leaves in Binary Tree",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-12-trees-3",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 12,
+      "rawTitle": "Class 12 : Trees 3",
+      "title": "Class 12 : Trees 3",
+      "problems": [
+        {
+          "name": "Balanced Binary Tree",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Diameter of Binary Tree",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Largest subtree sum in a tree",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Transform to Sum Tree",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Binary Tree K level sum",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Two Mirror Trees",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Maximum Depth of N-ary Tree",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Root Equals Sum of Children",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Evaluate Boolean Binary Tree",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-13-trees-4",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 13,
+      "rawTitle": "Class 13 : Trees 4",
+      "title": "Class 13 : Trees 4",
+      "problems": [
+        {
+          "name": "Iterative Inorder",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Preorder traversal (Iterative)",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Iterative Postorder",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Level order traversal",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Binary Tree Level Order Traversal",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-14-trees-5",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 14,
+      "rawTitle": "Class 14 : Trees 5",
+      "title": "Class 14 : Trees 5",
+      "problems": [
+        {
+          "name": "Left View of Binary Tree",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Binary Tree Right Side View",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Binary Tree Zigzag Level Order Traversal",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Vertical Tree Traversal",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Vertical Order Traversal of a Binary Tree",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Top View of Binary Tree",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Bottom View of Binary Tree",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Diagonal Tree Traversal",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Tree Boundary Traversal",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-15-trees-6",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 15,
+      "rawTitle": "Class 15 : Trees 6",
+      "title": "Class 15 : Trees 6",
+      "problems": [
+        {
+          "name": "All Nodes Distance K in Binary Tree",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Amount of Time for Binary Tree to Be Infected",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Path to Given Node",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "interviewbit"
+        },
+        {
+          "name": "Find Bottom Left Tree Value",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Find Largest Value in Each Tree Row",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Maximum Level Sum of a Binary Tree",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-16-trees-7",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 16,
+      "rawTitle": "Class 16 : Trees 7",
+      "title": "Class 16 : Trees 7",
+      "problems": [
+        {
+          "name": "Construct Binary Tree from Preorder and Inorder Traversal",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Postorder from Inorder and Preorder",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Construct Binary Tree from Inorder and Postorder Traversal",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Check Tree Traversal",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Flatten binary tree to linked list",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Binary Tree to CDLL",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Construct Binary Tree from String with bracket representation",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Leaves to DLL",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-17-trees-8",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 17,
+      "rawTitle": "Class 17 : Trees 8",
+      "title": "Class 17 : Trees 8",
+      "problems": [
+        {
+          "name": "Binary Tree Maximum Path Sum",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Path Sum III",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Path Sum II",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Sum Root to Leaf Numbers",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Sum of Left Leaves",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Maximum Difference Between Node and Ancestor",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Sum Tree",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-18-bst-1",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 18,
+      "rawTitle": "Class 18 : BST 1",
+      "title": "Class 18 : BST 1",
+      "problems": [
+        {
+          "name": "Binary Search Trees",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Search in a Binary Search Tree",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Convert Sorted Array to Binary Search Tree",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Kth Smallest Element in a BST",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-18-bst-2",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 19,
+      "rawTitle": "Class 18 : BST 2",
+      "title": "Class 18 : BST 2",
+      "problems": [
+        {
+          "name": "Trim a Binary Search Tree",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Validate Binary Search Tree",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Range Sum of BST",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-19-bst-3",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 20,
+      "rawTitle": "Class 19 : BST 3",
+      "title": "Class 19 : BST 3",
+      "problems": [
+        {
+          "name": "Largest BST",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Maximum Sum BST in Binary Tree",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Recover Binary Search Tree",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Valid BST from Preorder",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "interviewbit"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-20-bst-4",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 21,
+      "rawTitle": "Class 20 : BST 4",
+      "title": "Class 20 : BST 4",
+      "problems": [
+        {
+          "name": "Lowest Common Ancestor of a Binary Tree",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Lowest Common Ancestor of a Binary Search Tree",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Insert into a Binary Search Tree",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Delete Node in a BST",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-21-bt-problems-1",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 22,
+      "rawTitle": "Class 21 : BT Problems 1",
+      "title": "Class 21 : BT Problems 1",
+      "problems": [
+        {
+          "name": "Inorder Traversal",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-21-bt-problems-2",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 23,
+      "rawTitle": "Class 21 : BT Problems 2",
+      "title": "Class 21 : BT Problems 2",
+      "problems": [
+        {
+          "name": "Serialize and Deserialize Binary Tree",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Serialize and Deserialize BST",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-21-bt-problems-3",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 24,
+      "rawTitle": "Class 21 : BT Problems 3",
+      "title": "Class 21 : BT Problems 3",
+      "problems": [
+        {
+          "name": "Populating Next Right Pointers in Each Node",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Populating Next Right Pointers in Each Node II",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Find Duplicate Subtrees",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-22-tries-1",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 25,
+      "rawTitle": "Class 22 : Tries 1",
+      "title": "Class 22 : Tries 1",
+      "problems": [
+        {
+          "name": "Implement Trie (Prefix Tree)",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Replace Words",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Find the longest string",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "CamelCase Pattern Matching",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Count of distinct substrings",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Count words in a Trie",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-23-tries-2",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 26,
+      "rawTitle": "Class 23 : Tries 2",
+      "title": "Class 23 : Tries 2",
+      "problems": [
+        {
+          "name": "Find duplicate rows in a binary matrix",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Unique rows in boolean matrix",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Find the Length of the Longest Common Prefix",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Search Suggestions System",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Top K Frequent Words",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Sum of Prefix Scores of Strings",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-24-tries-3",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 27,
+      "rawTitle": "Class 24 : Tries 3",
+      "title": "Class 24 : Tries 3",
+      "problems": [
+        {
+          "name": "Maximum XOR of Two Numbers in an Array",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Maximum XOR subarray",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Maximum XOR With an Element From Array",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-25-heaps-1",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 28,
+      "rawTitle": "Class 25 : Heaps 1",
+      "title": "Class 25 : Heaps 1",
+      "problems": []
+    },
+    {
+      "id": "curr-class-26-heaps-2",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 29,
+      "rawTitle": "Class 26 : Heaps 2",
+      "title": "Class 26 : Heaps 2",
+      "problems": [
+        {
+          "name": "Min Heap implementation",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Binary Heap Operations",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-27-heaps-3",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 30,
+      "rawTitle": "Class 27 : Heaps 3",
+      "title": "Class 27 : Heaps 3",
+      "problems": [
+        {
+          "name": "Kth Largest Element in an Array",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Last Stone Weight",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Minimum Cost of ropes",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Relative Ranks",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "K Largest Elements",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "interviewbit"
+        },
+        {
+          "name": "Nearly sorted",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Relative Ranks",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Ugly Number II",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Top K Frequent Elements",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Reduce Array Size to The Half",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-28-heaps-4",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 31,
+      "rawTitle": "Class 28 : Heaps 4",
+      "title": "Class 28 : Heaps 4",
+      "problems": [
+        {
+          "name": "Find median in a stream",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Make Array Zero by Subtracting Equal Amounts",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Max Triplet Product",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Maximum Product of Two Elements in an Array",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Kth Largest Element in a Stream",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Operations on PriorityQueue",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-29-heaps-5",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 32,
+      "rawTitle": "Class 29 : Heaps 5",
+      "title": "Class 29 : Heaps 5",
+      "problems": [
+        {
+          "name": "K Closest Points to Origin",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-30-heaps-6",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 33,
+      "rawTitle": "Class 30 : Heaps 6",
+      "title": "Class 30 : Heaps 6",
+      "problems": [
+        {
+          "name": "Merge two binary Max heaps",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Maximum Diamonds",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Merge k Sorted Arrays",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Design Twitter",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Smallest range in K lists",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-31-heaps-7",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 34,
+      "rawTitle": "Class 31 : Heaps 7",
+      "title": "Class 31 : Heaps 7",
+      "problems": [
+        {
+          "name": "Jump Game",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Jump Game II",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Minimum Number of Refueling Stops",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-32-greedy-1",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 35,
+      "rawTitle": "Class 32 : Greedy 1",
+      "title": "Class 32 : Greedy 1",
+      "problems": [
+        {
+          "name": "Maximize Toys",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Three Great Candidates",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Fractional Knapsack",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Police and Thieves",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-33-greedy-2",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 36,
+      "rawTitle": "Class 33 : Greedy 2",
+      "title": "Class 33 : Greedy 2",
+      "problems": [
+        {
+          "name": "Maximum number of events that can be attended",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "N meetings in one room",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        },
+        {
+          "name": "Last Moment Before All Ants Fall Out",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-34-35-36-greedy-3-4-5",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 37,
+      "rawTitle": "Class 34/35/36: Greedy 3&4&5",
+      "title": "Class 34/35/36: Greedy 3&4&5",
+      "problems": [
+        {
+          "name": "Job Sequencing Problem",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Number of Flowers in Full Bloom",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Earliest Possible Day of Full Bloom",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Minimum Number of Taps to Open to Water a Garden",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Maximum Meetings in One Room",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Task Scheduler",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Activity Selection",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Meeting Rooms III",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Non-overlapping Intervals",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Meeting Rooms II",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Maximum trains for which stoppage can be provided",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Minimize the Heights II",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Minimum Platforms",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Stable Marriage Problem",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Coin Piles",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-43-backtracking-1",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 38,
+      "rawTitle": "Class 43 : BackTracking 1",
+      "title": "Class 43 : BackTracking 1",
+      "problems": [
+        {
+          "name": "Subset Sums",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Combination Sum",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "N Digit numbers with digits in increasing order",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Link",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Combination Sum III",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Target Sum",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-44-backtracking-2",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 39,
+      "rawTitle": "Class 44 : BackTracking 2",
+      "title": "Class 44 : BackTracking 2",
+      "problems": [
+        {
+          "name": "Subsets",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Generate Parentheses",
+          "type": "classwork",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Combinations",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Restore IP Addresses",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-45-backtracking-3",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 40,
+      "rawTitle": "Class 45 : BackTracking 3",
+      "title": "Class 45 : BackTracking 3",
+      "problems": [
+        {
+          "name": "Subsets II",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Combination Sum II",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-46-backtracking-4",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 41,
+      "rawTitle": "Class 46 : BackTracking 4",
+      "title": "Class 46 : BackTracking 4",
+      "problems": [
+        {
+          "name": "N-Queens",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "N-Queens II",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Remove Invalid Parentheses",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Unique Paths III",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Rat in a Maze",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Longest Possible Route in a Matrix with Hurdles",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "The Knight's tour problem",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": ""
+        }
+      ]
+    },
+    {
+      "id": "curr-class-47-backtracking-5",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 42,
+      "rawTitle": "Class 47 : BackTracking 5",
+      "title": "Class 47 : BackTracking 5",
+      "problems": [
+        {
+          "name": "Word Search",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Letter Case Permutation",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Word Search II",
+          "type": "classwork",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Maximum Score Words Formed by Letters",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Partition array to k subsets",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": ""
+        },
+        {
+          "name": "Sliding Puzzle",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-48-backtracking-6",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 43,
+      "rawTitle": "Class 48 : BackTracking 6",
+      "title": "Class 48 : BackTracking 6",
+      "problems": [
+        {
+          "name": "Sudoku Solver",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Valid Sudoku",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Beautiful Arrangement",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Partition to K Equal Sum Subsets",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Word Break II",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Expression Add Operators",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        }
+      ]
+    },
+    {
+      "id": "curr-class-49-backtracking-7",
+      "batch": "curr",
+      "batchLabel": "This Sem",
+      "seqInBatch": 44,
+      "rawTitle": "Class 49 : BackTracking 7",
+      "title": "Class 49 : BackTracking 7",
+      "problems": [
+        {
+          "name": "Permutations",
+          "type": "homework",
+          "difficulty": "easy",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Permutations II",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Partition String Into Minimum Beautiful Substrings",
+          "type": "classwork",
+          "difficulty": "hard",
+          "platform": ""
+        },
+        {
+          "name": "Word Break",
+          "type": "homework",
+          "difficulty": "medium",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Word Ladder II",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "24 Game",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Find Minimum Time to Finish All Jobs",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Maximum Good People Based on Statements",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        },
+        {
+          "name": "Number of Valid Move Combinations On Chessboard",
+          "type": "homework",
+          "difficulty": "hard",
+          "platform": "leetcode"
+        }
+      ]
+    }
+  ]
+}

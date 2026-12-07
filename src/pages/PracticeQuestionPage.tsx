@@ -164,6 +164,9 @@ function QuestionView({ q }: { q: Question }) {
           <h1 className="pr2-h1">
             <span>Practice</span> <span className="pr2-extra">EXTRA</span>
           </h1>
+          <Link className="pr2-sheet" to="/practice/problems">
+            Problem sheet →
+          </Link>
           <p className="pr2-solved">
             <strong>{solvedCount}</strong> <span>of {total} solved</span>
             {due.length > 0 && (

@@ -13,6 +13,7 @@ const PlaygroundPage = lazy(() => import('./pages/PlaygroundPage'));
 const MyNotesPage = lazy(() => import('./pages/MyNotesPage'));
 const PracticePage = lazy(() => import('./pages/PracticePage'));
 const PracticeQuestionPage = lazy(() => import('./pages/PracticeQuestionPage'));
+const ProblemSheetPage = lazy(() => import('./pages/ProblemSheetPage'));
 const ExplainPage = lazy(() => import('./pages/ExplainPage'));
 const ConceptPage = lazy(() => import('./pages/ConceptPage'));
 const ConceptsIndexPage = lazy(() => import('./pages/ConceptsIndexPage'));
@@ -44,6 +45,14 @@ export default function App() {
           element={
             <Suspense fallback={practiceLoading}>
               <PracticePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="practice/problems"
+          element={
+            <Suspense fallback={practiceLoading}>
+              <ProblemSheetPage />
             </Suspense>
           }
         />

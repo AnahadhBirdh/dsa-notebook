@@ -1,0 +1,90 @@
+// Loads and checks the problem sheet (src/data/practice-registry.json). A file that fails the schema
+// or whose totals don't add up is reported as an error, never guessed at (CLAUDE.md rule 7).
+import { z } from 'zod';
+import raw from '../data/practice-registry.json';
+import type { BatchId, PracticeClass, PracticeRegistry, RegistryProblem } from '../types/registry';
+
+const batchId = z.enum(['prev', 'curr']);
+
+const problemSchema = z.object({
+  name: z.string().min(1),
+  type: z.enum(['classwork', 'homework']),
+  difficulty: z.enum(['easy', 'medium', 'hard']),
+  platform: z.enum(['', 'leetcode', 'gfg', 'interviewbit', 'hackerrank']),
+}).strict();
+
+const classSchema = z.object({
+  id: z.string().min(1),
+  batch: batchId,
+  batchLabel: z.string().min(1),
+  seqInBatch: z.number().int().positive(),
+  rawTitle: z.string().min(1),
+  title: z.string().min(1),
+  problems: z.array(problemSchema),
+}).strict();
+
+export const registrySchema = z.object({
+  schemaVersion: z.literal(2),
+  source: z.string().optional(),
+  extractedAt: z.string().optional(),
+  batches: z.array(z.object({ id: batchId, label: z.string().min(1), classCount: z.number().int().nonnegative() }).strict()),
+  totalClasses: z.number().int().nonnegative(),
+  classesWithProblems: z.number().int().nonnegative(),
+  totalProblems: z.number().int().nonnegative(),
+  classes: z.array(classSchema),
+}).strict();
+
+export type RegistryResult = { ok: true; registry: PracticeRegistry } | { ok: false; errors: string[] };
+
+/** Checks a registry: the schema, then that every count and label in it agrees with its classes. */
+export function checkRegistry(data: unknown): RegistryResult {
+  const parsed = registrySchema.safeParse(data);
+  if (!parsed.success) return { ok: false, errors: parsed.error.issues.map((i) => `${i.path.join('.') || '(file)'}: ${i.message}`) };
+  const r = parsed.data;
+  const errors: string[] = [];
+  const ids = new Set<string>();
+  for (const c of r.classes) {
+    if (ids.has(c.id)) errors.push(`class id "${c.id}" appears twice`);
+    ids.add(c.id);
+  }
+  for (const b of r.batches) {
+    const inBatch = r.classes.filter((c) => c.batch === b.id);
+    if (inBatch.length !== b.classCount) errors.push(`batch "${b.id}" says ${b.classCount} classes but has ${inBatch.length}`);
+    inBatch.forEach((c, k) => {
+      if (c.seqInBatch !== k + 1) errors.push(`${c.id}: seqInBatch is ${c.seqInBatch}, expected ${k + 1}`);
+      if (c.batchLabel !== b.label) errors.push(`${c.id}: batchLabel "${c.batchLabel}" is not the batch's label "${b.label}"`);
+    });
+  }
+  for (const c of r.classes) if (!r.batches.some((b) => b.id === c.batch)) errors.push(`${c.id}: batch "${c.batch}" is not in batches`);
+  const problems = r.classes.reduce((n, c) => n + c.problems.length, 0);
+  const withProblems = r.classes.filter((c) => c.problems.length > 0).length;
+  if (r.totalClasses !== r.classes.length) errors.push(`totalClasses is ${r.totalClasses} but there are ${r.classes.length} classes`);
+  if (r.classesWithProblems !== withProblems) errors.push(`classesWithProblems is ${r.classesWithProblems} but ${withProblems} classes have problems`);
+  if (r.totalProblems !== problems) errors.push(`totalProblems is ${r.totalProblems} but the classes have ${problems}`);
+  return errors.length ? { ok: false, errors } : { ok: true, registry: r };
+}
+
+let cached: RegistryResult | null = null;
+/** The app's problem sheet, checked once. */
+export function loadRegistry(): RegistryResult {
+  cached ??= checkRegistry(raw);
+  return cached;
+}
+
+export function classesOf(r: PracticeRegistry, batch: BatchId): PracticeClass[] {
+  return r.classes.filter((c) => c.batch === batch);
+}
+
+export function countTypes(problems: readonly RegistryProblem[]): { classwork: number; homework: number } {
+  return {
+    classwork: problems.filter((p) => p.type === 'classwork').length,
+    homework: problems.filter((p) => p.type === 'homework').length,
+  };
+}
+
+export const PLATFORM_NAME: Record<Exclude<RegistryProblem['platform'], ''>, string> = {
+  gfg: 'GeeksforGeeks',
+  leetcode: 'LeetCode',
+  interviewbit: 'InterviewBit',
+  hackerrank: 'HackerRank',
+};
