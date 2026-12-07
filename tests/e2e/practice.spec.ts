@@ -6,7 +6,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+
 import type { PracticeFile, Question } from '../../src/types/practice';
+
+/** One Class option per lesson file (plus "All classes"). */
+const LESSON_COUNT = readdirSync(join(process.cwd(), 'src', 'lessons')).filter((f) => f.endsWith('.json')).length;
 
 const files = readdirSync(join(process.cwd(), 'src/practice'))
   .filter((f) => f.endsWith('.json'))
@@ -36,7 +40,8 @@ for (const vp of [
       await expect(page.locator('#pr-q-title')).toBeVisible();
       await expect(page.getByRole('heading', { name: /Practice/ }).first()).toBeVisible();
       await expect(page.locator('.pr2-solved')).toContainText('0 of 69');
-      await expect(page.getByLabel('Class').locator('option')).toHaveCount(10);
+      // "All classes" + one per lesson (it grows as classes are added)
+      await expect(page.getByLabel('Class').locator('option')).toHaveCount(LESSON_COUNT + 1);
       await page.getByLabel('Class').selectOption('class-03');
       await expect(page.locator('.pr2-row')).toHaveCount(11);
       expect(page.url()).toContain('class=class-03');

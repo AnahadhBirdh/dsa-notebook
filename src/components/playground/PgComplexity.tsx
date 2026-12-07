@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { iterationsText, secondsText } from '../../lib/space';
 import { withCommas } from '../../playground/format';
+import { at1e5 as estimateAt1e5, growthName } from '../../lib/measuredGrowth';
 import type { AnalysisInfo } from '../../playground/protocol';
 import { MathText } from '../lesson/MathText';
 
@@ -28,25 +29,14 @@ interface Props {
   details: ReactNode;
 }
 
-/** "×10 in N → about ×100": what that growth is called. */
-function growthName(ratio: number): string | null {
-  if (ratio < 1.6) return 'constant: O(1)';
-  if (ratio < 9) return 'slower than N: about log N';
-  if (ratio < 11.5) return 'N';
-  if (ratio < 20) return 'N log N';
-  if (ratio < 160) return 'N²';
-  if (ratio < 1600) return 'N³';
-  return 'faster than N³';
-}
-
 export function PgComplexity({ analysis, failure, measuring, measure, onExplain, explainHref, details }: Props) {
   const counts = measure?.counts.filter((c): c is { n: number; count: number } => c.count !== null) ?? [];
   const max = Math.max(1, ...counts.map((c) => c.count));
   const last = counts.find((c) => c.n === 1000);
   const prev = counts.find((c) => c.n === 100);
   const ratio = last && prev && prev.count > 0 ? last.count / prev.count : null;
-  // N = 10⁵ is two more ×10 steps after N = 1000
-  const at1e5 = last && ratio !== null ? last.count * ratio * ratio : null;
+  // N = 10⁵ is two more ×10 steps after N = 1000 (added for a slow growth like log N, multiplied otherwise)
+  const at1e5 = last && prev && ratio !== null ? estimateAt1e5(prev.count, last.count) : null;
   const tle = at1e5 !== null && at1e5 > 1e8;
   return (
     <section className="v25-card pg2-cx" aria-label="Complexity">
@@ -101,7 +91,7 @@ export function PgComplexity({ analysis, failure, measuring, measure, onExplain,
             ))}
             {ratio !== null && (
               <p className="pg2-cx__growth">
-                ×10 in {measure.param} → about ×{ratio >= 10 ? withCommas(Math.round(ratio)) : ratio.toFixed(1)} in iterations: that is {growthName(ratio)}.
+                ×10 in {measure.param} → about ×{ratio >= 10 ? withCommas(Math.round(ratio)) : ratio.toFixed(1)} in iterations: that is {growthName(prev?.count ?? 0, last?.count ?? 0)}.
               </p>
             )}
           </div>

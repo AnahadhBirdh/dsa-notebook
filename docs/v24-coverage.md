@@ -44,7 +44,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 4 | ds-1 | grouping | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 48% h | ✓ 0 | ✓ ok |
 | 5 | ds-2 | grouping | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 48% h | ✓ 0 | ✓ ok |
 | 6 | stack-1 | stack | ✓ 3D plate stack | ✓ 892 × 516 | ✓ 93% w · 83% h | ✓ 0 | ✓ ok |
-| 7 | stack-2 | agenda | ✓ flat | ✓ 892 × 607 | ✓ 91% w · 32% h | ✓ 0 | ✓ ok |
+| 7 | stack-2 | agenda | ✓ flat | ✓ 892 × 607 | ✓ 93% w · 33% h | ✓ 0 | ✓ ok |
 | 8 | cf-1 | derivation | ✓ flat derivation | ✓ 892 × 595 | ✓ 96% w · 37% h | ✓ 0 | ✓ ok |
 | 9 | cf-2 | factor-scan | ✓ 3D number strip | ✓ 892 × 516 | ✓ 85% w · 80% h | ✓ 0 | ✓ ok |
 | 10 | cf-3 | factor-scan | ✓ 3D number strip | ✓ 892 × 516 | ✓ 83% w · 80% h | ✓ 0 | ✓ ok |
@@ -156,7 +156,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 11 | hw1 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 91% w · 78% h | ✓ 0 | ✓ ok |
 | 12 | hw2 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 92% w · 77% h | ✓ 0 | ✓ ok |
 | 13 | hw3 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 92% w · 77% h | ✓ 0 | ✓ ok |
-| 14 | hw4 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 87% w · 75% h | ✓ 0 | ✓ ok |
+| 14 | hw4 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 69% w · 78% h | ✓ 0 | ✓ ok |
 | 15 | hw5 | derivation | ✓ flat derivation | ✓ 892 × 595 | ✓ 96% w · 47% h | ✓ 0 | ✓ ok |
 
 ## Class 5 (`class-05`)
