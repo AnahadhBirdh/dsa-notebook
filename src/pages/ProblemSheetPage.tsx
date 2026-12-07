@@ -3,15 +3,15 @@
 // shown exactly as in src/data/practice-registry.json; nothing is added. Not from the class notes.
 import { useId } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { useProblemDone } from '../lib/problemDone';
-import { classesOf, countTypes, doneKey, loadRegistry, PLATFORM_NAME, platformOf } from '../lib/registry';
+import { classesOf, countTypes, loadRegistry, PLATFORM_NAME, platformOf } from '../lib/registry';
+import { markDone, markUndone, problemKey, useProgress, type ProgressData } from '../progress/store';
 import type { BatchId, PracticeClass, RegistryProblem } from '../types/registry';
 
 export default function ProblemSheetPage() {
   const result = loadRegistry();
   const [params, setParams] = useSearchParams();
   const tabsId = useId();
-  const { done, toggle } = useProblemDone();
+  const progress = useProgress();
 
   if (!result.ok)
     return (
@@ -37,7 +37,7 @@ export default function ProblemSheetPage() {
   const classes = classesOf(registry, batch);
   const problems = classes.flatMap((c) => c.problems);
   const types = countTypes(problems);
-  const doneCount = classes.reduce((n, c) => n + c.problems.filter((p) => done.has(doneKey(c.id, p))).length, 0);
+  const doneCount = classes.reduce((n, c) => n + c.problems.filter((p) => problemKey(c.id, p.name) in progress.solved).length, 0);
   const choose = (id: BatchId) => setParams(id === 'prev' ? {} : { sem: id }, { replace: true });
 
   return (
@@ -75,7 +75,7 @@ export default function ProblemSheetPage() {
         </p>
         <ol className="ps-classes">
           {classes.map((c) => (
-            <ClassRow key={c.id} item={c} done={done} toggle={toggle} />
+            <ClassRow key={c.id} item={c} progress={progress} />
           ))}
         </ol>
       </section>
@@ -83,13 +83,13 @@ export default function ProblemSheetPage() {
   );
 }
 
-interface RowProps {
-  item: PracticeClass;
-  done: Set<string>;
-  toggle: (key: string) => void;
+/** Done ↔ not done; undoing asks first, because it changes the streak. */
+function toggleDone(key: string, done: boolean): void {
+  if (!done) markDone(key, 'self');
+  else if (window.confirm('Undo? This removes it from your streak.')) markUndone(key);
 }
 
-function ClassRow({ item, done, toggle }: RowProps) {
+function ClassRow({ item, progress }: { item: PracticeClass; progress: ProgressData }) {
   if (item.problems.length === 0)
     return (
       <li className="ps-class is-empty" aria-disabled="true" data-class={item.id}>
@@ -98,7 +98,7 @@ function ClassRow({ item, done, toggle }: RowProps) {
       </li>
     );
   const t = countTypes(item.problems);
-  const doneHere = item.problems.filter((p) => done.has(doneKey(item.id, p))).length;
+  const doneHere = item.problems.filter((p) => problemKey(item.id, p.name) in progress.solved).length;
   return (
     <li className="ps-class" data-class={item.id}>
       <details>
@@ -112,7 +112,7 @@ function ClassRow({ item, done, toggle }: RowProps) {
         </summary>
         <ul className="practice__problems ps-problems">
           {item.problems.map((p, k) => (
-            <ProblemRow key={`${k}-${p.name}`} problem={p} isDone={done.has(doneKey(item.id, p))} onToggle={() => toggle(doneKey(item.id, p))} />
+            <ProblemRow key={`${k}-${p.name}`} problem={p} isDone={problemKey(item.id, p.name) in progress.solved} onToggle={() => toggleDone(problemKey(item.id, p.name), problemKey(item.id, p.name) in progress.solved)} />
           ))}
         </ul>
       </details>

@@ -112,9 +112,3 @@ export function platformOf(p: RegistryProblem): Exclude<RegistryProblem['platfor
   }
   return HOSTS.find(([re]) => re.test(host))?.[1] ?? null;
 }
-
-/** The key a problem's Done mark is saved under: its link (the same problem in two classes is one
- * problem), or the class and name when it has no link. */
-export function doneKey(classId: string, p: RegistryProblem): string {
-  return p.url ?? `${classId}::${p.name}`;
-}

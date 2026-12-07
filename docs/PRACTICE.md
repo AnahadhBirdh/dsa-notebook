@@ -66,14 +66,27 @@ Layout like a lesson step: question on the left, answer area on the right (one c
   name links to it with a small ↗ (new tab, `rel="noopener noreferrer"`); the site chip opens the
   same link. No `url` → the name is plain text. The site is the sheet's `platform`, or else the
   link's host (geeksforgeeks.org, leetcode.com, interviewbit.com, hackerrank.com).
-- **Done ✓** is the student's own mark, saved only in this browser (localStorage
-  `dsa-notebook:problem-sheet-done:v1`, a list of links; class + name when there is no link), so the
-  same problem is done in every class that lists it. Clicking a link never toggles Done.
+- **Done ✓** comes from the progress store (`src/progress/store.ts`, localStorage `dsa-progress-v1`,
+  see "Progress store" below). Ticking marks the problem done today (how "self"); un-ticking asks
+  "Undo? This removes it from your streak." first. Clicking a link never toggles Done.
 - Names, titles and labels are shown exactly as in the file, nothing added (duplicates included).
   Labelled "not from the class notes".
 - The file must pass the schema and its totals (`batches[].classCount`, `totalClasses`,
   `classesWithProblems`, `totalProblems`, `problemsWithUrl`, `seqInBatch`, `batchLabel`) must agree with its classes;
   otherwise the page shows the errors instead of the list.
+
+### Progress store (`src/progress/store.ts`, PROMPTS-PART33.md Phase 120)
+- The single source of truth for problem-sheet progress, only in this browser: localStorage
+  `dsa-progress-v1` = `{ version: 1, solved: { [problemKey]: { doneAt, day, how } }, leetcodeUsername? }`.
+  `problemKey` = `${class.id}::${slugify(problem.name)}`; `day` is the **local** date ("YYYY-MM-DD"),
+  null for `how: "gfg-import"` (solved before the app knew: counted, but not on the streak or heatmap).
+- A solve's first `doneAt` is never overwritten. Counts use only keys the registry still has.
+- Streak: consecutive days with ≥ 1 solve ending today **or yesterday** (so it isn't 0 in the
+  morning). Max streak, active days and the last 365 days' activity come from the same `day`s.
+- Export / import: the JSON above; import checks the shape, drops bad entries and merges, keeping
+  the earliest `doneAt` per key.
+- Migration (once, on first load): Phase 119's `dsa-notebook:problem-sheet-done:v1` list and any
+  `problem-done-*` keys become `how: "self"` entries dated today, and the old keys are deleted.
 
 ## Question kinds and how they are checked
 

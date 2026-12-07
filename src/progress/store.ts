@@ -1,0 +1,347 @@
+// Practice progress on the problem sheet (PROMPTS-PART33.md, Phase 120): the single source of truth
+// for which registry problems the student has solved, when, and how it was found out. Lives only in
+// this browser (localStorage "dsa-progress-v1", always try/catch); never sent to a server.
+// Pure helpers (all take the data and "now", so the streak maths is testable) + one shared store
+// with a React hook, so every component that shows Done agrees.
+import { useSyncExternalStore } from 'react';
+import { loadRegistry } from '../lib/registry';
+import type { PracticeRegistry } from '../types/registry';
+
+export const STORAGE_KEY = 'dsa-progress-v1';
+/** Phase 119's Done marks (a list of problem links, or "classId::name"), migrated once. */
+export const OLD_DONE_KEY = 'dsa-notebook:problem-sheet-done:v1';
+/** Older per-problem keys named in the Part 33 plan ("problem-done-<key>"), migrated once. */
+export const OLD_KEY_PREFIX = 'problem-done-';
+
+export type How = 'self' | 'leetcode' | 'gfg' | 'gfg-import';
+
+export interface SolvedEntry {
+  /** ISO timestamp of when it was marked done. */
+  doneAt: string;
+  /** Local date "YYYY-MM-DD" (the student's own timezone); null for gfg-import (not on the streak). */
+  day: string | null;
+  how: How;
+}
+
+export interface ProgressData {
+  version: 1;
+  solved: Record<string, SolvedEntry>;
+  leetcodeUsername?: string;
+  gfgUsername?: string;
+  /** The GFG username whose first sync (the "gfg-import") is done; a new username imports again. */
+  gfgImportedFor?: string;
+  displayName?: string;
+}
+
+export const HOWS: readonly How[] = ['self', 'leetcode', 'gfg', 'gfg-import'];
+
+export function emptyProgress(): ProgressData {
+  return { version: 1, solved: {} };
+}
+
+// ---------------------------------------------------------------- keys and dates
+
+/** "Count Odd and Even" → "count-odd-and-even". */
+export function slugify(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** A registry problem's key: `${class.id}::${slugify(problem.name)}`. */
+export function problemKey(classId: string, name: string): string {
+  return `${classId}::${slugify(name)}`;
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** The local calendar date of a moment, "YYYY-MM-DD" (not UTC). */
+export function localDay(d: Date): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** The local date `delta` days after `day` (DST-safe: calendar arithmetic, not milliseconds). */
+export function addDays(day: string, delta: number): string {
+  const [y, m, d] = day.split('-').map(Number) as [number, number, number];
+  return localDay(new Date(y, m - 1, d + delta));
+}
+
+// ---------------------------------------------------------------- pure updates
+
+/** Marks a problem done at `now`. Never overwrites an earlier doneAt (the first solve wins). */
+export function withDone(data: ProgressData, key: string, how: How, now: Date, day: string | null = localDay(now)): ProgressData {
+  const old = data.solved[key];
+  const entry: SolvedEntry = { doneAt: now.toISOString(), day: how === 'gfg-import' ? null : day, how };
+  if (old && old.doneAt <= entry.doneAt) return data;
+  return { ...data, solved: { ...data.solved, [key]: entry } };
+}
+
+export function withoutDone(data: ProgressData, key: string): ProgressData {
+  if (!(key in data.solved)) return data;
+  const solved = { ...data.solved };
+  delete solved[key];
+  return { ...data, solved };
+}
+
+// ---------------------------------------------------------------- counts
+
+function registryKeys(registry: PracticeRegistry): Map<string, PracticeRegistry['classes'][number]['problems'][number]> {
+  const out = new Map<string, PracticeRegistry['classes'][number]['problems'][number]>();
+  for (const c of registry.classes) for (const p of c.problems) out.set(problemKey(c.id, p.name), p);
+  return out;
+}
+
+/** Solved problems that are on the sheet (a key the registry no longer has isn't counted). */
+export function solvedCount(data: ProgressData, registry: PracticeRegistry): number {
+  const keys = registryKeys(registry);
+  return Object.keys(data.solved).filter((k) => keys.has(k)).length;
+}
+
+export function solvedByDifficulty(data: ProgressData, registry: PracticeRegistry): { easy: number; medium: number; hard: number } {
+  const out = { easy: 0, medium: 0, hard: 0 };
+  const keys = registryKeys(registry);
+  for (const k of Object.keys(data.solved)) {
+    const p = keys.get(k);
+    if (p) out[p.difficulty] += 1;
+  }
+  return out;
+}
+
+/** Problems solved on each day of the last 365 days (today included); days without a date skipped. */
+export function activityByDay(data: ProgressData, now: Date): Map<string, number> {
+  const today = localDay(now);
+  const first = addDays(today, -364);
+  const out = new Map<string, number>();
+  for (const e of Object.values(data.solved)) {
+    if (!e.day || e.day < first || e.day > today) continue;
+    out.set(e.day, (out.get(e.day) ?? 0) + 1);
+  }
+  return out;
+}
+
+/** The distinct days with at least one solve (any time), sorted. */
+function solveDays(data: ProgressData): string[] {
+  return [...new Set(Object.values(data.solved).flatMap((e) => (e.day ? [e.day] : [])))].sort();
+}
+
+/**
+ * Consecutive days with ≥ 1 solve, ending today or yesterday (yesterday counts, so the streak
+ * doesn't drop to 0 in the morning before today's first solve).
+ */
+export function currentStreak(data: ProgressData, now: Date): number {
+  const days = new Set(solveDays(data));
+  const today = localDay(now);
+  let day = days.has(today) ? today : addDays(today, -1);
+  let n = 0;
+  while (days.has(day)) {
+    n += 1;
+    day = addDays(day, -1);
+  }
+  return n;
+}
+
+export function maxStreak(data: ProgressData): number {
+  let best = 0;
+  let run = 0;
+  let prev: string | null = null;
+  for (const d of solveDays(data)) {
+    run = prev !== null && addDays(prev, 1) === d ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = d;
+  }
+  return best;
+}
+
+export function activeDays(data: ProgressData): number {
+  return solveDays(data).length;
+}
+
+// ---------------------------------------------------------------- export / import
+
+export function exportJSON(data: ProgressData): string {
+  return JSON.stringify(data, null, 2);
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Reads progress JSON; null when it isn't a version-1 progress file. Bad entries are dropped. */
+export function parseProgress(text: string): ProgressData | null {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!isObj(raw) || raw.version !== 1 || !isObj(raw.solved)) return null;
+  const solved: Record<string, SolvedEntry> = {};
+  for (const [k, v] of Object.entries(raw.solved)) {
+    if (!isObj(v) || typeof v.doneAt !== 'string' || Number.isNaN(Date.parse(v.doneAt))) continue;
+    if (!HOWS.includes(v.how as How)) continue;
+    if (!(v.day === null || (typeof v.day === 'string' && DAY.test(v.day)))) continue;
+    solved[k] = { doneAt: v.doneAt, day: v.day, how: v.how as How };
+  }
+  const out: ProgressData = { version: 1, solved };
+  for (const f of ['leetcodeUsername', 'gfgUsername', 'gfgImportedFor', 'displayName'] as const) if (typeof raw[f] === 'string') out[f] = raw[f];
+  return out;
+}
+
+/** Merges two progress files: every key from both, keeping the earliest doneAt per key. */
+export function mergeProgress(a: ProgressData, b: ProgressData): ProgressData {
+  const solved = { ...a.solved };
+  for (const [k, e] of Object.entries(b.solved)) {
+    const old = solved[k];
+    if (!old || e.doneAt < old.doneAt) solved[k] = e;
+  }
+  return {
+    ...a,
+    leetcodeUsername: a.leetcodeUsername ?? b.leetcodeUsername,
+    gfgUsername: a.gfgUsername ?? b.gfgUsername,
+    gfgImportedFor: a.gfgImportedFor ?? b.gfgImportedFor,
+    displayName: a.displayName ?? b.displayName,
+    solved,
+  };
+}
+
+// ---------------------------------------------------------------- migration
+
+/**
+ * Old Done marks → entries (how "self", day today). `oldList` is Phase 119's list of links (or
+ * "classId::name"); `oldKeys` are "problem-done-<suffix>" keys. Marks the registry doesn't know are
+ * dropped.
+ */
+export function migrateOld(data: ProgressData, oldList: readonly string[], oldKeys: readonly string[], registry: PracticeRegistry, now: Date): ProgressData {
+  let out = data;
+  const marks = new Set(oldList);
+  const suffixes = new Set(oldKeys.map((k) => k.slice(OLD_KEY_PREFIX.length)));
+  for (const c of registry.classes)
+    for (const p of c.problems) {
+      const key = problemKey(c.id, p.name);
+      const hit = (p.url && marks.has(p.url)) || marks.has(`${c.id}::${p.name}`) || suffixes.has(key) || (p.url !== undefined && suffixes.has(p.url));
+      if (hit) out = withDone(out, key, 'self', now);
+    }
+  return out;
+}
+
+// ---------------------------------------------------------------- the shared store
+
+function storage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function save(data: ProgressData): void {
+  try {
+    storage()?.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // storage full or blocked: progress just isn't remembered
+  }
+}
+
+function loadFromStorage(): ProgressData {
+  const ls = storage();
+  if (!ls) return emptyProgress();
+  let data: ProgressData = emptyProgress();
+  try {
+    const raw = ls.getItem(STORAGE_KEY);
+    data = (raw && parseProgress(raw)) || emptyProgress();
+    // one-time migration of older Done marks
+    const oldRaw = ls.getItem(OLD_DONE_KEY);
+    const oldKeys: string[] = [];
+    for (let i = 0; i < ls.length; i++) {
+      const k = ls.key(i);
+      if (k?.startsWith(OLD_KEY_PREFIX)) oldKeys.push(k);
+    }
+    if (oldRaw !== null || oldKeys.length) {
+      let list: string[] = [];
+      try {
+        const parsed: unknown = oldRaw ? JSON.parse(oldRaw) : [];
+        if (Array.isArray(parsed)) list = parsed.filter((x): x is string => typeof x === 'string');
+      } catch {
+        // unreadable old marks: nothing to migrate
+      }
+      const reg = loadRegistry();
+      if (reg.ok) data = migrateOld(data, list, oldKeys, reg.registry, new Date());
+      save(data);
+      ls.removeItem(OLD_DONE_KEY);
+      for (const k of oldKeys) ls.removeItem(k);
+    }
+  } catch {
+    // ignore: start from what we have
+  }
+  return data;
+}
+
+const EMPTY = emptyProgress();
+let state: ProgressData | null = null;
+const listeners = new Set<() => void>();
+
+function current(): ProgressData {
+  state ??= loadFromStorage();
+  return state;
+}
+
+function set(next: ProgressData): void {
+  if (next === state) return;
+  state = next;
+  save(next);
+  listeners.forEach((l) => l());
+}
+
+function subscribe(l: () => void): () => void {
+  listeners.add(l);
+  // another tab changed progress
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== STORAGE_KEY) return;
+    state = (e.newValue && parseProgress(e.newValue)) || emptyProgress();
+    l();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    listeners.delete(l);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+export function getProgress(): ProgressData {
+  return current();
+}
+
+export function markDone(key: string, how: How = 'self', now: Date = new Date(), day?: string | null): void {
+  set(withDone(current(), key, how, now, day === undefined ? localDay(now) : day));
+}
+
+export function markUndone(key: string): void {
+  set(withoutDone(current(), key));
+}
+
+export function isDone(key: string): boolean {
+  return key in current().solved;
+}
+
+export function updateProgress(fn: (d: ProgressData) => ProgressData): void {
+  set(fn(current()));
+}
+
+/** Imports a progress file, merged into the current progress. false: not a progress file. */
+export function importJSON(text: string): boolean {
+  const parsed = parseProgress(text);
+  if (!parsed) return false;
+  set(mergeProgress(current(), parsed));
+  return true;
+}
+
+/** For tests: forget the in-memory copy (the next read loads from localStorage again). */
+export function resetProgressCache(): void {
+  state = null;
+}
+
+/** The current progress, re-rendering when it changes (in this tab or another). */
+export function useProgress(): ProgressData {
+  return useSyncExternalStore(subscribe, current, () => EMPTY);
+}

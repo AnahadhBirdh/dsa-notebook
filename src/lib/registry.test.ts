@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../data/practice-registry.json';
-import { checkRegistry, classesOf, doneKey, loadRegistry, platformOf } from './registry';
+import { checkRegistry, classesOf, loadRegistry, platformOf } from './registry';
 
 describe('problem sheet (practice-registry.json v2)', () => {
   it('passes the schema and its totals add up', () => {
@@ -54,9 +54,4 @@ describe('problem sheet (practice-registry.json v2)', () => {
     expect(platformOf({ name: 'a', type: 'classwork', difficulty: 'easy', platform: '' })).toBeNull();
   });
 
-  it('Done is saved per link (class + name without one)', () => {
-    const p = { name: 'Super Pow', type: 'homework', difficulty: 'medium', platform: 'leetcode', url: 'https://leetcode.com/problems/super-pow/' } as const;
-    expect(doneKey('a', p)).toBe(doneKey('b', p));
-    expect(doneKey('a', { ...p, url: undefined })).toBe('a::Super Pow');
-  });
 });

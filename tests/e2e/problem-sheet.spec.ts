@@ -60,6 +60,18 @@ for (const vp of [
     await page.reload();
     await row.locator('summary').click();
     await expect(row.getByRole('button', { name: `Done: ${first.name}` }).first()).toHaveAttribute('aria-pressed', 'true');
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('dsa-progress-v1') ?? '{}') as { solved?: Record<string, { how: string; day: string }> });
+    expect(Object.values(saved.solved ?? {})).toEqual([expect.objectContaining({ how: 'self' })]);
+    // undo asks first (it changes the streak); dismissing keeps it, accepting removes it
+    page.once('dialog', (d) => {
+      expect(d.message()).toBe('Undo? This removes it from your streak.');
+      void d.dismiss();
+    });
+    await row.getByRole('button', { name: `Done: ${first.name}` }).first().click();
+    await expect(row.getByRole('button', { name: `Done: ${first.name}` }).first()).toHaveAttribute('aria-pressed', 'true');
+    page.once('dialog', (d) => void d.accept());
+    await row.getByRole('button', { name: `Done: ${first.name}` }).first().click();
+    await expect(row.getByRole('button', { name: `Done: ${first.name}` }).first()).toHaveAttribute('aria-pressed', 'false');
 
     // long names wrap inside the row (no sideways scroll), checked on the This Sem tab too
     await tabs.nth(1).click();
