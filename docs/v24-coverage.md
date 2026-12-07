@@ -5,7 +5,7 @@ uses (✗ if the old layout or no scene), the scene area (✗ under 800 × 400),
 picture fills (✗ under 65% of the width **and** under 70% of the height), the overflow count from
 `check:overflow` at this size, and the panel parts (✗ on an empty box).
 
-**199 steps, 199 all ✓, 0 with a ✗.**
+**214 steps, 214 all ✓, 0 with a ✗.**
 
 ## Class 0 (`class-00`)
 
@@ -32,7 +32,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 19 | overview-1 | timeline | ✓ flat | ✓ 892 × 607 | ✓ 89% w · 73% h | ✓ 0 | ✓ ok |
 | 20 | overview-2 | module-map | ✓ flat | ✓ 892 × 607 | ✓ 78% w · 88% h | ✓ 0 | ✓ ok |
 | 21 | overview-3 | agenda | ✓ flat | ✓ 892 × 607 | ✓ 91% w · 44% h | ✓ 0 | ✓ ok |
-| 22 | expectations-1 | agenda | ✓ flat | ✓ 892 × 607 | ✓ 93% w · 33% h | ✓ 0 | ✓ ok |
+| 22 | expectations-1 | agenda | ✓ flat | ✓ 892 × 607 | ✓ 91% w · 32% h | ✓ 0 | ✓ ok |
 
 ## Class 1 (`class-01`)
 
@@ -44,7 +44,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 4 | ds-1 | grouping | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 48% h | ✓ 0 | ✓ ok |
 | 5 | ds-2 | grouping | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 48% h | ✓ 0 | ✓ ok |
 | 6 | stack-1 | stack | ✓ 3D plate stack | ✓ 892 × 516 | ✓ 93% w · 83% h | ✓ 0 | ✓ ok |
-| 7 | stack-2 | agenda | ✓ flat | ✓ 892 × 607 | ✓ 93% w · 33% h | ✓ 0 | ✓ ok |
+| 7 | stack-2 | agenda | ✓ flat | ✓ 892 × 607 | ✓ 91% w · 32% h | ✓ 0 | ✓ ok |
 | 8 | cf-1 | derivation | ✓ flat derivation | ✓ 892 × 595 | ✓ 96% w · 37% h | ✓ 0 | ✓ ok |
 | 9 | cf-2 | factor-scan | ✓ 3D number strip | ✓ 892 × 516 | ✓ 85% w · 80% h | ✓ 0 | ✓ ok |
 | 10 | cf-3 | factor-scan | ✓ 3D number strip | ✓ 892 × 516 | ✓ 83% w · 80% h | ✓ 0 | ✓ ok |
@@ -156,7 +156,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 11 | hw1 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 91% w · 78% h | ✓ 0 | ✓ ok |
 | 12 | hw2 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 92% w · 77% h | ✓ 0 | ✓ ok |
 | 13 | hw3 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 92% w · 77% h | ✓ 0 | ✓ ok |
-| 14 | hw4 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 69% w · 78% h | ✓ 0 | ✓ ok |
+| 14 | hw4 | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 87% w · 75% h | ✓ 0 | ✓ ok |
 | 15 | hw5 | derivation | ✓ flat derivation | ✓ 892 × 595 | ✓ 96% w · 47% h | ✓ 0 | ✓ ok |
 
 ## Class 5 (`class-05`)
@@ -204,7 +204,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 15 | sc-2 | space-tally | ✓ learn: memory | ✓ 892 × 595 | ✓ 68% w · 88% h | ✓ 0 | ✓ ok |
 | 16 | sc-3 | space-tally | ✓ 3D memory cells | ✓ 892 × 516 | ✓ 96% w · 55% h | ✓ 0 | ✓ ok |
 | 17 | sc-maxarr | space-tally | ✓ learn: memory | ✓ 892 × 595 | ✓ 68% w · 88% h | ✓ 0 | ✓ ok |
-| 18 | trick | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 69% w · 78% h | ✓ 0 | ✓ ok |
+| 18 | trick | code-run | ✓ 3D nested-rows | ✓ 892 × 544 | ✓ 87% w · 75% h | ✓ 0 | ✓ ok |
 
 ## Class 6.5 (`class-06-5`)
 
@@ -250,3 +250,23 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 38 | ps-approach | trace-table | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 47% h | ✓ 0 | ✓ ok |
 | 39 | ps-bug | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 90% w · 86% h | ✓ 0 | ✓ ok |
 | 40 | ps-ok | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 90% w · 86% h | ✓ 0 | ✓ ok |
+
+## Class 8 (`class-08`)
+
+| # | step | diagram | scene | size | fill | overflow | panel |
+|---|---|---|---|---|---|---|---|
+| 1 | agenda-1 | agenda | ✓ flat | ✓ 892 × 607 | ✓ 93% w · 44% h | ✓ 0 | ✓ ok |
+| 2 | prim-extract | trace-table | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 27% h | ✓ 0 | ✓ ok |
+| 3 | prim-remove | trace-table | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 27% h | ✓ 0 | ✓ ok |
+| 4 | prim-add | trace-table | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 27% h | ✓ 0 | ✓ ok |
+| 5 | prim-quiz | trace-table | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 27% h | ✓ 0 | ✓ ok |
+| 6 | cd-idea | derivation | ✓ flat derivation | ✓ 892 × 595 | ✓ 96% w · 58% h | ✓ 0 | ✓ ok |
+| 7 | cd-dryrun | trace-table | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 40% h | ✓ 0 | ✓ ok |
+| 8 | cd-code | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 90% w · 86% h | ✓ 0 | ✓ ok |
+| 9 | cd-for | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 90% w · 86% h | ✓ 0 | ✓ ok |
+| 10 | rev-idea | derivation | ✓ flat derivation | ✓ 892 × 595 | ✓ 96% w · 48% h | ✓ 0 | ✓ ok |
+| 11 | rev-dryrun | trace-table | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 40% h | ✓ 0 | ✓ ok |
+| 12 | rev-code | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 90% w · 86% h | ✓ 0 | ✓ ok |
+| 13 | std-idea | derivation | ✓ flat derivation | ✓ 892 × 595 | ✓ 96% w · 48% h | ✓ 0 | ✓ ok |
+| 14 | std-code | code-run | ✓ 3D variable boxes | ✓ 892 × 516 | ✓ 96% w · 78% h | ✓ 0 | ✓ ok |
+| 15 | std-examples | trace-table | ✓ flat | ✓ 892 × 595 | ✓ 96% w · 33% h | ✓ 0 | ✓ ok |

@@ -1141,6 +1141,19 @@ const PracticeSchema = z.strictObject({
       }),
     )
     .min(1),
+  // Part 31: real problems to solve, with their links (docs/LESSON_FORMAT.md "Practice")
+  problems: z
+    .array(
+      z.strictObject({
+        name: nonEmptyString,
+        url: z.string().regex(/^https:\/\/[^\s]+$/, 'a problem link must be an https:// URL'),
+        type: z.enum(['classwork', 'homework']),
+        difficulty: z.enum(['easy', 'medium', 'hard']),
+        platform: z.enum(['gfg', 'leetcode', 'interviewbit', 'hackerrank']),
+      }),
+    )
+    .min(1)
+    .optional(),
 });
 
 export const LessonSchema = z

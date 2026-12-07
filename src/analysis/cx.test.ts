@@ -29,4 +29,9 @@ describe('Big-O algebra', () => {
     // Σ over j <= i, with i up to N: i² → N²
     expect(formatCx(substitute(mul(power('i', 2), logOf('i')), 'i', power('N')))).toBe('O(N² log N)');
   });
+  it('reads a log with a base as log N (the base is a constant factor: Class 8 writes O(log₁₀N))', () => {
+    for (const t of ['O(log₁₀N)', 'O(log₂N)', 'O(log_10 N)', 'O(log10(N))', 'O(log2 N)']) expect(cxEqual(P(t), P('O(log N)'))).toBe(true);
+    expect(cxEqual(P('O(N log₂N)'), P('O(N log N)'))).toBe(true);
+    expect(formatCx(P('O(log N)'))).toBe('O(log N)');
+  });
 });

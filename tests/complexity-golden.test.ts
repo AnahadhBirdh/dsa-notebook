@@ -34,6 +34,17 @@ const NOTES_AS_WRITTEN: Record<string, { infinite: true } | { error: string }> =
   'class-06 step 15': { error: 'Line 5: `ar` is already declared on line 2' },
 };
 
+/**
+ * Lesson steps where "Can't determine" is the honest answer (never a guess, CLAUDE.md): the
+ * analyzer's patterns can't prove the time, and the case may stay unknown. Space must still be
+ * exact, and a wrong verdict still fails.
+ *   class-08 step 14  sumTillSingle: the outer `while(N>9)` sets N to its digit sum (N=s), which
+ *                     no loop pattern covers; the target O(log₁₀N) is Extra, not the notes
+ */
+const LESSON_UNKNOWN_OK: Record<string, string> = {
+  'class-08 step 14': 'sumTillSingle: N becomes its digit sum each round',
+};
+
 interface GoldenCase {
   id: string;
   code: string;
@@ -99,6 +110,7 @@ const lessonCases: GoldenCase[] = readdirSync(lessonDir)
                   auxSpace: step.complexity.space.value,
                   fromLesson: true,
                   lang: langOfTag(step.code.language),
+                  ...(LESSON_UNKNOWN_OK[`${lesson.id} step ${k + 1}`] ? { allowUnknown: true, why: LESSON_UNKNOWN_OK[`${lesson.id} step ${k + 1}`] } : {}),
                   ...(step.problem?.inputs ? { inputs: step.problem.inputs } : {}),
                   ...(r.kind === 'coming-soon' ? { requires: `later (${r.reason})` } : {}),
                 };

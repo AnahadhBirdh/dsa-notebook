@@ -697,8 +697,12 @@ The Input → [algorithm] → Output picture.
 | `label` | string (e.g. "Extra") |
 | `note` | string (shown under the heading) |
 | `questions` | `{ level: "easy" \| "medium" \| "hard" \| "thinking", q: string, answer: string }[]` |
+| `problems?` | `{ name: string, url: string, type: "classwork" \| "homework", difficulty: "easy" \| "medium" \| "hard", platform: "gfg" \| "leetcode" \| "interviewbit" \| "hackerrank" }[]` (Part 31) |
 
-Answers are hidden behind a "Show answer" button.
+Answers are hidden behind a "Show answer" button. `problems` are real problems to solve on a judge
+site: shown as links (opening in a new tab) with a CW (classwork, blue) or HW (homework, purple)
+badge, the platform and the difficulty. `url` must be `https://`. Like the questions, they are
+Extra (not the notes' wording).
 
 ## Validation rules (enforced by `npm run check:lessons`)
 

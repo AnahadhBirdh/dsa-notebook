@@ -267,3 +267,71 @@
   font-weight: 600;
 }
 
+
+/* Part 31: problems to solve (real judge-site links) */
+.practice__problems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.practice__problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.practice__type {
+  flex: none;
+  min-width: 34px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.practice__type.is-classwork {
+  background: var(--yn-chip-blue-bg);
+  color: var(--yn-chip-blue);
+}
+
+.practice__type.is-homework {
+  background: var(--ink-soft);
+  color: var(--ink-text);
+}
+
+.practice__link {
+  font-weight: 600;
+  color: var(--ink-text);
+}
+
+.practice__chip {
+  padding: 1px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.practice__chip.is-easy {
+  border-color: var(--hl-border);
+  background: var(--hl-soft);
+  color: var(--hl-text);
+}
+
+.practice__chip.is-medium {
+  border-color: var(--warn-border);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+}
+
+.practice__chip.is-hard {
+  border-color: var(--bad-border);
+  background: var(--bad-soft);
+  color: var(--bad-text);
+}

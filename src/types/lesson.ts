@@ -693,8 +693,20 @@ export interface PracticeQuestion {
   answer: string;
 }
 
+/** A real problem to solve on a judge site (Part 31): classwork or homework, with its link. */
+export interface PracticeProblem {
+  name: string;
+  /** https only */
+  url: string;
+  type: 'classwork' | 'homework';
+  difficulty: 'easy' | 'medium' | 'hard';
+  platform: 'gfg' | 'leetcode' | 'interviewbit' | 'hackerrank';
+}
+
 export interface Practice {
   label: string;
   note: string;
   questions: PracticeQuestion[];
+  /** Problems to solve on GFG / LeetCode / …, shown as links (Extra, not the notes). */
+  problems?: PracticeProblem[];
 }

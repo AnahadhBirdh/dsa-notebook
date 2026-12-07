@@ -222,6 +222,8 @@ export function parseCx(text: string): Cx | null {
   const m = /^\s*O\((.*)\)\s*$/.exec(text.trim());
   if (!m) return null;
   const body = (m[1] as string)
+    // a log's base does not change the Big O (log₁₀N = log₂N / log₂10): log₁₀N, log_2 N, log10(N) → log N
+    .replace(/log(?:[₀-₉]+|_?\d+)\s*\(?\s*([A-Za-z]\w*)\s*\)?/g, 'log $1')
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (s) => `^${s.split('').map((c) => SUP_DIGITS[c]).join('')}`)
     // min(a, b) → one size token
     .replace(/min\(\s*([A-Za-z]\w*(?:\s*,\s*[A-Za-z]\w*)+)\s*\)/g, (_, list: string) => `⟨${minOf(...list.split(',').map((x) => x.trim()))}⟩`);

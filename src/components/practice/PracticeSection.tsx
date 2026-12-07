@@ -4,7 +4,9 @@
 
 import { useId, useState } from 'react';
 import { useReviewMode } from '../../lib/reviewMode';
-import type { Practice, PracticeLevel, PracticeQuestion } from '../../types/lesson';
+import type { Practice, PracticeLevel, PracticeProblem, PracticeQuestion } from '../../types/lesson';
+
+const PLATFORM: Record<PracticeProblem['platform'], string> = { gfg: 'GeeksforGeeks', leetcode: 'LeetCode', interviewbit: 'InterviewBit', hackerrank: 'HackerRank' };
 
 const LEVELS: { level: PracticeLevel; title: string }[] = [
   { level: 'easy', title: 'Easy' },
@@ -23,6 +25,28 @@ export function PracticeSection({ practice }: { practice: Practice }) {
         <span className="practice__label">{practice.label}</span>
       </div>
       <p className="practice__note">{practice.note}</p>
+
+      {practice.problems && practice.problems.length > 0 && (
+        <div className="practice__group">
+          <h3 className="practice__level">Problems to solve</h3>
+          <ul className="practice__problems">
+            {practice.problems.map((p) => (
+              <li key={p.url} className="practice__problem">
+                <span className={`practice__type is-${p.type}`} title={p.type === 'classwork' ? 'Classwork' : 'Homework'}>
+                  {p.type === 'classwork' ? 'CW' : 'HW'}
+                  <span className="sr-only"> ({p.type})</span>
+                </span>
+                <a className="practice__link" href={p.url} target="_blank" rel="noopener noreferrer">
+                  {p.name}
+                  <span className="sr-only"> (opens {PLATFORM[p.platform]} in a new tab)</span>
+                </a>
+                <span className="practice__chip">{PLATFORM[p.platform]}</span>
+                <span className={`practice__chip is-${p.difficulty}`}>{p.difficulty}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {LEVELS.map(({ level, title }) => {
         const questions = practice.questions.filter((q) => q.level === level);

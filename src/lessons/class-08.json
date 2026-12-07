@@ -1,0 +1,602 @@
+{
+  "schemaVersion": 1,
+  "id": "class-08",
+  "classNumber": 8,
+  "title": "Loops 1 — Digit Tricks",
+  "source": {
+    "file": "Class 8. Loops 1 Copy 1.pdf",
+    "pages": 5,
+    "language": "cpp"
+  },
+  "conventions": {
+    "notes": "Mentor's text, lightly cleaned; meaning and order unchanged.",
+    "extra": "Added explanation, NOT in the notes. Every number was verified with g++ (C++17).",
+    "code": "Code exactly as in the notes. print(x) is the mentor's shorthand; the runnable copy uses printf / cout."
+  },
+  "sections": [
+    {
+      "id": "agenda",
+      "title": "Today's Content",
+      "steps": [
+        {
+          "id": "agenda-1",
+          "title": "Today's content",
+          "intro": "Four digit problems built from three one-line primitives.",
+          "tag": "INTRO",
+          "source": { "page": 1 },
+          "notes": [
+            "1. N,d",
+            "   a. Extract last digit",
+            "   b. Remove last digit",
+            "   c. Add digit last of N",
+            "2. Count digits",
+            "3. Reverse Number",
+            "4. Sum digits till 1 digit"
+          ],
+          "diagram": {
+            "type": "agenda",
+            "items": [
+              "N, d — the three primitives",
+              "Count digits",
+              "Reverse number",
+              "Sum digits till 1 digit"
+            ],
+            "active": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "primitives",
+      "title": "N, d — The Three Primitives",
+      "steps": [
+        {
+          "id": "prim-extract",
+          "title": "Extract last digit: N % 10",
+          "intro": "N % 10 gives you only the last digit of any number.",
+          "tag": "CONCEPT",
+          "source": { "page": 2 },
+          "notes": [
+            "a. Extract last digit",
+            "N%10",
+            "198 → 8",
+            "6432 → 2",
+            "435 → 5"
+          ],
+          "extra": [
+            "Why % 10 works: 198 = 19 × 10 + 8. The remainder after dividing by 10 is always the ones digit.",
+            "Check: 198 % 10 = 8 ✓, 6432 % 10 = 2 ✓, 435 % 10 = 5 ✓ (verified with g++).",
+            { "text": "d = N % 10 is the first step in almost every digit-manipulation algorithm.", "kind": "remember" }
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "columns": ["N", "N % 10", "Last digit"],
+            "rows": [
+              { "cells": ["198", "198 % 10", "8"], "say": "198 = 19 × 10 + **8**; remainder is **8**." },
+              { "cells": ["6432", "6432 % 10", "2"], "say": "6432 = 643 × 10 + **2**; remainder is **2**." },
+              { "cells": ["435", "435 % 10", "5"], "say": "435 = 43 × 10 + **5**; remainder is **5**." }
+            ],
+            "animation": { "autoplay": true, "intervalMs": 2000 }
+          }
+        },
+        {
+          "id": "prim-remove",
+          "title": "Remove last digit: N / 10",
+          "intro": "Integer division N / 10 chops off the last digit.",
+          "tag": "CONCEPT",
+          "source": { "page": 2 },
+          "notes": [
+            "b. Remove last digit",
+            "N/10",
+            "198 → 19",
+            "6432 → 643",
+            "435 → 43"
+          ],
+          "extra": [
+            "Integer division throws away the remainder. 198 / 10 = 19 (not 19.8).",
+            "Check: 198 / 10 = 19 ✓, 6432 / 10 = 643 ✓, 435 / 10 = 43 ✓ (verified with g++).",
+            { "text": "N = N / 10 shrinks N by one digit each time — this is the loop body for all digit problems.", "kind": "remember" }
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "columns": ["N", "N / 10", "Without last digit"],
+            "rows": [
+              { "cells": ["198", "198 / 10", "19"], "say": "Drop the 8: **19** remains." },
+              { "cells": ["6432", "6432 / 10", "643"], "say": "Drop the 2: **643** remains." },
+              { "cells": ["435", "435 / 10", "43"], "say": "Drop the 5: **43** remains." }
+            ],
+            "animation": { "autoplay": true, "intervalMs": 2000 }
+          }
+        },
+        {
+          "id": "prim-add",
+          "title": "Add digit d at the back: N * 10 + d",
+          "intro": "Multiply N by 10 (shift left) then add d at the ones place.",
+          "tag": "CONCEPT",
+          "source": { "page": 2 },
+          "notes": [
+            "c. Add digit last of N",
+            "N*10+d",
+            "198+6=1986",
+            "6432+5=64325",
+            "435+2=4352"
+          ],
+          "extra": [
+            "Multiplying by 10 creates a zero at the ones place: 198 × 10 = 1980. Then + 6 → 1986.",
+            "Check: 198*10+6=1986 ✓, 6432*10+5=64325 ✓, 435*10+2=4352 ✓ (verified with g++).",
+            { "text": "This is used in Reverse Number: r = r*10 + d builds the answer digit by digit.", "kind": "remember" }
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "columns": ["N", "d", "N*10 + d"],
+            "rows": [
+              { "cells": ["198", "6", "1986"], "say": "198 × 10 = 1980; +6 → **1986**." },
+              { "cells": ["6432", "5", "64325"], "say": "6432 × 10 = 64320; +5 → **64325**." },
+              { "cells": ["435", "2", "4352"], "say": "435 × 10 = 4350; +2 → **4352**." }
+            ],
+            "animation": { "autoplay": true, "intervalMs": 2000 }
+          }
+        },
+        {
+          "id": "prim-quiz",
+          "title": "Quick check: all three primitives",
+          "intro": "What is 7890 % 10, 7890 / 10, and 7890 * 10 + 3?",
+          "tag": "EXERCISE",
+          "source": { "page": 2 },
+          "notes": [],
+          "extraOnly": true,
+          "interaction": {
+            "type": "predict",
+            "question": "What is the last digit of 7890?",
+            "options": ["0", "9", "7", "8"],
+            "correct": 0,
+            "why": "7890 % 10 = 0 (the ones digit is 0)."
+          },
+          "answer": [
+            "Last digit: 7890 % 10 = **0**.",
+            "Remove last: 7890 / 10 = **789** (integer division drops the 0).",
+            "Add 3 at back: 7890 * 10 + 3 = **78903**."
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "columns": ["Operation", "Result"],
+            "rows": [
+              { "cells": ["7890 % 10", "0"], "say": "7890 % 10 = **0** (ones digit)." },
+              { "cells": ["7890 / 10", "789"], "say": "7890 / 10 = **789** (drop 0)." },
+              { "cells": ["7890*10 + 3", "78903"], "say": "7890 × 10 + 3 = **78903**." }
+            ],
+            "animation": { "autoplay": true, "intervalMs": 2000 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "count-digits",
+      "title": "Count Digits",
+      "steps": [
+        {
+          "id": "cd-idea",
+          "title": "Idea: peel one digit per iteration",
+          "intro": "Keep removing the last digit and counting until nothing is left.",
+          "tag": "CONCEPT",
+          "source": { "page": 3 },
+          "notes": [
+            "Count digits of N",
+            "Constraints: 0<=N<=10^9",
+            "Idea: c=c+1, N=N/10"
+          ],
+          "extra": [
+            "Each N / 10 chops one digit off. Count how many chops it takes to reach 0: that is the number of digits.",
+            "Constraint 0 ≤ N ≤ 10^9: a 10-digit number needs at most 10 iterations — fast.",
+            { "text": "Special case: if N == 0, return 1 (zero has one digit).", "kind": "watch" }
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              { "text": "N = 6432, c = 0", "say": "Start with c = 0." },
+              { "text": "c = c+1, N = 6432/10 = 643", "say": "Peel 2: c = **1**, N = **643**." },
+              { "text": "c = c+1, N = 643/10  = 64", "say": "Peel 3: c = **2**, N = **64**." },
+              { "text": "c = c+1, N = 64/10   = 6", "say": "Peel 4: c = **3**, N = **6**." },
+              { "text": "c = c+1, N = 6/10    = 0", "say": "Peel 6: c = **4**, N = **0** → loop ends.", "highlight": "green" },
+              { "text": "return c = 4", "say": "6432 has **4 digits**.", "highlight": "green" }
+            ],
+            "animation": { "autoplay": true, "intervalMs": 2000 }
+          }
+        },
+        {
+          "id": "cd-dryrun",
+          "title": "Dry run: count(6432)",
+          "intro": "Trace the loop: 4 iterations for a 4-digit number.",
+          "tag": "EXAMPLE",
+          "source": { "page": 3 },
+          "notes": [
+            "N=6432, C=0",
+            "N | c",
+            "6432 | 0",
+            "643  | 1",
+            "64   | 2",
+            "6    | 3",
+            "0    | 4"
+          ],
+          "interaction": {
+            "type": "predict",
+            "question": "How many iterations does count(6432) take?",
+            "options": ["3", "4", "5", "6"],
+            "correct": 1,
+            "why": "6432 has 4 digits, so 4 chops of N/10 are needed to reach 0."
+          },
+          "answer": [
+            "Iteration count → digit count: 6432 → 643 → 64 → 6 → 0 = **4 iterations** = 4 digits ✓",
+            "Check: count(198) = 3 ✓, count(0) = 1 (special case) ✓ (verified with g++)."
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "columns": ["N (before)", "c (after)", "N/10 (next)"],
+            "rows": [
+              { "cells": ["6432", "1", "643"], "say": "Iteration 1: last digit 2 peeled, c = **1**." },
+              { "cells": ["643", "2", "64"], "say": "Iteration 2: last digit 3 peeled, c = **2**." },
+              { "cells": ["64", "3", "6"], "say": "Iteration 3: last digit 4 peeled, c = **3**." },
+              { "cells": ["6", "4", "0"], "say": "Iteration 4: last digit 6 peeled, c = **4**. N = 0 → stop.", "status": "ok" }
+            ],
+            "footer": "return 4",
+            "footerSay": "6432 has **4** digits.",
+            "animation": { "autoplay": true, "intervalMs": 2200 }
+          }
+        },
+        {
+          "id": "cd-code",
+          "title": "Code: while loop",
+          "intro": "While N > 0: increment c and chop last digit. Edge case N = 0 → return 1.",
+          "tag": "EXAMPLE",
+          "source": { "page": 3 },
+          "notes": [
+            "if N==0 return 1",
+            "int count(int N){",
+            "    int c=0;",
+            "    if(N==0){return 1;}",
+            "    while(N>0){",
+            "        c=c+1;",
+            "        N=N/10;",
+            "    }",
+            "    return c;",
+            "}"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "int count(int N){\n    int c=0;\n    if(N==0){return 1;}\n    while(N>0){\n        c=c+1;\n        N=N/10;\n    }\n    return c;\n}",
+            "source": "Class 8, page 3"
+          },
+          "complexity": {
+            "time": { "value": "O(log₁₀N)", "source": "extra" },
+            "space": { "value": "O(1)", "source": "extra" }
+          },
+          "problem": {
+            "constraints": { "N": [0, 1000000000] },
+            "tests": [
+              { "args": { "N": 6432 }, "expect": 4 },
+              { "args": { "N": 198 }, "expect": 3 },
+              { "args": { "N": 435 }, "expect": 3 },
+              { "args": { "N": 0 }, "expect": 1 },
+              { "args": { "N": 1000000000 }, "expect": 10 }
+            ]
+          },
+          "extra": [
+            "TC: each iteration divides N by 10. After k iterations N ≈ N / 10^k → 0 when k = number of digits = log₁₀N. So O(log₁₀N).",
+            "SC: only c and N — O(1).",
+            { "text": "The N==0 guard is needed because while(0>0) is false from the start and c would stay 0, but 0 has 1 digit.", "kind": "watch" }
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "count",
+            "scenarios": [
+              { "label": "N = 6432", "args": { "N": 6432 }, "say": "Returns **4**." },
+              { "label": "N = 0", "args": { "N": 0 }, "say": "Guard fires: returns **1**." }
+            ],
+            "runAs": "#include <iostream>\nusing namespace std;\nint count(int N){\n    int c=0;\n    if(N==0){return 1;}\n    while(N>0){\n        c=c+1;\n        N=N/10;\n    }\n    return c;\n}",
+            "animation": { "autoplay": false, "intervalMs": 1600 }
+          }
+        },
+        {
+          "id": "cd-for",
+          "title": "For-loop version",
+          "intro": "The same idea written as a for loop.",
+          "tag": "EXAMPLE",
+          "source": { "page": 3 },
+          "notes": [
+            "for(; N>0; N=N/10){",
+            "    c=c+1;",
+            "}"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "int count(int N){\n    int c=0;\n    if(N==0){return 1;}\n    for(; N>0; N=N/10){\n        c=c+1;\n    }\n    return c;\n}",
+            "source": "Class 8, page 3"
+          },
+          "extra": [
+            "The init part of the for is empty (c=0 was declared above). The update is N=N/10, the condition is N>0.",
+            "Both while and for produce the same result; use whichever reads clearer to you."
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "count",
+            "scenarios": [
+              { "label": "N = 6432", "args": { "N": 6432 }, "say": "Returns **4**." }
+            ],
+            "runAs": "#include <iostream>\nusing namespace std;\nint count(int N){\n    int c=0;\n    if(N==0){return 1;}\n    for(; N>0; N=N/10){\n        c=c+1;\n    }\n    return c;\n}",
+            "animation": { "autoplay": false, "intervalMs": 1600 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reverse",
+      "title": "Reverse Number",
+      "steps": [
+        {
+          "id": "rev-idea",
+          "title": "Idea: extract → attach → delete",
+          "intro": "Pull the last digit of N and attach it to the back of r, repeat.",
+          "tag": "CONCEPT",
+          "source": { "page": 4 },
+          "notes": [
+            "Reverse Number",
+            "Constraints: 0<=N<=10^9",
+            "198 → 891",
+            "6432 → 2346",
+            "435 → 534",
+            "0 → 0",
+            "Idea: Extract last digit (N%10), Attach to back of r (r=r*10+d), Delete last digit (N=N/10)"
+          ],
+          "extra": [
+            "The three primitives all show up together: extract (%), attach (*10+d), delete (/10).",
+            "r starts at 0. Each iteration \"grows\" r one digit to the right: the first digit extracted is the last digit of N, which becomes the last digit of r — that is exactly what we want for a reversal.",
+            { "text": "r = 0 always, just like c = 0 in count digits. Never start r at any other value.", "kind": "watch" }
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              { "text": "N = 198, r = 0", "say": "Start: N = 198, r = 0 (accumulator)." },
+              { "text": "d=8, r=0*10+8=8, N=19", "say": "Extract 8, attach: r = **8**. Remove: N = **19**." },
+              { "text": "d=9, r=8*10+9=89, N=1", "say": "Extract 9, attach: r = **89**. Remove: N = **1**." },
+              { "text": "d=1, r=89*10+1=891, N=0", "say": "Extract 1, attach: r = **891**. N = 0 → stop.", "highlight": "green" },
+              { "text": "return r = 891", "say": "reverse(198) = **891** ✓.", "highlight": "green" }
+            ],
+            "animation": { "autoplay": true, "intervalMs": 2200 }
+          }
+        },
+        {
+          "id": "rev-dryrun",
+          "title": "Dry run: reverse(6432)",
+          "intro": "Trace all 4 iterations; r goes 0 → 2 → 23 → 234 → 2346.",
+          "tag": "EXAMPLE",
+          "source": { "page": 4 },
+          "notes": [
+            "N=6432, r=0",
+            "N | d | r",
+            "6432 | 2 | 2",
+            "643  | 3 | 23",
+            "64   | 4 | 234",
+            "6    | 6 | 2346"
+          ],
+          "interaction": {
+            "type": "predict",
+            "question": "What does reverse(6432) return?",
+            "options": ["2346", "6234", "4326", "3246"],
+            "correct": 0,
+            "why": "Digits are peeled right-to-left (2,3,4,6) and placed left-to-right in r."
+          },
+          "answer": [
+            "Trace: r = 0 → 2 → 23 → 234 → **2346**. reverse(6432) = **2346** ✓",
+            "Check: reverse(198)=891 ✓, reverse(435)=534 ✓, reverse(0)=0 ✓ (verified with g++)."
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "columns": ["N", "d = N%10", "r = r*10+d", "N = N/10"],
+            "rows": [
+              { "cells": ["6432", "2", "2", "643"], "say": "r = 0×10+2 = **2**." },
+              { "cells": ["643", "3", "23", "64"], "say": "r = 2×10+3 = **23**." },
+              { "cells": ["64", "4", "234", "6"], "say": "r = 23×10+4 = **234**." },
+              { "cells": ["6", "6", "2346", "0"], "say": "r = 234×10+6 = **2346**. N=0 → stop.", "status": "ok" }
+            ],
+            "footer": "return r = 2346",
+            "footerSay": "reverse(6432) = **2346**.",
+            "animation": { "autoplay": true, "intervalMs": 2200 }
+          }
+        },
+        {
+          "id": "rev-code",
+          "title": "Code: reverse(N)",
+          "intro": "r = 0; while N > 0: extract d, attach to r, remove from N.",
+          "tag": "EXAMPLE",
+          "source": { "page": 4 },
+          "notes": [
+            "int reverse(int N){",
+            "    int r=0;",
+            "    while(N>0){",
+            "        int d=N%10;",
+            "        r=r*10+d;",
+            "        N=N/10;",
+            "    }",
+            "    return r;",
+            "}"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "int reverse(int N){\n    int r=0;\n    while(N>0){\n        int d=N%10;\n        r=r*10+d;\n        N=N/10;\n    }\n    return r;\n}",
+            "source": "Class 8, page 4"
+          },
+          "complexity": {
+            "time": { "value": "O(log₁₀N)", "source": "extra" },
+            "space": { "value": "O(1)", "source": "extra" }
+          },
+          "problem": {
+            "constraints": { "N": [0, 1000000000] },
+            "tests": [
+              { "args": { "N": 198 }, "expect": 891 },
+              { "args": { "N": 6432 }, "expect": 2346 },
+              { "args": { "N": 435 }, "expect": 534 },
+              { "args": { "N": 0 }, "expect": 0 }
+            ]
+          },
+          "extra": [
+            "TC: same loop as count — O(log₁₀N). SC: only r, d, N → O(1).",
+            "N = 0: while(0 > 0) is false immediately, r stays 0, return 0. No special case needed.",
+            { "text": "Overflow risk: for N near 10^9 the reversed number can exceed int range (e.g. reverse(2000000001) > 2^31−1). Use long long for safety.", "kind": "watch" }
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "reverse",
+            "scenarios": [
+              { "label": "N = 6432", "args": { "N": 6432 }, "say": "Returns **2346**." },
+              { "label": "N = 0", "args": { "N": 0 }, "say": "Loop skipped → returns **0**." }
+            ],
+            "runAs": "#include <iostream>\nusing namespace std;\nint reverse(int N){\n    int r=0;\n    while(N>0){\n        int d=N%10;\n        r=r*10+d;\n        N=N/10;\n    }\n    return r;\n}",
+            "animation": { "autoplay": false, "intervalMs": 1600 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sum-till-one",
+      "title": "Sum Digits Till 1 Digit",
+      "steps": [
+        {
+          "id": "std-idea",
+          "title": "Idea: keep summing until ≤ 9",
+          "intro": "Sum all digits; if the sum itself is > 9, sum its digits too — repeat.",
+          "tag": "CONCEPT",
+          "source": { "page": 5 },
+          "notes": [
+            "Sum of digits till 1 digit",
+            "Note: if sum>9, repeat process for that sum till sum<=9",
+            "Constraints: 0<=N<=10^9",
+            "N=198, 98897, 99993, 0"
+          ],
+          "extra": [
+            "Inner loop: sum one round of digits (N % 10 and N / 10 as before).",
+            "Outer loop: repeat while the result is still > 9.",
+            "Examples (verified with g++): 198 → 18 → 9; 98897 → 41 → 5; 99993 → 39 → 12 → 3; 0 → 0.",
+            { "text": "This is called the digital root. For N > 0 there is a math shortcut: (N−1) % 9 + 1. The mentor's code uses the loop approach.", "kind": "extra" }
+          ],
+          "diagram": {
+            "type": "derivation",
+            "lines": [
+              { "text": "N = 198: 1+9+8 = 18", "say": "First pass: 1+9+8 = **18**. Is 18 > 9? Yes." },
+              { "text": "18: 1+8 = 9", "say": "Second pass: 1+8 = **9**. Is 9 > 9? No → stop.", "highlight": "green" },
+              { "text": "N = 99993: 9+9+9+9+3 = 39", "say": "First pass: 9+9+9+9+3 = **39**." },
+              { "text": "39: 3+9 = 12", "say": "Second pass: 3+9 = **12**." },
+              { "text": "12: 1+2 = 3", "say": "Third pass: 1+2 = **3** ≤ 9 → stop.", "highlight": "green" }
+            ],
+            "animation": { "autoplay": true, "intervalMs": 2200 }
+          }
+        },
+        {
+          "id": "std-code",
+          "title": "Code: outer while N > 9, inner while N > 0",
+          "intro": "Two nested while loops: outer checks if another round is needed, inner sums digits.",
+          "tag": "EXAMPLE",
+          "source": { "page": 5 },
+          "notes": [
+            "while(N>9){",
+            "    int s=0;",
+            "    while(N>0){",
+            "        s=s+N%10;",
+            "        N=N/10;",
+            "    }",
+            "    N=s;",
+            "}"
+          ],
+          "code": {
+            "language": "cpp",
+            "content": "int sumTillSingle(int N){\n    if(N==0) return 0;\n    while(N>9){\n        int s=0;\n        while(N>0){\n            s=s+N%10;\n            N=N/10;\n        }\n        N=s;\n    }\n    return N;\n}",
+            "source": "Class 8, page 5"
+          },
+          "complexity": {
+            "time": { "value": "O(log₁₀N)", "source": "extra" },
+            "space": { "value": "O(1)", "source": "extra" }
+          },
+          "problem": {
+            "constraints": { "N": [0, 1000000000] },
+            "tests": [
+              { "args": { "N": 198 }, "expect": 9 },
+              { "args": { "N": 98897 }, "expect": 5 },
+              { "args": { "N": 99993 }, "expect": 3 },
+              { "args": { "N": 0 }, "expect": 0 }
+            ]
+          },
+          "extra": [
+            "After the inner while: N = 0, s = digit sum. N = s restores N for the next outer check.",
+            "Outer loop runs very few times even for 10^9 (at most 3–4 passes). TC is effectively O(log N).",
+            { "text": "If N = 0 the while(N > 9) never fires and N = 0 would be returned, which is correct. The guard `if(N==0) return 0;` is optional but makes intent clear.", "kind": "extra" }
+          ],
+          "diagram": {
+            "type": "code-run",
+            "view": "trace",
+            "entry": "sumTillSingle",
+            "scenarios": [
+              { "label": "N = 198", "args": { "N": 198 }, "say": "198 → 18 → **9**." },
+              { "label": "N = 99993", "args": { "N": 99993 }, "say": "99993 → 39 → 12 → **3**." }
+            ],
+            "runAs": "#include <iostream>\nusing namespace std;\nint sumTillSingle(int N){\n    if(N==0) return 0;\n    while(N>9){\n        int s=0;\n        while(N>0){\n            s=s+N%10;\n            N=N/10;\n        }\n        N=s;\n    }\n    return N;\n}",
+            "animation": { "autoplay": false, "intervalMs": 1600 }
+          }
+        },
+        {
+          "id": "std-examples",
+          "title": "All four examples from the notes",
+          "intro": "Verify 198, 98897, 99993, and 0 — each with its full trace.",
+          "tag": "EXERCISE",
+          "source": { "page": 5 },
+          "notes": ["N=198, 98897, 99993, 0"],
+          "interaction": {
+            "type": "predict",
+            "question": "What is sumTillSingle(98897)?",
+            "options": ["41", "5", "9", "14"],
+            "correct": 1,
+            "why": "9+8+8+9+7=41, then 4+1=5. 5 ≤ 9, done."
+          },
+          "answer": [
+            "198 → 1+9+8=18 → 1+8=**9** ✓",
+            "98897 → 9+8+8+9+7=41 → 4+1=**5** ✓",
+            "99993 → 9+9+9+9+3=39 → 3+9=12 → 1+2=**3** ✓",
+            "0 → **0** (guard returns immediately) ✓",
+            "Verified: all four checked with g++ ✓"
+          ],
+          "diagram": {
+            "type": "trace-table",
+            "columns": ["N", "Round 1 sum", "Round 2 sum", "Round 3 sum", "Result"],
+            "rows": [
+              { "cells": ["198", "18", "9", "-", "9"], "say": "198 → 18 → **9**." },
+              { "cells": ["98897", "41", "5", "-", "5"], "say": "98897 → 41 → **5**." },
+              { "cells": ["99993", "39", "12", "3", "3"], "say": "99993 → 39 → 12 → **3**." },
+              { "cells": ["0", "-", "-", "-", "0"], "say": "0 → **0** (no loop needed)." }
+            ],
+            "animation": { "autoplay": true, "intervalMs": 2400 }
+          }
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "label": "Practice",
+    "note": "Practice questions for Class 8.",
+    "problems": [
+      { "name": "Count Digits", "url": "https://www.geeksforgeeks.org/problems/count-digits5716/1", "type": "classwork", "difficulty": "easy", "platform": "gfg" },
+      { "name": "Reverse Integer", "url": "https://leetcode.com/problems/reverse-integer/description/", "type": "classwork", "difficulty": "easy", "platform": "leetcode" },
+      { "name": "Palindrome Number", "url": "https://leetcode.com/problems/palindrome-number/description/", "type": "homework", "difficulty": "easy", "platform": "leetcode" },
+      { "name": "Armstrong Numbers", "url": "https://www.geeksforgeeks.org/problems/armstrong-numbers2727/1", "type": "homework", "difficulty": "easy", "platform": "gfg" },
+      { "name": "Find the Number which contain the digit d", "url": "https://www.geeksforgeeks.org/problems/find-the-number-which-contain-the-digit-d4144/1?page=1&category=Mathematical&sortBy=difficulty", "type": "homework", "difficulty": "medium", "platform": "gfg" }
+    ],
+    "questions": [
+      { "level": "easy", "q": "What does `198 % 10` give? What does `198 / 10` give?", "answer": "198 % 10 = 8 (last digit). 198 / 10 = 19 (integer division, removes last digit)." },
+      { "level": "easy", "q": "How many iterations does count(1000000000) take?", "answer": "10 — it has 10 digits (1 followed by nine 0s). Each iteration removes one digit." },
+      { "level": "medium", "q": "Trace reverse(435) step by step and give the result.", "answer": "d=5,r=5,N=43 → d=3,r=53,N=4 → d=4,r=534,N=0. Return 534." },
+      { "level": "medium", "q": "What is the TC and SC of reverse(N)? Explain why.", "answer": "TC O(log₁₀N): same as count — the loop runs once per digit (log₁₀N times). SC O(1): only d, r, N stored." },
+      { "level": "hard", "q": "Write a function isPalindrome(int N) using count and reverse from this class.", "answer": "Return reverse(N) == N. Example: 121 reversed is 121 → true; 123 reversed is 321 → false." },
+      { "level": "thinking", "q": "If N = 1000000000 (10^9), reverse(N) = 1. But the reversed number 0000000001 has leading zeros. Does this matter?", "answer": "In mathematics leading zeros don't count. int stores 1, not 0000000001. If the problem counts leading zeros as digits you would need a string approach." }
+    ]
+  }
+}
