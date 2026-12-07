@@ -3,13 +3,15 @@
 // shown exactly as in src/data/practice-registry.json; nothing is added. Not from the class notes.
 import { useId } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { classesOf, countTypes, loadRegistry, PLATFORM_NAME } from '../lib/registry';
-import type { BatchId, PracticeClass } from '../types/registry';
+import { useProblemDone } from '../lib/problemDone';
+import { classesOf, countTypes, doneKey, loadRegistry, PLATFORM_NAME, platformOf } from '../lib/registry';
+import type { BatchId, PracticeClass, RegistryProblem } from '../types/registry';
 
 export default function ProblemSheetPage() {
   const result = loadRegistry();
   const [params, setParams] = useSearchParams();
   const tabsId = useId();
+  const { done, toggle } = useProblemDone();
 
   if (!result.ok)
     return (
@@ -35,6 +37,7 @@ export default function ProblemSheetPage() {
   const classes = classesOf(registry, batch);
   const problems = classes.flatMap((c) => c.problems);
   const types = countTypes(problems);
+  const doneCount = classes.reduce((n, c) => n + c.problems.filter((p) => done.has(doneKey(c.id, p))).length, 0);
   const choose = (id: BatchId) => setParams(id === 'prev' ? {} : { sem: id }, { replace: true });
 
   return (
@@ -44,7 +47,7 @@ export default function ProblemSheetPage() {
       </p>
       <h1 className="ps-h1">Problem sheet</h1>
       <p className="extra-box__label ps-label">
-        <span>Classwork and homework problems from the batch&apos;s problem sheet: names only, not from the class notes</span>
+        <span>Classwork and homework problems from the batch&apos;s problem sheet: not from the class notes</span>
       </p>
       {registry.source && <p className="ps-source">Source: {registry.source}</p>}
 
@@ -68,11 +71,11 @@ export default function ProblemSheetPage() {
 
       <section id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${batch}`} className="ps-panel">
         <p className="ps-summary" aria-live="polite">
-          {problems.length} problems in {classes.filter((c) => c.problems.length).length} of {classes.length} classes · {types.classwork} classwork · {types.homework} homework
+          {problems.length} problems ({doneCount} done) in {classes.filter((c) => c.problems.length).length} of {classes.length} classes · {types.classwork} classwork · {types.homework} homework
         </p>
         <ol className="ps-classes">
           {classes.map((c) => (
-            <ClassRow key={c.id} item={c} />
+            <ClassRow key={c.id} item={c} done={done} toggle={toggle} />
           ))}
         </ol>
       </section>
@@ -80,7 +83,13 @@ export default function ProblemSheetPage() {
   );
 }
 
-function ClassRow({ item }: { item: PracticeClass }) {
+interface RowProps {
+  item: PracticeClass;
+  done: Set<string>;
+  toggle: (key: string) => void;
+}
+
+function ClassRow({ item, done, toggle }: RowProps) {
   if (item.problems.length === 0)
     return (
       <li className="ps-class is-empty" aria-disabled="true" data-class={item.id}>
@@ -89,6 +98,7 @@ function ClassRow({ item }: { item: PracticeClass }) {
       </li>
     );
   const t = countTypes(item.problems);
+  const doneHere = item.problems.filter((p) => done.has(doneKey(item.id, p))).length;
   return (
     <li className="ps-class" data-class={item.id}>
       <details>
@@ -97,22 +107,57 @@ function ClassRow({ item }: { item: PracticeClass }) {
           <span className="ps-class__title">{item.title}</span>
           <span className="ps-class__count">
             {item.problems.length} problem{item.problems.length === 1 ? '' : 's'} · {t.classwork} CW · {t.homework} HW
+            {doneHere > 0 && <span className="ps-class__done"> · {doneHere} done ✓</span>}
           </span>
         </summary>
         <ul className="practice__problems ps-problems">
           {item.problems.map((p, k) => (
-            <li key={`${k}-${p.name}`} className="practice__problem">
-              <span className={`practice__type is-${p.type}`} title={p.type === 'classwork' ? 'Classwork' : 'Homework'}>
-                {p.type === 'classwork' ? 'CW' : 'HW'}
-                <span className="sr-only"> ({p.type})</span>
-              </span>
-              <span className="ps-problem__name">{p.name}</span>
-              {p.platform && <span className="practice__chip">{PLATFORM_NAME[p.platform]}</span>}
-              <span className={`practice__chip is-${p.difficulty}`}>{p.difficulty}</span>
-            </li>
+            <ProblemRow key={`${k}-${p.name}`} problem={p} isDone={done.has(doneKey(item.id, p))} onToggle={() => toggle(doneKey(item.id, p))} />
           ))}
         </ul>
       </details>
+    </li>
+  );
+}
+
+function ProblemRow({ problem: p, isDone, onToggle }: { problem: RegistryProblem; isDone: boolean; onToggle: () => void }) {
+  const site = platformOf(p);
+  const siteName = site ? PLATFORM_NAME[site] : null;
+  return (
+    <li className={`practice__problem ps-problem${isDone ? ' is-done' : ''}`}>
+      <button type="button" className="ps-done" aria-pressed={isDone} onClick={onToggle}>
+        <span aria-hidden="true">{isDone ? '✓' : ''}</span>
+        <span className="sr-only">Done: {p.name}</span>
+      </button>
+      <span className={`practice__type is-${p.type}`} title={p.type === 'classwork' ? 'Classwork' : 'Homework'}>
+        {p.type === 'classwork' ? 'CW' : 'HW'}
+        <span className="sr-only"> ({p.type})</span>
+      </span>
+      <span className="ps-problem__body">
+        {p.url ? (
+          <a className="ps-problem__name ps-problem__link" href={p.url} target="_blank" rel="noopener noreferrer">
+            <span className="ps-problem__text">{p.name}</span>
+            <span className="ps-problem__ext" aria-hidden="true">
+              {' '}
+              ↗
+            </span>
+            <span className="sr-only"> (opens {siteName ?? 'the problem'} in a new tab)</span>
+          </a>
+        ) : (
+          <span className="ps-problem__name">
+            <span className="ps-problem__text">{p.name}</span>
+          </span>
+        )}
+        {siteName &&
+          (p.url ? (
+            <a className="practice__chip ps-chip-link" href={p.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
+              {siteName}
+            </a>
+          ) : (
+            <span className="practice__chip">{siteName}</span>
+          ))}
+        <span className={`practice__chip is-${p.difficulty}`}>{p.difficulty}</span>
+      </span>
     </li>
   );
 }

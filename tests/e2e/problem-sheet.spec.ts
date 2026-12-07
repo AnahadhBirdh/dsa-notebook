@@ -38,13 +38,39 @@ for (const vp of [
     const withProblems = reg.classes.find((c) => c.batch === 'prev' && c.problems.length > 0)!;
     const row = page.locator(`.ps-class[data-class="${withProblems.id}"]`);
     await row.locator('summary').click();
-    await expect(row.locator('.ps-problem__name')).toHaveText(withProblems.problems.map((p) => p.name));
+    await expect(row.locator('.ps-problem__text')).toHaveText(withProblems.problems.map((p) => p.name));
 
+    // v4: the name and the site chip link to the problem, in a new tab; links don't toggle Done
+    const first = withProblems.problems[0]!;
+    const link = row.locator('a.ps-problem__link').first();
+    await expect(link).toHaveAttribute('href', first.url!);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(link).toContainText('↗');
+    await expect(row.locator('a.ps-chip-link').first()).toHaveAttribute('href', first.url!);
+    await page.context().route(/^https:\/\/(?!dsa-notebook)/, (r) => r.fulfill({ body: 'stub' }));
+    const popup = page.waitForEvent('popup');
+    await link.click();
+    await (await popup).close();
+    const toggle = row.getByRole('button', { name: `Done: ${first.name}` }).first();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(row.locator('.ps-class__done')).toContainText('done');
+    await page.reload();
+    await row.locator('summary').click();
+    await expect(row.getByRole('button', { name: `Done: ${first.name}` }).first()).toHaveAttribute('aria-pressed', 'true');
+
+    // long names wrap inside the row (no sideways scroll), checked on the This Sem tab too
     await tabs.nth(1).click();
     await expect(page).toHaveURL(/sem=curr/);
     await expect(page.locator('.ps-class')).toHaveCount(44);
     await expect(page.locator('.ps-summary')).toContainText(`${count('curr')} problems`);
     expect(count('prev') + count('curr')).toBe(528);
+    const rows = page.locator('.ps-class:not(.is-empty) summary');
+    for (let k = 0; k < (await rows.count()); k++) await rows.nth(k).click();
+    const wide = await page.evaluate(() => [...document.querySelectorAll('.ps-problem')].filter((li) => li.scrollWidth > li.clientWidth + 1).length);
+    expect(wide).toBe(0);
 
     // no sideways scroll on a phone
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -56,16 +56,23 @@ Layout like a lesson step: question on the left, answer area on the right (one c
 
 ### `#/practice/problems` (the batch's problem sheet)
 - Every class of both semesters with its **classwork / homework problem names**, from
-  `src/data/practice-registry.json` (schema version 2; types in `src/types/registry.ts`, checked by
+  `src/data/practice-registry.json` (schema version 2 or 3; types in `src/types/registry.ts`, checked by
   `src/lib/registry.ts`). Linked from the Practice page ("Problem sheet: classwork & homework →").
 - Two tabs: **Prev Sem (Class 0–65)** (66 classes) and **This Sem** (44 classes and growing). The
   tab is in the URL (`?sem=curr`; Prev Sem is the default).
-- Each class is a row that opens to its problems: CW / HW badge, name, platform (when the sheet gives
-  one) and difficulty. Classes with no problems are greyed out and can't be opened.
-- Names, titles and labels are shown exactly as in the file, nothing added (there are no links: the
-  sheet has names only). Labelled "names only, not from the class notes".
+- Each class is a row that opens to its problems: a **Done ✓** box, CW / HW badge, name, site and
+  difficulty. Classes with no problems are greyed out and can't be opened.
+- **Links (schema version 3):** each problem's `url` (an https link from the sheet's hyperlinks). The
+  name links to it with a small ↗ (new tab, `rel="noopener noreferrer"`); the site chip opens the
+  same link. No `url` → the name is plain text. The site is the sheet's `platform`, or else the
+  link's host (geeksforgeeks.org, leetcode.com, interviewbit.com, hackerrank.com).
+- **Done ✓** is the student's own mark, saved only in this browser (localStorage
+  `dsa-notebook:problem-sheet-done:v1`, a list of links; class + name when there is no link), so the
+  same problem is done in every class that lists it. Clicking a link never toggles Done.
+- Names, titles and labels are shown exactly as in the file, nothing added (duplicates included).
+  Labelled "not from the class notes".
 - The file must pass the schema and its totals (`batches[].classCount`, `totalClasses`,
-  `classesWithProblems`, `totalProblems`, `seqInBatch`, `batchLabel`) must agree with its classes;
+  `classesWithProblems`, `totalProblems`, `problemsWithUrl`, `seqInBatch`, `batchLabel`) must agree with its classes;
   otherwise the page shows the errors instead of the list.
 
 ## Question kinds and how they are checked

@@ -11,6 +11,7 @@ const problemSchema = z.object({
   type: z.enum(['classwork', 'homework']),
   difficulty: z.enum(['easy', 'medium', 'hard']),
   platform: z.enum(['', 'leetcode', 'gfg', 'interviewbit', 'hackerrank']),
+  url: z.string().regex(/^https:\/\/[^\s"<>]+$/, 'must be an https link').optional(),
 }).strict();
 
 const classSchema = z.object({
@@ -24,13 +25,14 @@ const classSchema = z.object({
 }).strict();
 
 export const registrySchema = z.object({
-  schemaVersion: z.literal(2),
+  schemaVersion: z.union([z.literal(2), z.literal(3)]),
   source: z.string().optional(),
   extractedAt: z.string().optional(),
   batches: z.array(z.object({ id: batchId, label: z.string().min(1), classCount: z.number().int().nonnegative() }).strict()),
   totalClasses: z.number().int().nonnegative(),
   classesWithProblems: z.number().int().nonnegative(),
   totalProblems: z.number().int().nonnegative(),
+  problemsWithUrl: z.number().int().nonnegative().optional(),
   classes: z.array(classSchema),
 }).strict();
 
@@ -61,6 +63,8 @@ export function checkRegistry(data: unknown): RegistryResult {
   if (r.totalClasses !== r.classes.length) errors.push(`totalClasses is ${r.totalClasses} but there are ${r.classes.length} classes`);
   if (r.classesWithProblems !== withProblems) errors.push(`classesWithProblems is ${r.classesWithProblems} but ${withProblems} classes have problems`);
   if (r.totalProblems !== problems) errors.push(`totalProblems is ${r.totalProblems} but the classes have ${problems}`);
+  const withUrl = r.classes.reduce((n, c) => n + c.problems.filter((p) => p.url).length, 0);
+  if (r.problemsWithUrl !== undefined && r.problemsWithUrl !== withUrl) errors.push(`problemsWithUrl is ${r.problemsWithUrl} but ${withUrl} problems have a url`);
   return errors.length ? { ok: false, errors } : { ok: true, registry: r };
 }
 
@@ -88,3 +92,29 @@ export const PLATFORM_NAME: Record<Exclude<RegistryProblem['platform'], ''>, str
   interviewbit: 'InterviewBit',
   hackerrank: 'HackerRank',
 };
+
+const HOSTS: [RegExp, Exclude<RegistryProblem['platform'], ''>][] = [
+  [/(^|\.)geeksforgeeks\.org$/, 'gfg'],
+  [/(^|\.)leetcode\.com$/, 'leetcode'],
+  [/(^|\.)interviewbit\.com$/, 'interviewbit'],
+  [/(^|\.)hackerrank\.com$/, 'hackerrank'],
+];
+
+/** The problem's site: the sheet's platform, or else the one its link points to (null: unknown). */
+export function platformOf(p: RegistryProblem): Exclude<RegistryProblem['platform'], ''> | null {
+  if (p.platform) return p.platform;
+  if (!p.url) return null;
+  let host: string;
+  try {
+    host = new URL(p.url).hostname;
+  } catch {
+    return null;
+  }
+  return HOSTS.find(([re]) => re.test(host))?.[1] ?? null;
+}
+
+/** The key a problem's Done mark is saved under: its link (the same problem in two classes is one
+ * problem), or the class and name when it has no link. */
+export function doneKey(classId: string, p: RegistryProblem): string {
+  return p.url ?? `${classId}::${p.name}`;
+}
