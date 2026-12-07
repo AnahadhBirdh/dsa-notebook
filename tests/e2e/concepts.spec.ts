@@ -55,7 +55,6 @@ for (const width of [1280, 375]) {
       const lesson = JSON.parse(readFileSync(join(process.cwd(), 'src', 'lessons', 'class-06.json'), 'utf8')) as { sections: { steps: { id: string }[] }[] };
       const n = lesson.sections.flatMap((s) => s.steps).findIndex((s) => s.id === 'tle-rule') + 1;
       await page.goto('/#/');
-      await page.evaluate(() => localStorage.setItem('dsa-notebook:mode:v1', 'learn'));
       await page.goto(`/#/lesson/class-06/${n}`);
       const card = page.locator('.theory-card').first();
       await expect(card).toBeVisible();

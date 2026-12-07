@@ -311,15 +311,16 @@ for (const lesson of lessons) {
   });
 }
 
-test('playground Step through: the traced line stays in view inside the editor', async ({ page }) => {
+test('playground: the line the scene is on stays in view inside the editor', async ({ page }) => {
   for (const vp of VIEWPORTS) {
     await page.setViewportSize(vp);
     await page.goto('/#/playground/class-03/15');
     await page.reload(); // a fresh playground at every size
-    await page.getByRole('tab', { name: 'Trace' }).click();
-    await page.getByRole('button', { name: 'Step through' }).click();
-    const next = page.getByRole('button', { name: 'Next beat' }).first();
-    await next.waitFor({ timeout: 10_000 });
+    await page.getByRole('button', { name: '▶ Run' }).click();
+    const next = page.locator('.pg2-mid').getByRole('button', { name: 'Next beat' }).first();
+    await next.waitFor({ timeout: 20_000 });
+    const pause = page.locator('.pg2-mid .anim-play', { hasText: 'Pause' });
+    if (await pause.count()) await pause.first().click();
     for (let i = 0; i < 12 && (await next.isEnabled()); i++) await next.click({ timeout: 5000 });
     await page.waitForTimeout(400);
     const r = await page.evaluate(() => {
@@ -329,6 +330,6 @@ test('playground Step through: the traced line stays in view inside the editor',
       const s = (document.querySelector('.pg-editor .cm-scroller') as HTMLElement).getBoundingClientRect();
       return b.top >= s.top - 1 && b.bottom <= s.bottom + 1;
     });
-    expect(r, `traced line inside the editor at ${vp.width}`).toBe(true);
+    expect(r, `the scene's line inside the editor at ${vp.width}`).toBe(true);
   }
 });

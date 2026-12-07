@@ -7,15 +7,14 @@
 // 5. Mark the step as seen (progress); on the last step, show the practice questions.
 // 6. The "Ask" AI assistant: told the current lesson and step on every render.
 // 7. My Notes (docs/MY_NOTES.md): bookmark / review / notes buttons, ★ ⟳ ✎ markers in the step
-//    list, the notes drawer, "Add to my notes" on selected text; key b (bookmark).
+//    list, the notes drawer, "Add to my notes" on selected text; keys b (bookmark), Shift + N (my notes).
 //    The mentor's Review mode never shows a student's notes.
 // 8. UI v2.5 (docs/UI_V2_5.md): the whole step on one screen: rail | stage | side column | notebook
 //    tab. The stage: title row, scene card, footer nav. The side column: Code + Variables on a
 //    step with code; the notebook docked open on a step without. N (or the tab) opens the notebook.
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
-import { AskAssistant } from '../components/assistant/AskAssistant';
 import { NotesDrawer } from '../components/user/NotesDrawer';
 import { SelectionTools } from '../components/user/SelectionTools';
 import { StepTools } from '../components/user/StepTools';
@@ -30,6 +29,8 @@ import { SideColumn, SideLive } from '../components/lesson/SideColumn';
 import { StepFooter } from '../components/lesson/StepFooter';
 import { MathText } from '../components/lesson/MathText';
 import { V25PageContext } from '../lib/v25';
+import { useProvideAskAbout, type AskPage } from '../lib/askAbout';
+import { useScreenTop } from '../lib/useScreenTop';
 import { useNotebookState } from '../lib/notebookState';
 import { QuestionChip, QuestionPopup } from '../components/lesson/QuestionPopup';
 import { CourseRail } from '../components/layout/CourseRail';
@@ -105,6 +106,10 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       if (event.key === 'b') {
         event.preventDefault();
         update((d) => toggleBookmark(d, k));
+      } else if (event.key === 'N' && event.shiftKey) {
+        // Shift + N: My notes for this step (Part 29; n alone opens the notebook)
+        event.preventDefault();
+        setNotesOpen(true);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -147,20 +152,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
 
   // UI v2.5: the page is exactly one screen high under the header (and any banner above it)
   const pageRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = pageRef.current;
-    if (!el) return;
-    const set = () => el.style.setProperty('--v25-top', `${Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY))}px`);
-    set();
-    const ro = new ResizeObserver(set);
-    const header = document.querySelector('.app-header');
-    if (header) ro.observe(header);
-    window.addEventListener('resize', set);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', set);
-    };
-  }, []);
+  useScreenTop(pageRef);
   const progress = useLessonProgress(lesson.id);
   const seenIds = useMemo(() => new Set(progress.seen), [progress.seen]);
   const hasCode = Boolean(flat?.step.code);
@@ -216,6 +208,27 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [navigate]);
+
+  // The AI helper (one panel for the app, AppShell) is about this step
+  const askStepNumber = current;
+  const askTitle = flat?.step.title ?? '';
+  const askPage = useMemo<AskPage | null>(
+    () =>
+      askStepNumber === null
+        ? null
+        : {
+            about: {
+              lessonId: lesson.id,
+              stepNumber: askStepNumber,
+              label: `Class ${lesson.classNumber} · step ${askStepNumber}`,
+              chip: `About: Class ${lesson.classNumber} · step ${askStepNumber} · ${askTitle}`,
+              conversation: lesson.id,
+              stepKey: key ?? undefined,
+            },
+          },
+    [lesson.id, lesson.classNumber, askStepNumber, askTitle, key],
+  );
+  useProvideAskAbout(askPage);
 
   // Progress: this step has been seen; reaching the last step completes the lesson.
   const currentStepId = flat?.step.id;
@@ -331,16 +344,6 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         Step {current} of {steps.length}: {flat.step.title}
       </div>
 
-      <AskAssistant
-        about={{
-          lessonId: lesson.id,
-          stepNumber: current,
-          label: `Class ${lesson.classNumber} · step ${current}`,
-          chip: `About: Class ${lesson.classNumber} · step ${current} · ${flat.step.title}`,
-          conversation: lesson.id,
-          stepKey: key ?? undefined,
-        }}
-      />
       {/* Select lesson text → "Add to my notes" (and, in code, "Ask Satya about this") */}
       <SelectionTools stepKey={mentorReview ? null : key} />
       {notesOpen && !mentorReview && key && (

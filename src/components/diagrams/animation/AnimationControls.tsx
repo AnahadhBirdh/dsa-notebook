@@ -240,7 +240,7 @@ function SpeedMenu({ frames }: { frames: Frames }) {
             <span>Restart</span>
           </button>
           <p className="v25-speed__keys">
-            <kbd>Space</kbd> play · <kbd>←</kbd> <kbd>→</kbd> beats · <kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd> steps · <kbd>R</kbd> restart · <kbd>N</kbd> notebook
+            <kbd>Space</kbd> play · <kbd>←</kbd> <kbd>→</kbd> beats · <kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd> steps · <kbd>R</kbd> restart · <kbd>N</kbd> notebook · <kbd>Shift</kbd>+<kbd>N</kbd> my notes · <kbd>/</kbd> ask
           </p>
         </div>
       )}

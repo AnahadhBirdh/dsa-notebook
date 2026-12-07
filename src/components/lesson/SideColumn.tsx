@@ -24,15 +24,12 @@ interface Props {
 }
 
 export function SideColumn({ step, classNumber, playgroundPath }: Props) {
-  const { line, variables } = useCodeHighlight();
+  const { line } = useCodeHighlight();
   const running = usePlayerState()?.playing === true;
-  const state = useStatePanelData();
   const code = step.code;
   if (!code) return null;
   const run = runnableCode(step);
   const meta = `${code.source ?? `Class ${classNumber}, page ${step.source.page}`} · ${languageName(code.language)}`;
-  const rows = variables && variables.length > 0 ? variables : null;
-  const hasState = !rows && state !== null && state.rows.length > 0;
   return (
     <>
       <section className="v25-card v25-code" aria-label="Code">
@@ -55,19 +52,32 @@ export function SideColumn({ step, classNumber, playgroundPath }: Props) {
           </footer>
         )}
       </section>
-      <section className="v25-card v25-vars" aria-label="Variables">
-        <header className="v25-card__head">
-          <span className="v25-card__title">VARIABLES</span>
-          <span className="v25-card__meta">{running ? 'live' : ''}</span>
-        </header>
-        <div className="v25-card__body v25-vars__body">
-          {rows && <VarTiles rows={rows} />}
-          {hasState && <StatePanel className="is-side" />}
-          <div id={VARS_SLOT} className="v25-vars__slot" />
-          {!rows && !hasState && <p className="v25-vars__empty">The values show here while the code runs.</p>}
-        </div>
-      </section>
+      <VarsCard />
     </>
+  );
+}
+
+/** The Variables card (lessons and the Playground): the code's variables as tiles, else the scene's
+ * live values, plus what a scene puts in the slot (nested rows: its tiles and "This row"). */
+export function VarsCard({ empty = 'The values show here while the code runs.' }: { empty?: string }) {
+  const { variables } = useCodeHighlight();
+  const running = usePlayerState()?.playing === true;
+  const state = useStatePanelData();
+  const rows = variables && variables.length > 0 ? variables : null;
+  const hasState = !rows && state !== null && state.rows.length > 0;
+  return (
+    <section className="v25-card v25-vars" aria-label="Variables">
+      <header className="v25-card__head">
+        <span className="v25-card__title">VARIABLES</span>
+        <span className="v25-card__meta">{running ? 'live' : ''}</span>
+      </header>
+      <div className="v25-card__body v25-vars__body">
+        {rows && <VarTiles rows={rows} />}
+        {hasState && <StatePanel className="is-side" />}
+        <div id={VARS_SLOT} className="v25-vars__slot" />
+        {!rows && !hasState && <p className="v25-vars__empty">{empty}</p>}
+      </div>
+    </section>
   );
 }
 

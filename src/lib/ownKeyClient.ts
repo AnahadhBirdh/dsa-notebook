@@ -63,6 +63,7 @@ export function askQuestion(body: AskRequestBody, own: OwnKey | null, deps: AskD
   if (body.selection) request.selection = { text: body.selection.text, source: body.selection.source };
   if (body.code !== undefined) request.code = body.code;
   if (body.error !== undefined) request.error = body.error;
+  if (body.style === 'hint' || body.style === 'quiz') request.style = body.style;
   if (body.mode === 'hint') {
     request.mode = 'hint';
     request.practiceId = body.practiceId;

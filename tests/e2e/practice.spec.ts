@@ -30,13 +30,15 @@ for (const vp of [
   test.describe(`practice at ${vp.width}`, () => {
     test.use({ viewport: vp });
 
-    test('home: 9 classes, 69 questions, Class 3 has 11', async ({ page }) => {
+    test('opens on the next unsolved question; 69 questions; Class 3 has 11', async ({ page }) => {
+      // pages v2.5: no hub page; the first visit opens a question, with the list on the left
       await page.goto('/#/practice');
+      await expect(page.locator('#pr-q-title')).toBeVisible();
       await expect(page.getByRole('heading', { name: /Practice/ }).first()).toBeVisible();
-      await expect(page.locator('.pr-class')).toHaveCount(9);
-      await expect(page.locator('.pr-head__stats')).toContainText('0 of 69');
-      await page.locator('.pr-class', { hasText: 'Class 3' }).filter({ hasNotText: 'Class 3.5' }).click();
-      await expect(page.locator('.pr-row')).toHaveCount(11);
+      await expect(page.locator('.pr2-solved')).toContainText('0 of 69');
+      await expect(page.getByLabel('Class').locator('option')).toHaveCount(10);
+      await page.getByLabel('Class').selectOption('class-03');
+      await expect(page.locator('.pr2-row')).toHaveCount(11);
       expect(page.url()).toContain('class=class-03');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width + 1);
     });
@@ -105,14 +107,14 @@ for (const vp of [
       // progress survives a reload: 6 solved
       await page.goto('/#/practice');
       await page.reload();
-      await expect(page.locator('.pr-head__stats')).toContainText('6 of 69');
+      await expect(page.locator('.pr2-solved')).toContainText('6 of 69');
       await page.goto('/#/practice/c01-q6');
       await page.reload();
       await expect(page.locator('.pr-chip-s.is-solved')).toBeVisible();
       expect(errors).toEqual([]);
     });
 
-    test('a wrong answer shows up in Review mistakes (due tomorrow)', async ({ page }) => {
+    test('a wrong answer shows up in the review queue (due tomorrow)', async ({ page }) => {
       await page.goto('/#/practice/c03-q5');
       await page.getByLabel(/Your formula/).fill('N^2/2');
       await page.getByRole('button', { name: 'Check' }).click();
@@ -125,7 +127,7 @@ for (const vp of [
       });
       await page.goto('/#/practice');
       await page.reload();
-      await page.getByRole('button', { name: /Review mistakes/ }).click();
+      await page.getByRole('button', { name: /to review/ }).click();
       await expect(page.locator('#pr-q-title')).toContainText((all.find((q) => q.id === 'c03-q5') as Question).title);
     });
   });

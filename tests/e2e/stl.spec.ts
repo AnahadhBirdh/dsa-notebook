@@ -19,9 +19,10 @@ async function typeCode(page: Page, text: string) {
   await page.keyboard.insertText(text);
 }
 
+/** Pages v2.5: Run also analyses; the full verdict is under "How we know" in the Complexity card. */
 async function analyse(page: Page) {
-  await page.getByRole('tab', { name: 'Complexity' }).click();
-  await page.getByRole('button', { name: 'Analyse time & space' }).click();
+  await page.getByRole('button', { name: '▶ Run' }).click();
+  await page.locator('.pg2-cx__details summary').click({ timeout: 60_000 });
   await expect(page.locator('.pg-verdict').first()).toBeVisible({ timeout: 60_000 });
 }
 

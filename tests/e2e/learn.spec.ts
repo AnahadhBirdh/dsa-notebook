@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 // Learn mode (docs/LEARN_MODE.md, PROMPTS-PART20.md Phases 73, 74, 76): checkpoints (answer wrong →
 // "Watch that part again" replays from replayFrom and the question comes back → answer right →
-// the scene goes on), Learn / Revise (See it vs Notes view, answers shown in Revise), and every
+// the scene goes on), See it vs Notes view (Part 29: no Learn / Revise switch), and every
 // pilot scene renders. At 1280×800 and 375×812.
 
 import { readFileSync } from 'node:fs';
@@ -50,31 +50,27 @@ for (const vp of [
       await expect(scene(page).locator('.mach__controls')).toBeVisible();
     });
 
-    test('Learn opens on See it; Revise opens on Notes view and shows checkpoint answers', async ({ page }) => {
+    test('a step with a scene opens on See it; Notes view is one click away (no Learn / Revise switch)', async ({ page }) => {
       // reduced motion: scenes open on their first beat and do not play by themselves
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/#/');
       await page.evaluate(() => localStorage.clear());
+      await expect(page.getByRole('group', { name: 'Mode' })).toHaveCount(0);
       const n = stepNumber('class-03', 'cmp-4');
       await page.goto(`/#/lesson/class-03/${n}`);
       await expect(page.getByRole('button', { name: 'See it' })).toHaveAttribute('aria-pressed', 'true');
       await expect(scene(page)).toBeVisible();
-      await page.getByRole('group', { name: 'Mode' }).getByRole('button', { name: 'Revise' }).click();
+      await page.getByRole('button', { name: 'Notes view' }).click();
       await expect(page.getByRole('button', { name: 'Notes view' })).toHaveAttribute('aria-pressed', 'true');
       await expect(scene(page)).toHaveCount(0);
       await page.getByRole('button', { name: 'See it' }).click();
-      // Revise: the checkpoint beat shows its answer, no buttons
-      expect(await counter(page)).toBe(1);
-      for (let k = 0; k < 5; k++) await scene(page).getByRole('button', { name: 'Next beat' }).click();
-      await expect(scene(page).locator('.checkpoint__answer')).toContainText('2 <= 5 → yes');
-      await expect(scene(page).locator('.checkpoint__options')).toHaveCount(0);
+      await expect(scene(page)).toBeVisible();
     });
 
     test('every pilot scene renders with its bubble', async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto('/#/');
-      await page.evaluate(() => localStorage.setItem('dsa-notebook:mode:v1', 'learn'));
       for (const [lesson, id] of learn) {
         await page.goto(`/#/lesson/${lesson}/${stepNumber(lesson, id)}`);
         await expect(scene(page), `${lesson}/${id}`).toBeVisible();

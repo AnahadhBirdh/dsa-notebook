@@ -4,6 +4,9 @@
 // older layout.
 import { createContext, useContext } from 'react';
 
+/** One more KEY line for every scene inside it (the Playground: "picked by the code's shape: nested loops"). */
+export const SceneKeyExtraContext = createContext<string | null>(null);
+
 export const V25PageContext = createContext(false);
 
 /** Is this diagram inside the v2.5 lesson page? */

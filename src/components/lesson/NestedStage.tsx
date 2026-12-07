@@ -3,7 +3,7 @@
 // then Code and Variables / This row side by side. The rows come from the step's own numbers: the
 // loop simulator for loop-run, a real run of the code (Web Worker) for code-run "iterations".
 // Guess first: Play stays locked and the tiles' formulas hidden until the guess.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { argStrings, buildCodeRun, DIAGRAM_RUNAWAY, usesRunAs, type RunLike } from '../../lib/codeRun';
 import { innerValueAt, nestedRowsKey, rowsFromLoopRun, rowsFromTable, stepArgs, withCheck } from '../../lib/nestedRows';
 import { registerPlayer, unregisterPlayer, updatePlayer } from '../../lib/playerBus';
@@ -19,7 +19,7 @@ import { AnimationControls } from '../diagrams/animation/AnimationControls';
 import { SceneFit } from '../diagrams/animation/SceneFit';
 import { createPortal } from 'react-dom';
 import { useSlot } from '../../lib/useSlot';
-import { useV25Page, VARS_SLOT } from '../../lib/v25';
+import { SceneKeyExtraContext, useV25Page, VARS_SLOT } from '../../lib/v25';
 import { GuideText } from '../guide/GuideText';
 import { NestedRowsScene } from '../scenes/NestedRowsScene';
 import { useCodeHighlight } from '../../lib/codeHighlight';
@@ -127,6 +127,7 @@ function NestedStageReady({ step, params: raw }: { step: Step; params: NestedRow
 
   // the page's code panel (with "Open in Playground") sits under the card; its line follows the beat
   const v25 = useV25Page();
+  const keyExtra = useContext(SceneKeyExtraContext);
   const slot = useSlot(VARS_SLOT);
   const laneCode = useLaneCode();
   const codePanel = v25 ? null : laneCode;
@@ -217,7 +218,7 @@ function NestedStageReady({ step, params: raw }: { step: Step; params: NestedRow
           {v25 && (
             <div className="v24-key" data-zone="labels">
               <p className="v24-key__title">KEY</p>
-              {nestedRowsKey(o, v).map((l) => (
+              {[...nestedRowsKey(o, v), ...(keyExtra ? [keyExtra] : [])].map((l) => (
                 <p key={l} className="v24-key__line" data-overflow-ok="" title={l}>
                   <MathText text={l} />
                 </p>

@@ -8,14 +8,22 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { AskAssistant, type AskAbout } from '../components/assistant/AskAssistant';
+import { type AskAbout } from '../components/assistant/AskAssistant';
+import { useProvideAskAbout, type AskPage } from '../lib/askAbout';
 import { AskChip, EXPLAIN_PROMPT } from '../components/assistant/AskChip';
 import { openAsk } from '../components/assistant/assistantBus';
-import { GuideIcon } from '../components/guide/GuideIcon';
-import { ComplexityPanel, EstimateBox } from '../components/playground/ComplexityPanel';
+import { AnalysisView, EstimateBox } from '../components/playground/ComplexityPanel';
 import { detectUnsupported, estimateFromReading, unsupportedText } from '../analysis/estimate';
-import { IterationsTab, OutputTab } from '../components/playground/ResultTabs';
-import { TraceView } from '../components/playground/TraceView';
+import { OutputTab } from '../components/playground/ResultTabs';
+import { PlaygroundScene } from '../components/playground/PlaygroundScene';
+import { PgComplexity, type Measure } from '../components/playground/PgComplexity';
+import { LoadFromLesson } from '../components/playground/LoadFromLesson';
+import { VarsCard } from '../components/lesson/SideColumn';
+import { CodeHighlightContext, type CodeHighlight, type CodeLine } from '../lib/codeHighlight';
+import type { VariableRow } from '../lib/variables';
+import { decodeShare, encodeShare } from '../lib/explain/share';
+import { formatCode } from '../playground/formatCode';
+import { useScreenTop } from '../lib/useScreenTop';
 import { APP_NAME, ASK_LIMITS, ASSISTANT_NAME } from '../config';
 import { PLAYGROUND_LESSON } from '../lib/assistantContext';
 import { stepPath } from '../lib/steps';
@@ -26,7 +34,7 @@ import { DEFAULT_ARRAY, defaultArg, defaultEntry, functionLabel, listFunctions, 
 import { ArrayParamField } from '../components/playground/ArrayParamField';
 import { parseSource, type LangId } from '../lang';
 import { useLangPref, readsInput } from '../lib/langPref';
-import { InputBox, LanguageHint, LanguagePicker } from '../components/lang/LanguagePicker';
+import { InputBox, LanguageHint } from '../components/lang/LanguagePicker';
 import { chooseFocus } from '../analysis/roles';
 import type { AnalysisInfo, RunInfo } from '../playground/protocol';
 import { explainPath } from '../lib/explain/share';
@@ -37,18 +45,16 @@ export const PLAYGROUND_LABEL = 'Playground: your own experiments, not part of t
 
 export default function PlaygroundPage() {
   const { lessonId, stepNumber } = useParams();
+  const { search } = useLocation();
   const origin = useMemo<PlaygroundOrigin | null>(() => originFor(lessonId, stepNumber), [lessonId, stepNumber]);
-  const key = origin?.practiceId ? `${draftKey(null, null)}:practice:${origin.practiceId}` : draftKey(origin?.lessonId ?? null, origin?.stepNumber ?? null);
-  return <PlaygroundView key={key} origin={origin} draft={key} missing={Boolean(lessonId) && origin === null} />;
+  // "Share link": the code in the URL hash (#/playground?c=…); nothing goes to a server
+  const shared = useMemo(() => {
+    const c = new URLSearchParams(search).get('c');
+    return c ? decodeShare(c) : null;
+  }, [search]);
+  const key = shared ? `shared:${new URLSearchParams(search).get('c')?.slice(0, 40) ?? ''}` : origin?.practiceId ? `${draftKey(null, null)}:practice:${origin.practiceId}` : draftKey(origin?.lessonId ?? null, origin?.stepNumber ?? null);
+  return <PlaygroundView key={key} origin={origin} draft={key} shared={shared} missing={Boolean(lessonId) && origin === null} />;
 }
-
-type Tab = 'output' | 'iterations' | 'complexity' | 'trace';
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'output', label: 'Output' },
-  { id: 'iterations', label: 'Iterations' },
-  { id: 'complexity', label: 'Complexity' },
-  { id: 'trace', label: 'Trace' },
-];
 
 /** A container parameter's sample input, LeetCode style ([5,2,8,…], [[1,3],[2,6]]). */
 function defaultParamText(stl0: string): string {
@@ -63,7 +69,7 @@ function parse(code: string, lang: LangId): { functions: FunctionInfo[]; entry: 
   try {
     const program = parseSource(code, lang);
     // Run: the program (main) when it has one, so its own example data and output are used; the
-    // Complexity tab always analyses the focus function (never main when an algorithm exists)
+    // complexity always analyses the focus function (never main when an algorithm exists)
     const main = program.functions.some((f) => f.name === 'main') ? 'main' : null;
     return { functions: listFunctions(program), entry: main ?? chooseFocus(program).focus ?? defaultEntry(program), error: null };
   } catch (e) {
@@ -76,72 +82,95 @@ interface ViewProps {
   origin: PlaygroundOrigin | null;
   draft: string;
   missing: boolean;
+  shared: ReturnType<typeof decodeShare>;
 }
 
-function PlaygroundView({ origin, draft, missing }: ViewProps) {
+/** The N chips (docs/PAGES_V2_5.md section 1). */
+const N_CHIPS: { value: string; label: string }[] = [
+  { value: '4', label: '4' },
+  { value: '10', label: '10' },
+  { value: '1000', label: '10³' },
+  { value: '100000', label: '10⁵' },
+];
+/** The sizes "Iterations it really ran" measures. */
+const MEASURE_N = [10, 100, 1000];
+
+type OutTab = 'output' | 'errors' | 'warnings';
+
+function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
   const { search } = useLocation();
-  const original = origin?.code ?? TEMPLATE;
-  const [code, setCode] = useState(() => loadDraft(draft) ?? original);
-  const [tab, setTab] = useState<Tab>('output');
-  const [entryChoice, setEntryChoice] = useState<string | null>(null);
-  const [args, setArgs] = useState<Record<string, string>>({});
-  const [running, setRunning] = useState<'run' | 'analyze' | 'trace' | null>(null);
+  const original = shared?.code ?? origin?.code ?? TEMPLATE;
+  const [code, setCode] = useState(() => (shared ? shared.code : (loadDraft(draft) ?? original)));
+  const [entryChoice, setEntryChoice] = useState<string | null>(shared?.entry ?? null);
+  const [args, setArgs] = useState<Record<string, string>>(shared?.args ?? {});
+  const [running, setRunning] = useState<'run' | 'analyze' | null>(null);
   const [runResult, setRunResult] = useState<RunInfo | null>(null);
   const [runFailure, setRunFailure] = useState<string | null>(null);
+  const [runTime, setRunTime] = useState<number | null>(null);
+  const [runId, setRunId] = useState(0);
+  /** The values the last run used (the scene draws the same run). */
+  const [ranWith, setRanWith] = useState<{ code: string; entry: string | null; args: Record<string, string>; stdin: string } | null>(null);
   const [analysis, setAnalysis] = useState<{ result: AnalysisInfo; code: string } | null>(null);
   const [analysisFailure, setAnalysisFailure] = useState<string | null>(null);
-  const [trace, setTrace] = useState<{ result: RunInfo; id: number } | null>(null);
-  const [traceFailure, setTraceFailure] = useState<string | null>(null);
-  const [activeLine, setActiveLine] = useState<number | null>(null);
+  const [measure, setMeasure] = useState<Measure | null>(null);
+  const [outTab, setOutTab] = useState<OutTab>('output');
   const [selection, setSelection] = useState<EditorSelection | null>(null);
+  const [copied, setCopied] = useState(false);
+  const pageRef = useRef<HTMLDivElement>(null);
+  useScreenTop(pageRef);
   const cancel = useRef<(() => void) | null>(null);
-  const traceId = useRef(0);
+  const cancelMore = useRef<(() => void)[]>([]);
   // The latest code, for the Ask panel (questions typed there are about the student's code).
   const codeRef = useRef(code);
   useEffect(() => {
     codeRef.current = code;
   });
   const defaultAttachment = useCallback(() => ({ code: codeRef.current }), []);
-  const about: AskAbout = origin
-    ? {
-        lessonId: origin.lessonId,
-        stepNumber: origin.stepNumber,
-        label: `Playground · your copy of Class ${origin.classNumber} · step ${origin.stepNumber}`,
-        chip: `About: your copy of Class ${origin.classNumber} · step ${origin.stepNumber} · ${origin.stepTitle}`,
-        conversation: `playground:${origin.lessonId}:${origin.stepNumber}`,
-      }
-    : { lessonId: PLAYGROUND_LESSON, stepNumber: 0, label: 'Playground', chip: 'About: your playground code', conversation: 'playground' };
+  const aboutKey = origin ? `${origin.lessonId}:${origin.stepNumber}:${origin.classNumber}:${origin.stepTitle}` : '';
+  const askPage = useMemo<AskPage>(() => {
+    const about: AskAbout = origin
+      ? {
+          lessonId: origin.lessonId,
+          stepNumber: origin.stepNumber,
+          label: `Playground · your copy of Class ${origin.classNumber} · step ${origin.stepNumber}`,
+          chip: `Your code · Class ${origin.classNumber} · step ${origin.stepNumber}`,
+          conversation: `playground:${origin.lessonId}:${origin.stepNumber}`,
+        }
+      : { lessonId: PLAYGROUND_LESSON, stepNumber: 0, label: 'Playground', chip: 'Your code', conversation: 'playground' };
+    return { about, attachment: defaultAttachment };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- origin is described by aboutKey
+  }, [aboutKey, defaultAttachment]);
+  useProvideAskAbout(askPage);
 
-  // A selection goes away when the page scrolls (its position would be wrong).
-  useEffect(() => {
-    if (!selection) return;
-    const hide = () => setSelection(null);
-    window.addEventListener('scroll', hide, { passive: true, once: true });
-    return () => window.removeEventListener('scroll', hide);
-  }, [selection]);
+  // the scene lights the running line in the editor and fills Variables (as on a lesson step)
+  const [codeLine, setCodeLine] = useState<CodeLine>(null);
+  const [codeVars, setCodeVars] = useState<VariableRow[] | null>(null);
+  const highlight = useMemo<CodeHighlight>(() => ({ line: codeLine, setLine: setCodeLine, variables: codeVars, setVariables: setCodeVars }), [codeLine, codeVars]);
 
   useEffect(() => {
     document.title = `Playground · ${APP_NAME}`;
     return () => {
       document.title = APP_NAME;
       cancel.current?.();
+      cancelMore.current.forEach((c) => c());
     };
   }, []);
 
-  // Save the draft (only when it differs from the starting code).
+  // Save the draft (only when it differs from the starting code; a shared link is not a draft).
   useEffect(() => {
+    if (shared) return;
     if (code === original) clearDraft(draft);
     else saveDraft(draft, code);
-  }, [code, original, draft]);
+  }, [code, original, draft, shared]);
 
   const [prefLang, setPrefLang] = useLangPref();
-  const [langChoice, setLangChoice] = useState<LangId | null>(origin?.lang ?? null);
+  const [langChoice, setLangChoice] = useState<LangId | null>(shared?.lang ?? origin?.lang ?? null);
   const lang = langChoice ?? prefLang;
   const pickLang = (l: LangId) => {
     setLangChoice(l);
     if (!origin) setPrefLang(l);
   };
-  const [stdin, setStdin] = useState(origin?.stdin ?? '');
+  const [stdin, setStdin] = useState(shared?.stdin ?? origin?.stdin ?? '');
   const parsed = useMemo(() => parse(code, lang), [code, lang]);
   const unsupportedNow = useMemo(() => (parsed.error ? detectUnsupported(code) : null), [parsed.error, code]);
   const entry = entryChoice !== null && parsed.functions.some((f) => f.name === entryChoice) ? entryChoice : parsed.entry;
@@ -153,296 +182,293 @@ function PlaygroundView({ origin, draft, missing }: ViewProps) {
       ),
     [fn, args],
   );
-  const canAnalyze = entry !== null && parsed.error === null;
-
-  const tracing = trace !== null && tab === 'trace';
+  const nParam = fn?.params.find((p) => !p.dims && !p.stl && /^n$/i.test(p.name))?.name ?? null;
+  const otherParams = (fn?.params ?? []).filter((p) => p.name !== nParam);
   /** The error to ask about: a syntax error while typing, or the last run's error. */
   const currentError = parsed.error ?? runResult?.error?.message ?? runFailure ?? null;
-  const onLine = useCallback((line: number | null) => setActiveLine(line), []);
+  const errorCount = (parsed.error || runResult?.error || runFailure ? 1 : 0);
+  const warnings = [...(runResult?.warnings ?? []), ...(analysis && analysis.code === code ? analysis.result.warnings : [])];
 
-  const start = async (kind: 'run' | 'analyze' | 'trace') => {
+  /** Run: the output and the scene now; then the complexity and the measured counts. */
+  const start = async () => {
     cancel.current?.();
-    setRunning(kind);
+    cancelMore.current.forEach((c) => c());
+    cancelMore.current = [];
+    setRunning('run');
     const input = { source: code, entry, args: argValues, lang, stdin };
-    if (kind === 'analyze') {
-      setTab('complexity');
-      setAnalysisFailure(null);
-      const analysed = code;
-      const job = analyzeJob({ ...input, reference: origin?.reference ?? null, problem: origin?.problem ?? null, referenceLang: origin?.lang ?? 'cpp' });
-      cancel.current = job.cancel;
-      const outcome = await job.promise;
-      setRunning(null);
-      if (outcome.ok) setAnalysis({ result: outcome.value, code: analysed });
-      else if (outcome.message !== 'Stopped.') setAnalysisFailure(outcome.message);
-      return;
-    }
-    const job = runJob(input, kind === 'trace');
+    const t0 = performance.now();
+    const job = runJob(input, false);
     cancel.current = job.cancel;
     const outcome = await job.promise;
+    setRunTime((performance.now() - t0) / 1000);
     setRunning(null);
-    if (kind === 'run') {
-      setTab((t) => (t === 'trace' || t === 'complexity' ? 'output' : t));
-      setRunFailure(outcome.ok ? null : outcome.message === 'Stopped.' ? null : outcome.message);
-      setRunResult(outcome.ok ? outcome.value : null);
+    setRunFailure(outcome.ok ? null : outcome.message === 'Stopped.' ? null : outcome.message);
+    setRunResult(outcome.ok ? outcome.value : null);
+    if (!outcome.ok || outcome.value.error) setOutTab('errors');
+    else setOutTab('output');
+    setRanWith({ code, entry, args: argValues, stdin });
+    setRunId((k) => k + 1);
+    setCodeLine(null);
+    setCodeVars(null);
+    if (!outcome.ok || entry === null || parsed.error) return;
+    // the complexity (read + measured) …
+    setAnalysisFailure(null);
+    setRunning('analyze');
+    const analysed = code;
+    const a = analyzeJob({ ...input, reference: origin?.reference ?? null, problem: origin?.problem ?? null, referenceLang: origin?.lang ?? 'cpp' });
+    cancelMore.current.push(a.cancel);
+    const done = await a.promise;
+    setRunning((r) => (r === 'analyze' ? null : r));
+    if (done.ok) setAnalysis({ result: done.value, code: analysed });
+    else if (done.message !== 'Stopped.') setAnalysisFailure(done.message);
+    // … and "Iterations it really ran" at N = 10, 100, 1000
+    if (!nParam) {
+      setMeasure(null);
       return;
     }
-    setTab('trace');
-    if (!outcome.ok) {
-      if (outcome.message !== 'Stopped.') setTraceFailure(outcome.message);
-      return;
+    const counts: { n: number; count: number | null }[] = [];
+    for (const n of MEASURE_N) {
+      const m = runJob({ ...input, args: { ...argValues, [nParam]: String(n) } }, false);
+      cancelMore.current.push(m.cancel);
+      const r = await m.promise;
+      const value = r.ok && !r.value.error ? (r.value.loops.length ? r.value.loops.reduce((t, l) => t + l.total, 0) : r.value.work) : null;
+      counts.push({ n, count: value });
+      setMeasure({ code: analysed, param: nParam, counts: [...counts] });
     }
-    const result = outcome.value;
-    if (result.traceCut) {
-      setTraceFailure('Too many steps to step through (more than 2,000). Try a smaller N.');
-      return;
-    }
-    if (!result.trace || result.trace.length === 0) {
-      setTraceFailure(result.error?.message ?? 'Nothing to step through: this code does nothing yet.');
-      return;
-    }
-    setTraceFailure(null);
-    traceId.current++;
-    setTrace({ result, id: traceId.current });
-  };
-
-  const stopTrace = () => {
-    setTrace(null);
-    setActiveLine(null);
   };
 
   const editCode = (next: string) => {
     setCode(next);
     // results of the old code would be stale (and confusing): clear them
-    setTrace(null);
     setRunResult(null);
     setRunFailure(null);
-    setTraceFailure(null);
+    setRanWith(null);
+    setCodeLine(null);
+    setCodeVars(null);
   };
 
+  const share = async () => {
+    const link = `${window.location.origin}${window.location.pathname}#/playground?c=${encodeShare({ code, entry, args: argValues, lang, stdin })}`;
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      /* no clipboard: the address bar has it too */
+    }
+    window.history.replaceState(null, '', link);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  const fileName = lang === 'c' ? 'main.c' : 'main.cpp';
+  const explainHref = `${explainPath({ code, entry, args: argValues, lang, stdin })}${origin ? `&from=${origin.practiceId ? `practice/${origin.practiceId}` : `${origin.lessonId}/${origin.stepNumber}`}` : ''}`;
+
   return (
-    <div className="pg">
-      <p className="pg-label guide">
-        <GuideIcon /> {PLAYGROUND_LABEL}
-      </p>
-
-      <header className="pg-head">
-        {origin ? (
-          <>
-            <Link to={stepPath(origin.lessonId, origin.stepNumber, search)} className="pg-back">
-              <span aria-hidden="true">←</span> Back to the step
+    <CodeHighlightContext.Provider value={highlight}>
+      {/* lesson-v25: the scene card uses the lesson screen's styles */}
+      <div ref={pageRef} className="pg2 lesson-v25">
+        <header className="pg2-title">
+          <h1 className="pg2-h1">Playground</h1>
+          <span className="pg2-chip" title={PLAYGROUND_LABEL}>
+            Your own experiments · not from the notes
+          </span>
+          {origin && (
+            <Link to={stepPath(origin.lessonId, origin.stepNumber, search)} className="pg2-from">
+              <span aria-hidden="true">←</span> Class {origin.classNumber} · step {origin.stepNumber}: {origin.stepTitle}
             </Link>
-            <h1 className="pg-title">
-              Try it: {origin.stepTitle} <span className="pg-title__where">Class {origin.classNumber} · step {origin.stepNumber}</span>
-            </h1>
-            <p className="pg-sub">
-              {origin.runnableVersion
-                ? "An editable copy of the step's runnable version (Extra): the notes' code can't run exactly as written, so this copy fixes only that. Change anything: the notes stay as they are."
-                : "An editable copy of the notes' code. Change anything: the notes stay as they are."}
-            </p>
-          </>
-        ) : (
-          <>
-            <h1 className="pg-title">Playground</h1>
-            <p className="pg-sub">
-              {missing ? "That step has no code, so here's an empty playground. " : ''}Write a small C++ function, run it, and see how
-              its loops grow.
-            </p>
-          </>
-        )}
-      </header>
-
-      <div className="pg-layout">
-        <section className="pg-left" aria-label="Your code">
-          <div className="pg-toolbar">
-            <LanguagePicker value={lang} onChange={pickLang} />
-            {origin && (
-              <button type="button" className="pg-btn pg-btn--quiet" onClick={() => editCode(origin.code)} disabled={code === origin.code}>
-                Reset to the notes' code
-              </button>
-            )}
-            <button
-              type="button"
-              className="pg-btn pg-btn--quiet"
-              onClick={() => {
-                clearDraft(draft);
-                editCode(original);
-              }}
-              disabled={code === original}
-            >
-              Clear my draft
-            </button>
-          </div>
-          <CodeEditor
-            value={code}
-            onChange={editCode}
-            readOnly={tracing}
-            activeLine={tracing ? activeLine : null}
-            label="Code editor"
-            onSelection={setSelection}
-          />
-          {selection && !tracing && (
-            <AskChip
-              x={selection.x}
-              y={selection.y}
-              tooLong={selection.text.length > ASK_LIMITS.selectionChars}
-              onAsk={() => {
-                openAsk({ attachment: { selection: { text: selection.text, source: 'playground' }, code }, question: EXPLAIN_PROMPT });
-                setSelection(null);
-              }}
-            />
           )}
-          {tracing && (
-            <p className="pg-readonly-note">
-              Stepping through: the code is read-only.{' '}
-              <button type="button" className="pg-linkbtn" onClick={stopTrace}>
-                Stop stepping
-              </button>
-            </p>
-          )}
-          <LanguageHint code={code} lang={lang} onSwitch={pickLang} />
-          {parsed.error && (unsupportedNow ? <EstimateBox message={unsupportedText(unsupportedNow)} estimate={estimateFromReading(code)} /> : <p className="pg-syntax">{parsed.error}</p>)}
-          {readsInput(code) && <InputBox value={stdin} onChange={setStdin} />}
-
-          <div className="pg-run">
-            {parsed.functions.length > 0 && (
-              <label className="pg-field">
-                <span>Run</span>
-                <select value={entry ?? ''} onChange={(e) => setEntryChoice(e.target.value)}>
-                  {parsed.functions.map((f) => (
-                    <option key={f.name} value={f.name}>
-                      {functionLabel(f)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {(fn?.params ?? []).map((p) =>
-              p.dims ? (
-                <ArrayParamField
-                  key={p.name}
-                  name={p.name}
-                  dims={p.dims}
-                  value={argValues[p.name] ?? ''}
-                  onChange={(v) => setArgs((a) => ({ ...a, [p.name]: v }))}
-                  {...arrayLength(fn, argValues)}
-                />
-              ) : (
-                <label key={p.name} className="pg-field pg-field--param">
-                  <span>
-                    <code>{p.name}</code> =
-                  </span>
-                  <input
-                    type="text"
-                    inputMode={p.type === 'double' ? 'decimal' : 'numeric'}
-                    value={argValues[p.name] ?? ''}
-                    onChange={(e) => setArgs((a) => ({ ...a, [p.name]: e.target.value }))}
-                    aria-label={`Value of ${p.name}`}
-                  />
-                </label>
-              ),
-            )}
-            <button type="button" className="pg-btn pg-btn--run" onClick={() => void start('run')} disabled={running !== null}>
-              {running === 'run' ? 'Running…' : '▶ Run'}
-            </button>
-            <Link
-              className="pg-btn pg-btn--explain"
-              to={`${explainPath({ code, entry, args: argValues, lang, stdin })}${origin ? `&from=${origin.practiceId ? `practice/${origin.practiceId}` : `${origin.lessonId}/${origin.stepNumber}`}` : ''}`}
-            >
-              ✨ Explain my code
-            </Link>
-          </div>
-          <div className="pg-ask">
-            <button
-              type="button"
-              className="pg-btn pg-btn--quiet"
-              onClick={() => openAsk({ attachment: { code }, question: 'Please look at my code: what does it do, and is anything wrong?', send: true })}
-            >
-              Ask {ASSISTANT_NAME} about my code
-            </button>
-            {currentError && (
-              <button
-                type="button"
-                className="pg-btn pg-btn--quiet"
-                onClick={() =>
-                  openAsk({
-                    attachment: { code, error: currentError.slice(0, ASK_LIMITS.errorChars) },
-                    question: 'Why do I get this error, and what is the smallest fix?',
-                    send: true,
-                  })
-                }
-              >
-                Ask {ASSISTANT_NAME} about this error
-              </button>
-            )}
-          </div>
-        </section>
-
-        <section className="pg-right" aria-label="Results">
-          <div className="pg-tabs" role="tablist" aria-label="Results">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                id={`pg-tab-${t.id}`}
-                aria-selected={tab === t.id}
-                aria-controls={`pg-panel-${t.id}`}
-                tabIndex={tab === t.id ? 0 : -1}
-                className={`pg-tab${tab === t.id ? ' is-active' : ''}`}
-                onClick={() => setTab(t.id)}
-                onKeyDown={(e) => {
-                  const k = TABS.findIndex((x) => x.id === t.id);
-                  if (e.key === 'ArrowRight') setTab((TABS[(k + 1) % TABS.length] as { id: Tab }).id);
-                  if (e.key === 'ArrowLeft') setTab((TABS[(k + TABS.length - 1) % TABS.length] as { id: Tab }).id);
-                }}
-              >
-                {t.label}
+          {missing && <span className="pg2-muted">That step has no code, so here is an empty playground.</span>}
+          <span className="pg2-gap" />
+          <LoadFromLesson />
+          <div className="pg2-lang" role="radiogroup" aria-label="Language">
+            {(['c', 'cpp'] as const).map((l) => (
+              <button key={l} type="button" role="radio" aria-checked={lang === l} className={`pg2-lang__btn${lang === l ? ' is-on' : ''}`} onClick={() => pickLang(l)}>
+                {l === 'c' ? 'C' : 'C++'}
               </button>
             ))}
           </div>
-          <div className="pg-panel" role="tabpanel" id={`pg-panel-${tab}`} aria-labelledby={`pg-tab-${tab}`}>
-            {tab === 'output' && <OutputTab result={runResult} failure={runFailure} />}
-            {tab === 'iterations' && <IterationsTab result={runResult} />}
-            {tab === 'complexity' && (
-              <ComplexityPanel
-                analysis={analysis && analysis.code === code ? analysis.result : null}
-                failure={analysisFailure}
-                running={running === 'analyze'}
-                canAnalyze={canAnalyze}
-                targets={origin?.targets ?? null}
-                code={code}
-                onAnalyze={() => void start('analyze')}
-              />
-            )}
-            {tab === 'trace' && (
-              <div>
-                {!trace && (
-                  <>
-                    <p className="pg-empty">
-                      Step through your code one line at a time, with the values of every variable. Best with a small N (at most 2,000
-                      steps).
-                    </p>
-                    <button type="button" className="pg-btn" onClick={() => void start('trace')} disabled={running !== null}>
-                      {running === 'trace' ? 'Recording…' : 'Step through'}
-                    </button>
-                    {traceFailure && (
-                      <p className="pg-error" role="alert">
-                        {traceFailure}
-                      </p>
-                    )}
-                  </>
-                )}
-                {trace && trace.result.trace && (
-                  <TraceView events={trace.result.trace} runId={trace.id} onLine={onLine} error={trace.result.error?.message ?? null} entryCall={trace.result.entryCall} />
-                )}
-              </div>
-            )}
-          </div>
-        </section>
-      </div>
+          <button type="button" className="pg2-btn" onClick={() => void share()}>
+            {copied ? 'Link copied ✓' : 'Share link'}
+          </button>
+        </header>
 
-      <AskAssistant about={about} defaultAttachment={defaultAttachment} />
-    </div>
+        <div className="pg2-grid">
+          {/* ---------- left: the editor and the output ---------- */}
+          <div className="pg2-left">
+            <section className="pg2-card pg2-editor" aria-label="Your code">
+              <header className="pg2-card__head">
+                <span className="pg2-file">{fileName}</span>
+                {origin && (
+                  <button type="button" className="pg2-link" onClick={() => editCode(origin.code)} disabled={code === origin.code}>
+                    Reset to the notes&apos; code
+                  </button>
+                )}
+                <span className="pg2-gap" />
+                <button
+                  type="button"
+                  className="pg2-link"
+                  onClick={() => {
+                    clearDraft(draft);
+                    editCode(original);
+                  }}
+                  disabled={code === original}
+                >
+                  Clear
+                </button>
+                <button type="button" className="pg2-link" onClick={() => editCode(formatCode(code))}>
+                  Format
+                </button>
+              </header>
+              <div className="pg2-editor__body">
+                <CodeEditor value={code} onChange={editCode} activeLine={typeof codeLine === 'number' ? codeLine : null} label="Code editor" onSelection={setSelection} />
+                {selection && (
+                  <AskChip
+                    x={selection.x}
+                    y={selection.y}
+                    tooLong={selection.text.length > ASK_LIMITS.selectionChars}
+                    onAsk={() => {
+                      openAsk({ attachment: { selection: { text: selection.text, source: 'playground' }, code }, question: EXPLAIN_PROMPT });
+                      setSelection(null);
+                    }}
+                  />
+                )}
+                <LanguageHint code={code} lang={lang} onSwitch={pickLang} />
+                {parsed.error && unsupportedNow && <EstimateBox message={unsupportedText(unsupportedNow)} estimate={estimateFromReading(code)} />}
+                {readsInput(code) && <InputBox value={stdin} onChange={setStdin} />}
+              </div>
+              <footer className="pg2-run">
+                {parsed.functions.length > 0 && (
+                  <label className="pg2-fn">
+                    <span className="sr-only">Run</span>
+                    <select aria-label="Run" value={entry ?? ''} onChange={(e) => setEntryChoice(e.target.value)}>
+                      {parsed.functions.map((f) => (
+                        <option key={f.name} value={f.name}>
+                          {functionLabel(f)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {nParam && (
+                  <div className="pg2-nchips" role="group" aria-label={`Value of ${nParam}`}>
+                    <span className="pg2-muted">{nParam} =</span>
+                    {N_CHIPS.map((c) => (
+                      <button key={c.value} type="button" className={`pg2-nchip${argValues[nParam] === c.value ? ' is-on' : ''}`} aria-pressed={argValues[nParam] === c.value} onClick={() => setArgs((a) => ({ ...a, [nParam]: c.value }))}>
+                        {c.label}
+                      </button>
+                    ))}
+                    <input
+                      className="pg2-ncustom"
+                      type="text"
+                      inputMode="numeric"
+                      value={argValues[nParam] ?? ''}
+                      onChange={(e) => setArgs((a) => ({ ...a, [nParam]: e.target.value }))}
+                      aria-label={`Value of ${nParam}`}
+                    />
+                  </div>
+                )}
+                {otherParams.map((p) =>
+                  p.dims ? (
+                    <ArrayParamField
+                      key={p.name}
+                      name={p.name}
+                      dims={p.dims}
+                      value={argValues[p.name] ?? ''}
+                      onChange={(v) => setArgs((a) => ({ ...a, [p.name]: v }))}
+                      {...arrayLength(fn, argValues)}
+                    />
+                  ) : (
+                    <label key={p.name} className="pg-field pg-field--param">
+                      <span>
+                        <code>{p.name}</code> =
+                      </span>
+                      <input
+                        type="text"
+                        inputMode={p.type === 'double' ? 'decimal' : 'numeric'}
+                        value={argValues[p.name] ?? ''}
+                        onChange={(e) => setArgs((a) => ({ ...a, [p.name]: e.target.value }))}
+                        aria-label={`Value of ${p.name}`}
+                      />
+                    </label>
+                  ),
+                )}
+                <span className="pg2-gap" />
+                <button type="button" className="pg2-runbtn" onClick={() => void start()} disabled={running === 'run'} aria-label="▶ Run">
+                  {running === 'run' ? 'Running…' : '▶ Run'}
+                </button>
+              </footer>
+            </section>
+
+            <section className="pg2-out" aria-label="Output">
+              <div className="pg2-out__tabs" role="tablist" aria-label="Output">
+                {(
+                  [
+                    ['output', 'Output'],
+                    ['errors', `Errors (${errorCount})`],
+                    ['warnings', `Warnings (${warnings.length})`],
+                  ] as [OutTab, string][]
+                ).map(([id, label]) => (
+                  <button key={id} type="button" role="tab" aria-selected={outTab === id} className={`pg2-out__tab${outTab === id ? ' is-on' : ''}`} onClick={() => setOutTab(id)}>
+                    {label}
+                  </button>
+                ))}
+                <span className="pg2-gap" />
+                {runResult && runResult.ok && runTime !== null && <span className="pg2-out__ok">✓ ran in {runTime.toFixed(3)} s</span>}
+              </div>
+              <div className="pg2-out__body">
+                {outTab === 'output' && <OutputTab result={runResult} failure={runFailure} />}
+                {outTab === 'errors' &&
+                  (currentError ? (
+                    <div>
+                      <p className="pg-error" role="alert">
+                        {parsed.error ?? runResult?.error?.message ?? runFailure}
+                        {runResult?.error?.compiler && <span className="pg-error__compiler"> ({runResult.error.compiler})</span>}
+                      </p>
+                      <button
+                        type="button"
+                        className="pg2-link is-light"
+                        onClick={() => openAsk({ attachment: { code, error: currentError.slice(0, ASK_LIMITS.errorChars) }, question: 'Why do I get this error, and what is the smallest fix?', send: true })}
+                      >
+                        Ask {ASSISTANT_NAME} about this error
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="pg-empty">No errors.</p>
+                  ))}
+                {outTab === 'warnings' &&
+                  (warnings.length ? (
+                    <ul className="pg-warnings">
+                      {warnings.map((w) => (
+                        <li key={w}>⚠ {w}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="pg-empty">No warnings.</p>
+                  ))}
+              </div>
+            </section>
+          </div>
+
+          {/* ---------- middle: the scene ---------- */}
+          <section className="pg2-mid v25-cardwrap" aria-label="Scene">
+            <PlaygroundScene code={ranWith?.code ?? code} lang={lang} entry={ranWith?.entry ?? entry} args={ranWith?.args ?? argValues} stdin={ranWith?.stdin ?? stdin} run={ranWith ? runResult : null} runId={runId} />
+          </section>
+
+          {/* ---------- right: Variables and Complexity ---------- */}
+          <div className="pg2-right">
+            <VarsCard empty="Run the code: its variables show here, beat by beat." />
+            <PgComplexity
+              analysis={analysis && analysis.code === code ? analysis.result : null}
+              failure={analysisFailure}
+              measuring={running === 'analyze'}
+              measure={measure && measure.code === code ? measure : null}
+              onExplain={() => openAsk({ attachment: { code }, question: 'Explain my code: what does it do, step by step, and how fast does it grow?', send: true })}
+              explainHref={explainHref}
+              details={analysis && analysis.code === code ? <AnalysisView a={analysis.result} targets={origin?.targets ?? null} code={code} /> : null}
+            />
+          </div>
+        </div>
+      </div>
+    </CodeHighlightContext.Provider>
   );
 }
 

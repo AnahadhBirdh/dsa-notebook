@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { useLearnMode } from '../../lib/learnMode';
 import { useReviewMode } from '../../lib/reviewMode';
 import type { Step } from '../../types/lesson';
 import { ExtraLabel } from './ExtraBox';
@@ -150,7 +149,6 @@ interface NotebookProps {
  */
 export function Notebook({ step, classNumber, stepNumber, stepCount, tools, predict, practiseThis = null, theory = [], docked, onClose, after }: NotebookProps) {
   const review = useReviewMode();
-  const mode = useLearnMode();
   const extraOnly = step.extraOnly === true;
   const callouts = calloutsFor(step.tag, step.extra as ExtraItem[] | undefined);
   const answered = predict.answered;
@@ -203,22 +201,11 @@ export function Notebook({ step, classNumber, stepNumber, stepCount, tools, pred
 
         {!review && <SourceBadge classNumber={classNumber} source={step.source} />}
         {practiseThis && <PractiseThisChip {...practiseThis} />}
-        {/* Learn: "Read the theory: {title} · n min" links; Revise: small chips */}
-        {mode === 'learn' &&
-          theory.map((t) => (
-            <Link key={t.id} to={t.path} className="theory-card">
-              <span>Read the theory: {t.title}</span> <span className="theory-card__min">{t.minutes} min</span>
-            </Link>
-          ))}
-        {mode === 'revise' && theory.length > 0 && (
-          <p className="theory-chips">
-            {theory.map((t) => (
-              <Link key={t.id} to={t.path} className="theory-chip">
-                📖 {t.title}
-              </Link>
-            ))}
-          </p>
-        )}
+        {theory.map((t) => (
+          <Link key={t.id} to={t.path} className="theory-card">
+            <span>Read the theory: {t.title}</span> <span className="theory-card__min">{t.minutes} min</span>
+          </Link>
+        ))}
         {after}
       </div>
     </section>
@@ -234,16 +221,14 @@ export function NotebookTab({ open, docked, onToggle, glow }: { open: boolean; d
         className="nb-tab__btn"
         aria-expanded={open}
         aria-controls="notebook"
-        aria-label={docked ? 'Notebook (open beside the scene)' : open ? 'Close the notebook (N)' : 'Open the notebook: notes, why, tips (N)'}
         onClick={onToggle}
       >
         <svg className="nb-tab__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
           <path d="M9 8h6M9 12h6" />
         </svg>
-        <span className="nb-tab__label" aria-hidden="true">
-          NOTEBOOK · NOTES · WHY · TIPS
-        </span>
+        <span className="nb-tab__label">NOTEBOOK · NOTES · WHY · TIPS</span>
+        <span className="sr-only">{docked ? ' (open beside the scene)' : open ? ': close (N)' : ': open (N)'}</span>
         <kbd className="nb-tab__key" aria-hidden="true">
           N
         </kbd>

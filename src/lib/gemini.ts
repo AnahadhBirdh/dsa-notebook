@@ -7,7 +7,7 @@
 
 import { ASSISTANT_NAME } from '../config.js';
 import type { Lesson } from '../types/lesson.js';
-import { buildContext, parseLinks, systemPrompt, type AnswerLink, type AskInput } from './assistantContext.js';
+import { buildContext, enforceHint, parseLinks, systemPrompt, type AnswerLink, type AskInput } from './assistantContext.js';
 
 export const TEMPERATURE = 0.3;
 export const MAX_OUTPUT_TOKENS = 700;
@@ -44,7 +44,7 @@ export function geminiRequest(input: AskInput, context: string, model: string): 
       { role: 'user', parts: [{ text: input.question }] },
     ],
     config: {
-      systemInstruction: systemPrompt(ASSISTANT_NAME, input.practice ? 'hint' : input.explain ? 'explain' : undefined),
+      systemInstruction: systemPrompt(ASSISTANT_NAME, input.practice ? 'hint' : input.explain ? 'explain' : undefined, input.style),
       temperature: TEMPERATURE,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
     },
@@ -91,7 +91,9 @@ export interface AnsweredQuestion {
 export async function answerQuestion(models: GeminiModels, lessons: readonly Lesson[], input: AskInput, model: string): Promise<AnsweredQuestion | null> {
   const context = buildContext(lessons, input.lessonId, input.stepNumber, input);
   if (context === null) throw new Error('Unknown lesson or step.');
-  const answer = await generateWithTimeout(models, geminiRequest(input, context, model));
+  const raw = await generateWithTimeout(models, geminiRequest(input, context, model));
+  // Hint only: never the full solution, whatever the model wrote (the app's key and the student's own)
+  const answer = raw && (input.style === 'hint' || input.practice) ? enforceHint(raw) : raw;
   return answer ? { answer, links: parseLinks(answer, lessons) } : null;
 }
 

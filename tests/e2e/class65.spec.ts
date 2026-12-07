@@ -111,7 +111,7 @@ for (const vp of [
     test('Try it on factorial opens the playground in C with Input 4', async ({ page }) => {
       await page.goto(url(3));
       await page.locator('.v25-code').getByRole('link', { name: /Try it/ }).first().click();
-      await expect(page.getByRole('combobox', { name: 'Language' })).toHaveValue('c');
+      await expect(page.getByRole('radio', { name: 'C', exact: true })).toHaveAttribute('aria-checked', 'true');
       await page.getByRole('button', { name: '▶ Run' }).click();
       await expect(page.locator('.pg-output__text').first()).toHaveText('24');
     });

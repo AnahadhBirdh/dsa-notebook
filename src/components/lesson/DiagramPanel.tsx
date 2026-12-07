@@ -7,7 +7,6 @@ import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useSlot } from '../../lib/useSlot';
 import { learnStep } from '../../lib/learn';
-import { useLearnMode } from '../../lib/learnMode';
 import { SceneView } from '../scenes/SceneView';
 import { usesNestedRows } from '../../lib/nestedRows';
 import { NestedStage } from './NestedStage';
@@ -38,13 +37,13 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
   const extraOnly = step.extraOnly === true;
   const fromExtra = step.diagram.filledByExtra === true || extraOnly;
   const predict = usePredict(stepKey(lesson.id, step.id), step.interaction);
-  // Learn mode (docs/LEARN_MODE.md): a step with a scene opens on See it (Learn) or Notes view (Revise)
-  const mode = useLearnMode();
+  // a step with a Learn scene opens on See it; Notes view is one click away (Part 29: no Learn /
+  // Revise switch any more)
   const scene = learnStep(lesson.id, step.id)?.scene ?? null;
-  // the reader's own pick holds for this step and mode; a new step or mode opens on the default
-  const viewKey = `${mode}:${lesson.id}/${step.id}`;
+  // the reader's own pick holds for this step; a new step opens on See it
+  const viewKey = `${lesson.id}/${step.id}`;
   const [picked, setPicked] = useState<{ key: string; view: 'scene' | 'notes' } | null>(null);
-  const view = picked?.key === viewKey ? picked.view : mode === 'learn' ? 'scene' : 'notes';
+  const view = picked?.key === viewKey ? picked.view : 'scene';
   const setView = (v: 'scene' | 'notes') => setPicked({ key: viewKey, view: v });
   const showScene = scene !== null && view === 'scene';
   // UI v2.4: a two-level loop is the nested-rows scene (UI v2.5: no Table view)

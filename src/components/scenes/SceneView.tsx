@@ -5,8 +5,8 @@
 //
 // Checkpoints: a beat with a checkpoint stops playback and the bubble becomes the question. Right →
 // "Right! {why}" and it plays on; wrong → "Not quite. {why}" with "Watch that part again" (back to
-// replayFrom, playing to the checkpoint) and "Continue". Answers are remembered per step. Revise mode
-// shows the answer in the bubble directly. The code panel, step list and theory link stay usable.
+// replayFrom, playing to the checkpoint) and "Continue". Answers are remembered per step; a
+// checkpoint answered right before shows its answer in the bubble directly.
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -15,7 +15,6 @@ import { POP_SLOT, popupBox, useV25Page } from '../../lib/v25';
 import { laneResult, scenePanel } from '../../scenes/panels';
 import { useProvideStatePanel, type StatePanelData } from '../../lib/statePanel';
 import { readStorage, writeStorage } from '../../lib/storage';
-import { useLearnMode } from '../../lib/learnMode';
 import { runScene } from '../../scenes/engine';
 import type { Beat, Checkpoint, Scene, SceneState } from '../../scenes/types';
 import { AnimatedDiagram } from '../diagrams/animation/AnimatedDiagram';
@@ -74,7 +73,6 @@ interface Props {
 }
 
 export function SceneView({ scene, storeKey }: Props) {
-  const mode = useLearnMode();
   const run = useMemo(() => runScene(scene), [scene]);
   const durations = scene.beats.map((b) => Math.max(1800, b.ms ?? 1500));
   const frames = useFrames(scene.beats.length, { autoplay: true }, { durations, resetKey: storeKey, initialStepByStep: false, startFirst: true });
@@ -91,7 +89,7 @@ export function SceneView({ scene, storeKey }: Props) {
   const rightBefore = cp !== undefined && remembered[cpKey] === cp.correct;
   const choice = answer?.beat === k ? answer.choice : null;
   // the question is open until it is answered right (a wrong answer offers "Watch again" / "Continue")
-  const held = cp !== undefined && mode === 'learn' && !rightBefore && choice !== cp.correct;
+  const held = cp !== undefined && !rightBefore && choice !== cp.correct;
 
   // the checkpoint stops playback
   const { pause } = frames;
@@ -142,7 +140,7 @@ export function SceneView({ scene, storeKey }: Props) {
   const v25 = useV25Page();
   const popSlot = useSlot(POP_SLOT);
   const asPopup = v25 && held && popSlot !== null;
-  const checkpoint = cp ? <CheckpointBubble cp={cp} mode={mode} choice={choice} rightBefore={rightBefore} onPick={pick} onReplay={replay} onContinue={carryOn} /> : undefined;
+  const checkpoint = cp ? <CheckpointBubble cp={cp} choice={choice} rightBefore={rightBefore} onPick={pick} onReplay={replay} onContinue={carryOn} /> : undefined;
   const bubbleContent = asPopup ? undefined : checkpoint;
   const draw = DRAW[scene.kind];
   const result = laneResult(scene.kind, state, scene.params);
@@ -175,9 +173,9 @@ export function SceneView({ scene, storeKey }: Props) {
   );
 }
 
-function CheckpointBubble({ cp, mode, choice, rightBefore, onPick, onReplay, onContinue }: { cp: Checkpoint; mode: 'learn' | 'revise'; choice: number | null; rightBefore: boolean; onPick: (c: number) => void; onReplay: () => void; onContinue: () => void }) {
+function CheckpointBubble({ cp, choice, rightBefore, onPick, onReplay, onContinue }: { cp: Checkpoint; choice: number | null; rightBefore: boolean; onPick: (c: number) => void; onReplay: () => void; onContinue: () => void }) {
   const right = cp.options[cp.correct] ?? '';
-  if (mode === 'revise' || rightBefore) {
+  if (rightBefore) {
     return (
       <div aria-live="polite" className="checkpoint">
         <p className="checkpoint__q">

@@ -14,6 +14,8 @@ export interface AskRequestBody extends Omit<AskExtras, 'practice' | 'explain'> 
   /** hint: a hint on a practice question (the server looks the question up by its id).
    * explain: "Explain my code" in plain words, from the facts the app computed. */
   mode?: 'hint' | 'explain';
+  /** The panel's chat mode: Hint only / Quiz me (none: Explain). */
+  style?: 'hint' | 'quiz';
   practiceId?: string;
   verdict?: string;
   facts?: string;

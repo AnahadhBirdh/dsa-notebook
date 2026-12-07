@@ -18,6 +18,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { ASSISTANT_NAME, STORAGE_KEYS } from '../../config';
+import { enforceHint } from '../../lib/assistantContext';
 import { loadLessons } from '../../lib/loadLessons';
 import { loadOwnKey, removeOwnKey, saveOwnKey, type OwnKey } from '../../lib/ownKey';
 import { askQuestion } from '../../lib/ownKeyClient';
@@ -25,9 +26,9 @@ import { isReviewSearch } from '../../lib/reviewMode';
 import { readStorage, writeStorage } from '../../lib/storage';
 import { addQuote } from '../../user/actions';
 import { useUser } from '../../user/context';
-import { onAsk } from './assistantBus';
+import { onAsk, type AskMode } from './assistantBus';
 import { AskButton } from './AskButton';
-import { AskPanel } from './AskPanel';
+import { AskPanel, type AskSource } from './AskPanel';
 import { SLOW_DOWN_TEXT } from './assistantText';
 import { getConversation, historyFor, nextItemId, setConversation, type AskedAbout, type Attachment, type ChatItem } from './chatStore';
 
@@ -62,6 +63,12 @@ export function AskAssistant({ about, defaultAttachment }: AskAssistantProps) {
   /** Something attached to the next question (a selection…), and the text to start the box with. */
   const [attachment, setAttachment] = useState<Attachment | null>(null);
   const [prefill, setPrefill] = useState<{ text: string; key: number }>({ text: '', key: 0 });
+  /** Explain · Hint only · Quiz me (docs/PAGES_V2_5.md section 5). */
+  const [mode, setMode] = useState<AskMode>('explain');
+  /** Asked about something else than the page (Quiz me from My Notes), or ✕: without context. */
+  const [override, setOverride] = useState<AskAbout | null>(null);
+  const [cleared, setCleared] = useState(false);
+  const current: AskAbout = cleared ? { ...GENERAL_ABOUT_LOCAL, conversation: about.conversation } : (override ?? about);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const pendingRef = useRef(false);
   const mounted = useRef(true);
@@ -89,8 +96,13 @@ export function AskAssistant({ about, defaultAttachment }: AskAssistantProps) {
   );
 
   const send = useCallback(
-    async (question: string, asked: AskedAbout, extra?: Attachment) => {
+    async (question: string, asked: AskedAbout, extra?: Attachment, style?: 'hint' | 'quiz') => {
       if (pendingRef.current) return; // one question at a time
+      // "I got it ✓" after hints: nothing to send, the hint count starts again
+      if (question.startsWith('✓')) {
+        update((list) => [...list, { id: nextItemId(), kind: 'notice', text: '✓ Nice! Ask again any time, or try the next step.' }]);
+        return;
+      }
       pendingRef.current = true;
       setPending(true);
       const history = historyFor(getConversation(key));
@@ -99,7 +111,10 @@ export function AskAssistant({ about, defaultAttachment }: AskAssistantProps) {
       update((list) => [...list, { id: userId, kind: 'user', text: question, about: asked, attachment: extra }]);
       setAttachment(null);
 
-      const result = await askQuestion({ question, lessonId: asked.lessonId, stepNumber: asked.stepNumber, history, ...sentWith }, ownKey, {
+      const withCode = asked.lessonId === 'app' && !sentWith?.code ? undefined : sentWith;
+      // a practice question in Hint only: the server's practice hint (it never gives the solution)
+      const practice = asked.practiceId && style === 'hint' ? { mode: 'hint' as const, practiceId: asked.practiceId } : {};
+      const result = await askQuestion({ question, lessonId: asked.lessonId, stepNumber: asked.stepNumber, history, ...withCode, ...(style ? { style } : {}), ...practice }, ownKey, {
         lessons: loadLessons().lessons,
       });
 
@@ -108,7 +123,7 @@ export function AskAssistant({ about, defaultAttachment }: AskAssistantProps) {
       const id = nextItemId();
       const item: ChatItem =
         result.kind === 'answer'
-          ? { id, kind: 'answer', text: result.answer, links: result.links, about: asked }
+          ? { id, kind: 'answer', text: style === 'hint' ? enforceHint(result.answer) : result.answer, links: result.links, about: asked, ...(style ? { style } : {}) }
           : result.kind === 'fallback'
             ? { id, kind: 'fallback', reason: result.reason, query: question, about: asked }
             : result.kind === 'slow-down'
@@ -131,9 +146,12 @@ export function AskAssistant({ about, defaultAttachment }: AskAssistantProps) {
     () =>
       onAsk((request) => {
         setOpen(true);
-        const a = aboutRef.current;
+        if (request.about) setOverride(request.about);
+        if (request.mode) setMode(request.mode);
+        setCleared(false);
+        const a = request.about ?? aboutRef.current;
         if (request.send && privacyAccepted && !pendingRef.current) {
-          void send(request.question, { lessonId: a.lessonId, stepNumber: a.stepNumber, label: a.label }, request.attachment);
+          void send(request.question, { lessonId: a.lessonId, stepNumber: a.stepNumber, label: a.label, ...(a.practiceId ? { practiceId: a.practiceId } : {}) }, request.attachment, request.mode && request.mode !== 'explain' ? request.mode : undefined);
           return;
         }
         setAttachment(request.attachment);
@@ -210,7 +228,13 @@ export function AskAssistant({ about, defaultAttachment }: AskAssistantProps) {
             transition={{ duration: reduceMotion ? 0.01 : 0.28, ease: [0.2, 0.8, 0.2, 1] }}
           >
             <AskPanel
-              aboutText={about.chip}
+              aboutText={current.chip.replace(/^About:\s*/, '')}
+              sends={sendsText(current, attachment ?? defaultAttachment?.() ?? null)}
+              onClearAbout={cleared || current.lessonId === 'app' ? null : () => (setCleared(true), setOverride(null))}
+              source={sourceOf(current)}
+              suggestions={suggestionsFor(current)}
+              mode={mode}
+              onMode={setMode}
               items={items}
               pending={pending}
               privacyAccepted={privacyAccepted}
@@ -223,10 +247,10 @@ export function AskAssistant({ about, defaultAttachment }: AskAssistantProps) {
                 writeStorage(STORAGE_KEYS.assistantPrivacy, '1');
                 setPrivacyAccepted(true);
               }}
-              onSend={(question) => void send(question, { lessonId: about.lessonId, stepNumber: about.stepNumber, label: about.label }, attachment ?? undefined)}
+              onSend={(question) => void send(question, { lessonId: current.lessonId, stepNumber: current.stepNumber, label: current.label, ...(current.practiceId ? { practiceId: current.practiceId } : {}) }, attachment ?? undefined, mode !== 'explain' ? mode : undefined)}
               onRetry={retry}
               onSaveAnswer={(text) =>
-                user.update((d) => addQuote(d, { text, from: 'ai', stepKey: about.stepKey ?? '' }, `Saved from ${ASSISTANT_NAME}`).data)
+                user.update((d) => addQuote(d, { text, from: 'ai', stepKey: current.stepKey ?? stepKeyOf(current) }, `Saved from ${ASSISTANT_NAME}`).data)
               }
               onClose={close}
               onNavigate={onNavigate}
@@ -246,4 +270,38 @@ export function AskAssistant({ about, defaultAttachment }: AskAssistantProps) {
       </AnimatePresence>
     </>
   );
+}
+
+/** The general course context (the same as askAbout's GENERAL_ABOUT; kept here to avoid an import cycle). */
+const GENERAL_ABOUT_LOCAL: AskAbout = { lessonId: 'app', stepNumber: 0, label: 'The course', chip: 'The course', conversation: 'app' };
+
+/** What a question from here sends, in words. */
+function sendsText(a: AskAbout, attachment: Attachment | null): string {
+  if (a.lessonId === 'app') return 'your question';
+  if (a.practiceId) return 'the question + step text';
+  if (a.lessonId === 'playground') return 'your code';
+  return attachment?.code || attachment?.selection ? 'step text + code' : 'step text';
+}
+
+/** The step's lesson step key (Save to My Notes links the note to it). */
+function stepKeyOf(a: AskAbout): string {
+  const lesson = loadLessons().lessons.find((l) => l.id === a.lessonId);
+  const step = lesson?.sections.flatMap((s) => s.steps)[a.stepNumber - 1];
+  return lesson && step ? `${lesson.id}/${step.id}` : '';
+}
+
+/** The notes page the answers are based on (a lesson step). */
+function sourceOf(a: AskAbout): AskSource | null {
+  const lesson = loadLessons().lessons.find((l) => l.id === a.lessonId);
+  const step = lesson?.sections.flatMap((s) => s.steps)[a.stepNumber - 1];
+  if (!lesson || !step) return null;
+  return { label: `Class ${lesson.classNumber} · ${step.title}, page ${step.source.page}`, path: `/lesson/${lesson.id}/${a.stepNumber}` };
+}
+
+/** Suggested questions for an empty chat, made from what the page is about. */
+function suggestionsFor(a: AskAbout): string[] {
+  if (a.lessonId === 'app') return ['What should I study first?', 'Explain iterations simply', 'What does O(1) mean?'];
+  if (a.practiceId) return ['What is this question asking?', 'Which idea from the notes helps here?', 'Give me a small first step'];
+  if (a.lessonId === 'playground') return ['What does my code do?', 'Why is it this fast (or slow)?', 'Will N = 10^5 TLE?'];
+  return ['Explain this step simply', 'Why does this work?', 'Give me an example with N = 8'];
 }

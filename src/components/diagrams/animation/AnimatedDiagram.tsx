@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, type ReactNode } from 'react';
 import { scrollWithin } from '../../../lib/scrollWithin';
 import { Bubble } from '../../guide/Bubble';
 import { useDiagramContext } from '../diagramContext';
@@ -13,7 +13,7 @@ import { VariablesPanel } from '../../lesson/VariablesPanel';
 import { MathText } from '../../lesson/MathText';
 import { howToRead } from '../../../lib/howToRead';
 import { CounterTiles, type CounterTile } from './CounterTiles';
-import { useV25Page } from '../../../lib/v25';
+import { SceneKeyExtraContext, useV25Page } from '../../../lib/v25';
 import { SceneFit } from './SceneFit';
 
 interface AnimatedDiagramProps {
@@ -90,7 +90,8 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
     <StatePanel className="lane-state" />
   ) : null;
   // How to read it (UI v2.4): the diagram's own `key` lines, else the type's default
-  const keyLines = ownKey ?? howToRead(diagram);
+  const keyExtra = useContext(SceneKeyExtraContext);
+  const keyLines = [...(ownKey ?? howToRead(diagram)), ...(keyExtra ? [keyExtra] : [])];
   return (
     <div className="anim v24-anim">
       {/* UI v2.4: one scene card: the bubble bar on top (never over the picture), the scene, the

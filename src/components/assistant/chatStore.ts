@@ -13,6 +13,8 @@ export interface AskedAbout {
   stepNumber: number;
   /** "Class 1 · step 20", or "Playground". */
   label: string;
+  /** A practice question (Hint only on Practice): the server looks it up by its id. */
+  practiceId?: string;
 }
 
 /** What the question is about besides the step: a selection, the student's code, an error. */
@@ -20,7 +22,8 @@ export type Attachment = AskExtras;
 
 export type ChatItem =
   | { id: number; kind: 'user'; text: string; about: AskedAbout; attachment?: Attachment }
-  | { id: number; kind: 'answer'; text: string; links: AnswerLink[]; about: AskedAbout }
+  /** style: asked in Hint only / Quiz me (the panel numbers hints, draws quiz options). */
+  | { id: number; kind: 'answer'; text: string; links: AnswerLink[]; about: AskedAbout; style?: 'hint' | 'quiz' }
   | { id: number; kind: 'fallback'; reason: FallbackReason; query: string; about: AskedAbout }
   | { id: number; kind: 'notice'; text: string }
   /** `userId`: the question's bubble, replaced when the reader presses "Try again". */

@@ -232,7 +232,6 @@ for (const lesson of lessons)
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/#/');
-      await page.evaluate(() => localStorage.setItem('dsa-notebook:mode:v1', 'learn'));
       const failures: string[] = [];
       let frames = 0;
       const steps = lesson.sections.flatMap((s) => s.steps);

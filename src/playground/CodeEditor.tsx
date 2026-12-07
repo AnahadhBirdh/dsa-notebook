@@ -91,6 +91,8 @@ export function CodeEditor({ value, onChange, readOnly = false, activeLine = nul
         ],
       }),
     });
+    // the scroll area is reachable by keyboard even while the code is read-only (Step through)
+    editor.scrollDOM.tabIndex = 0;
     view.current = editor;
     return () => {
       editor.destroy();

@@ -114,3 +114,11 @@ export const tleSay = (r: TleRow, n: number) => `${r.label} with N = ${iteration
 export function tleFrames(d: TleCheckDiagram): string[] {
   return tleRows(d).map((r) => tleSay(r, d.n));
 }
+
+/** Seconds for a count of iterations at 10⁸ per second, for a sentence: "under 0.01", "0.32", "100". */
+export function secondsText(iterations: number): string {
+  const s = iterations / 1e8;
+  if (s < 0.01) return 'under 0.01';
+  if (s < 10) return String(Number(s.toPrecision(2)));
+  return formatNumber(Math.round(s));
+}

@@ -7,20 +7,20 @@
 import { expect, test } from '@playwright/test';
 import { restart } from './v25';
 
-test('header: logo, the five nav pills, Learn / Revise, Ask', async ({ page }) => {
+test('header: logo, the five nav pills, the moon, Ask (no Learn / Revise)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/#/lesson/class-06/8');
   const nav = page.getByRole('navigation', { name: 'Main' });
   for (const name of ['Lessons', 'Practice', 'Playground', 'Theory']) await expect(nav.getByRole('link', { name })).toBeVisible();
   await expect(nav.getByRole('link', { name: /My Notes/ })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Lessons' })).toHaveClass(/is-active/);
-  await expect(page.getByRole('group', { name: 'Mode' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Mode' })).toHaveCount(0);
   const ask = page.locator('.app-header .ask-fab');
   await expect(ask).toBeVisible();
   await expect(ask).toHaveAccessibleName(/AI helper · not your mentor · can make mistakes/);
   // one header row: nothing overlaps
   const boxes = await page.evaluate(() =>
-    ['.brand', '.main-nav', '.mode-switch', '.ask-fab'].map((s) => {
+    ['.brand', '.main-nav', '.theme-button', '.ask-fab'].map((s) => {
       const r = document.querySelector(s)?.getBoundingClientRect();
       return r ? [r.left, r.right, r.top, r.bottom] : null;
     }),

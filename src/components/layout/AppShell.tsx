@@ -8,6 +8,8 @@ import { Header } from './Header';
 import { ScrollMemory } from './ScrollMemory';
 import { ReviewBanner } from './ReviewBanner';
 import { BackupBanner } from '../user/BackupBanner';
+import { AskAssistant } from '../assistant/AskAssistant';
+import { GENERAL_ABOUT, useAskPage } from '../../lib/askAbout';
 
 /** The frame around every page: skip link, header, and the page itself (<Outlet />). */
 export function AppShell() {
@@ -52,6 +54,14 @@ export function AppShell() {
         <Outlet />
       </main>
       <Footer />
+      <AskHost />
     </>
   );
+}
+
+/** Ask Satya Sir on every page (docs/PAGES_V2_5.md section 0): about what the page says, else the course. */
+function AskHost() {
+  const page = useAskPage();
+  const about = page?.about ?? GENERAL_ABOUT;
+  return <AskAssistant key={about.conversation} about={about} defaultAttachment={page?.attachment} />;
 }

@@ -70,7 +70,8 @@ export function useNotebookState(stepKey: string, docked: boolean): NotebookStat
       if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
       const t = e.target as HTMLElement | null;
       if (t?.closest('input, textarea, select, [contenteditable="true"], .cm-editor')) return;
-      if (e.key === 'n' || e.key === 'N') {
+      // n: the notebook (Shift + N is My notes, LessonPage)
+      if (e.key === 'n' && !e.shiftKey) {
         if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
         e.preventDefault();
         toggle();

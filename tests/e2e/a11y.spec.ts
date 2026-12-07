@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 // Contrast and accessibility (docs/UI_V2.md section 9, UI_V2_2.md section 1, PROMPTS-PART23.md
 // Phase 86): axe finds 0 colour-contrast problems (and no serious / critical issues) on the lesson
-// screen (Class 6 step tle-try at beats 1 and 5, Learn and Revise), a code step, the home page, a
+// screen (Class 6 step tle-try at beats 1 and 5), a code step, the home page, a
 // theory page, practice and the playground, in the light theme and in the Night theme.
 
 import AxeBuilder from '@axe-core/playwright';
@@ -27,15 +27,13 @@ test('lesson screen: tle-try beats 1 and 5 (Learn)', async ({ page }) => {
   await audit(page, 'tle-try beat 5');
 });
 
-test('lesson screen in Revise, a code step, home, a theory page', async ({ page }) => {
+test('lesson screen, a code step, home, a theory page', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#/');
   await audit(page, 'home');
-  await page.getByRole('button', { name: 'Revise' }).click();
   await page.goto('/#/lesson/class-06/8');
   await page.locator('#step-title').waitFor();
-  await audit(page, 'tle-try (Revise)');
-  await page.getByRole('button', { name: 'Learn' }).click();
+  await audit(page, 'tle-try');
   await page.goto('/#/lesson/class-03/15');
   await page.locator('.code-block').first().waitFor();
   await audit(page, 'class 3 step 15 (code)');

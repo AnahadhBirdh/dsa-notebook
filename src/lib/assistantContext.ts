@@ -57,11 +57,42 @@ const EXPLAIN_RULES = `Explain this student's code in 3-6 short sentences for a 
 Use only the facts given (complexity, counts, warnings); do not state any other numbers. If the code
 has a bug listed in warnings, explain it kindly.`;
 
+// The helper's chat modes (docs/PAGES_V2_5.md section 5). Hint only never gives the full solution
+// (and the reply is checked: enforceHint); Quiz me asks one question at a time in a fixed format.
+const HINT_CHAT_RULES = `HINT ONLY MODE: the student asked for hints, not answers. Give ONE short hint (under 60 words)
+that moves them one step forward: a question to think about, a value to try, or the line to look at.
+Never write the full solution or the final answer, and never write more than 2 lines of code. If the
+student asks for the answer, say you can only give hints in this mode and that the solution stays
+behind "Show the solution" on the question.`;
+
+const QUIZ_RULES = `QUIZ ME MODE: quiz the student about this step with ONE multiple-choice question per reply (3 in all
+over the conversation), based on the notes. Reply in exactly this format and nothing else:
+Q: <the question>
+A) <option>
+B) <option>
+C) <option>
+ANSWER: <A, B or C>
+WHY: <one short sentence, from the notes>`;
+
+/** What a Hint only reply that breaks the rule is replaced with. */
+export const HINT_REFUSAL = 'I can only give hints in this mode. Try the next hint, or open "Show the solution" on the question.';
+
+/** Hint only: a reply with a code block longer than 2 lines is replaced by HINT_REFUSAL. */
+export function enforceHint(answer: string): string {
+  for (const m of answer.matchAll(/```[^\n]*\n([\s\S]*?)```/g)) {
+    const lines = (m[1] ?? '').split('\n').filter((l) => l.trim() !== '');
+    if (lines.length > 2) return HINT_REFUSAL;
+  }
+  return answer;
+}
+
 /** Facts for "Explain my code" are at most this long (built by the app, not typed by the student). */
 export const EXPLAIN_FACTS_LIMIT = 2000;
 
-export function systemPrompt(name: string, mode?: 'hint' | 'explain'): string {
-  const rules = mode === 'hint' ? `\n\n${HINT_RULES}` : mode === 'explain' ? `\n\n${EXPLAIN_RULES}` : '';
+export function systemPrompt(name: string, mode?: 'hint' | 'explain', style?: ChatStyle): string {
+  const rules =
+    (mode === 'hint' ? `\n\n${HINT_RULES}` : mode === 'explain' ? `\n\n${EXPLAIN_RULES}` : '') +
+    (style === 'hint' ? `\n\n${HINT_CHAT_RULES}` : style === 'quiz' ? `\n\n${QUIZ_RULES}` : '');
   return `${SYSTEM_PROMPT.replaceAll('{NAME}', name)}\n\n${SYSTEM_PROMPT_ADDITION}${rules}`;
 }
 
@@ -118,7 +149,12 @@ export interface AskExtras {
   explain?: string;
 }
 
+/** The chat mode a question is asked in (Explain is the default, no style). */
+export type ChatStyle = 'hint' | 'quiz';
+
 export interface AskInput extends AskExtras {
+  /** Hint only / Quiz me (docs/PAGES_V2_5.md section 5). */
+  style?: ChatStyle;
   question: string;
   lessonId: string;
   stepNumber: number;
@@ -127,6 +163,10 @@ export interface AskInput extends AskExtras {
 
 /** lessonId for questions from the standalone playground (no lesson step): stepNumber 0, code required. */
 export const PLAYGROUND_LESSON = 'playground';
+
+/** lessonId for a question from a page without a step (Practice, Theory, My Notes, home): stepNumber
+ * 0, the general course context (docs/PAGES_V2_5.md section 0: the helper is on every page). */
+export const APP_LESSON = 'app';
 
 /** Whitespace-insensitive text, to compare a selection with the code it came from. */
 export const collapseSpace = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -164,15 +204,16 @@ export function validateAskInput(body: unknown, lessons: readonly Lesson[], find
   }
   if (typeof lessonId !== 'string') return { ok: false, error: 'lessonId must be a string.' };
   const fromPlayground = lessonId === PLAYGROUND_LESSON;
+  const fromApp = lessonId === APP_LESSON;
   const lesson = lessons.find((l) => l.id === lessonId);
-  if (!lesson && !fromPlayground) return { ok: false, error: `Unknown lesson "${lessonId.slice(0, 40)}".` };
+  if (!lesson && !fromPlayground && !fromApp) return { ok: false, error: `Unknown lesson "${lessonId.slice(0, 40)}".` };
   if (lesson) {
     const total = flattenSteps(lesson).length;
     if (typeof stepNumber !== 'number' || !Number.isInteger(stepNumber) || stepNumber < 1 || stepNumber > total) {
       return { ok: false, error: `stepNumber must be a whole number from 1 to ${total}.` };
     }
   } else if (stepNumber !== 0) {
-    return { ok: false, error: 'Questions from the playground use stepNumber 0.' };
+    return { ok: false, error: 'Questions from the playground or a page without a step use stepNumber 0.' };
   }
 
   // ----- optional: a selection, the student's code, an error -----
@@ -228,7 +269,13 @@ export function validateAskInput(body: unknown, lessons: readonly Lesson[], find
     turns.push({ role: turn.role, text: turn.text });
   }
 
-  return { ok: true, value: { question: question.trim(), lessonId, stepNumber: stepNumber as number, history: turns, ...extras, ...(practice ? { practice } : {}), ...(explain ? { explain } : {}) } };
+  let style: ChatStyle | undefined;
+  if (body.style !== undefined) {
+    if (body.style !== 'hint' && body.style !== 'quiz') return { ok: false, error: 'style must be "hint" or "quiz".' };
+    style = body.style;
+  }
+
+  return { ok: true, value: { ...(style ? { style } : {}), question: question.trim(), lessonId, stepNumber: stepNumber as number, history: turns, ...extras, ...(practice ? { practice } : {}), ...(explain ? { explain } : {}) } };
 }
 
 // ---------- Context ----------
@@ -364,6 +411,12 @@ export function buildContext(lessons: readonly Lesson[], lessonId: string, stepN
     const room = CONTEXT_LIMIT - assemble('').length - 120;
     return trimAround(code, focus, Math.max(400, room));
   };
+
+  if (lessonId === APP_LESSON) {
+    const head = 'PAGE: the student is on a page of the app without a lesson step (practice, theory, their notes or home). Answer about the course in general and point to the lessons that help.';
+    const assemble = (c: string | null) => join([head, ...studentSections(c), `ALL LESSONS:\n${allLessons}`]);
+    return assemble(fitCode(assemble));
+  }
 
   if (lessonId === PLAYGROUND_LESSON) {
     const head = 'PLAYGROUND: the student is writing their own code in the playground (not a lesson step).';

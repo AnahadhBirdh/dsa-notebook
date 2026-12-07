@@ -1,13 +1,12 @@
 // The app header (docs/UI_V2.md section 2): logo tile + "DSA Notebook", the main nav (Lessons ·
-// Practice · Playground · Theory · My Notes; the active one is a filled purple pill), the Learn /
-// Revise switch. The "Ask Satya Sir · AI helper" button sits at its right end on lesson pages
-// (AskAssistant). (Phones: the steps drawer opens from the "Steps" button on the stage, UI v2.1.)
+// Practice · Playground · Theory · My Notes; the active one is a soft pill), a divider, the moon,
+// and Ask Satya Sir (with the / hint), the same on every page (docs/PAGES_V2_5.md section 0; the
+// helper is mounted once in AppShell). (Phones: the steps drawer opens from the "Steps" button on the stage, UI v2.1.)
 
 import { NavLink, useLocation } from 'react-router';
 import { APP_NAME } from '../../config';
 import { useUser } from '../../user/context';
 import { dueCount, today } from '../../user/model';
-import { ModeSwitch } from './ModeSwitch';
 import { setTheme, useTheme } from '../../lib/theme';
 
 export function Header() {
@@ -59,7 +58,7 @@ export function Header() {
             )}
           </NavLink>
         </nav>
-        <ModeSwitch />
+        <span className="header-divider" aria-hidden="true" />
         <ThemeButton />
         {/* the Ask button (AskAssistant, lesson pages) is rendered here */}
         <span id="header-ask-slot" className="header-ask" />

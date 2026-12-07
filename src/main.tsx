@@ -29,6 +29,14 @@ import './styles/home-v22.css';
 import './styles/showcase.css';
 import './styles/scene-kinds.css';
 import './styles/lesson-v25.css';
+import './styles/pages-v25.css';
+
+// Part 29: the Learn / Revise switch is gone; its stored setting is cleared once
+try {
+  localStorage.removeItem('dsa-notebook:mode:v1');
+} catch {
+  /* storage blocked: nothing to clear */
+}
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element in index.html');

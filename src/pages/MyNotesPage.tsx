@@ -9,33 +9,47 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { NoteCard, UndoToast } from '../components/user/NoteCard';
-import { NoteView, PencilIcon } from '../components/user/NoteView';
+import { UndoToast } from '../components/user/NoteCard';
+import { NoteEditor } from '../components/user/NoteEditor';
+import { openAsk } from '../components/assistant/assistantBus';
+import { useScreenTop } from '../lib/useScreenTop';
+import { NoteView } from '../components/user/NoteView';
 import { APP_NAME, ASSISTANT_NAME } from '../config';
 import { createNote } from '../user/actions';
 import { useUser } from '../user/context';
 import { backupJson, download, groupNotes, notesToMarkdown } from '../user/exportNotes';
 import {
-  allTags, changedSinceBackup, isDue, isEmptyNote, mergeUserData, noteMatches, notesForStep, parseUserData, REVIEW_REASONS, reviewed,
+  allTags, changedSinceBackup, isDue, mergeUserData, newReview, noteMatches, notesForStep, parseUserData, REVIEW_REASONS, reviewed,
   setMark, stillUnclear, today, type Note, type Review,
 } from '../user/model';
-import { lessonOfKey, resolveStepKey } from '../user/stepRefs';
+import { resolveStepKey } from '../user/stepRefs';
 import { useUndoDelete } from '../user/useUndoDelete';
 import { getPractice, mergePractice, parsePractice, updatePractice } from '../lib/practice/progress';
 
-type Tab = 'notes' | 'bookmarks' | 'review' | 'export';
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'notes', label: 'Notes' },
-  { id: 'bookmarks', label: 'Bookmarks' },
-  { id: 'review', label: 'Review' },
-  { id: 'export', label: 'Export' },
-];
+type Folder = 'all' | 'bookmarks' | 'review' | 'highlights' | 'export';
+const FOLDER_OF_TAB: Record<string, Folder> = { notes: 'all', bookmarks: 'bookmarks', review: 'review', highlights: 'highlights', export: 'export' };
 
+/**
+ * #/my (docs/PAGES_V2_5.md section 4): three columns on one screen.
+ *   Left    + New note, the folders (All notes · Bookmarks · Review queue · Highlights from steps,
+ *           with counts), tags, by class, "Saved only on this device. Export to keep a backup."
+ *   Middle  search and sort, the note cards (or the bookmarks / the review queue / Export)
+ *   Right   the selected note: Write | Preview, the linked step, the quoted line from the notes,
+ *           the body and tags; ↻ Review, ✦ Quiz me, Export: Markdown · PDF
+ * Everything stays in this browser on this device; nothing is ever sent.
+ */
 export default function MyNotesPage() {
   const [params, setParams] = useSearchParams();
-  const tab = (TABS.find((t) => t.id === params.get('tab'))?.id ?? 'notes') as Tab;
-  const { data, saveError } = useUser();
-  const due = Object.values(data.marks).filter((m) => m.review && isDue(m.review, today())).length;
+  const folder: Folder = FOLDER_OF_TAB[params.get('tab') ?? 'notes'] ?? 'all';
+  const { data, update, saveError } = useUser();
+  const pageRef = useRef<HTMLDivElement>(null);
+  useScreenTop(pageRef);
+  const [query, setQuery] = useState('');
+  const [tag, setTag] = useState<string | null>(null);
+  const [cls, setCls] = useState<number | null>(null);
+  const [sort, setSort] = useState<'course' | 'edited'>('course');
+  const [selected, setSelected] = useState<string | null>(null);
+  const { deleted, remove, undo } = useUndoDelete();
 
   useEffect(() => {
     document.title = `My Notes · ${APP_NAME}`;
@@ -44,143 +58,307 @@ export default function MyNotesPage() {
     };
   }, []);
 
-  return (
-    <div className="my">
-      <h1 className="my__title">
-        <PencilIcon /> My Notes
-      </h1>
-      <p className="yn-private">Your notes are saved only in this browser on this device. Use Export to keep a backup.</p>
-      {saveError === 'full' && (
-        <p className="pg-error" role="alert">
-          This browser's storage is full, so your last change could not be saved. Download a backup (Export tab), then delete
-          notes you no longer need.
-        </p>
-      )}
-      <div className="my-tabs" role="tablist" aria-label="My Notes">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            id={`my-tab-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls={`my-panel-${t.id}`}
-            className={`my-tab${tab === t.id ? ' is-active' : ''}`}
-            onClick={() => setParams(t.id === 'notes' ? {} : { tab: t.id }, { replace: true })}
-          >
-            {t.label}
-            {t.id === 'review' && due > 0 && <span className="my-badge">{due}</span>}
-          </button>
-        ))}
-      </div>
-      <div className="my-panel" role="tabpanel" id={`my-panel-${tab}`} aria-labelledby={`my-tab-${tab}`}>
-        {tab === 'notes' && <NotesTab />}
-        {tab === 'bookmarks' && <BookmarksTab />}
-        {tab === 'review' && <ReviewTab />}
-        {tab === 'export' && <ExportTab />}
-      </div>
-    </div>
-  );
-}
-
-// ---------- Notes ----------
-
-function NotesTab() {
-  const { data, update } = useUser();
-  const [query, setQuery] = useState('');
-  const [tag, setTag] = useState<string | null>(null);
-  const [sort, setSort] = useState<'course' | 'edited'>('course');
-  const [editing, setEditing] = useState<string | null>(null);
-  const { deleted, remove, undo } = useUndoDelete();
+  const day = today();
+  const bookmarks = Object.values(data.marks).filter((m) => m.bookmarked).length;
+  const reviews = Object.values(data.marks).filter((m) => m.review).length;
+  const highlights = data.notes.filter((n) => n.quotes.length > 0).length;
+  const due = Object.values(data.marks).filter((m) => m.review && isDue(m.review, day)).length;
   const tags = allTags(data);
-  const shown = data.notes.filter((n) => noteMatches(n, query) && (!tag || n.tags.includes(tag)));
-  const groups = sort === 'course' ? groupNotes(shown) : [{ title: 'Last edited first', kind: 'lesson' as const, notes: [...shown].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) }];
+  const classOf = (n: Note) => (n.stepKey ? (resolveStepKey(n.stepKey)?.classNumber ?? null) : null);
+  const classes = [...new Set(data.notes.map(classOf).filter((c): c is number => c !== null))].sort((x, y) => x - y);
+  const shown = data.notes.filter((n) => noteMatches(n, query) && (!tag || n.tags.includes(tag)) && (cls === null || classOf(n) === cls) && (folder !== 'highlights' || n.quotes.length > 0));
+  const ordered = sort === 'course' ? groupNotes(shown).flatMap((g) => g.notes) : [...shown].sort((x, y) => y.updatedAt.localeCompare(x.updatedAt));
+  const current = data.notes.find((n) => n.id === selected) ?? ordered[0] ?? null;
+  const go = (f: Folder) => setParams(f === 'all' ? {} : { tab: f }, { replace: true });
 
-  const finish = (id: string) => {
+  const newNote = () => {
+    let id = '';
     update((d) => {
-      const n = d.notes.find((x) => x.id === id);
-      return n && isEmptyNote(n) ? { ...d, notes: d.notes.filter((x) => x.id !== id) } : d;
+      const r = createNote(d, { title: 'New note' });
+      id = r.note.id;
+      return r.data;
     });
-    setEditing(null);
+    setSelected(id);
+    go('all');
   };
 
+  const folderBtn = (f: Folder, label: string, icon: string, count: number) => (
+    <button type="button" className={`nt2-folder${folder === f ? ' is-on' : ''}`} aria-pressed={folder === f} onClick={() => go(f)}>
+      <span className="nt2-folder__icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="nt2-folder__label">{label}</span>
+      <span className="nt2-folder__n">{count}</span>
+    </button>
+  );
+
   return (
-    <div>
-      <div className="my-tools">
-        <label className="my-search">
-          <span className="sr-only">Search my notes</span>
-          <input type="search" placeholder="Search titles, notes, quotes, tags…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </label>
-        <label className="my-sort">
-          <span>Sort</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value as 'course' | 'edited')}>
-            <option value="course">Course order</option>
-            <option value="edited">Last edited</option>
-          </select>
-        </label>
-        <button
-          type="button"
-          className="yn-btn is-primary"
-          onClick={() => {
-            let id = '';
-            update((d) => {
-              const r = createNote(d, { title: 'New page' });
-              id = r.note.id;
-              return r.data;
-            });
-            setEditing(id);
-          }}
-        >
-          + New page
-        </button>
-      </div>
-      {tags.length > 0 && (
-        <p className="my-tagfilter" aria-label="Filter by tag">
-          {tags.map((t) => (
-            <button key={t} type="button" className={`yn-tag is-filter${tag === t ? ' is-on' : ''}`} aria-pressed={tag === t} onClick={() => setTag(tag === t ? null : t)}>
-              #{t}
-            </button>
-          ))}
-        </p>
-      )}
-      {data.notes.length === 0 && (
-        <p className="pg-muted">
-          No notes yet. On any step, press <strong>✎ My notes</strong> (or the <kbd>n</kbd> key), or select a line of the lesson → "Add to my notes".
-        </p>
-      )}
-      {data.notes.length > 0 && shown.length === 0 && <p className="pg-muted">No notes match.</p>}
-      {groups.map((g) => (
-        <section key={g.title} className="my-group">
-          <h2 className="my-group__title">{g.title}</h2>
-          {g.notes.map((n) => (
-            <NoteCard
-              key={n.id}
-              note={n}
-              editing={editing === n.id}
-              onEdit={() => setEditing(n.id)}
-              onDone={() => finish(n.id)}
-              onDelete={() => {
-                remove(n);
-                setEditing(null);
-              }}
-              heading={<NoteStep note={n} />}
-            />
-          ))}
+    <div ref={pageRef} className="nt2">
+      {/* ---------- left ---------- */}
+      <aside className="nt2-left" aria-label="Folders">
+        <section className="pages-card nt2-box">
+          <h1 className="nt2-h1">My Notes</h1>
+          <button type="button" className="nt2-new" onClick={newNote}>
+            + New note
+          </button>
+          <nav className="nt2-folders" aria-label="My Notes folders">
+            {folderBtn('all', 'All notes', '✎', data.notes.length)}
+            {folderBtn('bookmarks', 'Bookmarks', '☆', bookmarks)}
+            {folderBtn('review', due ? `Review queue (${due} due)` : 'Review queue', '↻', reviews)}
+            {folderBtn('highlights', 'Highlights from steps', '⌁', highlights)}
+          </nav>
         </section>
-      ))}
+        <section className="pages-card nt2-box nt2-filters">
+          {tags.length > 0 && (
+            <>
+              <p className="nt2-label">TAGS</p>
+              <p className="nt2-chips" aria-label="Filter by tag">
+                {tags.map((t) => (
+                  <button key={t} type="button" className={`nt2-chip${tag === t ? ' is-on' : ''}`} aria-pressed={tag === t} onClick={() => setTag(tag === t ? null : t)}>
+                    #{t}
+                  </button>
+                ))}
+              </p>
+            </>
+          )}
+          {classes.length > 0 && (
+            <>
+              <p className="nt2-label">BY CLASS</p>
+              <p className="nt2-chips" aria-label="Filter by class">
+                {classes.map((c) => (
+                  <button key={c} type="button" className={`nt2-chip is-box${cls === c ? ' is-on' : ''}`} aria-pressed={cls === c} onClick={() => setCls(cls === c ? null : c)}>
+                    {c} · {data.notes.filter((n) => classOf(n) === c).length}
+                  </button>
+                ))}
+              </p>
+            </>
+          )}
+          <p className="nt2-private">
+            🔒 Saved only on this device.{' '}
+            <button type="button" className="nt2-linkbtn" onClick={() => go('export')}>
+              Export
+            </button>{' '}
+            to keep a backup.
+          </p>
+        </section>
+      </aside>
+
+      {/* ---------- middle ---------- */}
+      <section className="pages-card nt2-mid" aria-label={folder === 'export' ? 'Export' : folder === 'review' ? 'Review queue' : folder === 'bookmarks' ? 'Bookmarks' : 'Notes'}>
+        {saveError === 'full' && (
+          <p className="pg-error" role="alert">
+            This browser&apos;s storage is full, so your last change could not be saved. Download a backup (Export), then delete notes you no longer need.
+          </p>
+        )}
+        {(folder === 'all' || folder === 'highlights') && (
+          <>
+            <div className="nt2-tools">
+              <input type="search" className="nt2-search" placeholder="Search my notes…" aria-label="Search my notes" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <select aria-label="Sort" className="nt2-sort" value={sort} onChange={(e) => setSort(e.target.value as 'course' | 'edited')}>
+                <option value="course">Course order</option>
+                <option value="edited">Last edited</option>
+              </select>
+            </div>
+            <div className="nt2-list">
+              {data.notes.length === 0 && (
+                <p className="pg-muted">
+                  No notes yet. On any step, press <strong>✎ My notes</strong> (or <kbd>Shift</kbd> + <kbd>N</kbd>), or select a line of the lesson → &quot;Add to my notes&quot;.
+                </p>
+              )}
+              {data.notes.length > 0 && ordered.length === 0 && <p className="pg-muted">No notes match.</p>}
+              {ordered.map((n) => (
+                <NoteCardV25 key={n.id} note={n} on={current?.id === n.id} onPick={() => setSelected(n.id)} />
+              ))}
+            </div>
+          </>
+        )}
+        {folder === 'bookmarks' && (
+          <div className="nt2-list">
+            <BookmarksTab />
+          </div>
+        )}
+        {folder === 'review' && (
+          <div className="nt2-list">
+            <ReviewTab />
+          </div>
+        )}
+        {folder === 'export' && (
+          <div className="nt2-list">
+            <ExportTab />
+          </div>
+        )}
+      </section>
+
+      {/* ---------- right: the editor ---------- */}
+      <section className="pages-card nt2-editor" aria-label="The note">
+        {current ? (
+          <NoteEditorV25
+            key={current.id}
+            note={current}
+            onDelete={() => {
+              remove(current);
+              setSelected(null);
+            }}
+            onDuplicate={() => {
+              let id = '';
+              update((d) => {
+                const r = createNote(d, { stepKey: current.stepKey, title: `${current.title ?? 'Note'} (copy)`, body: current.body, tags: current.tags, quotes: current.quotes });
+                id = r.note.id;
+                return r.data;
+              });
+              setSelected(id);
+            }}
+          />
+        ) : (
+          <p className="nt2-empty">Pick a note to read or edit it here, or press + New note.</p>
+        )}
+      </section>
       {deleted && <UndoToast onUndo={undo} />}
     </div>
   );
 }
 
-function NoteStep({ note }: { note: Note }) {
-  if (!note.stepKey) return <span className="yn-step">Free page</span>;
-  const ref = resolveStepKey(note.stepKey);
-  if (!ref) return <span className="yn-step">A step of {lessonOfKey(note.stepKey).lessonId} that was removed</span>;
+/** "today", "yesterday", "3 days ago", else the date. */
+function when(iso: string): string {
+  // both as local dates (the note's time is stored in UTC)
+  const days = Math.round((Date.parse(today()) - Date.parse(today(new Date(iso)))) / 86_400_000);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 14) return `${days} days ago`;
+  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
+function NoteCardV25({ note, on, onPick }: { note: Note; on: boolean; onPick: () => void }) {
+  const ref = note.stepKey ? resolveStepKey(note.stepKey) : null;
+  const where = ref ? `CLASS ${ref.classNumber} · ${ref.lessonId.startsWith('practice:') ? 'PRACTICE' : `STEP ${ref.number}`}` : note.stepKey ? 'A REMOVED STEP' : 'FREE PAGE';
+  const first = note.body.split('\n').find((l) => l.trim()) ?? note.quotes[0]?.text ?? '';
   return (
-    <span className="yn-step">
-      {ref.label} · {ref.step.title} · <Link to={ref.path}>Open step</Link>
-    </span>
+    <button type="button" className={`nt2-card${on ? ' is-on' : ''}`} aria-pressed={on} onClick={onPick}>
+      <span className="nt2-card__top">
+        <span className="nt2-card__where">{where}</span>
+        <span className="nt2-card__when">{when(note.updatedAt)}</span>
+      </span>
+      <span className="nt2-card__title">{note.title || ref?.step.title || 'Untitled note'}</span>
+      {first && <span className="nt2-card__first">{first.replace(/[*#`>-]/g, '').trim()}</span>}
+      {note.tags.length > 0 && <span className="nt2-card__tags">{note.tags.map((t) => `#${t}`).join(' ')}</span>}
+    </button>
+  );
+}
+
+function NoteEditorV25({ note, onDelete, onDuplicate }: { note: Note; onDelete: () => void; onDuplicate: () => void }) {
+  const { data, update } = useUser();
+  const [mode, setMode] = useState<'write' | 'preview'>('write');
+  const [menu, setMenu] = useState(false);
+  const ref = note.stepKey ? resolveStepKey(note.stepKey) : null;
+  const inReview = note.stepKey ? data.marks[note.stepKey]?.review !== undefined : false;
+  const exportOne = (kind: 'md' | 'pdf') => {
+    const one = { ...data, notes: [note] };
+    if (kind === 'md') download(`note-${note.id}.md`, notesToMarkdown(one, `${window.location.origin}${window.location.pathname}`), 'text/markdown');
+    else window.print();
+  };
+  return (
+    <>
+      <header className="nt2-editor__head">
+        <div className="nt2-switch" role="tablist" aria-label="Write or preview">
+          <button type="button" role="tab" aria-selected={mode === 'write'} className={mode === 'write' ? 'is-on' : ''} onClick={() => setMode('write')}>
+            Write
+          </button>
+          <button type="button" role="tab" aria-selected={mode === 'preview'} className={mode === 'preview' ? 'is-on' : ''} onClick={() => setMode('preview')}>
+            Preview
+          </button>
+        </div>
+        <span className="nt2-gap" />
+        <span className="nt2-saved">✓ Saved</span>
+        <div className="nt2-menu">
+          <button type="button" className="nt2-menu__btn" aria-expanded={menu} aria-label="More" onClick={() => setMenu((m) => !m)}>
+            ⋯
+          </button>
+          {menu && (
+            <div className="nt2-menu__list" role="menu">
+              <button type="button" role="menuitem" onClick={() => (setMenu(false), onDuplicate())}>
+                Duplicate
+              </button>
+              <button type="button" role="menuitem" onClick={() => (setMenu(false), exportOne('md'))}>
+                Export this note
+              </button>
+              <button type="button" role="menuitem" className="is-danger" onClick={() => (setMenu(false), onDelete())}>
+                Delete
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
+      <div className="nt2-editor__body">
+        {ref && (
+          <div className="nt2-linked">
+            <span className="nt2-linked__n" aria-hidden="true">
+              {ref.classNumber}
+            </span>
+            <span className="nt2-linked__text">
+              <span className="nt2-linked__small">Linked step · {ref.label}</span>
+              <span className="nt2-linked__title">{ref.step.title}</span>
+            </span>
+            <Link to={ref.path} className="nt2-linked__open">
+              Open →
+            </Link>
+          </div>
+        )}
+        {ref && ref.step.notes.length > 0 && note.quotes.some((q) => q.from === 'notes') && (
+          <figure className="nt2-quote">
+            <figcaption>QUOTED FROM THE NOTES · PAGE {ref.step.source.page}</figcaption>
+            <div className="notes">
+              {note.quotes
+                .filter((q) => q.from === 'notes')
+                .map((q, k) => (
+                  <p key={k} className="notes__line">
+                    {q.text}
+                  </p>
+                ))}
+            </div>
+          </figure>
+        )}
+        {mode === 'write' ? <NoteEditor note={note} onDone={() => setMode('preview')} onDelete={onDelete} /> : <NoteView note={note} />}
+      </div>
+      <footer className="nt2-editor__foot">
+        {note.stepKey && (
+          <button
+            type="button"
+            className="nt2-foot-btn"
+            aria-pressed={inReview}
+            onClick={() => update((d) => setMark(d, note.stepKey as string, (m) => (m.review ? m : { ...m, review: newReview('revise', today()) })))}
+          >
+            ↻ {inReview ? 'In review' : 'Review'}
+          </button>
+        )}
+        {ref && !ref.lessonId.startsWith('practice:') && (
+          <button
+            type="button"
+            className="nt2-foot-btn is-green"
+            onClick={() =>
+              openAsk({
+                attachment: {},
+                question: 'Quiz me on this step: ask me 3 short questions, one at a time.',
+                about: { lessonId: ref.lessonId, stepNumber: ref.number, label: ref.label, chip: `${ref.label} · ${ref.step.title}`, conversation: ref.lessonId },
+                mode: 'quiz',
+              })
+            }
+          >
+            ✦ Quiz me
+          </button>
+        )}
+        <span className="nt2-gap" />
+        <span className="nt2-export">
+          Export:{' '}
+          <button type="button" className="nt2-linkbtn" onClick={() => exportOne('md')}>
+            Markdown
+          </button>{' '}
+          ·{' '}
+          <button type="button" className="nt2-linkbtn" onClick={() => exportOne('pdf')}>
+            PDF
+          </button>
+        </span>
+      </footer>
+    </>
   );
 }
 

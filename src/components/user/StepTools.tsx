@@ -1,6 +1,6 @@
 // The student's buttons in the step header (docs/MY_NOTES.md):
 //   ☆ Bookmark (toggles ★) · ⟳ Review (Revise later / I have a doubt / Important for exams / Remove)
-//   · ✎ My notes (opens the drawer). Keyboard: b toggles the bookmark, n opens the notes (LessonPage).
+//   · ✎ My notes (opens the drawer). Keyboard: b toggles the bookmark, Shift + N opens the notes (LessonPage).
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { useUser } from '../../user/context';
@@ -86,7 +86,7 @@ export function StepTools({ stepKey, onOpenNotes }: StepToolsProps) {
           </div>
         )}
       </div>
-      <button type="button" className={`step-tool${count ? ' is-on' : ''}`} title="My notes for this step" onClick={onOpenNotes}>
+      <button type="button" className={`step-tool${count ? ' is-on' : ''}`} title="My notes for this step (Shift + N)" onClick={onOpenNotes}>
         <span aria-hidden="true">✎</span> <span className="step-tool__label">My notes{count ? ` (${count})` : ''}</span>
       </button>
     </div>
