@@ -1,10 +1,11 @@
 // #/practice/problems (docs/PRACTICE.md "Problem sheet"): the batch's classwork / homework problem
 // names for every class, in two tabs (Prev Sem / This Sem). Names, types, levels and platforms are
 // shown exactly as in src/data/practice-registry.json; nothing is added. Not from the class notes.
-import { useId } from 'react';
+import { useEffect, useId } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { classesOf, countTypes, loadRegistry, PLATFORM_NAME, platformOf } from '../lib/registry';
-import { markDone, markUndone, problemKey, useProgress, type How, type ProgressData, type SolvedEntry } from '../progress/store';
+import { canonicalId, markDone, markUndone, useProgress, type How, type ProgressData, type SolvedEntry } from '../progress/store';
+import { logUniqueTotal } from '../progress/stats';
 import type { BatchId, PracticeClass, RegistryProblem } from '../types/registry';
 
 export default function ProblemSheetPage() {
@@ -12,6 +13,9 @@ export default function ProblemSheetPage() {
   const [params, setParams] = useSearchParams();
   const tabsId = useId();
   const progress = useProgress();
+  useEffect(() => {
+    if (result.ok) logUniqueTotal(result.registry);
+  }, [result]);
 
   if (!result.ok)
     return (
@@ -37,7 +41,9 @@ export default function ProblemSheetPage() {
   const classes = classesOf(registry, batch);
   const problems = classes.flatMap((c) => c.problems);
   const types = countTypes(problems);
-  const doneCount = classes.reduce((n, c) => n + c.problems.filter((p) => problemKey(c.id, p.name) in progress.solved).length, 0);
+  // each problem once, even when several classes list it (Phase 124)
+  const uniqueIds = new Set(problems.map(canonicalId));
+  const doneCount = [...uniqueIds].filter((id) => id in progress.solved).length;
   const choose = (id: BatchId) => setParams(id === 'prev' ? {} : { sem: id }, { replace: true });
 
   return (
@@ -74,7 +80,7 @@ export default function ProblemSheetPage() {
 
       <section id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${batch}`} className="ps-panel">
         <p className="ps-summary" aria-live="polite">
-          {problems.length} problems ({doneCount} done) in {classes.filter((c) => c.problems.length).length} of {classes.length} classes · {types.classwork} classwork · {types.homework} homework
+          {uniqueIds.size} problems ({doneCount} done) in {classes.filter((c) => c.problems.length).length} of {classes.length} classes · {types.classwork} classwork · {types.homework} homework rows
         </p>
         <ol className="ps-classes">
           {classes.map((c) => (
@@ -107,7 +113,7 @@ function ClassRow({ item, progress }: { item: PracticeClass; progress: ProgressD
       </li>
     );
   const t = countTypes(item.problems);
-  const doneHere = item.problems.filter((p) => problemKey(item.id, p.name) in progress.solved).length;
+  const doneHere = item.problems.filter((p) => canonicalId(p) in progress.solved).length;
   const total = item.problems.length;
   return (
     <li className="ps-class" data-class={item.id}>
@@ -127,7 +133,7 @@ function ClassRow({ item, progress }: { item: PracticeClass; progress: ProgressD
         </summary>
         <ul className="practice__problems ps-problems">
           {item.problems.map((p, k) => (
-            <ProblemRow key={`${k}-${p.name}`} problem={p} problemId={problemKey(item.id, p.name)} entry={progress.solved[problemKey(item.id, p.name)]} />
+            <ProblemRow key={`${k}-${p.name}`} problem={p} problemId={canonicalId(p)} entry={progress.solved[canonicalId(p)]} />
           ))}
         </ul>
       </details>

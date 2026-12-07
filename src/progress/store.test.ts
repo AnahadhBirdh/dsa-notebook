@@ -17,7 +17,10 @@ import {
   migrateOld,
   OLD_DONE_KEY,
   parseProgress,
-  problemKey,
+  canonicalId,
+  legacyKey,
+  migrateKeys,
+  mergeEntries,
   resetProgressCache,
   slugify,
   solvedByDifficulty,
@@ -39,11 +42,17 @@ const at = (y: number, m: number, d: number, h = 12, min = 0) => new Date(y, m -
 const solveOn = (data: ProgressData, key: string, when: Date) => withDone(data, key, 'self', when);
 
 describe('keys and dates', () => {
-  it('slugify and problemKey', () => {
+  it('slugify, canonicalId and the old row keys', () => {
     expect(slugify('Count Odd and Even')).toBe('count-odd-and-even');
     expect(slugify('G.F Series')).toBe('g-f-series');
     expect(slugify('  REC_CMPL1 ')).toBe('rec-cmpl1');
-    expect(problemKey('prev-class-12-c-to-c-2', 'Count Odd and Even')).toBe('prev-class-12-c-to-c-2::count-odd-and-even');
+    expect(legacyKey('prev-class-12-c-to-c-2', 'Count Odd and Even')).toBe('prev-class-12-c-to-c-2::count-odd-and-even');
+    const pn = (url: string) => ({ name: 'Prime Number', type: 'classwork', difficulty: 'easy', platform: '', url }) as const;
+    expect(canonicalId(pn('https://www.geeksforgeeks.org/problems/prime-number2314/1'))).toBe('gfg:prime-number2314');
+    expect(canonicalId(pn('https://www.geeksforgeeks.org/problems/Prime-Number2314/1/?page=1'))).toBe('gfg:prime-number2314');
+    expect(canonicalId(pn('https://leetcode.com/problems/bulb-switcher/description/'))).toBe('leetcode:bulb-switcher');
+    expect(canonicalId(pn('https://www.hackerrank.com/challenges/print-the-elements-of-a-linked-list/problem?isFullScreen=true'))).toBe('hackerrank:print-the-elements-of-a-linked-list');
+    expect(canonicalId({ name: 'Sum Of Digits', type: 'classwork', difficulty: 'easy', platform: '' })).toBe('other:sum-of-digits');
   });
 
   it('localDay is the local date, not UTC', () => {
@@ -113,7 +122,7 @@ describe('streak maths', () => {
   });
 
   it('gfg-import solves count but are not on the heatmap or streak', () => {
-    const d = withDone(emptyProgress(), problemKey(reg.classes[1]!.id, reg.classes[1]!.problems[0]!.name), 'gfg-import', now);
+    const d = withDone(emptyProgress(), canonicalId(reg.classes[1]!.problems[0]!), 'gfg-import', now);
     expect(Object.values(d.solved)[0]!.day).toBeNull();
     expect(currentStreak(d, now)).toBe(0);
     expect(activityByDay(d, now).size).toBe(0);
@@ -139,8 +148,8 @@ describe('updates, counts, import', () => {
 
   it('counts only registry problems, by registry difficulty', () => {
     const c = reg.classes.find((x) => x.problems.length >= 2)!;
-    let d = solveOn(emptyProgress(), problemKey(c.id, c.problems[0]!.name), at(2026, 12, 7));
-    d = solveOn(d, problemKey(c.id, c.problems[1]!.name), at(2026, 12, 7));
+    let d = solveOn(emptyProgress(), canonicalId(c.problems[0]!), at(2026, 12, 7));
+    d = solveOn(d, canonicalId(c.problems[1]!), at(2026, 12, 7));
     d = solveOn(d, 'not-a-class::ghost', at(2026, 12, 7));
     expect(solvedCount(d, reg)).toBe(2);
     const by = solvedByDifficulty(d, reg);
@@ -169,7 +178,7 @@ describe('updates, counts, import', () => {
     const c = reg.classes.find((x) => x.problems.some((p) => p.url))!;
     const p = c.problems.find((x) => x.url)!;
     const d = migrateOld(emptyProgress(), [p.url!], [], reg, at(2026, 12, 7));
-    expect(d.solved[problemKey(c.id, p.name)]).toMatchObject({ how: 'self', day: '2026-12-07' });
+    expect(d.solved[canonicalId(p)]).toMatchObject({ how: 'self', day: '2026-12-07' });
   });
 });
 
@@ -197,7 +206,7 @@ describe('the shared store (localStorage)', () => {
   it('migrates old keys once, deletes them, then saves every change', () => {
     const c = reg.classes.find((x) => x.problems.length > 0)!;
     const p = c.problems[0]!;
-    const key = problemKey(c.id, p.name);
+    const key = canonicalId(p);
     const m = fakeWindow({ [OLD_DONE_KEY]: JSON.stringify([p.url]), [`problem-done-${key}`]: '1' });
     resetProgressCache();
     expect(getProgress().solved[key]?.how).toBe('self');
@@ -208,5 +217,47 @@ describe('the shared store (localStorage)', () => {
     markDone(key);
     expect(Object.keys(JSON.parse(m.get(STORAGE_KEY)!).solved)).toEqual([key]);
     expect(importJSON('not json')).toBe(false);
+  });
+});
+
+describe('Phase 124: each problem counted once', () => {
+  const rows = reg.classes.flatMap((c) => c.problems.map((p) => ({ c, p })));
+  const prime = rows.filter(({ p }) => p.url?.includes('/problems/prime-number2314'));
+
+  it('the same link in two classes is one problem: solved 1, both rows done, both classes move', () => {
+    expect(prime.map(({ c }) => c.id)).toEqual(['prev-class-1-intro-to-datastructures-algorithms-and-optimisations', 'prev-class-10-loops-3']);
+    const d = withDone(emptyProgress(), canonicalId(prime[0]!.p), 'gfg-import', new Date(2026, 11, 7));
+    expect(solvedCount(d, reg)).toBe(1);
+    const by = solvedByDifficulty(d, reg);
+    expect(by.easy + by.medium + by.hard).toBe(1);
+    for (const { c, p } of prime) {
+      expect(canonicalId(p) in d.solved).toBe(true);
+      expect(c.problems.filter((x) => canonicalId(x) in d.solved).length).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('migrates row keys to canonical ids, merging duplicates (earliest doneAt, strongest how)', () => {
+    const [a, b] = prime;
+    const old: ProgressData = {
+      version: 1,
+      solved: {
+        [legacyKey(a!.c.id, a!.p.name)]: { doneAt: '2026-12-05T10:00:00.000Z', day: '2026-12-05', how: 'self' },
+        [legacyKey(b!.c.id, b!.p.name)]: { doneAt: '2026-12-07T10:00:00.000Z', day: null, how: 'gfg-import' },
+        'not-on-the-sheet::x': { doneAt: '2026-12-01T10:00:00.000Z', day: '2026-12-01', how: 'self' },
+      },
+    };
+    const m = migrateKeys(old, reg);
+    expect(m.solved).toEqual({
+      'gfg:prime-number2314': { doneAt: '2026-12-05T10:00:00.000Z', day: '2026-12-05', how: 'gfg-import' },
+      'not-on-the-sheet::x': { doneAt: '2026-12-01T10:00:00.000Z', day: '2026-12-01', how: 'self' },
+    });
+    expect(migrateKeys(m, reg)).toEqual(m);
+    expect(mergeEntries({ doneAt: 'b', day: null, how: 'leetcode' }, { doneAt: 'a', day: '2026-01-01', how: 'self' })).toEqual({ doneAt: 'a', day: '2026-01-01', how: 'leetcode' });
+  });
+
+  it('every sheet row has a canonical id; 505 unique problems', () => {
+    const ids = new Set(rows.map(({ p }) => canonicalId(p)));
+    expect(ids.size).toBe(505);
+    expect([...ids].filter((id) => id.startsWith('other:'))).toEqual([]);
   });
 });

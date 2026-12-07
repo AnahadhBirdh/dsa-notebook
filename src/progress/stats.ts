@@ -1,23 +1,35 @@
 // My Progress numbers (PROMPTS-PART33.md, Phase 122): totals from the registry, the year heatmap,
 // badges (computed every time, never stored), recent solves and per-class progress. Pure helpers.
-import { platformOf, PLATFORM_NAME } from '../lib/registry';
+import { canonicalId, platformOf, PLATFORM_NAME } from '../lib/registry';
 import type { BatchId, PracticeClass, PracticeRegistry, RegistryProblem } from '../types/registry';
-import { activityByDay, addDays, currentStreak, localDay, maxStreak, problemKey, type How, type ProgressData } from './store';
+import { activityByDay, addDays, currentStreak, localDay, maxStreak, type How, type ProgressData } from './store';
 
 export type Difficulty = RegistryProblem['difficulty'];
 
-/** Every sheet problem once (by key), with its class. */
+/**
+ * Every sheet problem once (by canonicalId, Phase 124), with the first class that lists it. The
+ * sheet has more rows than problems: some problems are listed in two or three classes.
+ */
 export function sheetProblems(registry: PracticeRegistry): { key: string; cls: PracticeClass; problem: RegistryProblem }[] {
   const seen = new Set<string>();
   const out: { key: string; cls: PracticeClass; problem: RegistryProblem }[] = [];
   for (const cls of registry.classes)
     for (const problem of cls.problems) {
-      const key = problemKey(cls.id, problem.name);
-      if (seen.has(key)) continue; // the sheet lists a few problems twice in one class
+      const key = canonicalId(problem);
+      if (seen.has(key)) continue;
       seen.add(key);
       out.push({ key, cls, problem });
     }
   return out;
+}
+
+let logged = false;
+/** Logs the unique total once (so it can be checked in the browser console). */
+export function logUniqueTotal(registry: PracticeRegistry): void {
+  if (logged || typeof window === 'undefined') return;
+  logged = true;
+  const rows = registry.classes.reduce((n, c) => n + c.problems.length, 0);
+  console.info(`Problem sheet: ${sheetProblems(registry).length} unique problems (${rows} rows)`);
 }
 
 export function totals(registry: PracticeRegistry): { all: number } & Record<Difficulty, number> {
@@ -106,7 +118,7 @@ export interface Badge {
 }
 
 export function classesComplete(data: ProgressData, registry: PracticeRegistry): number {
-  return registry.classes.filter((c) => c.problems.length > 0 && c.problems.every((p) => problemKey(c.id, p.name) in data.solved)).length;
+  return registry.classes.filter((c) => c.problems.length > 0 && c.problems.every((p) => canonicalId(p) in data.solved)).length;
 }
 
 export function badges(data: ProgressData, registry: PracticeRegistry, now: Date): Badge[] {
@@ -162,5 +174,5 @@ export function timeAgo(iso: string, now: Date): string {
 export function classProgress(data: ProgressData, registry: PracticeRegistry, batch: BatchId): { cls: PracticeClass; done: number; total: number }[] {
   return registry.classes
     .filter((c) => c.batch === batch)
-    .map((cls) => ({ cls, done: cls.problems.filter((p) => problemKey(cls.id, p.name) in data.solved).length, total: cls.problems.length }));
+    .map((cls) => ({ cls, done: cls.problems.filter((p) => canonicalId(p) in data.solved).length, total: cls.problems.length }));
 }

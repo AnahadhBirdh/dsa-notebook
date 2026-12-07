@@ -2,10 +2,10 @@
 // list (/api/gfg-solved) and last 20 LeetCode accepted submissions (/api/leetcode-recent), matched
 // to the problem sheet by the slug in each problem's link. Only the usernames go to our functions;
 // progress itself never leaves the browser.
-import { loadRegistry } from '../lib/registry';
+import { canonicalId, loadRegistry } from '../lib/registry';
 import type { PracticeRegistry } from '../types/registry';
 import { emitSyncToast } from './toastBus';
-import { currentStreak, getProgress, localDay, problemKey, updateProgress, withDone, type ProgressData } from './store';
+import { currentStreak, getProgress, localDay, updateProgress, withDone, type ProgressData } from './store';
 
 export const USERNAME = /^[A-Za-z0-9_.-]{1,40}$/;
 export const SYNC_EVERY_MS = 10 * 60 * 1000;
@@ -36,14 +36,13 @@ export function leetcodeSlug(url: string): string | null {
   return slugAfterProblems(url, /(^|\.)leetcode\.com$/i);
 }
 
-/** Every sheet problem key whose link has this site's slug (one link can be in several classes). */
-function keysBySlug(registry: PracticeRegistry, slugOf: (url: string) => string | null): Map<string, string[]> {
-  const out = new Map<string, string[]>();
+/** The sheet's problem ids (canonicalId) for one site, by the slug in their links. */
+function idsBySlug(registry: PracticeRegistry, slugOf: (url: string) => string | null): Map<string, string> {
+  const out = new Map<string, string>();
   for (const c of registry.classes)
     for (const p of c.problems) {
       const slug = p.url ? slugOf(p.url) : null;
-      if (!slug) continue;
-      out.set(slug, [...(out.get(slug) ?? []), problemKey(c.id, p.name)]);
+      if (slug) out.set(slug, canonicalId(p));
     }
   return out;
 }
@@ -58,16 +57,17 @@ export interface Applied {
 
 /** LeetCode accepted submissions → done, dated by the submission (local date of its timestamp). */
 export function applyLeetCode(data: ProgressData, registry: PracticeRegistry, subs: readonly { slug: string; timestamp: number }[]): Applied {
-  const bySlug = keysBySlug(registry, leetcodeSlug);
+  const bySlug = idsBySlug(registry, leetcodeSlug);
   let out = data;
   const added: string[] = [];
-  for (const s of subs)
-    for (const key of bySlug.get(s.slug.toLowerCase()) ?? []) {
-      const when = new Date(s.timestamp * 1000);
-      const had = key in out.solved;
-      out = withDone(out, key, 'leetcode', when, localDay(when));
-      if (!had && key in out.solved) added.push(key);
-    }
+  for (const s of subs) {
+    const key = bySlug.get(s.slug.toLowerCase());
+    if (!key) continue;
+    const when = new Date(s.timestamp * 1000);
+    const had = key in out.solved;
+    out = withDone(out, key, 'leetcode', when, localDay(when));
+    if (!had && key in out.solved) added.push(key);
+  }
   return { data: out, added };
 }
 
@@ -77,16 +77,16 @@ export function applyLeetCode(data: ProgressData, registry: PracticeRegistry, su
  * today (how "gfg"). An earlier doneAt is never overwritten.
  */
 export function applyGfg(data: ProgressData, registry: PracticeRegistry, slugs: readonly string[], now: Date): Applied {
-  const bySlug = keysBySlug(registry, gfgSlug);
+  const bySlug = idsBySlug(registry, gfgSlug);
   const first = data.gfgImportedFor !== data.gfgUsername;
   let out = data;
   const added: string[] = [];
-  for (const slug of new Set(slugs.map((s) => s.toLowerCase())))
-    for (const key of bySlug.get(slug) ?? []) {
-      if (key in out.solved) continue;
-      out = withDone(out, key, first ? 'gfg-import' : 'gfg', now);
-      added.push(key);
-    }
+  for (const slug of new Set(slugs.map((s) => s.toLowerCase()))) {
+    const key = bySlug.get(slug);
+    if (!key || key in out.solved) continue;
+    out = withDone(out, key, first ? 'gfg-import' : 'gfg', now);
+    added.push(key);
+  }
   return { data: { ...out, gfgImportedFor: data.gfgUsername }, added };
 }
 

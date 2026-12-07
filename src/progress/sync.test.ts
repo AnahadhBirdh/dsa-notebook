@@ -3,7 +3,7 @@ import gfgHandler, { gfgSlugs } from '../../api/gfg-solved';
 import leetcodeHandler, { leetcodeRecent } from '../../api/leetcode-recent';
 import { loadRegistry } from '../lib/registry';
 import { applyGfg, applyLeetCode, gfgSlug, leetcodeSlug, runSync, LAST_SYNC_KEY } from './sync';
-import { emptyProgress, getProgress, problemKey, resetProgressCache, STORAGE_KEY, type ProgressData } from './store';
+import { emptyProgress, getProgress, canonicalId, resetProgressCache, STORAGE_KEY, type ProgressData } from './store';
 import { onSyncToast, toastLines } from './toastBus';
 
 const reg = (() => {
@@ -34,7 +34,7 @@ describe('slugs from real problem-sheet links', () => {
 });
 
 const keyOf = (slugPart: string) => {
-  for (const c of reg.classes) for (const p of c.problems) if (p.url?.includes(`/problems/${slugPart}`)) return problemKey(c.id, p.name);
+  for (const c of reg.classes) for (const p of c.problems) if (p.url?.includes(`/problems/${slugPart}`)) return canonicalId(p);
   throw new Error(slugPart);
 };
 

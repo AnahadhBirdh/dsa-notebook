@@ -42,7 +42,7 @@ for (const vp of [
 
     const stat = (k: string) => page.locator('.pp-stats > div', { hasText: k }).locator('dd');
     const check = async (n: number) => {
-      await expect(page.locator('.pp-solved-line strong')).toHaveText(`${n} / 524`);
+      await expect(page.locator('.pp-solved-line strong')).toHaveText(`${n} / 505`);
       await expect(stat('Current streak')).toHaveText('1 🔥');
       await expect(page.locator('.pp-tile.is-easy .pp-tile__num')).toHaveText(new RegExp(`^${n}/`));
       const today = page.locator('.pp-heat__cell.is-today');
@@ -86,6 +86,23 @@ for (const vp of [
     await page.getByRole('button', { name: `Undo: ${two[0]!.name}` }).click();
     await page.goto('/#/practice/progress');
     await check(1);
+
+    // Phase 124: a problem listed in two classes (Prime Number: Class 1 and Class 10) is one solve,
+    // shown ✓ in both classes
+    await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('dsa-progress-v1')!) as { solved: Record<string, unknown> };
+      d.solved['gfg:prime-number2314'] = { doneAt: new Date().toISOString(), day: null, how: 'gfg-import' };
+      localStorage.setItem('dsa-progress-v1', JSON.stringify(d));
+    });
+    await page.reload();
+    await expect(page.locator('.pp-solved-line strong')).toHaveText('2 / 505');
+    await page.goto('/#/practice/problems');
+    for (const id of ['prev-class-1-intro-to-datastructures-algorithms-and-optimisations', 'prev-class-10-loops-3']) {
+      const row = page.locator(`.ps-class[data-class="${id}"]`);
+      await row.locator('summary').click();
+      await expect(row.locator('.ps-problem', { hasText: 'Prime Number' }).first().locator('.ps-status')).toHaveText('✓ GFG');
+      await expect(row.locator('.ps-class__count')).toContainText(/[1-9]\/\d+ done/);
+    }
 
     // no sideways page scroll (the heatmap scrolls inside its card)
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -7,7 +7,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router';
 import { ProgressSettings } from '../components/progress/ProgressSettings';
 import { loadRegistry } from '../lib/registry';
-import { badges, cellLabel, classProgress, heatmap, recentSolves, sheetProblems, thisWeek, timeAgo, totals, type HeatCell } from '../progress/stats';
+import { badges, cellLabel, logUniqueTotal, classProgress, heatmap, recentSolves, sheetProblems, thisWeek, timeAgo, totals, type HeatCell } from '../progress/stats';
 import { activeDays, currentStreak, exportJSON, importJSON, localDay, maxStreak, solvedByDifficulty, updateProgress, useProgress, type ProgressData } from '../progress/store';
 import { runSync } from '../progress/sync';
 import type { BatchId, PracticeRegistry } from '../types/registry';
@@ -18,6 +18,9 @@ export default function MyProgressPage() {
   useEffect(() => {
     void runSync();
   }, []);
+  useEffect(() => {
+    if (result.ok) logUniqueTotal(result.registry);
+  }, [result]);
 
   if (!result.ok)
     return (

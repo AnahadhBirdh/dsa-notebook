@@ -112,3 +112,30 @@ export function platformOf(p: RegistryProblem): Exclude<RegistryProblem['platfor
   }
   return HOSTS.find(([re]) => re.test(host))?.[1] ?? null;
 }
+
+/** "Count Odd and Even" → "count-odd-and-even". */
+export function slugify(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * The problem's own id, the same in every class that lists it (PROMPTS-PART34.md, Phase 124):
+ * `${platform}:${slug}`, slug = the path segment after /problems/ (HackerRank: /challenges/) in its
+ * link, lowercase, without "/1", trailing slashes, query or hash. No usable link → the name slugified.
+ */
+export function canonicalId(p: RegistryProblem): string {
+  const site = platformOf(p) ?? 'other';
+  if (p.url) {
+    try {
+      const m = /\/(?:problems|challenges)\/([^/]+)/i.exec(new URL(p.url).pathname);
+      if (m) return `${site}:${decodeURIComponent(m[1] as string).toLowerCase()}`;
+    } catch {
+      // not a link: use the name
+    }
+  }
+  return `${site}:${slugify(p.name)}`;
+}

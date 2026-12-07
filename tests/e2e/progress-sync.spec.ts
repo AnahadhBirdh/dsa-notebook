@@ -38,7 +38,7 @@ for (const vp of [
     await page.getByLabel('LeetCode username').fill('student_lc');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.locator('.sync-toast')).toContainText('🔥 2 new problems detected — streak 1 day');
-    await expect(page.locator('.pp-status')).toContainText('2 new problems found.');
+    await expect(page.locator('.pp-settings .pp-status')).toContainText('2 new problems found.');
 
     // the sheet shows how each was found, nothing ticked by hand
     await page.goto('/#/practice/problems');

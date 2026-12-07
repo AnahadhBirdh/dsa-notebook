@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadRegistry } from '../lib/registry';
-import { badges, cellLabel, classProgress, classesComplete, heatmap, recentSolves, shadeOf, thisWeek, timeAgo, totals } from './stats';
-import { emptyProgress, problemKey, withDone, type ProgressData } from './store';
+import { badges, cellLabel, sheetProblems, classProgress, classesComplete, heatmap, recentSolves, shadeOf, thisWeek, timeAgo, totals } from './stats';
+import { emptyProgress, canonicalId, withDone, type ProgressData } from './store';
 
 const reg = (() => {
   const r = loadRegistry();
@@ -15,8 +15,8 @@ describe('My Progress numbers', () => {
   it('totals come from the registry (each problem once)', () => {
     const t = totals(reg);
     expect(t.easy + t.medium + t.hard).toBe(t.all);
-    // 528 rows; 4 repeat a problem already listed in the same class
-    expect(t.all).toBe(524);
+    // 528 rows, 505 problems: some are listed in two or three classes (one problem, one count)
+    expect(t.all).toBe(505);
   });
 
   it('this week: Monday to today, local', () => {
@@ -47,7 +47,7 @@ describe('My Progress numbers', () => {
     expect(badges(emptyProgress(), reg, now).every((b) => !b.earned)).toBe(true);
     const cls = reg.classes.find((c) => c.problems.length === 3)!;
     let d = emptyProgress();
-    cls.problems.forEach((p, i) => (d = withDone(d, problemKey(cls.id, p.name), 'self', at(12, 5 + i))));
+    cls.problems.forEach((p, i) => (d = withDone(d, canonicalId(p), 'self', at(12, 5 + i))));
     const b = Object.fromEntries(badges(d, reg, now).map((x) => [x.id, x]));
     expect(b.first!.earned).toBe(true);
     expect(b['streak-3']!.earned).toBe(true);
@@ -59,7 +59,7 @@ describe('My Progress numbers', () => {
 
   it('recent: newest first, at most 20, with class and site', () => {
     let d = emptyProgress();
-    const all = reg.classes.flatMap((c) => c.problems.map((p) => problemKey(c.id, p.name)));
+    const all = sheetProblems(reg).map((x) => x.key);
     all.slice(0, 25).forEach((k, i) => (d = withDone(d, k, i === 24 ? 'leetcode' : 'self', new Date(2026, 11, 1, 0, i))));
     const r = recentSolves(d, reg);
     expect(r).toHaveLength(20);

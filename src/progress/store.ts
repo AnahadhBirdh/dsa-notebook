@@ -1,10 +1,11 @@
 // Practice progress on the problem sheet (PROMPTS-PART33.md, Phase 120): the single source of truth
-// for which registry problems the student has solved, when, and how it was found out. Lives only in
+// for which registry problems the student has solved, when, and how it was found out. Keyed by the
+// problem's canonicalId (Phase 124), so a problem listed in several classes is one solve. Lives only in
 // this browser (localStorage "dsa-progress-v1", always try/catch); never sent to a server.
 // Pure helpers (all take the data and "now", so the streak maths is testable) + one shared store
 // with a React hook, so every component that shows Done agrees.
 import { useSyncExternalStore } from 'react';
-import { loadRegistry } from '../lib/registry';
+import { canonicalId, loadRegistry, slugify } from '../lib/registry';
 import type { PracticeRegistry } from '../types/registry';
 
 export const STORAGE_KEY = 'dsa-progress-v1';
@@ -41,17 +42,13 @@ export function emptyProgress(): ProgressData {
 
 // ---------------------------------------------------------------- keys and dates
 
-/** "Count Odd and Even" → "count-odd-and-even". */
-export function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
+export { canonicalId, slugify };
 
-/** A registry problem's key: `${class.id}::${slugify(problem.name)}`. */
-export function problemKey(classId: string, name: string): string {
+/**
+ * Phases 120–123 keyed solves by row: `${class.id}::${slugify(name)}`, so a problem listed in two
+ * classes counted twice. Only used to migrate those keys to canonicalId (Phase 124).
+ */
+export function legacyKey(classId: string, name: string): string {
   return `${classId}::${slugify(name)}`;
 }
 
@@ -89,7 +86,7 @@ export function withoutDone(data: ProgressData, key: string): ProgressData {
 
 function registryKeys(registry: PracticeRegistry): Map<string, PracticeRegistry['classes'][number]['problems'][number]> {
   const out = new Map<string, PracticeRegistry['classes'][number]['problems'][number]>();
-  for (const c of registry.classes) for (const p of c.problems) out.set(problemKey(c.id, p.name), p);
+  for (const c of registry.classes) for (const p of c.problems) out.set(canonicalId(p), p);
   return out;
 }
 
@@ -188,12 +185,25 @@ export function parseProgress(text: string): ProgressData | null {
   return out;
 }
 
-/** Merges two progress files: every key from both, keeping the earliest doneAt per key. */
+/** How sure we are a problem was solved: a site's own record beats an import, beats a manual tick. */
+const STRENGTH: Record<How, number> = { self: 0, 'gfg-import': 1, gfg: 2, leetcode: 2 };
+
+/** Two records of one problem → one: the earliest doneAt, the strongest how, the earliest known day. */
+export function mergeEntries(a: SolvedEntry, b: SolvedEntry): SolvedEntry {
+  const days = [a.day, b.day].filter((d): d is string => d !== null).sort();
+  return {
+    doneAt: a.doneAt <= b.doneAt ? a.doneAt : b.doneAt,
+    how: STRENGTH[b.how] > STRENGTH[a.how] ? b.how : a.how,
+    day: days[0] ?? null,
+  };
+}
+
+/** Merges two progress files: every key from both; a key in both → mergeEntries. */
 export function mergeProgress(a: ProgressData, b: ProgressData): ProgressData {
   const solved = { ...a.solved };
   for (const [k, e] of Object.entries(b.solved)) {
     const old = solved[k];
-    if (!old || e.doneAt < old.doneAt) solved[k] = e;
+    solved[k] = old ? mergeEntries(old, e) : e;
   }
   return {
     ...a,
@@ -207,6 +217,28 @@ export function mergeProgress(a: ProgressData, b: ProgressData): ProgressData {
 
 // ---------------------------------------------------------------- migration
 
+/** True when progress still has Phase 120–123 row keys ("classId::name"). */
+export function hasLegacyKeys(data: ProgressData): boolean {
+  return Object.keys(data.solved).some((k) => k.includes('::'));
+}
+
+/**
+ * Row keys → canonicalId (Phase 124). A problem ticked in two classes becomes one entry
+ * (mergeEntries). Keys the registry doesn't know are kept as they are (never silently dropped).
+ */
+export function migrateKeys(data: ProgressData, registry: PracticeRegistry): ProgressData {
+  if (!hasLegacyKeys(data)) return data;
+  const toId = new Map<string, string>();
+  for (const c of registry.classes) for (const p of c.problems) toId.set(legacyKey(c.id, p.name), canonicalId(p));
+  const solved: Record<string, SolvedEntry> = {};
+  for (const [k, e] of Object.entries(data.solved)) {
+    const id = toId.get(k) ?? k;
+    const old = solved[id];
+    solved[id] = old ? mergeEntries(old, e) : e;
+  }
+  return { ...data, solved };
+}
+
 /**
  * Old Done marks → entries (how "self", day today). `oldList` is Phase 119's list of links (or
  * "classId::name"); `oldKeys` are "problem-done-<suffix>" keys. Marks the registry doesn't know are
@@ -218,8 +250,8 @@ export function migrateOld(data: ProgressData, oldList: readonly string[], oldKe
   const suffixes = new Set(oldKeys.map((k) => k.slice(OLD_KEY_PREFIX.length)));
   for (const c of registry.classes)
     for (const p of c.problems) {
-      const key = problemKey(c.id, p.name);
-      const hit = (p.url && marks.has(p.url)) || marks.has(`${c.id}::${p.name}`) || suffixes.has(key) || (p.url !== undefined && suffixes.has(p.url));
+      const key = canonicalId(p);
+      const hit = (p.url && marks.has(p.url)) || marks.has(`${c.id}::${p.name}`) || suffixes.has(key) || suffixes.has(legacyKey(c.id, p.name)) || (p.url !== undefined && suffixes.has(p.url));
       if (hit) out = withDone(out, key, 'self', now);
     }
   return out;
@@ -250,6 +282,14 @@ function loadFromStorage(): ProgressData {
   try {
     const raw = ls.getItem(STORAGE_KEY);
     data = (raw && parseProgress(raw)) || emptyProgress();
+    // Phase 124: row keys → one key per problem
+    if (hasLegacyKeys(data)) {
+      const reg = loadRegistry();
+      if (reg.ok) {
+        data = migrateKeys(data, reg.registry);
+        save(data);
+      }
+    }
     // one-time migration of older Done marks
     const oldRaw = ls.getItem(OLD_DONE_KEY);
     const oldKeys: string[] = [];
@@ -330,8 +370,10 @@ export function updateProgress(fn: (d: ProgressData) => ProgressData): void {
 
 /** Imports a progress file, merged into the current progress. false: not a progress file. */
 export function importJSON(text: string): boolean {
-  const parsed = parseProgress(text);
+  let parsed = parseProgress(text);
   if (!parsed) return false;
+  const reg = loadRegistry();
+  if (reg.ok) parsed = migrateKeys(parsed, reg.registry);
   set(mergeProgress(current(), parsed));
   return true;
 }

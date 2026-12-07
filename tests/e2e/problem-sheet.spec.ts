@@ -8,6 +8,8 @@ import type { PracticeRegistry } from '../../src/types/registry';
 
 const reg = JSON.parse(readFileSync(join(process.cwd(), 'src/data/practice-registry.json'), 'utf8')) as PracticeRegistry;
 const count = (b: 'prev' | 'curr') => reg.classes.filter((c) => c.batch === b).reduce((n, c) => n + c.problems.length, 0);
+/** Problems once each (Phase 124): by the slug after /problems/ (or /challenges/) in the link. */
+const unique = (b: 'prev' | 'curr') => new Set(reg.classes.filter((c) => c.batch === b).flatMap((c) => c.problems.map((p) => `${new URL(p.url!).hostname}:${/\/(?:problems|challenges)\/([^/]+)/.exec(new URL(p.url!).pathname)![1]!.toLowerCase()}`))).size;
 
 for (const vp of [
   { width: 1280, height: 800 },
@@ -29,7 +31,7 @@ for (const vp of [
     await expect(tabs).toHaveCount(2);
     await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('.ps-class')).toHaveCount(66);
-    await expect(page.locator('.ps-summary')).toContainText(`${count('prev')} problems`);
+    await expect(page.locator('.ps-summary')).toContainText(`${unique('prev')} problems (0 done)`);
     const emptyPrev = reg.classes.filter((c) => c.batch === 'prev' && !c.problems.length).length;
     await expect(page.locator('.ps-class.is-empty')).toHaveCount(emptyPrev);
     await expect(page.locator('.ps-class.is-empty').first()).toHaveAttribute('aria-disabled', 'true');
@@ -56,7 +58,7 @@ for (const vp of [
     await tabs.nth(1).click();
     await expect(page).toHaveURL(/sem=curr/);
     await expect(page.locator('.ps-class')).toHaveCount(44);
-    await expect(page.locator('.ps-summary')).toContainText(`${count('curr')} problems`);
+    await expect(page.locator('.ps-summary')).toContainText(`${unique('curr')} problems`);
     expect(count('prev') + count('curr')).toBe(528);
     const rows = page.locator('.ps-class:not(.is-empty) summary');
     for (let k = 0; k < (await rows.count()); k++) await rows.nth(k).click();

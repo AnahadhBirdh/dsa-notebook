@@ -78,7 +78,12 @@ Layout like a lesson step: question on the left, answer area on the right (one c
 ### Progress store (`src/progress/store.ts`, PROMPTS-PART33.md Phase 120)
 - The single source of truth for problem-sheet progress, only in this browser: localStorage
   `dsa-progress-v1` = `{ version: 1, solved: { [problemKey]: { doneAt, day, how } }, leetcodeUsername? }`.
-  `problemKey` = `${class.id}::${slugify(problem.name)}`; `day` is the **local** date ("YYYY-MM-DD"),
+  keyed by the problem's **canonicalId** (Phase 124) = `${platform}:${slug}`, slug = the path segment
+  after `/problems/` (HackerRank: `/challenges/`) in its link, lowercase, no "/1" or trailing slash
+  (no usable link: `${platform}:${slugify(name)}`). A problem listed in several classes is ONE solve:
+  ✓ in every class row that lists it, counted once in every total. Phase 120–123 row keys
+  (`${class.id}::${slugify(name)}`) are migrated on load and on import; duplicates merge (earliest
+  `doneAt`, strongest `how`: leetcode / gfg > gfg-import > self). `day` is the **local** date ("YYYY-MM-DD"),
   null for `how: "gfg-import"` (solved before the app knew: counted, but not on the streak or heatmap).
 - A solve's first `doneAt` is never overwritten. Counts use only keys the registry still has.
 - Streak: consecutive days with ≥ 1 solve ending today **or yesterday** (so it isn't 0 in the
@@ -115,8 +120,8 @@ Layout like a lesson step: question on the left, answer area on the right (one c
 ### My Progress (`#/practice/progress`, PROMPTS-PART33.md Phase 122)
 - Linked from the Practice page header ("My Progress →") and the Problem sheet. Two columns on
   desktop (≥ 960 px), stacked on phones. Numbers come from `src/progress/stats.ts` (pure, tested).
-- **Left:** "You" card: optional display name (local), **Solved X / 524** (the sheet's distinct
-  problems: 528 rows, 4 of which repeat a problem already listed in the same class), Current streak
+- **Left:** "You" card: optional display name (local), **Solved X / 505** (unique problems by
+  canonicalId: the sheet has 528 rows; the unique total is logged once in the browser console), Current streak
   🔥, Max streak, Active days, Problems this week (Monday to today), Export / Import progress (JSON
   file; import merges) with "Progress is saved in this browser. Export it to move devices.". Then
   the GFG / LeetCode settings (Phase 121).
