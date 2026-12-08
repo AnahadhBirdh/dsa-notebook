@@ -40,6 +40,7 @@ export function StatePanel({ className = '' }: { className?: string }) {
               ) : (
                 <div className={`state-panel__row${r.current ? ' is-current' : ''}${r.changed ? ' is-changed' : ''}`}>{inner}</div>
               )}
+              <VariableMeaning name={r.label} />
             </li>
           );
         })}

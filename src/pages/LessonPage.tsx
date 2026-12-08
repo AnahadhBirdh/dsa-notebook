@@ -13,7 +13,8 @@
 //    tab. The stage: title row, scene card, footer nav. The side column: Code + Variables on a
 //    step with code; the notebook docked open on a step without. N (or the tab) opens the notebook.
 
-import { GlossaryContext, LessonContext } from '../components/lesson/LessonContext';
+import { GlossaryContext } from '../lib/glossaryContext';
+import { LessonContext } from '../components/lesson/LessonContext';
 import { runBeginnerTrace } from '../lib/beginnerTrace';
 import { codeVariables } from '../lib/lessonContext';
 import { LessonInput, type LessonTrial } from '../components/lesson/LessonInput';
@@ -35,6 +36,7 @@ import { StepFooter } from '../components/lesson/StepFooter';
 import { MathText } from '../components/lesson/MathText';
 import { V25PageContext } from '../lib/v25';
 import { useProvideAskAbout, type AskPage } from '../lib/askAbout';
+import { runnableCode } from '../lib/runnableCode';
 import { useScreenTop } from '../lib/useScreenTop';
 import { useNotebookState } from '../lib/notebookState';
 import { QuestionChip, QuestionPopup } from '../components/lesson/QuestionPopup';
@@ -110,6 +112,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const mentorReview = isReviewSearch(search);
   const user = useUser();
   const key = flat ? stepKey(lesson.id, flat.step.id) : null;
+  const finishDialog = useRef<HTMLDialogElement>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const predictState = usePredict(key ?? '', flat?.step.interaction);
   const markers = useCallback(
@@ -301,6 +304,12 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     />
   ) : null;
   const overBudget = trial && trial.result.unit === 'iterations' && (trial.result.count ?? 0) * 5 > LESSON_FRAME_BUDGET;
+  const mainCode = isLast ? [...steps.filter((row) => row.section === flat.section), ...steps].find(({ step }) => {
+    const run = runnableCode(step);
+    return run.kind === 'notes' || run.kind === 'runAs';
+  }) : undefined;
+  const course = loadLessons().lessons;
+  const nextLesson = course[course.findIndex((item) => item.id === lesson.id) + 1];
   const notebook = (
     <Notebook
       step={flat.step}
@@ -369,7 +378,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         <StepFooter
           prevPath={prevPath}
           nextPath={nextPath}
-          homePath={homePath}
+          onFinish={() => finishDialog.current?.showModal()}
           nextTitle={nextStep?.step.title}
           stepNumber={current}
           stepCount={steps.length}
@@ -393,6 +402,16 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         {hasCode && nb.open && notebook}
       </aside>
       <NotebookTab open={!hasCode || nb.open} docked={!hasCode} onToggle={nb.toggle} glow={nb.glow && hasCode} />
+
+      {isLast && <dialog ref={finishDialog} className="lesson-finish" aria-labelledby="lesson-finish-title">
+        <h2 id="lesson-finish-title">What next?</h2>
+        {mainCode && <Link to={`/playground/${lesson.id}/${mainCode.number}`}>1. Try this class’s code with your own N</Link>}
+        <Link to={`/practice/problems?class=${lesson.classNumber}`}>2. Practice problems for Class {lesson.classNumber}</Link>
+        <Link to={nextLesson ? stepPath(nextLesson.id, 1, search) : homePath} onClick={() => finishDialog.current?.close()}>
+          {nextLesson ? '3. Next class →' : '3. Back to Lessons →'}
+        </Link>
+        <form method="dialog"><button>Close</button></form>
+      </dialog>}
 
       {/* Screen readers announce this whenever the step changes. */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">

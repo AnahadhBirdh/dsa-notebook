@@ -10,6 +10,8 @@
 // The scroll bug (feedback 1): nothing here ever scrolls the page or the rail. The only automatic
 // scrolling is the card's own list, set by scrollTop when it opens, so the current step is visible.
 
+import helpText from '../../data/help-text.json';
+import { Help } from './Help';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { loadLessons } from '../../lib/loadLessons';
@@ -122,7 +124,7 @@ export function CourseRail({ currentLessonId, currentStep, search, markers }: Pr
               <path d="M9 4v14M15 6v14" />
             </svg>
             <span>MAP</span>
-          </button>
+          </button><Help label="Map" text={helpText.features.map} />
           <span className="rail__rule" aria-hidden="true" />
           {rows.map((r) => (
             <button

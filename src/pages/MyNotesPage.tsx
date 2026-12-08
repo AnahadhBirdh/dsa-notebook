@@ -7,6 +7,8 @@
 //   Export     Markdown download, print / PDF, JSON backup and import (merge)
 // "Your notes are saved only in this browser on this device." Nothing is sent anywhere.
 
+import helpText from '../data/help-text.json';
+import { Help } from '../components/layout/Help';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { UndoToast } from '../components/user/NoteCard';
@@ -98,6 +100,7 @@ export default function MyNotesPage() {
       <aside className="nt2-left" aria-label="Folders">
         <section className="pages-card nt2-box">
           <h1 className="nt2-h1">My Notes</h1>
+          <p className="page-how">{helpText.pages.myNotes} <Help label="My Notes" text={helpText.features.myNotes} /></p>
           <button type="button" className="nt2-new" onClick={newNote}>
             + New note
           </button>

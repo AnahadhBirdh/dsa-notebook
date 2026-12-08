@@ -1,3 +1,5 @@
+import helpText from '../../../data/help-text.json';
+import { Help } from '../../layout/Help';
 import { useContext, useEffect, useRef, type ReactNode } from 'react';
 import { scrollWithin } from '../../../lib/scrollWithin';
 import { Bubble } from '../../guide/Bubble';
@@ -121,7 +123,7 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
           )}
           {keyLines.length > 0 && (
             <div className="v24-key" data-zone="labels">
-              <p className="v24-key__title">{v25 ? 'KEY' : 'HOW TO READ IT'}</p>
+              <p className="v24-key__title">{v25 ? 'KEY' : 'HOW TO READ IT'} <Help label="Key" text={helpText.features.key} /></p>
               {keyLines.map((l, k) => (
                 <p key={k} className="v24-key__line" data-overflow-ok="" title={l}>
                   <MathText text={l} />

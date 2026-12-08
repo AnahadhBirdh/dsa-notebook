@@ -1,8 +1,8 @@
-import { useContext, createContext } from 'react';
-import type { GlossaryEntry, Section } from '../../types/lesson';
+import { useContext } from 'react';
+import type { Section } from '../../types/lesson';
 import { Help } from '../layout/Help';
 
-export const GlossaryContext = createContext<GlossaryEntry[]>([]);
+import { GlossaryContext } from '../../lib/glossaryContext';
 
 export function VariableMeaning({ name }: { name: string }) {
   const terms = useContext(GlossaryContext);

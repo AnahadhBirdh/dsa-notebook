@@ -3,6 +3,8 @@
 // then Code and Variables / This row side by side. The rows come from the step's own numbers: the
 // loop simulator for loop-run, a real run of the code (Web Worker) for code-run "iterations".
 // Guess first: Play stays locked and the tiles' formulas hidden until the guess.
+import helpText from '../../data/help-text.json';
+import { Help } from '../layout/Help';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { argStrings, buildCodeRun, DIAGRAM_RUNAWAY, usesRunAs, type RunLike } from '../../lib/codeRun';
 import { innerValueAt, nestedRowsKey, rowsFromLoopRun, rowsFromTable, stepArgs, withCheck } from '../../lib/nestedRows';
@@ -216,7 +218,7 @@ function NestedStageReady({ step, params: raw }: { step: Step; params: NestedRow
           )}
           {v25 && (
             <div className="v24-key" data-zone="labels">
-              <p className="v24-key__title">KEY</p>
+              <p className="v24-key__title">KEY <Help label="Key" text={helpText.features.key} /></p>
               {[...nestedRowsKey(o, v), ...(keyExtra ? [keyExtra] : [])].map((l) => (
                 <p key={l} className="v24-key__line" data-overflow-ok="" title={l}>
                   <MathText text={l} />

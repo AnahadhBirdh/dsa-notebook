@@ -7,7 +7,7 @@ import { MathText } from './MathText';
 interface Props {
   prevPath: string | null;
   nextPath: string | null;
-  homePath: string;
+  onFinish: () => void;
   nextTitle?: string;
   stepNumber: number;
   stepCount: number;
@@ -16,7 +16,7 @@ interface Props {
   classNumber: number;
 }
 
-export function StepFooter({ prevPath, nextPath, homePath, nextTitle, stepNumber, stepCount, seen, classNumber }: Props) {
+export function StepFooter({ prevPath, nextPath, onFinish, nextTitle, stepNumber, stepCount, seen, classNumber }: Props) {
   const navigate = useNavigate();
   return (
     <nav className="v25-foot" aria-label="Steps">
@@ -49,7 +49,7 @@ export function StepFooter({ prevPath, nextPath, homePath, nextTitle, stepNumber
           </span>
         </button>
       ) : (
-        <button type="button" className="v25-next is-finish" onClick={() => navigate(homePath)}>
+        <button type="button" className="v25-next is-finish" onClick={onFinish}>
           <span className="v25-next__text">
             <span className="v25-next__label">Done</span>
             <span className="v25-next__title">Finish Class {classNumber}</span>

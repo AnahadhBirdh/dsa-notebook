@@ -16,6 +16,13 @@ export interface LessonProgress {
   completed: boolean;
 }
 
+const LAST_STEP = 'dsa-notebook:last-step';
+
+export function lastVisitedStep(): { lessonId: string; stepId: string } | null {
+  const [lessonId, stepId] = readStorage(LAST_STEP)?.split('/') ?? [];
+  return lessonId && stepId ? { lessonId, stepId } : null;
+}
+
 const EMPTY: LessonProgress = { seen: [], completed: false };
 
 function parse(raw: string | null): LessonProgress {
@@ -58,6 +65,7 @@ export function getLessonProgress(lessonId: string): LessonProgress {
 
 /** Records that a step was visited; visiting the last step marks the lesson complete. */
 export function markStepSeen(lessonId: string, stepId: string, isLastStep: boolean): void {
+  writeStorage(LAST_STEP, `${lessonId}/${stepId}`);
   const current = getLessonProgress(lessonId);
   const alreadySeen = current.seen.includes(stepId);
   const completed = current.completed || isLastStep;

@@ -8,6 +8,8 @@
 // Everything on it is added content except the notes' lines. "← Back to Class N, step M" when
 // opened from a step (?from=class-06/6).
 
+import helpText from '../data/help-text.json';
+import { Help } from '../components/layout/Help';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ConceptBody, InlineText } from '../components/concepts/ConceptBody';
@@ -148,6 +150,7 @@ function TheoryView({ id }: { id: string }) {
           <h1 id="concept-title" className="th2-title">
             {page.meta.title}
           </h1>
+          <p className="page-how">{helpText.pages.theory} <Help label="Theory" text={helpText.features.theory} /></p>
           <p className="th2-added">Theory page · added to the notes (the notes&apos; own lines are marked)</p>
           {intro && (
             <p id="th2-idea" className="th2-intro">

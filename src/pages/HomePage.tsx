@@ -3,6 +3,8 @@
 // progress); how every step works; the journey along the Class 0 roadmap (two metro lines,
 // stations as buttons, the selected station's classes as cards); the Playground and Practice
 // cards; invalid lesson files are listed with their errors so they are never silently hidden.
+import helpText from '../data/help-text.json';
+import { lastVisitedStep } from '../lib/progress';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Showcase } from '../components/home/Showcase';
@@ -35,6 +37,14 @@ export function HomePage() {
   const { lessons, invalid } = loadLessons();
   useProgressVersion();
   const resume = resumePoint();
+  const last = lastVisitedStep();
+  const lastLesson = lessons.find((lesson) => lesson.id === last?.lessonId);
+  const lastSteps = lastLesson ? flattenSteps(lastLesson) : [];
+  const lastStep = lastSteps.find((row) => row.step.id === last?.stepId);
+  const continueAt = lastLesson && lastStep ? {
+    lesson: lastLesson, step: lastStep, steps: lastSteps, next: lastSteps[lastStep.number] ?? null,
+    done: countSeen(getLessonProgress(lastLesson.id), lastSteps.map((row) => row.step.id)) / lastSteps.length,
+  } : resume;
   const roadmap = findRoadmap(lessons);
   const numbers = stats(lessons);
   const practiceCount = loadPractice().questions.length;
@@ -58,6 +68,30 @@ export function HomePage() {
 
   return (
     <div className="home2">
+      {/* ---------- continueAt ---------- */}
+      {continueAt && (
+        <section className="home2-resume lift" aria-label="Continue where you left off">
+          <Ring value={continueAt.done} />
+          <div className="home2-resume__text">
+            <p className="home2-eyebrow is-muted">CONTINUE WHERE YOU LEFT OFF</p>
+            <h2 className="home2-resume__title">
+              Class {continueAt.lesson.classNumber} · <MathText text={continueAt.step.section.title} />
+            </h2>
+            <p className="home2-resume__line">
+              Step {continueAt.step.number} of {continueAt.steps.length} · <MathText text={continueAt.step.step.title} />
+              {continueAt.next && (
+                <>
+                  {' '}
+                  · next up: <MathText text={continueAt.next.step.title} />
+                </>
+              )}
+            </p>
+          </div>
+          <Link className="home2-btn is-ink" to={stepPath(continueAt.lesson.id, continueAt.step.number)}>
+            Resume →
+          </Link>
+        </section>
+      )}
       {/* ---------- hero ---------- */}
       <section className="home2-hero">
         <div className="home2-hero__text">
@@ -68,6 +102,7 @@ export function HomePage() {
           <h1 className="home2-hero__title">
             See what your code <mark className="home2-mark">really does.</mark>
           </h1>
+          <p className="page-how">{helpText.pages.lessons}</p>
           <p className="home2-hero__lead">
             Every step of the DSA class notes, turned into 3D animations that show what the computer does, a playground that runs your code, and practice that checks your answers.
           </p>
@@ -108,30 +143,7 @@ export function HomePage() {
         <Showcase />
       </section>
 
-      {/* ---------- resume ---------- */}
-      {resume && (
-        <section className="home2-resume lift" aria-label="Pick up where you left off">
-          <Ring value={resume.done} />
-          <div className="home2-resume__text">
-            <p className="home2-eyebrow is-muted">PICK UP WHERE YOU LEFT OFF</p>
-            <h2 className="home2-resume__title">
-              Class {resume.lesson.classNumber} · <MathText text={resume.step.section.title} />
-            </h2>
-            <p className="home2-resume__line">
-              Step {resume.step.number} of {resume.steps.length} · <MathText text={resume.step.step.title} />
-              {resume.next && (
-                <>
-                  {' '}
-                  · next up: <MathText text={resume.next.step.title} />
-                </>
-              )}
-            </p>
-          </div>
-          <Link className="home2-btn is-ink" to={stepPath(resume.lesson.id, resume.step.number)}>
-            Resume →
-          </Link>
-        </section>
-      )}
+
 
       {/* ---------- how every step works ---------- */}
       <section className="home2-section" aria-labelledby="how-heading">

@@ -2198,3 +2198,30 @@
   border: 1px solid currentColor;
   border-radius: .5rem;
 }
+
+.start-guide {
+  position: fixed;
+  z-index: 100;
+  width: min(300px, calc(100vw - 16px));
+  padding: .8rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 3px 20px rgba(0, 0, 0, .25);
+}
+.start-guide p { margin: .4rem 0; }
+.start-guide button + button { margin-inline-start: .5rem; }
+.guide-target { outline: 2px solid currentColor; outline-offset: 3px; }
+.page-how { margin: .25rem 0; font-size: .9rem; }
+.lesson-finish {
+  width: min(420px, calc(100% - 2rem));
+  padding: 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  color: var(--text);
+  background: var(--panel);
+}
+.lesson-finish a { display: block; margin-block: .55rem; }
+.lesson-finish form { margin-top: .8rem; }
+.feature-help__panel { color: var(--text); background: var(--panel); }

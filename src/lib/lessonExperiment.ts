@@ -36,10 +36,10 @@ function resizedArgs(step: Step, args: CodeRunDiagram['args'], n: number, random
   for (const [key, value] of Object.entries(args ?? {})) {
     if (!Array.isArray(value) || value.some(Array.isArray) || value.length === n) continue;
     const [low, high] = step.problem?.constraints?.[key] ?? [Math.min(...value as number[]), Math.max(...value as number[])];
-    updated[key] = Array.from({ length: n }, () => low + Math.floor(random() * (high - low + 1)));
+    const array = Array.from({ length: n }, () => low + Math.floor(random() * (high - low + 1)));
+    updated[key] = array;
     if (typeof args?.k === 'number') {
-      const array = updated[key] as number[];
-      const at = value.indexOf(args.k) === 0 ? 0 : n - 1;
+      const at = (value as number[]).indexOf(args.k) === 0 ? 0 : n - 1;
       for (let i = 0; i < n; i++) if (array[i] === args.k) array[i] = args.k === high ? low : high;
       array[at] = args.k;
     }

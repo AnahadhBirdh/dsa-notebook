@@ -6,6 +6,8 @@
 // Always labelled "Playground: your own experiments, not part of the notes".
 // "Ask Satya": select code → "Ask about this"; "Ask about my code"; "Ask about this error".
 
+import helpText from '../data/help-text.json';
+import { Help } from '../components/layout/Help';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { type AskAbout } from '../components/assistant/AskAssistant';
@@ -286,6 +288,7 @@ function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
       <div ref={pageRef} className="pg2 lesson-v25">
         <header className="pg2-title">
           <h1 className="pg2-h1">Playground</h1>
+          <p className="page-how">{helpText.pages.playground} <Help label="Playground" text={helpText.features.playground} /></p>
           {origin && (
             <Link to={stepPath(origin.lessonId, origin.stepNumber, search)} className="pg2-from">
               <span aria-hidden="true">←</span> Class {origin.classNumber} · step {origin.stepNumber}: {origin.stepTitle}

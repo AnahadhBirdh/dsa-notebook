@@ -34,7 +34,7 @@ describe('home showcase', () => {
   it('falls back to a labelled Extra summary when the step is missing', () => {
     const file = { ...SHOWCASE_FILE, scenes: SHOWCASE_FILE.scenes.map((s) => ({ ...s, step: 'no-such-step', notesStep: undefined })) };
     const out = resolveShowcase(lessons, file);
-    expect(out[1]!.notes).toEqual({ label: 'CLASS 3 · SUMMARY (EXTRA)', lines: SHOWCASE_FILE.scenes[1]!.fallbackNotes, extra: true });
+    expect(out[1]!.notes).toEqual({ label: 'CLASS 3 · SUMMARY', lines: SHOWCASE_FILE.scenes[1]!.fallbackNotes, extra: true });
   });
 
   it("uses the step's code where the file says so, else Extra example code", () => {

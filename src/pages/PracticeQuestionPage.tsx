@@ -5,6 +5,7 @@
 // (My Notes, key "practice/{id}"), Previous / Next in the current list, keys ← → and 1–4.
 // Practice is written for this app, not from the class notes: labelled at the top.
 
+import helpText from '../data/help-text.json';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ChatMarkdown } from '../components/assistant/ChatMarkdown';
@@ -164,6 +165,7 @@ function QuestionView({ q }: { q: Question }) {
           <h1 className="pr2-h1">
             <span>Practice</span>
           </h1>
+          <p className="page-how">{helpText.pages.practice} </p>
           <span className="pr2-links">
             <Link className="pr2-sheet" to="/practice/problems">
               Problem sheet →

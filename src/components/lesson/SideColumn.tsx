@@ -5,6 +5,8 @@
 //   Variables  one tile per variable (the changed one flashes, its old value struck through), the
 //              "tested now" line, arrays as a row of cells with indexes; a scene can add its own
 //              tiles and "This row" (NestedStage, through the slot).
+import helpText from '../../data/help-text.json';
+import { Help } from '../layout/Help';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useCodeHighlight } from '../../lib/codeHighlight';
@@ -71,7 +73,7 @@ export function VarsCard({ input, empty = 'The values show here while the code r
   return (
     <section className="v25-card v25-vars" aria-label="Variables">
       <header className="v25-card__head">
-        <span className="v25-card__title">VARIABLES</span>
+        <span className="v25-card__title">VARIABLES</span> <Help label="Variables" text={helpText.features.variables} />
         <span className="v25-card__meta">{running ? 'live' : ''}</span>
       </header>
       <div className="v25-card__body v25-vars__body">

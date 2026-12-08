@@ -17,7 +17,7 @@ export function explainTraceRow(diagram: TraceTableDiagram, row: TraceRow): stri
   if (!/^\s*[\d\s→+×=.,*−-]+(?:\s*\(no loop needed\)\.)?\s*$/.test(say) || !say.includes('→')) return say;
   const [n, ...rest] = row.cells;
   if (/^Round 1 sum$/i.test(diagram.columns[1] ?? '')) {
-    return explainDigitRounds(n, rest.slice(0, -1).filter((cell) => /^\d+$/.test(cell)));
+    return explainDigitRounds(n ?? '0', rest.slice(0, -1).filter((cell) => /^\d+$/.test(cell)));
   }
   return row.cells.map((cell, i) => `${diagram.columns[i] || 'value'} is ${cell}`).join(', then ') + '.';
 }

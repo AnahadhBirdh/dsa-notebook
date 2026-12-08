@@ -1,0 +1,27 @@
+{
+  "onboarding": [
+    "Each class from the mentor's notes, step by step. Start here.",
+    "Play the animation, or step one move at a time.",
+    "Change N and watch how much work the code does.",
+    "Problems from your batch sheet. Solve them on GFG or LeetCode.",
+    "Stuck? Ask a question about the step you're on."
+  ],
+  "features": {
+    "map": "Jump to any class or step from the course map.",
+    "notebook": "Open the explanation, notes, and tips for this step.",
+    "variables": "See the current values as the code runs.",
+    "key": "Use these labels to read the symbols and colors in the scene.",
+    "complexity": "See how the time and memory used by the code grow as the input grows.",
+    "playground": "Edit code and run it with your own inputs.",
+    "theory": "Read the definitions and reasoning behind a lesson.",
+    "myNotes": "Save explanations, excerpts, and steps you want to revisit.",
+    "practiceTabs": "Choose the semester whose problem sheet you want to open."
+  },
+  "pages": {
+    "lessons": "Choose a class and follow its steps in order.",
+    "practice": "Answer a question or open the problem sheet to practice on your coding platform.",
+    "playground": "Load lesson code or paste your own, set the inputs, and run it to see what happens.",
+    "theory": "Pick a topic to read its explanation and try the examples.",
+    "myNotes": "Open a note to read or edit it, or use the review tab to revisit saved steps."
+  }
+}

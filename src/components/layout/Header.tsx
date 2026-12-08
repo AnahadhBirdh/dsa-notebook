@@ -9,6 +9,8 @@ import { useUser } from '../../user/context';
 import { dueCount, today } from '../../user/model';
 import { setTheme, useTheme } from '../../lib/theme';
 
+import { StartGuide } from './StartGuide';
+
 export function Header() {
   const { data } = useUser();
   const due = dueCount(data, today());
@@ -33,10 +35,10 @@ export function Header() {
         </NavLink>
         <span className="app-header__spacer" />
         <nav className="main-nav" aria-label="Main" data-scroll-x>
-          <NavLink to="/" end className={({ isActive }) => pill({ isActive: isActive || onLesson })}>
+          <NavLink to="/" end data-guide="lessons" className={({ isActive }) => pill({ isActive: isActive || onLesson })}>
             Lessons
           </NavLink>
-          <NavLink to="/practice" className={pill}>
+          <NavLink to="/practice" data-guide="practice" className={pill}>
             Practice
           </NavLink>
           <NavLink to="/playground" className={pill}>
@@ -60,6 +62,7 @@ export function Header() {
         </nav>
         <span className="header-divider" aria-hidden="true" />
         <ThemeButton />
+        <StartGuide />
         {/* the Ask button (AskAssistant, lesson pages) is rendered here */}
         <span id="header-ask-slot" className="header-ask" />
       </div>

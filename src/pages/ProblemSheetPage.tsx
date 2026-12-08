@@ -1,6 +1,8 @@
 // #/practice/problems (docs/PRACTICE.md "Problem sheet"): the batch's classwork / homework problem
 // names for every class, in two tabs (Prev Sem / This Sem). Names, types, levels and platforms are
 // shown exactly as in src/data/practice-registry.json; nothing is added. Not from the class notes.
+import helpText from '../data/help-text.json';
+import { Help } from '../components/layout/Help';
 import { useEffect, useId } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { classesOf, countTypes, loadRegistry, PLATFORM_NAME, platformOf } from '../lib/registry';
@@ -38,13 +40,19 @@ export default function ProblemSheetPage() {
 
   const { registry } = result;
   const batch: BatchId = params.get('sem') === 'curr' ? 'curr' : 'prev';
-  const classes = classesOf(registry, batch);
+  const classFilter = params.get('class');
+  const classes = classesOf(registry, batch).filter((item) => !classFilter || item.rawTitle.match(/Class\s+(\d+(?:\.\d+)?)/i)?.[1] === classFilter);
   const problems = classes.flatMap((c) => c.problems);
   const types = countTypes(problems);
   // each problem once, even when several classes list it (Phase 124)
   const uniqueIds = new Set(problems.map(canonicalId));
   const doneCount = [...uniqueIds].filter((id) => id in progress.solved).length;
-  const choose = (id: BatchId) => setParams(id === 'prev' ? {} : { sem: id }, { replace: true });
+  const choose = (id: BatchId) => setParams((previous) => {
+    const next = new URLSearchParams(previous);
+    if (id === 'prev') next.delete('sem');
+    else next.set('sem', id);
+    return next;
+  }, { replace: true });
 
   return (
     <div className="page ps">
@@ -52,14 +60,14 @@ export default function ProblemSheetPage() {
         <Link to="/practice">← Practice questions</Link>
       </p>
       <h1 className="ps-h1">Problem sheet</h1>
-      <p className="extra-box__label ps-label">
-        <span>Classwork and homework problems from the batch&apos;s problem sheet: not from the class notes</span>
-      </p>
+      <p className="page-how">{helpText.pages.practice}</p>
+      {classFilter && <p>Class {classFilter} · <Link to={batch === 'prev' ? '/practice/problems' : '/practice/problems?sem=curr'}>Show all classes</Link></p>}
       {registry.source && <p className="ps-source">Source: {registry.source}</p>}
       <p className="ps-source">
         GeeksforGeeks and LeetCode problems are ticked for you: add your usernames on <Link to="/practice/progress">My Progress</Link>.
       </p>
 
+      <Help label="Practice tabs" text={helpText.features.practiceTabs} />
       <div className="ps-tabs" role="tablist" aria-label="Semester">
         {registry.batches.map((b) => (
           <button
