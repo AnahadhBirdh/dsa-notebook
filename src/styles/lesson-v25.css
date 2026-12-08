@@ -2171,3 +2171,30 @@
 .lesson-input-summary {
   padding: 1rem;
 }
+
+.lesson-goal, .lesson-glossary {
+  margin: .2rem 0 0;
+  font-size: .82rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.lesson-glossary summary { cursor: pointer; }
+.lesson-glossary p { margin: .2rem 0 0; }
+.lesson-original-title {
+  opacity: .8;
+  font-size: .85em;
+  text-transform: none;
+}
+.feature-help {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  line-height: 1;
+}
+.feature-help__panel {
+  max-width: min(20rem, calc(100vw - 2rem));
+  padding: .8rem;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+}

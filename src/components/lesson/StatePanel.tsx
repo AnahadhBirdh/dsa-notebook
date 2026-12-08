@@ -1,6 +1,7 @@
 // The live state panel in the step column (docs/UI_V2.md section 5). The step's diagram supplies
 // the rows (lib/statePanel.ts); with nothing supplied the panel is not shown.
 import { useStatePanelData } from '../../lib/statePanel';
+import { VariableMeaning } from './LessonContext';
 import { MathText } from './MathText';
 
 export function StatePanel({ className = '' }: { className?: string }) {

@@ -10,6 +10,7 @@
 // A real <table> (screen readers can navigate it). Every row is laid out from the start and
 // future rows are invisible, so the table keeps its size while it plays.
 
+import { VariableMeaning } from '../lesson/LessonContext';
 import { motion } from 'motion/react';
 import type { TraceRow, TraceTableDiagram as TraceTableData } from '../../types/lesson';
 import { MathText } from '../lesson/MathText';
@@ -50,7 +51,7 @@ export function TraceTableDiagram({ diagram }: { diagram: TraceTableData }) {
                     <td key={c} aria-hidden="true" />
                   ) : (
                     <th key={c} scope="col">
-                      <MathText text={column} />
+                      <MathText text={column} /> <VariableMeaning name={column} />
                     </th>
                   ),
                 )}
@@ -61,7 +62,7 @@ export function TraceTableDiagram({ diagram }: { diagram: TraceTableData }) {
             </thead>
             <tbody>
               {rows.map((row, r) => {
-                const visible = r <= frames.frame;
+                const visible = row.interactive || r <= frames.frame;
                 const status = row.status ?? 'ok';
                 return (
                   <motion.tr

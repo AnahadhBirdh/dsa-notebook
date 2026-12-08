@@ -360,6 +360,7 @@ export interface FactorPairsDiagram extends AnimatedBase {
 export type TraceRowStatus = 'ok' | 'false' | 'break' | 'error';
 
 export interface TraceRow {
+  interactive?: boolean;
   cells: string[];
   status?: TraceRowStatus;
   markCell?: number;

@@ -13,6 +13,9 @@
 //    tab. The stage: title row, scene card, footer nav. The side column: Code + Variables on a
 //    step with code; the notebook docked open on a step without. N (or the tab) opens the notebook.
 
+import { GlossaryContext, LessonContext } from '../components/lesson/LessonContext';
+import { runBeginnerTrace } from '../lib/beginnerTrace';
+import { codeVariables } from '../lib/lessonContext';
 import { LessonInput, type LessonTrial } from '../components/lesson/LessonInput';
 import { experimentResult, LESSON_FRAME_BUDGET, notesN, withLessonInput } from '../lib/lessonExperiment';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -52,6 +55,17 @@ import { NotFound } from './NotFound';
 import { learnStep } from '../lib/learn';
 import { conceptPage } from '../lib/concepts';
 
+const clearerTitles: Record<string, string> = {
+  'class-08/std-examples': "Sum till one digit: the notes' four examples",
+  'class-08/cd-dryrun': 'Count digits: dry run with N = 6432',
+  'class-08/rev-dryrun': 'Reverse: dry run with N = 6432',
+  'class-04/n1': 'Nested loops with fixed bounds (N is not used)',
+  'class-04/n4': 'Nested triangle with a fixed outer loop (N is not used)',
+};
+const traceSources: Record<string, string> = {
+  'cd-dryrun': 'cd-code', 'rev-dryrun': 'rev-code', 'std-examples': 'std-code',
+};
+
 export function LessonPage() {
   const { lessonId = '', stepNumber } = useParams();
   const { lessons, invalid } = loadLessons();
@@ -78,10 +92,18 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const flat = current === null ? undefined : steps[current - 1];
   const [trialState, setTrialState] = useState<{ id: string; trial?: LessonTrial; history: LessonTrial[] }>();
   const originalN = flat ? notesN(flat.step) : undefined;
+  const getTrial = useCallback((n: number, m?: number): LessonTrial | undefined => {
+    if (!flat) return undefined;
+    const step = withLessonInput(flat.step, n, m);
+    const source = lesson.id === 'class-08' && steps.find((row) => row.step.id === traceSources[step.id])?.step;
+    const traced = source ? runBeginnerTrace(step, source, n) : undefined;
+    return traced ? { n, m, step: { ...step, diagram: traced.diagram }, result: { count: traced.iterations, unit: 'iterations', result: traced.result } }
+      : { n, m, step, result: experimentResult(step) };
+  }, [flat, lesson.id, steps]);
   const baseline = useMemo(() => {
     if (!flat || originalN === undefined) return undefined;
-    return experimentResult(withLessonInput(flat.step, originalN));
-  }, [flat, originalN]);
+    return getTrial(originalN)?.result;
+  }, [flat, getTrial, originalN]);
   const active = trialState?.id === flat?.step.id ? trialState : undefined;
   const trial = active?.trial;
   const homePath = `/${search}`;
@@ -269,8 +291,8 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     <LessonInput key={flat.step.id} step={flat.step} original={originalN} baseline={baseline} trial={trial}
       history={active?.history ?? [{ n: originalN, step: flat.step, result: baseline }]}
       onChange={(n, m) => {
-        const step = withLessonInput(flat.step, n, m);
-        const item = { n, m, step, result: experimentResult(step) };
+        const item = getTrial(n, m);
+        if (!item) return;
         setTrialState({ id: flat.step.id, trial: item, history: [item, ...(active?.history ?? [
           { n: originalN, m: flat.step.diagram.type === 'loop-run' ? flat.step.diagram.m : undefined, step: flat.step, result: baseline },
         ]).filter((row) => row.n !== n || row.m !== m)].slice(0, 8) });
@@ -297,9 +319,11 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   // the title row: "CLASS 4 · TIME COMPLEXITY 2 · HOMEWORK 1"-style eyebrow, the step's short title
   // (without a leading "Homework 1: " / "Formula 2: " label, which the eyebrow says) and the intro
   const eyebrow = `Class ${lesson.classNumber} · ${lesson.title.split(':')[0]} · ${flat.step.tag}`.toUpperCase();
-  const shortTitle = flat.step.title.replace(/^[A-Z][A-Za-z ]{0,20} \d+(?:\.\d+)?[a-z]?: (?=\S)/, '');
+  const revisedTitle = clearerTitles[`${lesson.id}/${flat.step.id}`];
+  const shortTitle = revisedTitle ?? flat.step.title.replace(/^[A-Z][A-Za-z ]{0,20} \d+(?:\.\d+)?[a-z]?: (?=\S)/, '');
 
   return (
+    <GlossaryContext.Provider value={flat.section.glossary ?? []}>
     <div ref={pageRef} className={`lesson-page lesson-v25${hasCode ? ' has-code' : ' no-code'}${hasCode && nb.open ? ' nb-open' : ''}`}>
       <CourseRail currentLessonId={lesson.id} currentStep={current} search={search} markers={mentorReview ? undefined : markers} />
 
@@ -310,6 +334,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
               <Link to={homePath} className="v25-eyebrow__link">
                 {eyebrow}
               </Link>
+              {revisedTitle && <span className="lesson-original-title"> · {flat.step.title}</span>}
               <span className="sr-only"> · {lesson.title} · step {current} of {steps.length}</span>
             </p>
             <h1 id="step-title" className="v25-h1" data-overflow-ok="" title={shortTitle}>
@@ -322,6 +347,8 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
                 </span>
               )}
             </h1>
+            <LessonContext key={flat.step.id} section={flat.section}
+              open={flat.section.steps.find((step) => codeVariables(step).size > 0 || step.diagram.type === 'trace-table')?.id === flat.step.id} />
           </div>
           <span id="stage-switch-slot" className="stage-switch-slot" />
           {hasQuestion && <QuestionChip answered={predictState.choice !== null} onOpen={() => setQuestion({ key: qKey, open: true })} />}
@@ -382,5 +409,6 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         />
       )}
     </div>
+    </GlossaryContext.Provider>
   );
 }

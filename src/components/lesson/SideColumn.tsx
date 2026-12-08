@@ -15,6 +15,7 @@ import { languageName, shortTested, testMark, VARS_SLOT } from '../../lib/v25';
 import type { VariableRow } from '../../lib/variables';
 import type { Step } from '../../types/lesson';
 import { CodeBlock } from './CodeBlock';
+import { VariableMeaning } from './LessonContext';
 import { StatePanel } from './StatePanel';
 import { ArrayCells } from './VariablesPanel';
 
@@ -94,7 +95,7 @@ export function VarTiles({ rows }: { rows: VariableRow[] }) {
       {/* Part 30: arrays first (their cells and pointers are the picture), then the plain values */}
       {arrays.map((r) => (
         <div key={r.name} className="vt-array">
-          <span className="vt-tile__name">{r.name}</span>
+          <span className="vt-tile__name">{r.name} <VariableMeaning name={r.name} /></span>
           {r.array && <ArrayCells name={r.name} array={r.array} />}
         </div>
       ))}
@@ -102,7 +103,7 @@ export function VarTiles({ rows }: { rows: VariableRow[] }) {
         <div className="vt-grid">
           {scalars.map((r) => (
             <div key={r.name} className={`vt-tile${r.changed ? ' is-changed' : ''}${r.value === null ? ' is-unset' : ''}`}>
-              <span className="vt-tile__name">{r.name}</span>
+              <span className="vt-tile__name">{r.name} <VariableMeaning name={r.name} /></span>
               <span className="vt-tile__row">
                 {r.old !== null && r.changed && (
                   <s className="vt-tile__old">
