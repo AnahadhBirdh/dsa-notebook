@@ -29,7 +29,9 @@ export function PairSumDiagram({ diagram }: { diagram: PairSumData }) {
   const f = frames.frame;
 
   // Columns: show terms from the left, the "…" column, show terms from the right.
-  const top = [
+  const top = typeof n === 'number' && n <= 2 * show + 1
+    ? Array.from({ length: n }, (_, k) => String(k + 1))
+    : [
     ...Array.from({ length: show }, (_, k) => term(n, k, false)),
     GAP,
     ...Array.from({ length: show }, (_, k) => term(n, show - 1 - k, true)),

@@ -2125,3 +2125,49 @@
 .srow.is-later {
   visibility: hidden;
 }
+
+.lesson-input {
+  padding: .45rem .6rem;
+  font-size: .82rem;
+}
+.lesson-input p {
+  margin: .3rem 0;
+}
+.lesson-input__controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .3rem;
+  margin-block: .25rem;
+}
+.lesson-input input {
+  width: 8rem;
+  max-width: 100%;
+}
+.lesson-input button, .lesson-input input {
+  border: 1px solid currentColor;
+  border-radius: .3rem;
+  padding: .15rem .4rem;
+  background: transparent;
+  color: inherit;
+}
+.lesson-input button:disabled {
+  opacity: .45;
+}
+.lesson-input .lesson-input__reset {
+  border: 0;
+  text-decoration: underline;
+}
+.lesson-input table {
+  width: 100%;
+  text-align: left;
+}
+.lesson-input caption {
+  text-align: left;
+}
+.lesson-input .is-latest {
+  font-weight: bold;
+}
+.lesson-input-summary {
+  padding: 1rem;
+}

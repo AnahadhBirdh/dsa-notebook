@@ -97,6 +97,7 @@ export interface LoopRunResult {
 export interface SimulateOptions {
   /** Nested loops: show the inner loop's events one by one (Step by step, small N). */
   fineInner?: boolean;
+  countOnly?: boolean;
 }
 
 export function compare(a: number, cond: LoopCond, b: number): boolean {
@@ -172,6 +173,7 @@ export function simulateLoops(d: Pick<LoopRunDiagram, 'n' | 'm' | 'loops' | 'com
     const rows: NestedRow[] = [];
     let round = 0;
     const emit = (kind: LoopFrameKind, level: 'outer' | 'inner', name: string, extra: Partial<LoopFrame> = {}) => {
+      if (options.countOnly) return;
       out.push({
         kind, loop: li, level, var: name, previousLoopCount: null, value: null, old: null, boundValue: null, k: 0, skipped: 0,
         innerValues: [], innerStart: null,
@@ -280,6 +282,12 @@ export function simulateLoops(d: Pick<LoopRunDiagram, 'n' | 'm' | 'loops' | 'com
         tooLong = true;
         break;
       }
+    }
+
+    if (options.countOnly) {
+      counts.push(k);
+      innerTotals.push(innerTotal);
+      return;
     }
 
     const shown = infinite ? out : compressRounds(out, k, compress, loop.var);

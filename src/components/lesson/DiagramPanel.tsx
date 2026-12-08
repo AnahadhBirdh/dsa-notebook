@@ -28,14 +28,15 @@ const STATIC_TYPES = new Set(['agenda', 'io-box', 'module-map', 'poll', 'syllabu
 interface DiagramPanelProps {
   lesson: Lesson;
   step: Step;
+  experimental?: boolean;
 }
 
-export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
+export function DiagramPanel({ lesson, step, experimental }: DiagramPanelProps) {
   const v25 = useV25Page();
   const predict = usePredict(stepKey(lesson.id, step.id), step.interaction);
   // a step with a Learn scene opens on See it; Notes view is one click away (Part 29: no Learn /
   // Revise switch any more)
-  const scene = learnStep(lesson.id, step.id)?.scene ?? null;
+  const scene = experimental ? null : learnStep(lesson.id, step.id)?.scene ?? null;
   // the reader's own pick holds for this step; a new step opens on See it
   const viewKey = `${lesson.id}/${step.id}`;
   const [picked, setPicked] = useState<{ key: string; view: 'scene' | 'notes' } | null>(null);

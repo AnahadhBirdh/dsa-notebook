@@ -59,6 +59,8 @@ export interface CodeBlock {
 }
 
 export interface Step {
+  /** Input for an interactive copy of this step. */
+  exampleN?: number;
   nRole?: NRole;
   nRange?: [number, number];
   id: string;

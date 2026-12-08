@@ -5,6 +5,7 @@
 //   Variables  one tile per variable (the changed one flashes, its old value struck through), the
 //              "tested now" line, arrays as a row of cells with indexes; a scene can add its own
 //              tiles and "This row" (NestedStage, through the slot).
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useCodeHighlight } from '../../lib/codeHighlight';
 import { usePlayerState } from '../../lib/playerBus';
@@ -19,11 +20,12 @@ import { ArrayCells } from './VariablesPanel';
 
 interface Props {
   step: Step;
+  input?: ReactNode;
   classNumber: number;
   playgroundPath: string;
 }
 
-export function SideColumn({ step, classNumber, playgroundPath }: Props) {
+export function SideColumn({ step, input, classNumber, playgroundPath }: Props) {
   const { line } = useCodeHighlight();
   const running = usePlayerState()?.playing === true;
   const code = step.code;
@@ -52,14 +54,14 @@ export function SideColumn({ step, classNumber, playgroundPath }: Props) {
           </footer>
         )}
       </section>
-      <VarsCard />
+      <VarsCard input={input} />
     </>
   );
 }
 
 /** The Variables card (lessons and the Playground): the code's variables as tiles, else the scene's
  * live values, plus what a scene puts in the slot (nested rows: its tiles and "This row"). */
-export function VarsCard({ empty = 'The values show here while the code runs.' }: { empty?: string }) {
+export function VarsCard({ input, empty = 'The values show here while the code runs.' }: { input?: ReactNode; empty?: string }) {
   const { variables } = useCodeHighlight();
   const running = usePlayerState()?.playing === true;
   const state = useStatePanelData();
@@ -72,6 +74,7 @@ export function VarsCard({ empty = 'The values show here while the code runs.' }
         <span className="v25-card__meta">{running ? 'live' : ''}</span>
       </header>
       <div className="v25-card__body v25-vars__body">
+        {input}
         {rows && <VarTiles rows={rows} />}
         {hasState && <StatePanel className="is-side" />}
         <div id={VARS_SLOT} className="v25-vars__slot" />

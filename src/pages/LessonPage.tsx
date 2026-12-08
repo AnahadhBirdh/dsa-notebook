@@ -13,6 +13,8 @@
 //    tab. The stage: title row, scene card, footer nav. The side column: Code + Variables on a
 //    step with code; the notebook docked open on a step without. N (or the tab) opens the notebook.
 
+import { LessonInput, type LessonTrial } from '../components/lesson/LessonInput';
+import { experimentResult, LESSON_FRAME_BUDGET, notesN, withLessonInput } from '../lib/lessonExperiment';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { NotesDrawer } from '../components/user/NotesDrawer';
@@ -74,6 +76,14 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const steps = useMemo(() => flattenSteps(lesson), [lesson]);
   const current = parseStepNumber(rawStepNumber, steps.length);
   const flat = current === null ? undefined : steps[current - 1];
+  const [trialState, setTrialState] = useState<{ id: string; trial?: LessonTrial; history: LessonTrial[] }>();
+  const originalN = flat ? notesN(flat.step) : undefined;
+  const baseline = useMemo(() => {
+    if (!flat || originalN === undefined) return undefined;
+    return experimentResult(withLessonInput(flat.step, originalN));
+  }, [flat, originalN]);
+  const active = trialState?.id === flat?.step.id ? trialState : undefined;
+  const trial = active?.trial;
   const homePath = `/${search}`;
   const mentorReview = isReviewSearch(search);
   const user = useUser();
@@ -255,6 +265,20 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     const page = conceptPage(id);
     return page ? [{ id, title: page.meta.title, minutes: page.minutes, path: `/concept/${id}?from=${lesson.id}/${current}` }] : [];
   });
+  const input = originalN !== undefined && baseline && predictState.answered ? (
+    <LessonInput key={flat.step.id} step={flat.step} original={originalN} baseline={baseline} trial={trial}
+      history={active?.history ?? [{ n: originalN, step: flat.step, result: baseline }]}
+      onChange={(n, m) => {
+        const step = withLessonInput(flat.step, n, m);
+        const item = { n, m, step, result: experimentResult(step) };
+        setTrialState({ id: flat.step.id, trial: item, history: [item, ...(active?.history ?? [
+          { n: originalN, m: flat.step.diagram.type === 'loop-run' ? flat.step.diagram.m : undefined, step: flat.step, result: baseline },
+        ]).filter((row) => row.n !== n || row.m !== m)].slice(0, 8) });
+      }}
+      onReset={() => setTrialState({ id: flat.step.id, history: active?.history ?? [] })}
+    />
+  ) : null;
+  const overBudget = trial && trial.result.unit === 'iterations' && (trial.result.count ?? 0) * 5 > LESSON_FRAME_BUDGET;
   const notebook = (
     <Notebook
       step={flat.step}
@@ -299,14 +323,17 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
               )}
             </h1>
           </div>
-          <span id="v25-extra-slot" className="v25-extra-slot" />
           <span id="stage-switch-slot" className="stage-switch-slot" />
           {hasQuestion && <QuestionChip answered={predictState.choice !== null} onOpen={() => setQuestion({ key: qKey, open: true })} />}
         </header>
         <section className="v25-cardwrap" aria-labelledby="step-title">
           <CodeHighlightContext.Provider value={codeHighlight}>
             <V25PageContext.Provider value={true}>
-              <DiagramPanel lesson={lesson} step={flat.step} />
+              {overBudget ? <div className="lesson-input-summary" role="status">
+                <strong>{trial.result.count} iterations</strong>
+                <p>This run exceeds the animation limit. See the result in Variables.</p>
+              </div> : <DiagramPanel key={trial ? `${flat.step.id}/${trial.n}/${trial.m ?? ''}` : flat.step.id}
+                lesson={lesson} step={trial?.step ?? flat.step} experimental={Boolean(trial)} />}
             </V25PageContext.Provider>
           </CodeHighlightContext.Provider>
           <div id="v25-pop-slot" className="v25-pop-slot" />
@@ -327,10 +354,11 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       <aside className="v25-side" aria-label={hasCode ? 'Code and variables' : 'Notebook'}>
         {hasCode ? (
           <CodeHighlightContext.Provider value={codeHighlight}>
-            <SideColumn step={flat.step} classNumber={lesson.classNumber} playgroundPath={`/playground/${lesson.id}/${current}${search}`} />
+            <SideColumn input={input} step={flat.step} classNumber={lesson.classNumber} playgroundPath={`/playground/${lesson.id}/${current}${search}`} />
           </CodeHighlightContext.Provider>
         ) : (
           <>
+            {input}
             <SideLive />
             {notebook}
           </>
