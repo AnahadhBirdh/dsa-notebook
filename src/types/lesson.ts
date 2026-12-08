@@ -26,7 +26,17 @@ export interface Lesson {
 
 // ---------- Section & Step ----------
 
+export type NRole = 'size' | 'number' | 'unused' | 'value' | 'arraysize' | 'stdin' | 'none';
+export interface LessonGoal {
+  kind: 'problem' | 'concept' | 'about';
+  text: string;
+  page?: number;
+}
+export interface GlossaryEntry { term: string; meaning: string }
+
 export interface Section {
+  goal?: LessonGoal;
+  glossary?: GlossaryEntry[];
   id: string;
   title: string;
   steps: Step[];
@@ -49,6 +59,8 @@ export interface CodeBlock {
 }
 
 export interface Step {
+  nRole?: NRole;
+  nRange?: [number, number];
   id: string;
   /** Step heading; also the step's name in the step list. */
   title: string;

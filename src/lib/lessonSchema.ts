@@ -4,6 +4,7 @@
 // This schema does that: it checks every lesson file's shape plus the "Validation rules"
 // section of the docs. Every object is strict, so an unknown (e.g. misspelled) field is an error.
 
+import { addLessonContext, GoalSchema, GlossarySchema, NRangeSchema, NRoleSchema } from './lessonContext';
 import { z } from 'zod';
 import type { Diagram, KnownDiagramType, Lesson, Loop, SyllabusDataset } from '../types/lesson';
 import { isConnected } from './graph';
@@ -959,6 +960,8 @@ const ProblemSchema = z.strictObject({
 
 const StepSchema = z
   .strictObject({
+  nRole: NRoleSchema.optional(),
+  nRange: NRangeSchema.optional(),
   id: nonEmptyString,
   title: nonEmptyString,
   intro: nonEmptyString.max(160, 'intro is one sentence of at most 160 characters').optional(),
@@ -1118,6 +1121,8 @@ const StepSchema = z
   });
 
 const SectionSchema = z.strictObject({
+  goal: GoalSchema.optional(),
+  glossary: GlossarySchema.optional(),
   id: nonEmptyString,
   title: nonEmptyString,
   steps: z.array(StepSchema).min(1),
@@ -1341,5 +1346,5 @@ export function validateLessonData(fileId: string, data: unknown): LessonValidat
     }),
   );
 
-  return { ok: true, lesson, warnings };
+  return { ok: true, lesson: addLessonContext(lesson), warnings };
 }

@@ -6,6 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateLessonData } from '../src/lib/lessonSchema';
 import { checkLessonExpectations } from '../src/lib/lessonExpect';
+import { lessonContextProblems } from '../src/lib/lessonContext';
 import { contentProblems } from '../src/lib/contentCheck';
 import type { Lesson } from '../src/types/lesson';
 
@@ -44,6 +45,13 @@ for (const file of files) {
   }
 
   const { lesson, warnings } = result;
+  const missing = lessonContextProblems(lesson);
+  if (missing.length) {
+    failed++;
+    console.log(`FAIL  ${relPath}  (beginner context)`);
+    console.table(missing);
+    continue;
+  }
   // every expected output / error / warning / return value is run with the interpreter
   const wrong = checkLessonExpectations(lesson);
   if (wrong.length) {

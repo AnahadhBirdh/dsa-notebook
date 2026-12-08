@@ -1,0 +1,796 @@
+{
+ "generatedFrom": "lessons/class-00..class-08 JSON, read by hand",
+ "roles": {
+  "size": "N controls how much work: stepper + 'N → iterations' table",
+  "number": "N is the input number itself (e.g. 6432): free number input; table shows N → result and iterations",
+  "unused": "function takes N but the work is fixed: label 'not used by this code'; stepper still works and the total stays the same",
+  "value": "N changes a value but not the work/space: same treatment as unused, worded for space",
+  "arraysize": "N is the array length: stepper regenerates the array (random values within constraints)",
+  "stdin": "N is typed into the program (scanf): stepper sets stdin",
+  "none": "fixed example from the notes: no stepper"
+ },
+ "steps": [
+  {
+   "lesson": "class-01",
+   "step": "cf-2",
+   "role": "number",
+   "range": [
+    1,
+    60
+   ],
+   "note": "factor-scan: N is the number whose factors we count"
+  },
+  {
+   "lesson": "class-01",
+   "step": "cf-3",
+   "role": "number",
+   "range": [
+    1,
+    60
+   ],
+   "note": "factor-scan"
+  },
+  {
+   "lesson": "class-01",
+   "step": "cf-4",
+   "role": "number",
+   "range": [
+    1,
+    60
+   ],
+   "note": "countfactor(N): N iterations"
+  },
+  {
+   "lesson": "class-01",
+   "step": "opt-1",
+   "role": "number",
+   "range": [
+    1,
+    100
+   ],
+   "note": "factor-pairs arcs"
+  },
+  {
+   "lesson": "class-01",
+   "step": "opt-2",
+   "role": "number",
+   "range": [
+    1,
+    100
+   ],
+   "note": "factor-pairs table"
+  },
+  {
+   "lesson": "class-01",
+   "step": "opt-4",
+   "role": "number",
+   "range": [
+    1,
+    100
+   ],
+   "note": "factor-pairs table"
+  },
+  {
+   "lesson": "class-01",
+   "step": "opt-6",
+   "role": "number",
+   "range": [
+    1,
+    100
+   ],
+   "note": "countFactorsOpt: about √N iterations"
+  },
+  {
+   "lesson": "class-01",
+   "step": "race-1",
+   "role": "number",
+   "range": null,
+   "note": "already interactive (algo-race): leave as is"
+  },
+  {
+   "lesson": "class-03",
+   "step": "cmp-4",
+   "role": "size",
+   "range": [
+    1,
+    30
+   ],
+   "note": "loop i=1..N"
+  },
+  {
+   "lesson": "class-03",
+   "step": "it-1",
+   "role": "unused",
+   "range": [
+    1,
+    30
+   ],
+   "note": "fun(int N) but i<=100: always 100"
+  },
+  {
+   "lesson": "class-03",
+   "step": "it-2",
+   "role": "unused",
+   "range": [
+    1,
+    30
+   ],
+   "note": "fun(int N) but i=3..50: always 48"
+  },
+  {
+   "lesson": "class-03",
+   "step": "it-3",
+   "role": "size",
+   "range": [
+    1,
+    30
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-03",
+   "step": "it-4",
+   "role": "size",
+   "range": [
+    1,
+    30
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-03",
+   "step": "it-5",
+   "role": "size",
+   "range": [
+    1,
+    20
+   ],
+   "note": "two inputs: N and M; give M its own stepper"
+  },
+  {
+   "lesson": "class-03",
+   "step": "it-6",
+   "role": "size",
+   "range": [
+    1,
+    1024
+   ],
+   "note": "halving: log2N; offer powers of 2 and non-powers"
+  },
+  {
+   "lesson": "class-03",
+   "step": "it-8",
+   "role": "size",
+   "range": [
+    1,
+    30
+   ],
+   "note": "infinite loop for every N: animation must stop with the existing 'infinite loop' message"
+  },
+  {
+   "lesson": "class-03",
+   "step": "it-9",
+   "role": "size",
+   "range": [
+    1,
+    1024
+   ],
+   "note": "doubling: log2N"
+  },
+  {
+   "lesson": "class-03",
+   "step": "nest-1",
+   "role": "unused",
+   "range": [
+    1,
+    12
+   ],
+   "note": "outer i<=4, inner j<=i: always 14"
+  },
+  {
+   "lesson": "class-03",
+   "step": "nest-2",
+   "role": "size",
+   "range": [
+    1,
+    12
+   ],
+   "note": "10 + 10N"
+  },
+  {
+   "lesson": "class-03",
+   "step": "nest-3",
+   "role": "size",
+   "range": [
+    1,
+    12
+   ],
+   "note": "N + N^2"
+  },
+  {
+   "lesson": "class-03",
+   "step": "nest-4",
+   "role": "size",
+   "range": [
+    1,
+    12
+   ],
+   "note": "N + N(N+1)/2"
+  },
+  {
+   "lesson": "class-03",
+   "step": "nest-5",
+   "role": "size",
+   "range": [
+    1,
+    20
+   ],
+   "note": "N + 10 (l never reset)"
+  },
+  {
+   "lesson": "class-03",
+   "step": "sum-1",
+   "role": "none",
+   "range": null,
+   "note": "pair-sum n=100 is the notes' fixed example; no stepper"
+  },
+  {
+   "lesson": "class-03",
+   "step": "sum-2",
+   "role": "size",
+   "range": [
+    1,
+    100
+   ],
+   "note": "pair-sum with symbolic N: stepper shows S_N = N(N+1)/2"
+  },
+  {
+   "lesson": "class-03",
+   "step": "log-2",
+   "role": "none",
+   "range": null,
+   "note": "power-ladder target 64 (fixed example)"
+  },
+  {
+   "lesson": "class-03",
+   "step": "log-3",
+   "role": "none",
+   "range": null,
+   "note": "power-ladder target 10 (fixed example)"
+  },
+  {
+   "lesson": "class-03-5",
+   "step": "q1",
+   "role": "size",
+   "range": [
+    1,
+    30
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-03-5",
+   "step": "q2",
+   "role": "size",
+   "range": [
+    1,
+    1024
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-03-5",
+   "step": "q3",
+   "role": "size",
+   "range": [
+    1,
+    1000
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-03-5",
+   "step": "q4",
+   "role": "size",
+   "range": [
+    1,
+    200
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-03-5",
+   "step": "q6",
+   "role": "size",
+   "range": [
+    1,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-03-5",
+   "step": "q7",
+   "role": "size",
+   "range": [
+    1,
+    200
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-03-5",
+   "step": "q5",
+   "role": "size",
+   "range": [
+    1,
+    30
+   ],
+   "note": "infinite loop for every N >= 1"
+  },
+  {
+   "lesson": "class-04",
+   "step": "n1",
+   "role": "unused",
+   "range": [
+    1,
+    12
+   ],
+   "note": "THE CASE THE MENTOR HIT: fun(int N), i<=4, j<=3: always 16. diagram.n = 4 is the outer bound, not N"
+  },
+  {
+   "lesson": "class-04",
+   "step": "n2",
+   "role": "size",
+   "range": [
+    1,
+    10
+   ],
+   "note": "10 + 10N"
+  },
+  {
+   "lesson": "class-04",
+   "step": "n3",
+   "role": "size",
+   "range": [
+    1,
+    10
+   ],
+   "note": "N + N^2"
+  },
+  {
+   "lesson": "class-04",
+   "step": "n4",
+   "role": "unused",
+   "range": [
+    1,
+    12
+   ],
+   "note": "i<=4, j<=i: always 14"
+  },
+  {
+   "lesson": "class-04",
+   "step": "n5",
+   "role": "size",
+   "range": [
+    1,
+    10
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-04",
+   "step": "n6",
+   "role": "size",
+   "range": [
+    1,
+    10
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-04",
+   "step": "n7",
+   "role": "size",
+   "range": [
+    1,
+    20
+   ],
+   "note": "N + 10"
+  },
+  {
+   "lesson": "class-04",
+   "step": "n8",
+   "role": "size",
+   "range": [
+    1,
+    64
+   ],
+   "note": "log2N + 2N - 1; powers of 2 match the notes exactly"
+  },
+  {
+   "lesson": "class-04",
+   "step": "hw1",
+   "role": "size",
+   "range": [
+    2,
+    64
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-04",
+   "step": "hw2",
+   "role": "size",
+   "range": [
+    1,
+    4
+   ],
+   "note": "2^N outer: keep tiny"
+  },
+  {
+   "lesson": "class-04",
+   "step": "hw3",
+   "role": "size",
+   "range": [
+    1,
+    6
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-04",
+   "step": "hw4",
+   "role": "size",
+   "range": [
+    1,
+    8
+   ],
+   "note": "k fixed at 2 in runnable copy"
+  },
+  {
+   "lesson": "class-04",
+   "step": "hw5",
+   "role": "arraysize",
+   "range": null,
+   "note": "derivation only (no live run yet)"
+  },
+  {
+   "lesson": "class-05",
+   "step": "search",
+   "role": "arraysize",
+   "range": [
+    1,
+    20
+   ],
+   "note": "generate arr of size N; keep Best/Worst tabs"
+  },
+  {
+   "lesson": "class-05",
+   "step": "max4",
+   "role": "unused",
+   "range": [
+    5,
+    20
+   ],
+   "note": "arr size changes, loop always 4 (i<4)"
+  },
+  {
+   "lesson": "class-05",
+   "step": "tle",
+   "role": "number",
+   "range": [
+    1,
+    60
+   ],
+   "note": "countfactor"
+  },
+  {
+   "lesson": "class-06",
+   "step": "sum4",
+   "role": "unused",
+   "range": [
+    5,
+    20
+   ],
+   "note": "loop always 4"
+  },
+  {
+   "lesson": "class-06",
+   "step": "loop-1e5",
+   "role": "unused",
+   "range": null,
+   "note": "growth-chart already interactive; label N not used"
+  },
+  {
+   "lesson": "class-06",
+   "step": "tle-count",
+   "role": "number",
+   "range": [
+    1,
+    60
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-06",
+   "step": "con-code",
+   "role": "arraysize",
+   "range": [
+    1,
+    10
+   ],
+   "note": "values from constraints (up to 1e9) so overflow story still shows"
+  },
+  {
+   "lesson": "class-06",
+   "step": "con-try",
+   "role": "arraysize",
+   "range": [
+    1,
+    10
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-06",
+   "step": "sc-1",
+   "role": "value",
+   "range": [
+    1,
+    1000
+   ],
+   "note": "N only sets x's value: space stays 16 B for every N"
+  },
+  {
+   "lesson": "class-06",
+   "step": "sc-2",
+   "role": "size",
+   "range": [
+    1,
+    1000
+   ],
+   "note": "space 56 + 4N"
+  },
+  {
+   "lesson": "class-06",
+   "step": "sc-3",
+   "role": "size",
+   "range": [
+    1,
+    100
+   ],
+   "note": "space 8N^2 + 4N + 16"
+  },
+  {
+   "lesson": "class-06",
+   "step": "sc-maxarr",
+   "role": "arraysize",
+   "range": [
+    1,
+    1000
+   ],
+   "note": "aux 4 B for every N, total 4N + 12"
+  },
+  {
+   "lesson": "class-06",
+   "step": "tle-try",
+   "role": "size",
+   "range": null,
+   "note": "already interactive"
+  },
+  {
+   "lesson": "class-06",
+   "step": "trick",
+   "role": "size",
+   "range": [
+    1,
+    8
+   ],
+   "note": "k = 2 runnable copy"
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "fact-main",
+   "role": "stdin",
+   "range": [
+    0,
+    12
+   ],
+   "note": "N comes from scanf: the stepper sets stdin. 13+ overflows (fact-try shows that)"
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "fact-try",
+   "role": "stdin",
+   "range": [
+    10,
+    15
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "se-jump",
+   "role": "number",
+   "range": [
+    1,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "se-check",
+   "role": "number",
+   "range": [
+    1,
+    40
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "mr-void-return",
+   "role": "number",
+   "range": [
+    1,
+    20
+   ],
+   "note": "even/odd"
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "lp-inc",
+   "role": "size",
+   "range": [
+    1,
+    20
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "lp-dec",
+   "role": "size",
+   "range": [
+    1,
+    20
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "lp-even",
+   "role": "size",
+   "range": [
+    1,
+    20
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "ps-bug",
+   "role": "number",
+   "range": [
+    1,
+    100
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "ps-ok",
+   "role": "number",
+   "range": [
+    1,
+    400
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-08",
+   "step": "cd-dryrun",
+   "role": "number",
+   "range": [
+    0,
+    1000000000
+   ],
+   "note": "N = the number whose digits we count: student types any number"
+  },
+  {
+   "lesson": "class-08",
+   "step": "cd-code",
+   "role": "number",
+   "range": [
+    0,
+    1000000000
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-08",
+   "step": "cd-for",
+   "role": "number",
+   "range": [
+    0,
+    1000000000
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-08",
+   "step": "rev-dryrun",
+   "role": "number",
+   "range": [
+    0,
+    1000000000
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-08",
+   "step": "rev-code",
+   "role": "number",
+   "range": [
+    0,
+    1000000000
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-08",
+   "step": "std-code",
+   "role": "number",
+   "range": [
+    0,
+    1000000000
+   ],
+   "note": ""
+  },
+  {
+   "lesson": "class-08",
+   "step": "std-examples",
+   "role": "number",
+   "range": [
+    0,
+    1000000000
+   ],
+   "note": "add a 5th row: the student's own N"
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "ncr-main",
+   "role": "stdin",
+   "range": [
+    2,
+    12
+   ]
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "q10",
+   "role": "none",
+   "range": null
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "q11",
+   "role": "none",
+   "range": null
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "cf-void",
+   "role": "none",
+   "range": null
+  },
+  {
+   "lesson": "class-06-5",
+   "step": "cf-nonvoid",
+   "role": "none",
+   "range": null
+  }
+ ]
+}
