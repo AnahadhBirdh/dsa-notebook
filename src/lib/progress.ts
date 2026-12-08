@@ -80,6 +80,19 @@ export function markStepSeen(lessonId: string, stepId: string, isLastStep: boole
   listeners.forEach((listener) => listener());
 }
 
+/** Merge validated step IDs without moving the browser's last-visited step. */
+export function mergeLessonBackup(lessonId: string, seen: readonly string[], lastStepId?: string): number {
+  const current = getLessonProgress(lessonId);
+  const merged = [...new Set([...current.seen, ...seen])];
+  const added = merged.length - current.seen.length;
+  const completed = current.completed || (lastStepId !== undefined && seen.includes(lastStepId));
+  if (added === 0 && completed === current.completed) return 0;
+  writeStorage(STORAGE_KEYS.progressPrefix + lessonId, JSON.stringify({ seen: merged, completed }));
+  version++;
+  listeners.forEach((listener) => listener());
+  return added;
+}
+
 export function useLessonProgress(lessonId: string): LessonProgress {
   return useSyncExternalStore(subscribe, () => getLessonProgress(lessonId));
 }

@@ -280,9 +280,10 @@ describe('the shared store (localStorage)', () => {
   });
 
   it('the synced line', () => {
-    expect(syncedLine({ ...emptyProgress(), gfgUsername: 'anahadh', leetcodeUsername: 'AnahadhBirdh', syncedAt: new Date(2026, 11, 7, 23, 10).getTime() })).toBe('Synced as anahadh · AnahadhBirdh — 23:10');
-    expect(syncedLine({ ...emptyProgress(), leetcodeUsername: 'x', syncedAt: new Date(2026, 11, 7, 9, 5).getTime() })).toBe('Synced as x — 09:05');
+    expect(syncedLine({ ...emptyProgress(), gfgUsername: 'anahadh', leetcodeUsername: 'AnahadhBirdh', lastSuccessfulSyncAt: new Date(2026, 11, 7, 23, 10).getTime() })).toBe('Synced as anahadh · AnahadhBirdh — 23:10');
+    expect(syncedLine({ ...emptyProgress(), leetcodeUsername: 'x', lastSuccessfulSyncAt: new Date(2026, 11, 7, 9, 5).getTime() })).toBe('Synced as x — 09:05');
     expect(syncedLine(emptyProgress())).toBeNull();
+    expect(syncedLine({ ...emptyProgress(), gfgUsername: 'x', syncedAt: 1000 })).toBeNull();
   });
 });
 

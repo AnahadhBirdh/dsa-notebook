@@ -29,6 +29,7 @@
     "@codemirror/view": "^6.44.2",
     "@google/genai": "^3.6.1",
     "@lezer/highlight": "^1.2.5",
+    "@supabase/supabase-js": "^2.120.0",
     "codemirror": "^6.0.2",
     "lz-string": "^1.5.0",
     "motion": "^14.14.0",

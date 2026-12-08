@@ -32,8 +32,10 @@ export interface ProgressData {
   /** The GFG username whose first sync (the "gfg-import") is done; a new username imports again. */
   gfgImportedFor?: string;
   displayName?: string;
-  /** When this account last synced (ms); also the 10-minute sync limit (Phase 127). */
+  /** Last sync attempt, used for the timeout between automatic retries. */
   syncedAt?: number;
+  /** Last complete sync; kept separate from attempts, which can fail. */
+  lastSuccessfulSyncAt?: number;
 }
 
 export const HOWS: readonly How[] = ['self', 'leetcode', 'gfg', 'gfg-import'];
@@ -185,6 +187,7 @@ export function parseProgress(text: string): ProgressData | null {
   const out: ProgressData = { version: 1, solved };
   for (const f of ['leetcodeUsername', 'gfgUsername', 'gfgImportedFor', 'displayName'] as const) if (typeof raw[f] === 'string') out[f] = raw[f];
   if (typeof raw.syncedAt === 'number' && Number.isFinite(raw.syncedAt)) out.syncedAt = raw.syncedAt;
+  if (typeof raw.lastSuccessfulSyncAt === 'number' && Number.isFinite(raw.lastSuccessfulSyncAt)) out.lastSuccessfulSyncAt = raw.lastSuccessfulSyncAt;
   return out;
 }
 
@@ -284,6 +287,7 @@ export function onlySelf(data: ProgressData): ProgressData {
   const out: ProgressData = { ...data, solved };
   delete out.gfgImportedFor;
   delete out.syncedAt;
+  delete out.lastSuccessfulSyncAt;
   return out;
 }
 
@@ -459,8 +463,8 @@ export function switchAccount(gfg: string | undefined, leetcode: string | undefi
 
 /** "Synced as anahadh · AnahadhBirdh — 23:10" (local time), or null before the first sync. */
 export function syncedLine(d: ProgressData): string | null {
-  if (!d.syncedAt || (!d.gfgUsername && !d.leetcodeUsername)) return null;
-  const t = new Date(d.syncedAt);
+  if (!d.lastSuccessfulSyncAt || (!d.gfgUsername && !d.leetcodeUsername)) return null;
+  const t = new Date(d.lastSuccessfulSyncAt);
   const names = [d.gfgUsername, d.leetcodeUsername].filter(Boolean).join(' · ');
   return `Synced as ${names} — ${pad(t.getHours())}:${pad(t.getMinutes())}`;
 }

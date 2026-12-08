@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leaderboard — dsa.notebook</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F3EE}
+a{color:#5145CD}a:hover{color:#3A2FA8}
+input,select,button{font:inherit}
+.ruled{background-color:#F5F3EE;background-image:linear-gradient(90deg,transparent 63px,#EFCFCB 63px,#EFCFCB 65px,transparent 65px),linear-gradient(transparent,transparent)}
+.hl{background:linear-gradient(180deg,transparent 52%,#DCEFC8 52%,#DCEFC8 92%,transparent 92%)}
+</style>
+</helmet>
+<div class="ruled" style="min-height: 100vh; color: #1E1B2E; font-family: 'IBM Plex Sans', sans-serif; font-size: 15px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 18px 40px; border-bottom: 1px solid #E5E1D8; background: #F5F3EE; font-family: 'IBM Plex Sans', sans-serif">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 14px; text-decoration: none; color: #1E1B2E">
+<span style="width: 46px; height: 46px; border-radius: 12px; background: #5145CD; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6"></path></svg></span>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: -0.01em">DSA <span style="color: #3F7D20">Notebook</span></span>
+</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px">
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="#" style="padding: 11px 16px; border-radius: 14px; color: #3B3850; text-decoration: none">Lessons</a><a href="#" style="padding: 11px 16px; border-radius: 14px; color: #3B3850; text-decoration: none">Practice</a><a href="Leaderboard.dc.html" aria-current="page" style="padding: 11px 20px; border-radius: 14px; background: #5145CD; color: #fff; text-decoration: none; font-weight: 500">Leaderboard</a><a href="#" style="padding: 11px 16px; border-radius: 14px; color: #3B3850; text-decoration: none">Playground</a><a href="#" style="padding: 11px 16px; border-radius: 14px; color: #3B3850; text-decoration: none">Theory</a><a href="#" style="padding: 11px 16px; border-radius: 14px; color: #3B3850; text-decoration: none">My Notes</a>
+</nav>
+<span aria-hidden="true" style="width: 1px; height: 32px; background: #E5E1D8"></span>
+<button aria-label="Switch theme" style="width: 48px; height: 48px; border-radius: 14px; border: 1px solid #E5E1D8; background: #EFEDF8; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E1B2E" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button>
+<button style="min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 14px; border: 1px solid #CFE3BE; background: #F1F8EA; color: #2F5E17; font-weight: 600; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#2F5E17"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"></path></svg>Ask Satya Sir<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 1px 7px; border: 1px solid #CFE3BE; border-radius: 6px; background: #fff">/</span></button>
+<a href="Main.dc.html" aria-label="My profile" style="width: 48px; height: 48px; border-radius: 50%; background: #DDEBD0; color: #2F5E17; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 0 0 2px #F5F3EE, 0 0 0 4px #5145CD">AB</a>
+</div>
+</header>
+<main style="max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; display: flex; flex-direction: column; gap: 34px">
+
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #5145CD">batch25B.heapify()</span>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 48px; letter-spacing: -0.03em; line-height: 1.05">Who's on top of the <span class="hl">heap</span></h1>
+<p style="margin: 0; color: #565B73">64 students, ordered by points. The top 15 sit in the tree; everyone else is in the array below.</p>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px">
+<span style="padding: 6px 10px; border: 1.5px solid #E5E1D8; border-radius: 8px; background: #fff">last heapify · 11:00 PM</span>
+<span style="padding: 6px 10px; border: 1.5px solid #1E1B2E; border-radius: 8px; background: #DCEFC8">next in 2h 58m</span>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<div role="group" aria-label="Time period" style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="3"><button aria-pressed="{{p.pressed}}" onClick="{{p.pick}}" style="min-height: 42px; padding: 0 14px; border-radius: 10px; border: 1.5px solid {{p.border}}; background: {{p.bg}}; color: #1E1B2E; font-family: 'IBM Plex Mono', monospace; font-size: 13px; cursor: pointer">{{p.label}}</button></sc-for>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #565B73">.filter(<select style="min-height: 42px; padding: 0 10px; border-radius: 10px; border: 1.5px solid #E5E1D8; background: #fff; color: #1E1B2E"><option>both semesters</option><option>prev sem</option><option>this sem</option></select>)</label>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: stretch">
+<section style="flex: 999 1 700px; position: relative; background: #FFFFFF; border: 1px solid #E5E1D8; border-radius: 20px; padding: 34px 20px 16px; min-width: 0">
+<span style="position: absolute; top: -15px; left: 20px; padding: 4px 10px; background: #5145CD; color: #FFFFFF; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .04em; border-radius: 8px">heap[0..14]  ·  top 15</span>
+<div style="overflow-x: auto"><div style="position: relative; height: 430px; min-width: 760px">
+<svg aria-hidden="true" style="position: absolute; inset: 0" width="100%" height="430" viewBox="0 0 1000 430" preserveAspectRatio="none">
+<sc-for list="{{edges}}" as="e" hint-placeholder-count="14"><line x1="{{e.x1}}" y1="{{e.y1}}" x2="{{e.x2}}" y2="{{e.y2}}" stroke="#1E1B2E" stroke-width="1.5" vector-effect="non-scaling-stroke"></line></sc-for>
+</svg>
+<sc-for list="{{nodes}}" as="n" hint-placeholder-count="15">
+<a href="Classmate.dc.html" style="position: absolute; left: {{n.left}}; top: {{n.top}}; width: 0; height: 0; text-decoration: none; color: #1E1B2E">
+<span style="position: absolute; left: {{n.off}}; top: {{n.off}}; width: {{n.size}}; height: {{n.size}}; border-radius: 50%; border: 2px solid #1E1B2E; background: {{n.bg}}; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: {{n.font}}; box-sizing: border-box">{{n.initials}}</span>
+<span style="position: absolute; left: {{n.off}}; top: {{n.off}}; margin: -8px 0 0 -8px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 6px; background: #5145CD; color: #FFFFFF; font-family: 'IBM Plex Mono', monospace; font-size: 11px; display: flex; align-items: center; justify-content: center; box-sizing: border-box">{{n.rank}}</span>
+<span style="position: absolute; left: -60px; width: 120px; top: {{n.labelTop}}; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.25">{{n.name}}<br><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; color: #5145CD">{{n.points}} pts</span></span>
+</a>
+</sc-for>
+</div></div>
+</section>
+
+<section style="flex: 1 1 280px; position: relative; background: #FFFFFF; border: 1px solid #E5E1D8; border-radius: 20px; padding: 34px 22px 22px; display: flex; flex-direction: column; gap: 14px; border-color: #1E1B2E">
+<span style="position: absolute; top: -15px; left: 20px; padding: 4px 10px; background: #5145CD; color: #FFFFFF; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .04em; border-radius: 8px">ranks.indexOf(you)</span>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 64px; line-height: 0.9; letter-spacing: -0.03em">#18</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #1E8A55">▲ 3 places this week</span>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.9; padding: 12px; border-radius: 10px; background: #F5F3EE">
+<div><span style="color: #565B73">ranks[16]</span> → Riya · 94</div>
+<div style="background: #DCEFC8; margin: 0 -6px; padding: 0 6px; border-radius: 4px"><span style="color: #565B73">ranks[17]</span> → <span style="font-weight: 600">you · 85</span></div>
+<div><span style="color: #565B73">ranks[18]</span> → Dev · 79</div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5">You need <span class="hl" style="font-weight: 600">9 points</span> to swap with Riya: that's three Medium problems.</p>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #565B73"><span>85</span><span>94</span></div><div style="height: 12px; border: 1.5px solid #1E1B2E; border-radius: 4px; overflow: hidden; background: #fff"><div style="height: 100%; width: 76%; background: #5145CD"></div></div></div>
+<a href="Main.dc.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600">open my profile →</a>
+</section>
+</div>
+
+<section style="position: relative; background: #FFFFFF; border: 1px solid #E5E1D8; border-radius: 20px; padding: 34px 0 8px">
+<span style="position: absolute; top: -15px; left: 20px; padding: 4px 10px; background: #5145CD; color: #FFFFFF; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .04em; border-radius: 8px">ranks[15..]  ·  the rest of the batch</span>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 0 24px 14px">
+<label style="flex: 0 1 360px; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #E5E1D8; background: #F5F3EE; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #565B73">find(<input aria-label="Search students by name" placeholder="name" value="{{query}}" onInput="{{onSearch}}" style="flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: #1E1B2E; font-family: 'IBM Plex Mono', monospace">)</label>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #565B73; align-self: center">hidden profiles are skipped</span>
+</div>
+<div style="overflow-x: auto"><div role="table" aria-label="Ranks 16 and below" style="min-width: 880px">
+<div role="row" style="display: grid; grid-template-columns: 80px minmax(200px, 2fr) 90px minmax(200px, 2fr) 90px 90px 120px; gap: 12px; padding: 10px 24px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #565B73; border-top: 1.5px solid #1E1B2E; border-bottom: 1px solid #ECE8DF">
+<span role="columnheader">index</span><span role="columnheader">student</span><span role="columnheader">points</span><span role="columnheader">solved  easy · med · hard</span><span role="columnheader">lessons</span><span role="columnheader">streak</span><span role="columnheader">last 7 days</span>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+<div role="row" style="display: grid; grid-template-columns: 80px minmax(200px, 2fr) 90px minmax(200px, 2fr) 90px 90px 120px; gap: 12px; align-items: center; padding: 11px 24px; border-bottom: 1px dashed #ECE8DF; background: {{r.bg}}">
+<span role="cell" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #565B73">[{{r.index}}] <span style="color: {{r.moveInk}}">{{r.move}}</span></span>
+<span role="cell"><a href="{{r.href}}" style="display: flex; align-items: center; gap: 10px; color: #1E1B2E; text-decoration: none; font-weight: 600"><span style="width: 32px; height: 32px; border-radius: 9px; border: 1.5px solid #1E1B2E; background: {{r.av}}; font-family: 'IBM Plex Mono', monospace; font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{r.initials}}</span>{{r.name}}</a></span>
+<span role="cell" style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #5145CD">{{r.points}}</span>
+<span role="cell" style="display: flex; align-items: center; gap: 10px"><span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; width: 30px">{{r.solved}}</span><span style="flex: 1; display: flex; gap: 2px; height: 10px"><span style="flex: {{r.e}}; background: #1E9E62; border-radius: 2px"></span><span style="flex: {{r.m}}; background: #D98E04; border-radius: 2px"></span><span style="flex: {{r.h}}; background: #DC3D43; border-radius: 2px"></span></span></span>
+<span role="cell" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">{{r.lessons}}</span>
+<span role="cell" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">{{r.streak}}</span>
+<span role="cell" aria-label="{{r.trend}}" style="display: flex; align-items: flex-end; gap: 3px; height: 22px"><sc-for list="{{r.bars}}" as="b" hint-placeholder-count="7"><span style="width: 9px; height: {{b.h}}; background: {{b.c}}; border-radius: 2px"></span></sc-for></span>
+</div>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><div style="padding: 28px 24px; font-family: 'IBM Plex Mono', monospace; color: #565B73">find("{{query}}") → -1</div></sc-if>
+</div></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #565B73"><span>showing [15..24] of 64</span><span style="display: flex; gap: 8px"><button aria-label="Previous page" style="min-width: 44px; min-height: 40px; border-radius: 10px; border: 1.5px solid #E5E1D8; background: #fff">←</button><button aria-label="Next page" style="min-width: 44px; min-height: 40px; border-radius: 10px; border: 1.5px solid #1E1B2E; background: #fff">→</button></span></div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { period: 'all', query: '' }; }
+  renderVals() {
+    const top = [['Meera Nair','MN',664],['Ishaan Kapoor','IK',621],['Nikhil Rao','NR',590],['Ishita Verma','IV',512],['Kabir Sethi','KS',488],['Aanya Rao','AR',455],['Vihaan Gupta','VG',430],['Sara Thomas','ST',401],['Arjun Menon','AM',366],['Diya Shah','DS',330],['Rohan Iyer','RI',298],['Tara Bose','TB',271],['Yash Patil','YP',240],['Neha Kulkarni','NK',212],['Om Joshi','OJ',188]];
+    const ys = [44, 140, 236, 332], sizes = [72, 58, 48, 42], fonts = ['24px', '19px', '16px', '14px'];
+    const tint = ['#DCEFC8', '#E7E3FA', '#FFFFFF', '#FFFFFF'];
+    const pos = top.map((t, i) => { const L = Math.floor(Math.log2(i + 1)), k = i + 1 - (1 << L), n = 1 << L; return { L, x: (k + 0.5) * 1000 / n, y: ys[L] }; });
+    const nodes = top.map((t, i) => { const p = pos[i], s = sizes[p.L]; return {
+      name: t[0].split(' ')[0], initials: t[1], points: t[2], rank: '#' + (i + 1),
+      left: (p.x / 10) + '%', top: p.y + 'px', size: s + 'px', off: (-s / 2) + 'px', font: fonts[p.L],
+      labelTop: (s / 2 + 6) + 'px', bg: i === 0 ? '#DCEFC8' : tint[p.L] }; });
+    const edges = [];
+    for (let i = 1; i < 15; i++) { const a = pos[(i - 1) >> 1], b = pos[i]; edges.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y }); }
+    const data = [
+      [15,'Ritika Sen','RS',161,98,70,25,3,'6/9',3,'▲1',[1,0,2,1,0,1,2]],
+      [16,'Riya Das','RD',94,52,37,13,1,'7/9',6,'▲4',[1,2,1,3,1,2,2]],
+      [17,'Anahadh Birdh (you)','AB',85,47,31,14,2,'6/9',4,'▲3',[0,1,2,1,3,2,2]],
+      [18,'Dev Malhotra','DM',79,44,30,12,1,'3/9',0,'▼2',[2,1,0,0,0,0,0]],
+      [19,'Pooja Reddy','PR',72,41,29,11,1,'9/9',9,'—',[1,1,1,1,1,1,1]],
+      [20,'Aditya Nair','AN',66,40,30,9,1,'2/9',1,'▼1',[0,0,0,1,0,0,1]],
+      [21,'Sneha Pillai','SP',58,35,26,9,0,'5/9',2,'▲2',[0,0,1,0,1,1,2]],
+      [22,'Karan Bhat','KB',51,33,26,7,0,'4/9',0,'—',[0,1,0,0,0,0,0]],
+      [23,'Lavanya M','LM',45,30,24,6,0,'8/9',5,'▲1',[1,1,0,1,2,1,1]],
+      [24,'Farhan Ali','FA',39,28,22,6,0,'1/9',0,'▼3',[0,0,0,0,0,0,0]]
+    ];
+    const av = ['#E7E3FA', '#FFF1D6', '#E3F6EC', '#FFE4E2', '#EEF1F6'];
+    const q = this.state.query.trim().toLowerCase();
+    const rows = data.filter(d => !q || d[1].toLowerCase().includes(q)).map((d, i) => {
+      const me = d[1].includes('(you)'), mx = Math.max(...d[11], 1);
+      return { index: d[0], name: d[1], initials: d[2], points: d[3], solved: d[4], e: d[5], m: d[6], h: d[7] || 0.0001,
+        lessons: d[8], streak: d[9] ? d[9] + 'd' : '0', move: d[10],
+        moveInk: d[10] === '▲' || d[10].startsWith('▲') ? '#1E8A55' : d[10].startsWith('▼') ? '#B42318' : '#9AA0B5',
+        bars: d[11].map(v => ({ h: (3 + v / mx * 19) + 'px', c: v ? '#5145CD' : '#E5E1D8' })),
+        trend: 'Solves per day, last 7 days: ' + d[11].join(', '),
+        href: me ? 'Main.dc.html' : 'Classmate.dc.html', bg: me ? '#EEF6E4' : 'transparent', av: me ? '#DCEFC8' : av[i % 5] };
+    });
+    const mk = (id, label) => { const on = this.state.period === id; return { label, pressed: on ? 'true' : 'false', pick: () => this.setState({ period: id }), bg: on ? '#DCEFC8' : '#FFFFFF', border: on ? '#1E1B2E' : '#E5E1D8' }; };
+    return { nodes, edges, rows, empty: rows.length === 0, query: this.state.query,
+      onSearch: (e) => this.setState({ query: e.target.value }),
+      periods: [mk('week', '.thisWeek()'), mk('month', '.thisMonth()'), mk('all', '.allTime()')] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from './components/layout/AppShell';
 import { HomePage } from './pages/HomePage';
 import { LessonPage } from './pages/LessonPage';
@@ -14,6 +14,11 @@ const MyNotesPage = lazy(() => import('./pages/MyNotesPage'));
 const PracticePage = lazy(() => import('./pages/PracticePage'));
 const PracticeQuestionPage = lazy(() => import('./pages/PracticeQuestionPage'));
 const ProblemSheetPage = lazy(() => import('./pages/ProblemSheetPage'));
+const ClassmatePage = lazy(() => import('./pages/ClassmatePage'));
+const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const AccountPreviewPage = lazy(() => import('./pages/AccountPreviewPage'));
+const accountPreviewRoutes = ['/account-preview/profile', '/account-preview/leaderboard', '/u/meera', '/account-preview'] as const;
 const MyProgressPage = lazy(() => import('./pages/MyProgressPage'));
 const ExplainPage = lazy(() => import('./pages/ExplainPage'));
 const ConceptPage = lazy(() => import('./pages/ConceptPage'));
@@ -29,7 +34,24 @@ export default function App() {
   return (
     <Routes>
       <Route element={<AppShell />}>
-        <Route index element={<HomePage />} />
+        <Route index element={new URLSearchParams(window.location.search).get('account') === '1'
+          ? <Navigate replace to="/profile" />
+          : <HomePage />} />
+        <Route path="classmate" element={
+          <Suspense fallback={<p className="pg-loading">Loading classmate…</p>}>
+            <ClassmatePage />
+          </Suspense>
+        } />
+        <Route path="leaderboard" element={
+          <Suspense fallback={<p className="pg-loading">Loading the leaderboard…</p>}>
+            <LeaderboardPage />
+          </Suspense>
+        } />
+        <Route path="profile" element={
+          <Suspense fallback={<p className="pg-loading">Loading your account…</p>}>
+            <ProfilePage />
+          </Suspense>
+        } />
         <Route path="lesson/:lessonId/:stepNumber" element={<LessonPage />} />
         <Route path="playground" element={playground} />
         <Route
@@ -107,6 +129,13 @@ export default function App() {
             </Suspense>
           }
         />
+        {accountPreviewRoutes.map((path) => (
+          <Route key={path} path={path} element={
+            <Suspense fallback={<p className="pg-loading">Loading account preview…</p>}>
+              <AccountPreviewPage route={path} />
+            </Suspense>
+          } />
+        ))}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

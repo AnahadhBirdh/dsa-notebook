@@ -1,0 +1,106 @@
+.live-leaderboard {
+  width: min(100% - 2rem, 74rem);
+  gap: 2.1rem;
+}
+.leaderboard-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.1rem;
+}
+.leaderboard-header h1 {
+  margin: .35rem 0;
+  font: 800 clamp(2rem, 5vw, 3rem)/1.05 "Bricolage Grotesque", system-ui, sans-serif;
+  letter-spacing: -.03em;
+}
+.leaderboard-header mark {
+  color: inherit;
+  background: linear-gradient(180deg, transparent 53%, #dcefc8 53%, #dcefc8 91%, transparent 91%);
+}
+[data-theme="night"] .leaderboard-header mark { background: #59517b; }
+.leaderboard-header p { margin: 0; }
+.leaderboard-method, .leaderboard-period, .leaderboard-personal-score, .leaderboard-search {
+  font: .85rem ui-monospace, monospace;
+}
+.leaderboard-method { color: var(--account-label); }
+.leaderboard-period {
+  padding: .65rem .8rem;
+  border: 1px solid #1e1b2e;
+  border-radius: 10px;
+  background: #dcefc8;
+  color: #1e1b2e;
+}
+.leaderboard-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 28%);
+  gap: 1.75rem;
+}
+.leaderboard-overview .account-sheet { min-width: 0; }
+.leaderboard-overview .account-sheet__tab, .leaderboard-array .account-sheet__tab { margin: 0; }
+.leaderboard-personal { display: flex; flex-direction: column; gap: .8rem; }
+.leaderboard-position {
+  margin: 0;
+  font: 800 clamp(2rem, 5vw, 4rem)/.95 "Bricolage Grotesque", system-ui, sans-serif;
+  letter-spacing: -.03em;
+}
+.leaderboard-personal-score {
+  background: #dcefc8;
+  color: #1e1b2e;
+  padding: .65rem;
+  margin: 0;
+  border-radius: 8px;
+}
+.leaderboard-search {
+  display: flex;
+  align-items: center;
+  max-width: 23rem;
+  padding: 0 .7rem;
+  border: 1px solid var(--account-border);
+  border-radius: 10px;
+}
+.live-leaderboard .leaderboard-search input { border: 0; min-width: 0; }
+.live-leaderboard table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.live-leaderboard td, .live-leaderboard th {
+  padding: .65rem;
+  border-bottom: 1px dashed var(--account-border);
+}
+.leaderboard-you { font-weight: 700; background: #dcefc8; color: #1e1b2e; }
+.leaderboard-initials {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-right: .65rem;
+  border-radius: 9px;
+  border: 1px solid #1e1b2e;
+  background: #e7e3fa;
+  color: #1e1b2e;
+  font: .75rem ui-monospace, monospace;
+}
+.leaderboard-heap { overflow-x: auto; }
+.leaderboard-heap svg { display: block; width: 100%; min-width: 650px; }
+.leaderboard-heap--compact svg { min-width: 0; min-height: 130px; }
+.leaderboard-heap-score { fill: var(--account-label); font-family: ui-monospace, monospace; }
+@media (max-width: 730px) {
+  .leaderboard-overview { grid-template-columns: minmax(0, 1fr); }
+}
+.leaderboard-periods { display: flex; flex-wrap: wrap; gap: .4rem; }
+.leaderboard-periods button {
+  min-height: 44px;
+  cursor: pointer;
+}
+.leaderboard-periods button:not([aria-pressed="true"]) {
+  color: inherit;
+  background: var(--account-card);
+  border-color: var(--account-border);
+}
+.leaderboard-join { max-width: 38rem; }
+.leaderboard-join form { align-items: end; }
+.leaderboard-join label { flex: 1 1 16rem; min-width: 0; }
