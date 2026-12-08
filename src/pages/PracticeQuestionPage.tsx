@@ -162,7 +162,7 @@ function QuestionView({ q }: { q: Question }) {
       <aside className="pr2-left" aria-label="Practice questions">
         <section className="pages-card pr2-head">
           <h1 className="pr2-h1">
-            <span>Practice</span> <span className="pr2-extra">EXTRA</span>
+            <span>Practice</span>
           </h1>
           <span className="pr2-links">
             <Link className="pr2-sheet" to="/practice/problems">

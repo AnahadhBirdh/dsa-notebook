@@ -37,14 +37,14 @@ This document is the source of truth. `src/types/lesson.ts` and `src/lib/lessonS
 | `tag` | string | Small chip: `INTRO`, `CONCEPT`, `THINK`, `PREREQUISITE`, `EXAMPLE`, `OBSERVATION`, `PROOF`, `CONCLUSION`, `OVERVIEW` (more may be added; render any string) |
 | `source` | `{ page: number, note?: string }` | Page in the original PDF. `note` explains anything special, including app comments about the notes ("The i-table … are left blank in the notes."): those never go in `notes` (content check). The step panel shows the note in plain text under the notes card |
 | `notes` | string[] (at least 1, unless `extraOnly`) | **Mentor's content.** One string per line. Render verbatim |
-| `extra?` | (string \| `{ text, kind }`)[] | **Added content, not in the notes.** Always labelled Extra. Each item is a string or `{ "text": "…", "kind": "picture" \| "remember" \| "watch" \| "cpp" \| "extra" }`; the kind picks its small card in the step panel (PICTURE IT, REMEMBER, WATCH OUT, IN C++; default EXTRA). At most 220 characters per item (content check) |
+| `extra?` | (string \| `{ text, kind }`)[] | **Added content, not in the notes.** Shown together with the notes in Explanation. Each item is a string or `{ "text": "…", "kind": "picture" \| "remember" \| "watch" \| "cpp" \| "extra" }`; the kind picks its small card in the step panel (PICTURE IT, REMEMBER, WATCH OUT, IN C++; default EXTRA). At most 220 characters per item (content check) |
 | `answer?` | string[] | One idea per item, each starting with a short lead ending in `:` or `→`, at most 220 characters (content check). Added explanation that **gives away the answer** of a question or homework step (Extra). Hidden behind the step's `predict` interaction until the student answers, or until they press "Show answer". Same style as `extra` |
-| `extraOnly?` | boolean | The whole step is added content (e.g. an interactive "Try it" step). `notes` is `[]`. The app labels the whole step "Extra — not from class notes" |
+| `extraOnly?` | boolean | The whole step is added content (e.g. an interactive "Try it" step). `notes` is `[]`. The app shows its explanation directly |
 | `reviewFlag?` | string | Question for the mentor. Visible only in Review mode |
 | `interaction?` | Interaction | See below |
 | `code?` | `{ language: string, content: string, source?: string }` | Code from the notes. `content` uses `\n` for new lines. Shown with line numbers in the step panel; a diagram with `codeSync` highlights its lines |
 | `diagram` | Diagram | What to draw for this step |
-| `complexity?` | `{ time: Target, space: Target }` | The target ("what it should be") for this step's code, used by the playground's comparison card. `Target` = `{ value: string, source: "notes" \| "extra", page?: number, basis?: string }`: `value` is Big-O text ("O(√N)"); `source: "notes"` only when the notes state it (with `page` and the notes' words in `basis`), otherwise `"extra"` (shown with the Extra label). See docs/COMPLEXITY.md |
+| `complexity?` | `{ time: Target, space: Target }` | The target ("what it should be") for this step's code, used by the playground's comparison card. `Target` = `{ value: string, source: "notes" \| "extra", page?: number, basis?: string }`: `value` is Big-O text ("O(√N)"); `source: "notes"` only when the notes state it (with `page` and the notes' words in `basis`), otherwise `"extra"`. See docs/COMPLEXITY.md |
 | `problem?` | object | How to test student versions of this step's code: `{ reference?: string (code; default: this step's code), constraints?: { [param]: [min, max] }, edgeCases?: { [param]: value }[], tests?: { args: { [param]: value }, expect?: value }[], inputs?: { [param]: string[] } (generators for arrays/strings: "random", "sorted", "reverse", "equal", "missing", …) }`. See docs/COMPLEXITY.md "What it should be" |
 
 ## Interaction
@@ -291,7 +291,7 @@ A vertical container open at the top (like the notes' drawing of a pile of plate
   - `waiting`: plates drawn outside, to the right, waiting to go in
   - `push`: `actionItem` animates from the waiting area down into the top slot
   - `pop`: `actionItem` animates up out of the top and fades away
-  - `extra: true`: this frame is not in the notes; show a small "Extra" chip on it
+  - `extra: true`: this frame is not in the notes; kept as provenance
 - Plates are ellipses with a number, like the notes' drawing.
 
 ### `derivation` (animated)
@@ -529,7 +529,7 @@ execution. Use it whenever `loop-run` can't express the code (conditions on othe
   ("The loop ran **1** time."). Tab choice is not remembered.
 - `runAs?`: string: a **runnable version** of the code, used instead of `step.code` when the notes'
   code is not valid C++ as written (e.g. `2^N` meaning a power, an undeclared `k`). Shown in a
-  collapsible "Runnable version (Extra)" panel with the changed parts highlighted and `runAsNote`
+  collapsible "Runnable version" panel with the changed parts highlighted and `runAsNote`
   explaining each change. The notes' code itself is always shown unchanged.
 - `runAsNote?`: string
 - `view`: `"iterations"` (default) or `"trace"`

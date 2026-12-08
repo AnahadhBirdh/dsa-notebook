@@ -82,7 +82,7 @@ export function resolveShowcase(lessons: Lesson[], file = SHOWCASE_FILE): Showca
     const cls = lesson ? classNumber(lesson) : s.classLabel.replace(/^Class\s*/, '');
     const notes = picked.length
       ? { label: `CLASS ${cls} · MENTOR'S NOTES`, lines: picked, extra: false }
-      : { label: `CLASS ${cls} · SUMMARY (EXTRA)`, lines: s.fallbackNotes, extra: true };
+      : { label: `CLASS ${cls} · SUMMARY`, lines: s.fallbackNotes, extra: true };
     const stepCode = s.stepCode ? linkStep?.step.code?.content.split('\n') : undefined;
     const code = stepCode
       ? { lines: s.codeRange ? stepCode.slice(s.codeRange[0], s.codeRange[1] + 1) : stepCode, extra: false }

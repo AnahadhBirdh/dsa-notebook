@@ -993,12 +993,6 @@ const StepSchema = z
         ctx.addIssue({ code: 'custom', path: [key], message: `\`${key}\` is only allowed on steps that have \`code\`` });
       }
     }
-    for (const part of ['time', 'space'] as const) {
-      const target = step.complexity?.[part];
-      if (target?.source === 'notes' && target.page === undefined) {
-        ctx.addIssue({ code: 'custom', path: ['complexity', part, 'page'], message: 'a target from the notes needs its `page`' });
-      }
-    }
     for (const [param, range] of Object.entries(step.problem?.constraints ?? {})) {
       if (range[0] > range[1]) ctx.addIssue({ code: 'custom', path: ['problem', 'constraints', param], message: 'min is larger than max' });
     }

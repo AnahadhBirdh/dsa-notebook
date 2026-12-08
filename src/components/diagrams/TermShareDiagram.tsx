@@ -7,7 +7,6 @@ import { useId, useMemo, useState } from 'react';
 import { shareText, shares } from '../../lib/growth';
 import { formatNumber } from '../../lib/mathExpr';
 import type { TermShareDiagram as TermShareData } from '../../types/lesson';
-import { ExtraLabel } from '../lesson/ExtraBox';
 import { MathText } from '../lesson/MathText';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
@@ -54,7 +53,6 @@ export function TermShareDiagram({ diagram }: { diagram: TermShareData }) {
         </ul>
         {diagram.interactive && frames.isLast && (
           <div className="extra-box tshare__try">
-            <ExtraLabel title="Try it" />
             <label htmlFor={sliderId}>
               N = <strong>{formatNumber(n)}</strong>
             </label>

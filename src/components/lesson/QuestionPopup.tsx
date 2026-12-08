@@ -159,7 +159,7 @@ export function QuestionPopup({ step, state, onClose }: Props) {
                 )}
               </p>
               {points.length > 0 ? (
-                <ol className="qpop__why" aria-label="Why: Extra, not from class notes">
+                <ol className="qpop__why" aria-label="Explanation">
                   {points.map((pt, i) => (
                     <li key={i}>
                       <span className="qpop__n" aria-hidden="true">
@@ -193,7 +193,6 @@ export function QuestionPopup({ step, state, onClose }: Props) {
                   <MathText text={note} bold />
                 </p>
               )}
-              <p className="qpop__extra">Why: Extra, not from class notes</p>
             </div>
           )}
         </div>

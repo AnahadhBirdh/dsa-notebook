@@ -88,7 +88,7 @@ export function MemoryScene({ state, params, beat }: SceneDrawProps) {
       })}
       <g data-anchor="total">
         <text data-zone="labels" className="iso-text" x={12} y={410}>
-          Extra (auxiliary): <tspan className="iso-value">{formatSceneNumber(state.aux as number)} B</tspan> → <tspan className="iso-value">{String(state.auxBigO)}</tspan> · everything: {formatSceneNumber(state.total as number)} B
+          Auxiliary space: <tspan className="iso-value">{formatSceneNumber(state.aux as number)} B</tspan> → <tspan className="iso-value">{String(state.auxBigO)}</tspan> · everything: {formatSceneNumber(state.total as number)} B
         </text>
       </g>
     </svg>

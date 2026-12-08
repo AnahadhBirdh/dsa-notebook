@@ -15,7 +15,6 @@ import type { AnalysisInfo } from '../../playground/protocol';
 import { verdictLabel, type Part } from '../../analysis/analyze';
 import type { Estimate } from '../../analysis/estimate';
 import type { ComplexityTarget } from '../../types/lesson';
-import { ExtraLabel } from '../lesson/ExtraBox';
 
 export interface TargetInfo {
   classNumber: number;
@@ -155,7 +154,7 @@ export function AnalysisView({ a, targets, code }: { a: AnalysisInfo; targets: T
 
       {a.spaceFormula && (
         <p className="pg-space">
-          <span className="pg-output__label">Extra space</span> {a.spaceFormula}
+          <span className="pg-output__label">Auxiliary space</span> {a.spaceFormula}
         </p>
       )}
       {a.space2 && a.space2.items.length > 0 && (
@@ -223,21 +222,8 @@ function targetCompare(yours: Cx | null, target: Cx | null): 'match' | 'better' 
   return 'unknown';
 }
 
-function TargetLabel({ t, classNumber }: { t: ComplexityTarget; classNumber: number }) {
-  if (t.source === 'notes') {
-    return (
-      <span className="pg-target__src">
-        (from the notes, Class {classNumber} page {t.page}
-        {t.basis ? `: ${t.basis}` : ''})
-      </span>
-    );
-  }
-  return (
-    <span className="pg-target__src">
-      <ExtraLabel />
-      {t.basis ? ` ${t.basis}` : ''}
-    </span>
-  );
+function TargetLabel({ t }: { t: ComplexityTarget }) {
+  return t.basis ? <span className="pg-target__src">{t.basis}</span> : null;
 }
 
 function TargetCard({ a, targets, wrongAnswer }: { a: AnalysisInfo; targets: TargetInfo; wrongAnswer: boolean }) {
@@ -258,8 +244,8 @@ function TargetCard({ a, targets, wrongAnswer }: { a: AnalysisInfo; targets: Tar
       </p>
       <p>
         <strong>Target for this problem:</strong> Time <strong>{neverEnds ? 'never ends (infinite loop)' : targets.time.value}</strong>{' '}
-        <TargetLabel t={targets.time} classNumber={targets.classNumber} /> · Space <strong>{targets.space.value}</strong>{' '}
-        <TargetLabel t={targets.space} classNumber={targets.classNumber} />
+        <TargetLabel t={targets.time} /> · Space <strong>{targets.space.value}</strong>{' '}
+        <TargetLabel t={targets.space} />
       </p>
       {wrongAnswer ? (
         <p className="pg-target__verdict is-bad">Fix the answer first: a fast wrong answer isn't a solution.</p>

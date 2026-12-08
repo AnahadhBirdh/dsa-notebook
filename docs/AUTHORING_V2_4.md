@@ -10,7 +10,9 @@ validator (`check:lessons` plus the content check) enforces the ones marked **[c
   not in `notes`. Phase 98 moves the existing "(The i-table … are left blank in the notes.)" lines
   to `source.note`.
 
-## Added text (Extra)
+## Added explanations
+
+The `extra` array is shown together with the notes in Explanation.
 - `intro`: one sentence of at most **120 characters** that says what this step is about. **[checked]**
 - `answer[]`: one idea per item, at most **220 characters**. Each item starts with a short lead
   (under 40 characters) ending in `:` or `→`, e.g. `"Outer loop: i goes from N/2 to N, about N/2

@@ -16,7 +16,7 @@ import { mainPicture, picturesFor, type Picture } from './picture';
 import { roughCodeMap, unsupportedMessage } from './rough';
 import { buildSummary, type SummaryVerdict } from './summary';
 
-export const EXPLAIN_LABEL = 'Explain my code: your code, explained by the app (not from the notes)';
+export const EXPLAIN_LABEL = 'Explain my code: your code, explained by the app';
 
 export type Parsed =
   | { kind: 'ok'; program: Program; entry: string }
@@ -146,7 +146,7 @@ export function explainFacts(e: Explanation): string {
       .join('\n')}`,
     `PATTERNS: ${e.patterns.map((p) => `${p.info.name} (${p.id})`).join('; ') || 'none'}`,
     `TIME: ${e.analysis?.time.text ?? 'not analysed'}${e.analysis?.time.detail ? ` (${e.analysis.time.detail})` : ''}`,
-    `EXTRA SPACE: ${e.analysis?.space.text ?? 'not analysed'}`,
+    `AUXILIARY SPACE: ${e.analysis?.space.text ?? 'not analysed'}`,
     `RUN: ${e.run.entryCall ?? ''}${e.run.returnValue !== null ? ` returned ${e.run.returnValue}` : ''}; loops: ${e.run.loops.map((l) => `line ${l.line} ran ${l.total} times`).join(', ') || 'none'}${e.run.maxDepth > 1 ? `; deepest call stack ${e.run.maxDepth}` : ''}`,
     `WARNINGS: ${e.checks.map((c) => c.text).join(' | ') || 'none'}`,
   ];
