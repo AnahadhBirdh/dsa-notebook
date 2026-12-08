@@ -1013,7 +1013,7 @@
           {
             "do": "alloc",
             "at": "aux",
-            "who": "Extra",
+            "who": "Auxiliary space",
             "say": "The loop variable `i`: **{aux} B** of extra memory → **{auxBigO}** auxiliary.",
             "args": {
               "name": "i"

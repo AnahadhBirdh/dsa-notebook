@@ -287,8 +287,10 @@ function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
       {/* lesson-v25: the scene card uses the lesson screen's styles */}
       <div ref={pageRef} className="pg2 lesson-v25">
         <header className="pg2-title">
-          <h1 className="pg2-h1">Playground</h1>
-          <p className="page-how">{helpText.pages.playground} <Help label="Playground" text={helpText.features.playground} /></p>
+          <div>
+            <h1 className="pg2-h1">Playground</h1>
+            <p className="page-how">{helpText.pages.playground} <Help label="Playground" text={helpText.features.playground} /></p>
+          </div>
           {origin && (
             <Link to={stepPath(origin.lessonId, origin.stepNumber, search)} className="pg2-from">
               <span aria-hidden="true">←</span> Class {origin.classNumber} · step {origin.stepNumber}: {origin.stepTitle}

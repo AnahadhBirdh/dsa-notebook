@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { runBeginnerTrace } from './beginnerTrace';
 import { experimentResult, notesN, withLessonInput } from './lessonExperiment';
+import { learnStep } from './learn';
+import { checkScene } from './learnCheck';
+import { sceneWithLessonInput } from './lessonExperimentScene';
 import { loadLessons } from './loadLessons';
 
 const { lessons } = loadLessons();
@@ -41,5 +44,16 @@ describe('lesson input audit', () => {
         }
       });
     }
+  }
+});
+
+it('experiment inputs keep the authored scene kind and valid beats', () => {
+  for (const lesson of lessons) for (const { steps } of lesson.sections) for (const step of steps) {
+    const scene = learnStep(lesson.id, step.id)?.scene;
+    if (!scene || !step.nRange || notesN(step) === undefined) continue;
+    const trial = withLessonInput(step, step.nRange[1], undefined, () => 0.5);
+    const changed = sceneWithLessonInput(scene, trial);
+    expect(changed.kind).toBe(scene.kind);
+    expect(checkScene(changed, `${lesson.id}/${step.id}`)).toEqual([]);
   }
 });

@@ -1,3 +1,4 @@
+import { VariableMeaning } from './LessonContext';
 import { useId } from 'react';
 import type { ExperimentResult } from '../../lib/lessonExperiment';
 import type { Step } from '../../types/lesson';
@@ -34,7 +35,7 @@ export function LessonInput({ step, original, baseline, trial, history, onChange
 
   return (
     <section className="lesson-input" aria-label="Try an input" data-guide="input">
-      <label htmlFor={id}><strong>N = {n}</strong>{constant && (space ? ' · doesn’t change the space' : ' · not used by this code')}</label>
+      <label htmlFor={id}><strong>N = {n}</strong>{constant && (space ? ' · doesn’t change the space' : ' · not used by this code')}</label> <VariableMeaning name="N" />
       <form className="lesson-input__controls" onSubmit={(event) => {
         event.preventDefault();
         const value = new FormData(event.currentTarget).get('n');
@@ -46,11 +47,11 @@ export function LessonInput({ step, original, baseline, trial, history, onChange
         <button type="submit">Run</button>
       </form>
       {m !== undefined && (
-        <label className="lesson-input__controls">
-          M <button type="button" aria-label="Decrease M" disabled={m <= min} onClick={() => onChange(n, m - 1)}>−</button>
+        <div className="lesson-input__controls" role="group" aria-label="M">
+          <span>M</span> <button type="button" aria-label="Decrease M" disabled={m <= min} onClick={() => onChange(n, m - 1)}>−</button>
           <output>{m}</output>
           <button type="button" aria-label="Increase M" disabled={m >= max} onClick={() => onChange(n, m + 1)}>+</button>
-        </label>
+        </div>
       )}
       {constant && baseline.count !== null && (
         <p>{bounds.length ? `The loops use fixed bounds (${bounds.join(' and ')}).` : `N leaves the amount of ${space ? 'space' : 'work'} unchanged.`} Change N and watch the total stay at {result(baseline)}.</p>

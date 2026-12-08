@@ -151,7 +151,6 @@ function TheoryView({ id }: { id: string }) {
             {page.meta.title}
           </h1>
           <p className="page-how">{helpText.pages.theory} <Help label="Theory" text={helpText.features.theory} /></p>
-          <p className="th2-added">Theory page · added to the notes (the notes&apos; own lines are marked)</p>
           {intro && (
             <p id="th2-idea" className="th2-intro">
               <InlineText text={intro.text} />

@@ -337,7 +337,6 @@ function MapCard({ lessonId, rows, currentLessonId, currentStep, beats, markers,
                           <span className="map-step__title">
                             <span className="sr-only">Step {f.number}: </span>
                             <MathText text={f.step.title} />
-                            {f.step.extraOnly && <span className="map-step__extra"> · Extra</span>}
                           </span>
                           {said && (
                             <span className="map-step__marks" title={said}>

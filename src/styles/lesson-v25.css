@@ -2181,6 +2181,8 @@
 .lesson-glossary summary { cursor: pointer; }
 .lesson-glossary p { margin: .2rem 0 0; }
 .lesson-original-title {
+  margin: 0;
+  overflow-wrap: anywhere;
   opacity: .8;
   font-size: .85em;
   text-transform: none;
@@ -2225,3 +2227,30 @@
 .lesson-finish a { display: block; margin-block: .55rem; }
 .lesson-finish form { margin-top: .8rem; }
 .feature-help__panel { color: var(--text); background: var(--panel); }
+@media (min-width: 1000px) {
+  .lesson-glossary p {
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1000px) {
+  .lesson-context { position: relative; }
+  .lesson-goal {
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .lesson-context:has(.lesson-goal + .lesson-glossary) .lesson-goal {
+    max-width: calc(100% - 6.5rem);
+  }
+  .lesson-goal + .lesson-glossary summary {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+  }
+  .lesson-goal + .lesson-glossary:not([open]) { margin: 0; }
+}
+@media (min-width: 1000px) and (max-height: 820px) {
+  .lesson-v25.lesson-page { padding-block: 6px; }
+  .lesson-v25.lesson-page .v25-stage { gap: 4px; }
+}

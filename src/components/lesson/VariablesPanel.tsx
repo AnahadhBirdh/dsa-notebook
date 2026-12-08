@@ -2,6 +2,7 @@
 // the expression tested in this frame marked, a changed value flashing with its old value struck
 // through, "—" for a variable that does not exist yet. Part of the guide layer.
 
+import { VariableMeaning } from './LessonContext';
 import type { TraceArray } from '../../playground/interpreter';
 import { useReviewMode } from '../../lib/reviewMode';
 import type { VariableRow } from '../../lib/variables';
@@ -20,7 +21,7 @@ export function VariablesPanel({ rows }: { rows: VariableRow[] }) {
           {rows.map((row) => (
             <tr key={row.name} className={`${row.tested ? 'is-tested' : ''}${row.changed ? ' is-changed' : ''}`}>
               <th scope="row">
-                <code>{row.name}</code>
+                <code>{row.name}</code> <VariableMeaning name={row.name} />
               </th>
               <td>
                 {row.array ? (

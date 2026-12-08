@@ -47,6 +47,12 @@ export function codeVariables(step: Step): Set<string> {
       for (const name of Object.keys(args ?? {})) names.add(name);
     }
   }
+  if (d.type === 'trace-table') {
+    for (const title of d.columns) {
+      const lead = /^(N|M|i|j|k|c|d|r|s|l|f|R|arr|ar|round)\b/i.exec(title.trim())?.[1];
+      if (lead) names.add(lead.toLowerCase() === 'round' ? 'round' : lead);
+    }
+  }
   if (d.type === 'factor-scan' || d.type === 'factor-pairs' || d.type === 'space-tally' || d.type === 'pair-sum') names.add('N');
   return names;
 }
@@ -56,7 +62,7 @@ export function lessonContextProblems(lesson: Lesson) {
   for (const section of lesson.sections) {
     if (section.steps.every((step) => step.diagram.type === 'agenda')) continue;
     if (!section.goal) problems.push({ section: section.id, step: '—', missing: 'goal' });
-    const terms = new Set(section.glossary?.map((entry) => entry.term));
+    const terms = new Set(section.glossary?.map((entry) => entry.term.toLowerCase() === 'round' ? 'round' : entry.term));
     for (const step of section.steps) {
       for (const name of codeVariables(step)) {
         if (!terms.has(name)) problems.push({ section: section.id, step: step.id, missing: name });

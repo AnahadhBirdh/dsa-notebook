@@ -106,6 +106,8 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     if (!flat || originalN === undefined) return undefined;
     return getTrial(originalN)?.result;
   }, [flat, getTrial, originalN]);
+  const displayStep = useMemo(() => flat && originalN !== undefined
+    ? { ...flat.step, exampleN: originalN } : flat?.step, [flat, originalN]);
   const active = trialState?.id === flat?.step.id ? trialState : undefined;
   const trial = active?.trial;
   const homePath = `/${search}`;
@@ -343,9 +345,9 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
               <Link to={homePath} className="v25-eyebrow__link">
                 {eyebrow}
               </Link>
-              {revisedTitle && <span className="lesson-original-title"> · {flat.step.title}</span>}
               <span className="sr-only"> · {lesson.title} · step {current} of {steps.length}</span>
             </p>
+            {revisedTitle && <p className="lesson-original-title">{flat.step.title}</p>}
             <h1 id="step-title" className="v25-h1" data-overflow-ok="" title={shortTitle}>
               <MathText text={shortTitle} />
               {flat.step.intro && (
@@ -369,7 +371,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
                 <strong>{trial.result.count} iterations</strong>
                 <p>This run exceeds the animation limit. See the result in Variables.</p>
               </div> : <DiagramPanel key={trial ? `${flat.step.id}/${trial.n}/${trial.m ?? ''}` : flat.step.id}
-                lesson={lesson} step={trial?.step ?? flat.step} experimental={Boolean(trial)} />}
+                lesson={lesson} step={trial?.step ?? displayStep ?? flat.step} experimental={Boolean(trial)} />}
             </V25PageContext.Provider>
           </CodeHighlightContext.Provider>
           <div id="v25-pop-slot" className="v25-pop-slot" />

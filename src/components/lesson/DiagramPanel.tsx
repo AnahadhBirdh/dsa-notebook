@@ -5,6 +5,7 @@ import { DiagramRenderer } from '../diagrams/DiagramRenderer';
 import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useSlot } from '../../lib/useSlot';
+import { sceneWithLessonInput } from '../../lib/lessonExperimentScene';
 import { learnStep } from '../../lib/learn';
 import { SceneView } from '../scenes/SceneView';
 import { usesNestedRows } from '../../lib/nestedRows';
@@ -36,7 +37,8 @@ export function DiagramPanel({ lesson, step, experimental }: DiagramPanelProps) 
   const predict = usePredict(stepKey(lesson.id, step.id), step.interaction);
   // a step with a Learn scene opens on See it; Notes view is one click away (Part 29: no Learn /
   // Revise switch any more)
-  const scene = experimental ? null : learnStep(lesson.id, step.id)?.scene ?? null;
+  const authoredScene = learnStep(lesson.id, step.id)?.scene ?? null;
+  const scene = authoredScene && experimental ? sceneWithLessonInput(authoredScene, step) : authoredScene;
   // the reader's own pick holds for this step; a new step opens on See it
   const viewKey = `${lesson.id}/${step.id}`;
   const [picked, setPicked] = useState<{ key: string; view: 'scene' | 'notes' } | null>(null);

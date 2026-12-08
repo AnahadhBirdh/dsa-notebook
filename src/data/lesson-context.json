@@ -455,7 +455,13 @@
     "goal": {
      "kind": "concept",
      "text": "Two limits of Big O: it is only about large N, and equal Big O doesn't mean equal speed."
-    }
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the input size shared by the two algorithms being compared"
+     }
+    ]
    },
    "cases": {
     "goal": {

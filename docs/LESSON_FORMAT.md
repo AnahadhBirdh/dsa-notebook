@@ -63,8 +63,7 @@ This document is the source of truth. `src/types/lesson.ts` and `src/lib/lessonS
 ## Diagram types
 
 Every diagram has `type`. Optional on all types: `filledByExtra?: boolean`: the diagram shows values
-that are not written in the notes (they came from `extra`). In Review mode, outline such diagrams and
-label them "Diagram values added (Extra)".
+that are not written in the notes (they came from `extra`). This field records provenance.
 Also optional on all types (UI v2.4): `key?: string[]`, 1–3 lines of at most 60 characters, the
 "How to read it" key in the corner of the scene; without it the type's default is shown
 (`src/lib/howToRead.ts`).
@@ -584,7 +583,7 @@ A tiny formula language, parsed by our own parser in `src/lib/mathExpr.ts` (neve
 Iteration counts plotted against N, like the graph on page 2 of Class 5. Computed from the formulas.
 - `functions`: `{ label: string, expr: string, color?: "green" | "red" | "blue" | "purple" }[]` (2 or 3)
 - `variants?`: `{ name: string, functions: Function[], note?: string }[]`: tabs above the chart; each
-  tab is a different set of functions (`note` is shown under the chart in the Extra style). Use either
+  tab is a different set of functions (`note` is shown under the chart). Use either
   `functions` or `variants`, not both. Switching tab restarts the animation.
 - `xMin?`: number (default 1), `xMax`: number, `scale?`: `"linear"` (default) | `"log"` (both axes
   log₁₀; needed when values span powers of 10, e.g. 10⁴N vs N²/10)
@@ -595,7 +594,7 @@ Iteration counts plotted against N, like the graph on page 2 of Class 5. Compute
 - `probes?`: number[]: values of N to inspect, one frame each: a vertical line, a dot on each curve
   with its value, and the lower one ringed in green.
 - `interactive?`: boolean: after the animation, an N slider (on the chart's scale) shows the values
-  live, in the Extra style ("Try it").
+  live, ("Try it").
 - Axes: N on x; "iterations" on y; y range = 0 (or the smallest value on log scale) to the largest
   value of any curve in range, rounded up to a nice number. Curves are drawn as SVG paths from 400
   samples. Colors follow the notes when given (DSort green, NSort red).
@@ -617,7 +616,7 @@ The "Higher Order Terms" list: each term's value at one N, as bars on a log scal
 - `n`: number: the sample N (the notes use 64)
 - `expand?`: `{ term: number (index), text: string }[]`: small line under that term
   ("2 × 2 × … × 2 (64 times)")
-- `interactive?`: boolean: an N slider (1 … 100) in the Extra style. If at that N a term's value is
+- `interactive?`: boolean: an N slider (1 … 100). If at that N a term's value is
   **less than** the one before it, mark the pair in red: "out of order at N = {n}".
 - Each row: label, value at N (exact via `evaluateExact` when possible, else 2 decimals; large values
   as "≈ 1.27 × 10⁸⁹ (90 digits)"), and a bar whose length ∝ log₁₀(value + 1), with a "log scale" note.
@@ -634,7 +633,7 @@ How much of the total each term is, for growing N (Class 5, page 4).
 - `terms`: `{ label: string, expr: string }[]`: first = highest order term
 - `ns`: number[]: the sizes, one frame each
 - `interactive?`: boolean: an N slider over 10¹ … 10⁹ (powers of 10 and the steps between) in the
-  Extra style
+  guide style
 - Each frame: a 100% stacked bar, one segment per term, labelled with value and share (1 decimal; for
   shares under 1%, 2 significant digits: "0.0999%").
 - Narration: "At N = **{n}**: {label₁} = {v₁}, {label₂} = {v₂}, total {t}. {label₂} is **{p}%** of the
@@ -674,12 +673,11 @@ blue = auxiliary). Computed from byte formulas (math expressions), so totals are
 "Will it TLE?": iterations of several complexities at one N, against the notes' rule (10⁸
 iterations per second, 1 second limit).
 - `n`: number; `exprs`: `{ label: string, expr: string }[]`
-- `interactive?`: boolean: an N picker (10¹ … 10¹⁸, powers of 10) in the Extra style
+- `interactive?`: boolean: an N picker (10¹ … 10¹⁸, powers of 10)
 - Each row: label, iterations at N, time (iterations / 10⁸ s, shown as "0.001 sec", "1.7 min",
   "317 years"), and a verdict chip: **works** (< 5×10⁷, green), **might fail or pass** (5×10⁷ …
   10⁸, orange), **TLE** (> 10⁸, red). Same rule as the `machine` scene (docs/LEARN_MODE.md), so
-  a verdict never differs between the two. The band is labelled Extra; the notes' words are used for
-  the verdicts.
+  a verdict never differs between the two. The notes’ words are used for the verdicts.
 - Frames: one per row. Narration: "{label} with N = {n}: about **{iterations}** iterations ≈ {time}
   → **{verdict}**."
 - Test: N = 10⁵: O(N) works, O(N log N) works (1.66×10⁶), O(N√N) works (3.16×10⁷), O(N²) TLE (10¹⁰).
@@ -694,17 +692,20 @@ The Input → [algorithm] → Output picture.
 
 | Field | Type |
 |---|---|
-| `label` | string (e.g. "Extra") |
-| `note` | string (shown under the heading) |
+| `label` | string (legacy metadata) |
+| `note` | string (legacy metadata) |
 | `questions` | `{ level: "easy" \| "medium" \| "hard" \| "thinking", q: string, answer: string }[]` |
 | `problems?` | `{ name: string, url: string, type: "classwork" \| "homework", difficulty: "easy" \| "medium" \| "hard", platform: "gfg" \| "leetcode" \| "interviewbit" \| "hackerrank" }[]` (Part 31) |
 
 Answers are hidden behind a "Show answer" button. `problems` are real problems to solve on a judge
 site: shown as links (opening in a new tab) with a CW (classwork, blue) or HW (homework, purple)
-badge, the platform and the difficulty. `url` must be `https://`. Like the questions, they are
-Extra (not the notes' wording).
+badge, the platform and the difficulty. `url` must be `https://`.
 
 ## Validation rules (enforced by `npm run check:lessons`)
+
+The app merges section `goal` and `glossary` from `src/data/lesson-context.json`, and step
+`nRole` and `nRange` from `src/data/n-audit.json`. Inline values override the corresponding
+data entry. Agenda sections are exempt from context checks.
 
 - Matches the shapes above; unknown fields are an error (so typos are caught).
 - `id` equals the file name; step ids and section ids are unique within a lesson.

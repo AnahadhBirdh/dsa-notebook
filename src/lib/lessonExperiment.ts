@@ -18,8 +18,11 @@ export function notesN(step: Step): number | undefined {
   if (!step.nRange || !step.nRole || step.nRole === 'none') return;
   const d = step.diagram;
   switch (d.type) {
-    case 'loop-run':
-      return step.code && !/\bN\b/.test(step.code.content) ? undefined : d.n;
+    case 'loop-run': {
+      if (step.code && !/\bN\b/.test(step.code.content)) return undefined;
+      const [min, max] = step.nRange;
+      return step.nRole === 'unused' && (d.n < min || d.n > max) ? Math.min(max, Math.max(min, 10)) : d.n;
+    }
     case 'factor-scan': case 'factor-pairs': case 'space-tally': return d.n;
     case 'pair-sum': return typeof d.n === 'number' ? d.n : 10;
     case 'code-run': {
@@ -53,14 +56,14 @@ export function withLessonInput(step: Step, n: number, m?: number, random = Math
     case 'loop-run':
       return { ...step, exampleN: n, diagram: { ...d, n: step.nRole === 'unused' ? d.n : n, m: m ?? d.m } };
     case 'factor-scan': case 'factor-pairs': case 'space-tally': case 'pair-sum':
-      return { ...step, diagram: { ...d, n } };
+      return { ...step, exampleN: n, diagram: { ...d, n } };
     case 'code-run': {
       if (step.nRole === 'stdin') {
         const [, ...rest] = d.stdin?.trim().split(/\s+/) ?? [];
-        return { ...step, diagram: { ...d, stdin: [n, ...rest].join(' ') } };
+        return { ...step, exampleN: n, diagram: { ...d, stdin: [n, ...rest].join(' ') } };
       }
       const update = (args: CodeRunDiagram['args']) => resizedArgs(step, args, n, random);
-      return { ...step, diagram: {
+      return { ...step, exampleN: n, diagram: {
         ...d,
         args: d.args ? update(d.args) : undefined,
         scenarios: d.scenarios?.map((s) => ({ ...s, args: update(s.args),
@@ -70,7 +73,7 @@ export function withLessonInput(step: Step, n: number, m?: number, random = Math
       } };
     }
     case 'derivation':
-      if (step.id === 'tle-count') return { ...step, diagram: { type: 'factor-scan', n, mode: 'brute' } };
+      if (step.id === 'tle-count') return { ...step, exampleN: n, diagram: { type: 'factor-scan', n, mode: 'brute' } };
   }
   return step;
 }
