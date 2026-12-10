@@ -13,7 +13,6 @@
 // The same functions give the components their text and give the schema / tests the frame
 // counts, so the picture, the narration and the checks can never disagree.
 
-import { explainTraceRow } from './beginnerTrace';
 import { bruteScan, factorPairs, factors, pairsScan, roundGroups, type Scan, type ScanStep } from './factors';
 import { adjacency, dijkstra, fireEvents, type DijkstraResult, type FireEvent } from './graph';
 import { growthFrames, ladderFrames, termShareFrames } from './growth';
@@ -510,7 +509,7 @@ export function baseNarration(diagram: Diagram, step: Pick<Step, 'code'>): strin
       return diagram.lines.map((l) => l.say ?? '');
     case 'trace-table':
       return [
-        ...diagram.rows.map((r) => explainTraceRow(diagram, r)),
+        ...diagram.rows.map((r) => r.say ?? ''),
         ...(diagram.footer !== undefined ? [diagram.footerSay ?? ''] : []),
         ...(diagram.fix !== undefined ? [diagram.fixSay ?? ''] : []),
       ];

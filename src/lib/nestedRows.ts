@@ -59,10 +59,7 @@ export function rowsFromTable(t: CodeRunTable, code?: string): NestedRowsParams 
 export function stepArgs(step: Step): Record<string, string> {
   const d = step.diagram;
   if (d.type === 'code-run') return Object.fromEntries(Object.entries((d as CodeRunDiagram).args ?? {}).map(([k, v]) => [k, String(v)]));
-  if (d.type === 'loop-run') return {
-    ...(/\bN\b/.test(step.code?.content ?? '') ? { N: String(step.exampleN ?? d.n) } : {}),
-    ...(d.m !== undefined ? { M: String(d.m) } : {}),
-  };
+  if (d.type === 'loop-run' && typeof (d as LoopRunDiagram).n === 'number') return { N: String((d as LoopRunDiagram).n) };
   return {};
 }
 

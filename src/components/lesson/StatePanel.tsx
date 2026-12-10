@@ -1,7 +1,6 @@
 // The live state panel in the step column (docs/UI_V2.md section 5). The step's diagram supplies
 // the rows (lib/statePanel.ts); with nothing supplied the panel is not shown.
 import { useStatePanelData } from '../../lib/statePanel';
-import { VariableMeaning } from './LessonContext';
 import { MathText } from './MathText';
 
 export function StatePanel({ className = '' }: { className?: string }) {
@@ -40,7 +39,6 @@ export function StatePanel({ className = '' }: { className?: string }) {
               ) : (
                 <div className={`state-panel__row${r.current ? ' is-current' : ''}${r.changed ? ' is-changed' : ''}`}>{inner}</div>
               )}
-              <VariableMeaning name={r.label} />
             </li>
           );
         })}

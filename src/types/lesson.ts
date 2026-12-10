@@ -26,7 +26,6 @@ export interface Lesson {
 
 // ---------- Section & Step ----------
 
-export type NRole = 'size' | 'number' | 'unused' | 'value' | 'arraysize' | 'stdin' | 'none';
 export interface LessonGoal {
   kind: 'problem' | 'concept' | 'about';
   text: string;
@@ -59,10 +58,6 @@ export interface CodeBlock {
 }
 
 export interface Step {
-  /** Input for an interactive copy of this step. */
-  exampleN?: number;
-  nRole?: NRole;
-  nRange?: [number, number];
   id: string;
   /** Step heading; also the step's name in the step list. */
   title: string;
@@ -360,7 +355,6 @@ export interface FactorPairsDiagram extends AnimatedBase {
 export type TraceRowStatus = 'ok' | 'false' | 'break' | 'error';
 
 export interface TraceRow {
-  interactive?: boolean;
   cells: string[];
   status?: TraceRowStatus;
   markCell?: number;

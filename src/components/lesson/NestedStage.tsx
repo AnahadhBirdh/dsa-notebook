@@ -3,9 +3,6 @@
 // then Code and Variables / This row side by side. The rows come from the step's own numbers: the
 // loop simulator for loop-run, a real run of the code (Web Worker) for code-run "iterations".
 // Guess first: Play stays locked and the tiles' formulas hidden until the guess.
-import { VariableMeaning } from './LessonContext';
-import helpText from '../../data/help-text.json';
-import { Help } from '../layout/Help';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { argStrings, buildCodeRun, DIAGRAM_RUNAWAY, usesRunAs, type RunLike } from '../../lib/codeRun';
 import { innerValueAt, nestedRowsKey, rowsFromLoopRun, rowsFromTable, stepArgs, withCheck } from '../../lib/nestedRows';
@@ -28,6 +25,7 @@ import { NestedRowsScene } from '../scenes/NestedRowsScene';
 import { useCodeHighlight } from '../../lib/codeHighlight';
 import { useLaneCode } from '../../lib/laneCode';
 import { MathText } from './MathText';
+import { Meaning } from './Meaning';
 
 type Load = { status: 'loading' } | { status: 'ready'; params: NestedRowsParams } | { status: 'failed'; message: string };
 
@@ -176,7 +174,8 @@ function NestedStageReady({ step, params: raw }: { step: Step; params: NestedRow
       <div className="v24-vars__grid vt-grid">
         {vars.map(([name, value, hot]) => (
           <div key={name} className={`v24-var vt-tile${hot ? ' is-hot is-changed' : ''}`}>
-            <span className="v24-var__name vt-tile__name">{name} <VariableMeaning name={name} /></span>
+            <span className="v24-var__name vt-tile__name">{name}</span>
+            <Meaning name={name} />
             <span className="v24-var__value vt-tile__value">{value}</span>
           </div>
         ))}
@@ -219,7 +218,7 @@ function NestedStageReady({ step, params: raw }: { step: Step; params: NestedRow
           )}
           {v25 && (
             <div className="v24-key" data-zone="labels">
-              <p className="v24-key__title">KEY <Help label="Key" text={helpText.features.key} /></p>
+              <p className="v24-key__title">KEY</p>
               {[...nestedRowsKey(o, v), ...(keyExtra ? [keyExtra] : [])].map((l) => (
                 <p key={l} className="v24-key__line" data-overflow-ok="" title={l}>
                   <MathText text={l} />

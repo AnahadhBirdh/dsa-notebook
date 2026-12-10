@@ -1,5 +1,3 @@
-import helpText from '../../data/help-text.json';
-import { Help } from '../layout/Help';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useReviewMode } from '../../lib/reviewMode';
@@ -212,7 +210,6 @@ export function NotebookTab({ open, docked, onToggle, glow }: { open: boolean; d
           N
         </kbd>
       </button>
-      <Help label="Notebook, Notes, Why and Tips" text={helpText.features.notebook} />
       {glow && (
         <span className="nb-tab__tip" role="status">
           The mentor&apos;s notes are here

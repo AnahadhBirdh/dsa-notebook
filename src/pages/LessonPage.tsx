@@ -13,12 +13,6 @@
 //    tab. The stage: title row, scene card, footer nav. The side column: Code + Variables on a
 //    step with code; the notebook docked open on a step without. N (or the tab) opens the notebook.
 
-import { GlossaryContext } from '../lib/glossaryContext';
-import { LessonContext } from '../components/lesson/LessonContext';
-import { runBeginnerTrace } from '../lib/beginnerTrace';
-import { codeVariables } from '../lib/lessonContext';
-import { LessonInput, type LessonTrial } from '../components/lesson/LessonInput';
-import { experimentResult, LESSON_FRAME_BUDGET, notesN, withLessonInput } from '../lib/lessonExperiment';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { NotesDrawer } from '../components/user/NotesDrawer';
@@ -32,11 +26,13 @@ import { usePredict } from '../user/predict';
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
 import { Notebook, NotebookTab } from '../components/lesson/Notebook';
 import { SideColumn, SideLive } from '../components/lesson/SideColumn';
+import { useTryIt } from '../components/lesson/TryIt';
+import { GlossaryContext } from '../lib/glossary';
+import { FinishCard } from '../components/lesson/FinishCard';
 import { StepFooter } from '../components/lesson/StepFooter';
 import { MathText } from '../components/lesson/MathText';
 import { V25PageContext } from '../lib/v25';
 import { useProvideAskAbout, type AskPage } from '../lib/askAbout';
-import { runnableCode } from '../lib/runnableCode';
 import { useScreenTop } from '../lib/useScreenTop';
 import { useNotebookState } from '../lib/notebookState';
 import { QuestionChip, QuestionPopup } from '../components/lesson/QuestionPopup';
@@ -56,17 +52,6 @@ import { InvalidLessonPage } from './InvalidLessonPage';
 import { NotFound } from './NotFound';
 import { learnStep } from '../lib/learn';
 import { conceptPage } from '../lib/concepts';
-
-const clearerTitles: Record<string, string> = {
-  'class-08/std-examples': "Sum till one digit: the notes' four examples",
-  'class-08/cd-dryrun': 'Count digits: dry run with N = 6432',
-  'class-08/rev-dryrun': 'Reverse: dry run with N = 6432',
-  'class-04/n1': 'Nested loops with fixed bounds (N is not used)',
-  'class-04/n4': 'Nested triangle with a fixed outer loop (N is not used)',
-};
-const traceSources: Record<string, string> = {
-  'cd-dryrun': 'cd-code', 'rev-dryrun': 'rev-code', 'std-examples': 'std-code',
-};
 
 export function LessonPage() {
   const { lessonId = '', stepNumber } = useParams();
@@ -92,29 +77,13 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const steps = useMemo(() => flattenSteps(lesson), [lesson]);
   const current = parseStepNumber(rawStepNumber, steps.length);
   const flat = current === null ? undefined : steps[current - 1];
-  const [trialState, setTrialState] = useState<{ id: string; trial?: LessonTrial; history: LessonTrial[] }>();
-  const originalN = flat ? notesN(flat.step) : undefined;
-  const getTrial = useCallback((n: number, m?: number): LessonTrial | undefined => {
-    if (!flat) return undefined;
-    const step = withLessonInput(flat.step, n, m);
-    const source = lesson.id === 'class-08' && steps.find((row) => row.step.id === traceSources[step.id])?.step;
-    const traced = source ? runBeginnerTrace(step, source, n) : undefined;
-    return traced ? { n, m, step: { ...step, diagram: traced.diagram }, result: { count: traced.iterations, unit: 'iterations', result: traced.result } }
-      : { n, m, step, result: experimentResult(step) };
-  }, [flat, lesson.id, steps]);
-  const baseline = useMemo(() => {
-    if (!flat || originalN === undefined) return undefined;
-    return getTrial(originalN)?.result;
-  }, [flat, getTrial, originalN]);
-  const displayStep = useMemo(() => flat && originalN !== undefined
-    ? { ...flat.step, exampleN: originalN } : flat?.step, [flat, originalN]);
-  const active = trialState?.id === flat?.step.id ? trialState : undefined;
-  const trial = active?.trial;
+  // "Change the numbers": a re-runnable copy of the step (components/lesson/TryIt.tsx)
+  const tryIt = useTryIt(flat?.step);
+  const [finishOpen, setFinishOpen] = useState(false);
   const homePath = `/${search}`;
   const mentorReview = isReviewSearch(search);
   const user = useUser();
   const key = flat ? stepKey(lesson.id, flat.step.id) : null;
-  const finishDialog = useRef<HTMLDialogElement>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const predictState = usePredict(key ?? '', flat?.step.interaction);
   const markers = useCallback(
@@ -292,26 +261,6 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     const page = conceptPage(id);
     return page ? [{ id, title: page.meta.title, minutes: page.minutes, path: `/concept/${id}?from=${lesson.id}/${current}` }] : [];
   });
-  const input = originalN !== undefined && baseline && predictState.answered ? (
-    <LessonInput key={flat.step.id} step={flat.step} original={originalN} baseline={baseline} trial={trial}
-      history={active?.history ?? [{ n: originalN, step: flat.step, result: baseline }]}
-      onChange={(n, m) => {
-        const item = getTrial(n, m);
-        if (!item) return;
-        setTrialState({ id: flat.step.id, trial: item, history: [item, ...(active?.history ?? [
-          { n: originalN, m: flat.step.diagram.type === 'loop-run' ? flat.step.diagram.m : undefined, step: flat.step, result: baseline },
-        ]).filter((row) => row.n !== n || row.m !== m)].slice(0, 8) });
-      }}
-      onReset={() => setTrialState({ id: flat.step.id, history: active?.history ?? [] })}
-    />
-  ) : null;
-  const overBudget = trial && trial.result.unit === 'iterations' && (trial.result.count ?? 0) * 5 > LESSON_FRAME_BUDGET;
-  const mainCode = isLast ? [...steps.filter((row) => row.section === flat.section), ...steps].find(({ step }) => {
-    const run = runnableCode(step);
-    return run.kind === 'notes' || run.kind === 'runAs';
-  }) : undefined;
-  const course = loadLessons().lessons;
-  const nextLesson = course[course.findIndex((item) => item.id === lesson.id) + 1];
   const notebook = (
     <Notebook
       step={flat.step}
@@ -330,8 +279,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   // the title row: "CLASS 4 · TIME COMPLEXITY 2 · HOMEWORK 1"-style eyebrow, the step's short title
   // (without a leading "Homework 1: " / "Formula 2: " label, which the eyebrow says) and the intro
   const eyebrow = `Class ${lesson.classNumber} · ${lesson.title.split(':')[0]} · ${flat.step.tag}`.toUpperCase();
-  const revisedTitle = clearerTitles[`${lesson.id}/${flat.step.id}`];
-  const shortTitle = revisedTitle ?? flat.step.title.replace(/^[A-Z][A-Za-z ]{0,20} \d+(?:\.\d+)?[a-z]?: (?=\S)/, '');
+  const shortTitle = flat.step.title.replace(/^[A-Z][A-Za-z ]{0,20} \d+(?:\.\d+)?[a-z]?: (?=\S)/, '');
 
   return (
     <GlossaryContext.Provider value={flat.section.glossary ?? []}>
@@ -347,7 +295,6 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
               </Link>
               <span className="sr-only"> · {lesson.title} · step {current} of {steps.length}</span>
             </p>
-            {revisedTitle && <p className="lesson-original-title">{flat.step.title}</p>}
             <h1 id="step-title" className="v25-h1" data-overflow-ok="" title={shortTitle}>
               <MathText text={shortTitle} />
               {flat.step.intro && (
@@ -358,8 +305,11 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
                 </span>
               )}
             </h1>
-            <LessonContext key={flat.step.id} section={flat.section}
-              open={flat.section.steps.find((step) => codeVariables(step).size > 0 || step.diagram.type === 'trace-table')?.id === flat.step.id} />
+            {flat.section.goal && flat.section.goal.kind !== 'about' && (
+              <p className="v25-goal" data-overflow-ok="" title={flat.section.goal.text}>
+                <b>{flat.section.goal.kind === 'problem' ? 'Goal' : 'Idea'}:</b> <MathText text={flat.section.goal.text} />
+              </p>
+            )}
           </div>
           <span id="stage-switch-slot" className="stage-switch-slot" />
           {hasQuestion && <QuestionChip answered={predictState.choice !== null} onOpen={() => setQuestion({ key: qKey, open: true })} />}
@@ -367,11 +317,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         <section className="v25-cardwrap" aria-labelledby="step-title">
           <CodeHighlightContext.Provider value={codeHighlight}>
             <V25PageContext.Provider value={true}>
-              {overBudget ? <div className="lesson-input-summary" role="status">
-                <strong>{trial.result.count} iterations</strong>
-                <p>This run exceeds the animation limit. See the result in Variables.</p>
-              </div> : <DiagramPanel key={trial ? `${flat.step.id}/${trial.n}/${trial.m ?? ''}` : flat.step.id}
-                lesson={lesson} step={trial?.step ?? displayStep ?? flat.step} experimental={Boolean(trial)} />}
+              <DiagramPanel key={tryIt.key} lesson={lesson} step={tryIt.step ?? flat.step} />
             </V25PageContext.Provider>
           </CodeHighlightContext.Provider>
           <div id="v25-pop-slot" className="v25-pop-slot" />
@@ -380,23 +326,24 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         <StepFooter
           prevPath={prevPath}
           nextPath={nextPath}
-          onFinish={() => finishDialog.current?.showModal()}
+          onFinish={() => setFinishOpen(true)}
           nextTitle={nextStep?.step.title}
           stepNumber={current}
           stepCount={steps.length}
           seen={(n) => seenIds.has(steps[n - 1]?.step.id ?? '')}
           classNumber={lesson.classNumber}
         />
+        <FinishCard lessonId={lesson.id} classNumber={lesson.classNumber} search={search} homePath={homePath} open={finishOpen} onClose={() => setFinishOpen(false)} />
       </div>
 
       <aside className="v25-side" aria-label={hasCode ? 'Code and variables' : 'Notebook'}>
         {hasCode ? (
           <CodeHighlightContext.Provider value={codeHighlight}>
-            <SideColumn input={input} step={flat.step} classNumber={lesson.classNumber} playgroundPath={`/playground/${lesson.id}/${current}${search}`} />
+            <SideColumn step={tryIt.step ?? flat.step} tryPanel={tryIt.panel} classNumber={lesson.classNumber} playgroundPath={`/playground/${lesson.id}/${current}${search}`} />
           </CodeHighlightContext.Provider>
         ) : (
           <>
-            {input}
+            {tryIt.panel && <section className="v25-card v25-try-card">{tryIt.panel}</section>}
             <SideLive />
             {notebook}
           </>
@@ -404,16 +351,6 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         {hasCode && nb.open && notebook}
       </aside>
       <NotebookTab open={!hasCode || nb.open} docked={!hasCode} onToggle={nb.toggle} glow={nb.glow && hasCode} />
-
-      {isLast && <dialog ref={finishDialog} className="lesson-finish" aria-labelledby="lesson-finish-title">
-        <h2 id="lesson-finish-title">What next?</h2>
-        {mainCode && <Link to={`/playground/${lesson.id}/${mainCode.number}`}>1. Try this class’s code with your own N</Link>}
-        <Link to={`/practice/problems?class=${lesson.classNumber}`}>2. Practice problems for Class {lesson.classNumber}</Link>
-        <Link to={nextLesson ? stepPath(nextLesson.id, 1, search) : homePath} onClick={() => finishDialog.current?.close()}>
-          {nextLesson ? '3. Next class →' : '3. Back to Lessons →'}
-        </Link>
-        <form method="dialog"><button>Close</button></form>
-      </dialog>}
 
       {/* Screen readers announce this whenever the step changes. */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">

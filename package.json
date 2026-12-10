@@ -21,7 +21,8 @@
     "check:v24": "playwright test -c playwright.v24.config.ts",
     "check:one-screen": "playwright test -c playwright.v25.config.ts one-screen",
     "check:scene-fit": "playwright test -c playwright.v25.config.ts scene-fit",
-    "check:account": "playwright test -c playwright.account.config.ts"
+    "check:account": "playwright test -c playwright.account.config.ts",
+    "check:try-fit": "WRITE_TRY_CASES=1 vitest run src/lib/tryItCases.test.ts && playwright test -c playwright.try-fit.config.ts"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",

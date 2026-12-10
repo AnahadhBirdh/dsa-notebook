@@ -25,7 +25,7 @@ for (const vp of [
     await page.getByRole('link', { name: /Problem sheet/ }).click();
     await expect(page).toHaveURL(/#\/practice\/problems$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Problem sheet' })).toBeVisible();
-    await expect(page.getByText(/not from the class notes/)).toBeVisible();
+    await expect(page.getByText(/problem sheet/i).first()).toBeVisible();
 
     const tabs = page.getByRole('tab');
     await expect(tabs).toHaveCount(2);

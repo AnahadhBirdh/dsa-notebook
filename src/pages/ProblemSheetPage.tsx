@@ -2,7 +2,6 @@
 // names for every class, in two tabs (Prev Sem / This Sem). Names, types, levels and platforms are
 // shown exactly as in src/data/practice-registry.json; nothing is added. Not from the class notes.
 import helpText from '../data/help-text.json';
-import { Help } from '../components/layout/Help';
 import { useEffect, useId } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { classesOf, countTypes, loadRegistry, PLATFORM_NAME, platformOf } from '../lib/registry';
@@ -67,7 +66,7 @@ export default function ProblemSheetPage() {
         GeeksforGeeks and LeetCode problems are ticked for you: add your usernames on <Link to="/practice/progress">My Progress</Link>.
       </p>
 
-      <Help label="Practice tabs" text={helpText.features.practiceTabs} />
+     
       <div className="ps-tabs" role="tablist" aria-label="Semester">
         {registry.batches.map((b) => (
           <button

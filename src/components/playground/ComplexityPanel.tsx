@@ -6,8 +6,6 @@
 //   5. predicted times (10^8 iterations per second); the measurements, as a table and a log chart
 //   6. "Report a wrong analysis": copies the code and the verdict for us
 
-import helpText from '../../data/help-text.json';
-import { Help } from '../layout/Help';
 import { useState } from 'react';
 import { cxEqual, cxLeq, evalCx, formatCx, parseCx, type Cx } from '../../analysis/cx';
 import type { Sample } from '../../analysis/measure';
@@ -247,7 +245,7 @@ function TargetCard({ a, targets, wrongAnswer }: { a: AnalysisInfo; targets: Tar
       <p>
         <strong>Target for this problem:</strong> Time <strong>{neverEnds ? 'never ends (infinite loop)' : targets.time.value}</strong>{' '}
         <TargetLabel t={targets.time} /> · Space <strong>{targets.space.value}</strong>{' '}
-        <TargetLabel t={targets.space} /> <Help label="Complexity" text={helpText.features.complexity} />
+        <TargetLabel t={targets.space} />
       </p>
       {wrongAnswer ? (
         <p className="pg-target__verdict is-bad">Fix the answer first: a fast wrong answer isn't a solution.</p>

@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import context from '../data/lesson-context.json';
-import audit from '../data/n-audit.json';
 import type { Lesson, Step } from '../types/lesson';
 
 export const GoalSchema = z.strictObject({
@@ -9,16 +8,10 @@ export const GoalSchema = z.strictObject({
   page: z.number().int().positive().optional(),
 });
 export const GlossarySchema = z.array(z.strictObject({ term: z.string().min(1), meaning: z.string().min(1) }));
-export const NRoleSchema = z.enum(['size', 'number', 'unused', 'value', 'arraysize', 'stdin', 'none']);
-export const NRangeSchema = z.tuple([z.number().int(), z.number().int()]).refine(([min, max]) => min <= max, 'min must be at most max');
 
 const contexts = z.record(z.string(), z.record(z.string(), z.object({
   goal: GoalSchema, glossary: GlossarySchema.optional(),
 }))).parse(context.lessons);
-const entries = z.array(z.object({
-  lesson: z.string(), step: z.string(), role: NRoleSchema, range: NRangeSchema.nullable(),
-})).parse(audit.steps);
-const audited = new Map(entries.map((row) => [`${row.lesson}/${row.step}`, row]));
 
 export function addLessonContext(lesson: Lesson): Lesson {
   const sections = contexts[lesson.id];
@@ -27,10 +20,7 @@ export function addLessonContext(lesson: Lesson): Lesson {
     sections: lesson.sections.map((section) => ({
       ...sections?.[section.id],
       ...section,
-      steps: section.steps.map((step) => {
-        const entry = audited.get(`${lesson.id}/${step.id}`);
-        return entry ? { nRole: entry.role, nRange: entry.range ?? undefined, ...step } : step;
-      }),
+      steps: section.steps,
     })),
   };
 }
@@ -66,9 +56,6 @@ export function lessonContextProblems(lesson: Lesson) {
     for (const step of section.steps) {
       for (const name of codeVariables(step)) {
         if (!terms.has(name)) problems.push({ section: section.id, step: step.id, missing: name });
-      }
-      if (/\b(?:int|long|short|unsigned|size_t)\s+N\b/.test(step.code?.content ?? '') && !step.nRole) {
-        problems.push({ section: section.id, step: step.id, missing: 'nRole' });
       }
     }
   }

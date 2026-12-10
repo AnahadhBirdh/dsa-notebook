@@ -7,7 +7,6 @@
 // "Ask Satya": select code → "Ask about this"; "Ask about my code"; "Ask about this error".
 
 import helpText from '../data/help-text.json';
-import { Help } from '../components/layout/Help';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { type AskAbout } from '../components/assistant/AskAssistant';
@@ -289,7 +288,7 @@ function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
         <header className="pg2-title">
           <div>
             <h1 className="pg2-h1">Playground</h1>
-            <p className="page-how">{helpText.pages.playground} <Help label="Playground" text={helpText.features.playground} /></p>
+            <p className="page-how">{helpText.pages.playground}</p>
           </div>
           {origin && (
             <Link to={stepPath(origin.lessonId, origin.stepNumber, search)} className="pg2-from">

@@ -1,0 +1,770 @@
+[
+ {
+  "lesson": "class-01",
+  "step": "cf-2",
+  "number": 9,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   43
+  ]
+ },
+ {
+  "lesson": "class-01",
+  "step": "cf-3",
+  "number": 10,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   20
+  ]
+ },
+ {
+  "lesson": "class-01",
+  "step": "cf-4",
+  "number": 11,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   20
+  ]
+ },
+ {
+  "lesson": "class-01",
+  "step": "opt-1",
+  "number": 15,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   64
+  ]
+ },
+ {
+  "lesson": "class-01",
+  "step": "opt-2",
+  "number": 16,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   43
+  ]
+ },
+ {
+  "lesson": "class-01",
+  "step": "opt-4",
+  "number": 18,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   64
+  ]
+ },
+ {
+  "lesson": "class-01",
+  "step": "opt-6",
+  "number": 20,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   64
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "cmp-4",
+  "number": 5,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "sum-1",
+  "number": 13,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "it-1",
+  "number": 15,
+  "index": 0,
+  "label": "i<=",
+  "values": [
+   0,
+   176
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "it-2",
+  "number": 16,
+  "index": 0,
+  "label": "int i=",
+  "values": [
+   0,
+   12
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "it-2",
+  "number": 16,
+  "index": 1,
+  "label": "i<=",
+  "values": [
+   0,
+   90
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "it-3",
+  "number": 17,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   11
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "it-4",
+  "number": 18,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   11
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "it-5",
+  "number": 19,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "it-5",
+  "number": 19,
+  "index": 1,
+  "label": "M",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "it-6",
+  "number": 20,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   29
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "it-9",
+  "number": 23,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   20
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "nest-1",
+  "number": 25,
+  "index": 0,
+  "label": "i<=",
+  "values": [
+   0,
+   12
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "nest-2",
+  "number": 26,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "nest-2",
+  "number": 26,
+  "index": 1,
+  "label": "i<=",
+  "values": [
+   0,
+   20
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "nest-3",
+  "number": 27,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "nest-4",
+  "number": 28,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "nest-5",
+  "number": 29,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "nest-5",
+  "number": 29,
+  "index": 1,
+  "label": "l<=",
+  "values": [
+   0,
+   20
+  ]
+ },
+ {
+  "lesson": "class-03-5",
+  "step": "q1",
+  "number": 2,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   20
+  ]
+ },
+ {
+  "lesson": "class-03-5",
+  "step": "q2",
+  "number": 3,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   29
+  ]
+ },
+ {
+  "lesson": "class-03-5",
+  "step": "q3",
+  "number": 4,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   1000000000
+  ]
+ },
+ {
+  "lesson": "class-03-5",
+  "step": "q4",
+  "number": 5,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   36
+  ]
+ },
+ {
+  "lesson": "class-03-5",
+  "step": "q6",
+  "number": 7,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   20
+  ]
+ },
+ {
+  "lesson": "class-03-5",
+  "step": "q7",
+  "number": 8,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   29
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "n1",
+  "number": 2,
+  "index": 0,
+  "label": "i<=",
+  "values": [
+   0,
+   12
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "n1",
+  "number": 2,
+  "index": 1,
+  "label": "j<=",
+  "values": [
+   0,
+   12
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "n2",
+  "number": 3,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "n2",
+  "number": 3,
+  "index": 1,
+  "label": "i<=",
+  "values": [
+   0,
+   20
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "n3",
+  "number": 4,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "n4",
+  "number": 5,
+  "index": 0,
+  "label": "i<=",
+  "values": [
+   0,
+   12
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "n5",
+  "number": 6,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "n6",
+  "number": 7,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "n7",
+  "number": 8,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "n7",
+  "number": 8,
+  "index": 1,
+  "label": "l<=",
+  "values": [
+   0,
+   20
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "n8",
+  "number": 9,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   29
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "hw1",
+  "number": 11,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   29
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "hw2",
+  "number": 12,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   4
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "hw3",
+  "number": 13,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   6
+  ]
+ },
+ {
+  "lesson": "class-04",
+  "step": "hw4",
+  "number": 14,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   7
+  ]
+ },
+ {
+  "lesson": "class-05",
+  "step": "max4",
+  "number": 18,
+  "index": 0,
+  "label": "i<",
+  "values": [
+   0,
+   6
+  ]
+ },
+ {
+  "lesson": "class-05",
+  "step": "tle",
+  "number": 19,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   20
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "sum4",
+  "number": 2,
+  "index": 0,
+  "label": "i<",
+  "values": [
+   0,
+   6
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "con-code",
+  "number": 10,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "con-try",
+  "number": 11,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "sc-2",
+  "number": 15,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   20
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "sc-3",
+  "number": 16,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "trick",
+  "number": 18,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   7
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "fact-main",
+  "number": 3,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "fact-try",
+  "number": 4,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   26
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "ncr-main",
+  "number": 6,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "ncr-main",
+  "number": 6,
+  "index": 1,
+  "label": "R",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "se-jump",
+  "number": 17,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   20
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "se-jump",
+  "number": 17,
+  "index": 1,
+  "label": "int i=",
+  "values": [
+   0,
+   12
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "se-check",
+  "number": 18,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   20
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "mr-void-return",
+  "number": 21,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "lp-inc",
+  "number": 34,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "lp-dec",
+  "number": 35,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   12
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "lp-even",
+  "number": 36,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   20
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "ps-ok",
+  "number": 40,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   64
+  ]
+ },
+ {
+  "lesson": "class-08",
+  "step": "cd-code",
+  "number": 8,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   1000000000
+  ]
+ },
+ {
+  "lesson": "class-08",
+  "step": "cd-for",
+  "number": 9,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   1000000000
+  ]
+ },
+ {
+  "lesson": "class-08",
+  "step": "rev-code",
+  "number": 12,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   1000000000
+  ]
+ },
+ {
+  "lesson": "class-08",
+  "step": "std-code",
+  "number": 14,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   1000000000
+  ]
+ }
+]

@@ -10,7 +10,6 @@ import { useUser } from '../../user/context';
 import { dueCount, today } from '../../user/model';
 import { setTheme, useTheme } from '../../lib/theme';
 
-import { StartGuide } from './StartGuide';
 
 const AccountMenu = lazy(() => import('./AccountMenu'));
 
@@ -38,10 +37,10 @@ export function Header() {
         </NavLink>
         <span className="app-header__spacer" />
         <nav className="main-nav" aria-label="Main" data-scroll-x>
-          <NavLink to="/" end data-guide="lessons" className={({ isActive }) => pill({ isActive: isActive || onLesson })}>
+          <NavLink to="/" end className={({ isActive }) => pill({ isActive: isActive || onLesson })}>
             Lessons
           </NavLink>
-          <NavLink to="/practice" data-guide="practice" className={pill}>
+          <NavLink to="/practice" className={pill}>
             Practice
           </NavLink>
           <NavLink to="/leaderboard" className={({ isActive }) => pill({ isActive: isActive || (pathname.startsWith('/u/') || pathname === '/classmate') })}>
@@ -68,7 +67,6 @@ export function Header() {
         </nav>
         <span className="header-divider" aria-hidden="true" />
         <ThemeButton />
-        <StartGuide />
         <Suspense fallback={<NavLink to="/profile" className="nav-pill">Profile</NavLink>}>
           <AccountMenu />
         </Suspense>
