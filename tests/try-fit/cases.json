@@ -766,5 +766,469 @@
    1,
    1000000000
   ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "primes-1",
+  "number": 2,
+  "index": 0,
+  "label": "a",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "primes-1",
+  "number": 2,
+  "index": 1,
+  "label": "b",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "gcd-2",
+  "number": 5,
+  "index": 0,
+  "label": "a",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "gcd-2",
+  "number": 5,
+  "index": 1,
+  "label": "b",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "gcd-3",
+  "number": 6,
+  "index": 0,
+  "label": "a",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "gcd-3",
+  "number": 6,
+  "index": 1,
+  "label": "b",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "gcd-4",
+  "number": 7,
+  "index": 0,
+  "label": "a",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "gcd-4",
+  "number": 7,
+  "index": 1,
+  "label": "b",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "gcd-5",
+  "number": 8,
+  "index": 0,
+  "label": "a",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "gcd-5",
+  "number": 8,
+  "index": 1,
+  "label": "b",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "gcd-6",
+  "number": 9,
+  "index": 0,
+  "label": "a",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "gcd-6",
+  "number": 9,
+  "index": 1,
+  "label": "b",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "gcd-7",
+  "number": 10,
+  "index": 0,
+  "label": "a",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-00",
+  "step": "gcd-7",
+  "number": 10,
+  "index": 1,
+  "label": "b",
+  "values": [
+   1,
+   100,
+   50,
+   2
+  ]
+ },
+ {
+  "lesson": "class-01",
+  "step": "opt-5",
+  "number": 19,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   200,
+   100,
+   2
+  ]
+ },
+ {
+  "lesson": "class-01",
+  "step": "opt-7",
+  "number": 21,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   200,
+   100,
+   2
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "log-2",
+  "number": 7,
+  "index": 0,
+  "label": "base",
+  "values": [
+   10,
+   6,
+   3
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "log-2",
+  "number": 7,
+  "index": 1,
+  "label": "N",
+  "values": [
+   2,
+   1000,
+   501,
+   3
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "log-3",
+  "number": 8,
+  "index": 0,
+  "label": "base",
+  "values": [
+   10,
+   6,
+   3
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "log-3",
+  "number": 8,
+  "index": 1,
+  "label": "N",
+  "values": [
+   2,
+   1000,
+   501,
+   3
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "range-1",
+  "number": 11,
+  "index": 0,
+  "label": "a",
+  "values": [
+   0,
+   990,
+   495,
+   1
+  ]
+ },
+ {
+  "lesson": "class-03",
+  "step": "range-2",
+  "number": 12,
+  "index": 0,
+  "label": "a",
+  "values": [
+   0,
+   990,
+   495,
+   1
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "fact-def",
+  "number": 2,
+  "index": 0,
+  "label": "N",
+  "values": [
+   0,
+   12,
+   6,
+   1
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "ncr-def",
+  "number": 5,
+  "index": 0,
+  "label": "N",
+  "values": [
+   0,
+   12,
+   6,
+   1
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "ncr-def",
+  "number": 5,
+  "index": 1,
+  "label": "R",
+  "values": [
+   0,
+   1
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "ps-q",
+  "number": 37,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   1000000,
+   500000,
+   2
+  ]
+ },
+ {
+  "lesson": "class-06-5",
+  "step": "ps-approach",
+  "number": 38,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   225,
+   113,
+   2
+  ]
+ },
+ {
+  "lesson": "class-08",
+  "step": "prim-extract",
+  "number": 2,
+  "index": 0,
+  "label": "N",
+  "values": [
+   0,
+   999999999,
+   499999999,
+   1
+  ]
+ },
+ {
+  "lesson": "class-08",
+  "step": "prim-remove",
+  "number": 3,
+  "index": 0,
+  "label": "N",
+  "values": [
+   0,
+   999999999,
+   499999999,
+   1
+  ]
+ },
+ {
+  "lesson": "class-08",
+  "step": "prim-add",
+  "number": 4,
+  "index": 0,
+  "label": "N",
+  "values": [
+   0,
+   99999999,
+   49999999,
+   1
+  ]
+ },
+ {
+  "lesson": "class-08",
+  "step": "prim-add",
+  "number": 4,
+  "index": 1,
+  "label": "d",
+  "values": [
+   0,
+   9,
+   4,
+   1
+  ]
+ },
+ {
+  "lesson": "class-08",
+  "step": "prim-quiz",
+  "number": 5,
+  "index": 0,
+  "label": "N",
+  "values": [
+   0,
+   99999999,
+   49999999,
+   1
+  ]
+ },
+ {
+  "lesson": "class-08",
+  "step": "prim-quiz",
+  "number": 5,
+  "index": 1,
+  "label": "d",
+  "values": [
+   0,
+   9,
+   4,
+   1
+  ]
+ },
+ {
+  "lesson": "class-08",
+  "step": "cd-dryrun",
+  "number": 7,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   999999999,
+   500000000,
+   2
+  ]
+ },
+ {
+  "lesson": "class-08",
+  "step": "rev-dryrun",
+  "number": 11,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   99999999,
+   50000000,
+   2
+  ]
+ },
+ {
+  "lesson": "class-08",
+  "step": "std-examples",
+  "number": 15,
+  "index": 0,
+  "label": "N",
+  "values": [
+   0,
+   999999999,
+   499999999,
+   1
+  ]
  }
 ]

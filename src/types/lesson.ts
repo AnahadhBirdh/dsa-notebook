@@ -359,6 +359,8 @@ export interface TraceRow {
   status?: TraceRowStatus;
   markCell?: number;
   say?: string;
+  /** Added by "Change the numbers" (src/lib/ownNumbers.ts): the student's own example. */
+  mine?: boolean;
 }
 
 export interface TraceTableDiagram extends AnimatedBase {

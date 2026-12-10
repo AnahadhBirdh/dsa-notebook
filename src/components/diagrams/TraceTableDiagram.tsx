@@ -5,7 +5,8 @@
 //   false → red mark on rows[r].cells[markCell]  (condition not met; nothing happens)
 //   break → red mark + a "break" stamp           (the loop ends)
 //   error → red mark + ✗                          (a wrong result); `fix` then shows in green
-// All values come from the file, exactly as written.
+// All values come from the file, exactly as written (a `mine` row: the student's own number, added
+// by "Change the numbers", drawn highlighted).
 //
 // A real <table> (screen readers can navigate it). Every row is laid out from the start and
 // future rows are invisible, so the table keeps its size while it plays.
@@ -66,16 +67,18 @@ export function TraceTableDiagram({ diagram }: { diagram: TraceTableData }) {
                 return (
                   <motion.tr
                     key={r}
-                    className={`trace__row trace__row--${status}${r === frames.frame ? ' flash' : ''}`}
+                    className={`trace__row trace__row--${status}${row.mine ? ' is-mine' : ''}${r === frames.frame ? ' flash' : ''}`}
                     aria-hidden={!visible}
                     initial={false}
                     animate={{ opacity: visible ? 1 : 0 }}
                     transition={fade}
                   >
                     {row.cells.map((cell, c) => {
+                      const mine = row.mine && c === 0;
                       const marked = row.markCell === c && status !== 'ok';
                       return (
                         <td key={c} className={marked ? 'is-marked' : undefined}>
+                          {mine && <span className="sr-only">Your number: </span>}
                           <span className="trace__cell">
                             <MathText text={cell} />
                           </span>

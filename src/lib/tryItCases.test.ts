@@ -6,12 +6,26 @@ import { expect, it } from 'vitest';
 import { loadLessons } from './loadLessons';
 import { flattenSteps } from './steps';
 import { knobsOf } from './tryIt';
+import { buildOwn, changeOne, recipeFor } from './ownNumbers';
 
 it('lists every step with a control', () => {
   const cases = loadLessons().lessons.flatMap((l) => flattenSteps(l).flatMap(({ step, number }) => {
     const knobs = knobsOf(step).filter((k) => k.kind === 'limit' || k.used);
     return knobs.map((k, index) => ({ lesson: l.id, step: step.id, number, index, label: k.kind === 'input' ? k.name : k.before, values: [...new Set([k.min, k.max].filter((v) => v !== k.value))].filter((v) => !(k.kind === 'input' && k.typed) || v <= 1_000_000_000) }));
   }));
+  // steps without code: their recipe's inputs (ownNumbers.ts), at values the recipe accepts
+  const own = loadLessons().lessons.flatMap((l) => flattenSteps(l).flatMap(({ step, number }) => {
+    const r = recipeFor(l.id, step);
+    if (!r) return [];
+    return r.inputs.map((input, index) => {
+      const mid = Math.floor((input.min + input.max) / 2);
+      const values = [...new Set([input.min, input.max, mid, input.min + 1].filter((v) => v !== input.value))]
+        .filter((v) => 'step' in buildOwn(r, step, changeOne(r, {}, input.id, v)));
+      return { lesson: l.id, step: step.id, number, index, label: input.name, values };
+    }).filter((c) => c.values.length > 0);
+  }));
+  expect(own.length).toBeGreaterThan(30);
+  cases.push(...own);
   expect(cases.length).toBeGreaterThan(40);
   if (process.env.WRITE_TRY_CASES) writeFileSync('tests/try-fit/cases.json', JSON.stringify(cases, null, 1));
 });

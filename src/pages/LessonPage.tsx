@@ -27,6 +27,7 @@ import { DiagramPanel } from '../components/lesson/DiagramPanel';
 import { Notebook, NotebookTab } from '../components/lesson/Notebook';
 import { SideColumn, SideLive } from '../components/lesson/SideColumn';
 import { useTryIt } from '../components/lesson/TryIt';
+import { useOwnNumbers } from '../components/lesson/OwnNumbers';
 import { GlossaryContext } from '../lib/glossary';
 import { FinishCard } from '../components/lesson/FinishCard';
 import { StepFooter } from '../components/lesson/StepFooter';
@@ -77,8 +78,11 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const steps = useMemo(() => flattenSteps(lesson), [lesson]);
   const current = parseStepNumber(rawStepNumber, steps.length);
   const flat = current === null ? undefined : steps[current - 1];
-  // "Change the numbers": a re-runnable copy of the step (components/lesson/TryIt.tsx)
-  const tryIt = useTryIt(flat?.step);
+  // "Change the numbers": a re-runnable copy of the step. Code steps: components/lesson/TryIt.tsx;
+  // steps without code: a recipe per step (components/lesson/OwnNumbers.tsx).
+  const codeTry = useTryIt(flat?.step);
+  const ownTry = useOwnNumbers(lesson.id, flat?.step);
+  const tryIt = codeTry.panel ? codeTry : ownTry;
   const [finishOpen, setFinishOpen] = useState(false);
   const homePath = `/${search}`;
   const mentorReview = isReviewSearch(search);

@@ -423,6 +423,7 @@ const TraceTableDiagramSchema = z
           status: z.enum(['ok', 'false', 'break', 'error']).optional(),
           markCell: index.optional(),
           say: nonEmptyString.optional(),
+          mine: z.boolean().optional(),
         }),
       )
       .min(1),

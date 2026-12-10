@@ -340,6 +340,8 @@ A dry-run table, revealed one row per frame. Values are written in the file, exa
 - `columns`: string[] (`""` = a blank corner cell, as in the notes' tables; at least one heading)
 - `rows`: `{ cells: string[], status?: "ok" | "false" | "break" | "error", markCell?: number, say?: string }[]`
   - `say`: narration for the frame where this row appears
+  - `mine?`: never written in lesson files. "Change the numbers" (src/lib/ownNumbers.ts) adds the
+    student's own example as a `mine` row, drawn highlighted with a "yours" tag
 - `fixSay`: narration for the `fix` frame (required when `fix` is set)
 - `footerSay`: narration for the footer frame (required when `footer` is set)
   - `false`: the cell at `markCell` gets a red mark (condition not met; nothing happens)

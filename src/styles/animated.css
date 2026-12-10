@@ -252,6 +252,28 @@
   text-align: center;
 }
 
+/* The student's own example ("Change the numbers"): green tint + a "yours" tag on the first cell */
+.trace__table tr.is-mine td {
+  background: var(--hl-soft);
+  color: var(--hl-text);
+  font-weight: 700;
+}
+
+.trace__table tr.is-mine td:first-child::before {
+  content: 'yours';
+  content: 'yours' / '';
+  display: inline-block;
+  margin-right: var(--space-2);
+  padding: 0 6px;
+  border: 1px solid var(--hl-text);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 0.7em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  vertical-align: 0.1em;
+}
+
 /* Red mark on a cell: red ring + red text (not color alone: ring shape + screen-reader text) */
 .trace__table td.is-marked .trace__cell {
   display: inline-block;
