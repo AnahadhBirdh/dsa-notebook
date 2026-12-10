@@ -28,13 +28,19 @@ const playground = (
   </Suspense>
 );
 
+// Checked each time "/" opens, not once when the app starts: after Google
+// sign-in the address has ?account=1 for a moment, and only that visit goes to
+// the profile.
+function HomeOrAccount() {
+  const fromSignIn = new URLSearchParams(window.location.search).get('account') === '1';
+  return fromSignIn ? <Navigate replace to="/profile" /> : <HomePage />;
+}
+
 export default function App() {
   return (
     <Routes>
       <Route element={<AppShell />}>
-        <Route index element={new URLSearchParams(window.location.search).get('account') === '1'
-          ? <Navigate replace to="/profile" />
-          : <HomePage />} />
+        <Route index element={<HomeOrAccount />} />
         <Route path="u/:key" element={
           <Suspense fallback={<p className="pg-loading">Loading classmate…</p>}>
             <ClassmatePage />
