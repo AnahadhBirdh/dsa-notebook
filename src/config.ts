@@ -28,7 +28,7 @@ export const CLASS_MODULE: Record<string, number> = {
 };
 
 /** Footer line shown on every page. */
-export const FOOTER_TEXT = `Content from the class notes of our mentor, ${MENTOR_NAME}. Everything added is marked Extra.`;
+export const FOOTER_TEXT = `Content from the class notes of our mentor, ${MENTOR_NAME}. Explanations are woven in for beginners.`;
 
 /**
  * The AI assistant's name (docs/AI_ASSISTANT.md). It matches the mentor's name: confirm with the

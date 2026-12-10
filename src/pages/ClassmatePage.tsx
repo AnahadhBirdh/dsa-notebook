@@ -1,99 +1,150 @@
-import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+// #/u/:key: a classmate's profile, read-only (DESIGN-SPEC.md 3.3). Same layout as My profile, with
+// a git diff (you..them) in place of the streak. Only classmates in your batch who set public: true
+// and share a score can be opened; usernames, email and notes are never shown.
+import { useMemo } from 'react';
+import { Link, useParams } from 'react-router';
 import { accountClient } from '../account/client';
-import { initials, loadBatchLeaderboard, scorePeriod, type ScorePeriod, type BatchLeaderboard } from '../account/leaderboard';
-import '../styles/profile.css';
-import '../styles/profile-progress.css';
-import '../styles/classmate.css';
-
-type View =
-  | { kind: 'checking' | 'guest' | 'error' }
-  | { kind: 'ready'; period: ScorePeriod; board: BatchLeaderboard };
+import { asProgress, firstName, rankBoard, type Ranked } from '../account/board';
+import { hereOf, logEntries, useMine } from '../account/mine';
+import { useBoard, useCourse, useNow, useSession } from '../account/useAccount';
+import { LoginCard } from '../components/account/LoginCard';
+import { Avatar, CallStack, Diff, DifficultyRegisters, GitLog, MemoryMap, RouteMap, Sheet, Stickers } from '../components/account/parts';
+import { loadRegistry } from '../lib/registry';
+import { badges } from '../progress/stats';
+import '../styles/account.css';
 
 export default function ClassmatePage() {
-  const [search] = useSearchParams();
-  const period = scorePeriod(search.get('period'));
-  const back = period === 'all' ? '/leaderboard' : `/leaderboard?period=${period}`;
-  const [view, setView] = useState<View>({ kind: 'checking' });
-
-  useEffect(() => {
-    if (!accountClient) return;
-    let generation = 0;
-    const { data: { subscription } } = accountClient.auth.onAuthStateChange((event, session) => {
-      if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') return;
-      const request = ++generation;
-      if (!session) {
-        setView({ kind: 'guest' });
-        return;
-      }
-      setView({ kind: 'checking' });
-      // Leave the SDK's auth callback before starting another request.
-      void Promise.resolve().then(() => loadBatchLeaderboard(period)).then(
-        (board) => { if (generation === request) setView({ kind: 'ready', period, board }); },
-        () => { if (generation === request) setView({ kind: 'error' }); },
-      );
-    });
-    return () => { generation += 1; subscription.unsubscribe(); };
-  }, [period]);
-
-  const board = view.kind === 'ready' && view.period === period ? view.board : undefined;
-  const isSelf = search.get('self') === '1';
-  const requestedName = search.get('name');
-  const named = board?.entries.filter((entry) => entry.name === requestedName && entry.is_you === isSelf) ?? [];
-  const classmate = named.length === 1 ? named[0] : named.find((entry) => entry.position === Number(search.get('rank')));
-  const mine = board?.entries.find((entry) => entry.is_you);
-  const difference = classmate && mine ? classmate.solved - mine.solved : null;
+  const { key = '' } = useParams();
+  const session = useSession();
+  const state = useBoard();
+  const course = useCourse();
+  const now = useNow();
+  const board = state.status === 'ready' ? state.board : null;
+  const ranked = useMemo(() => (board && course.sheet ? rankBoard(board, course.sheet, course.lessonSteps, now) : []), [board, course, now]);
+  const them = ranked.find((r) => r.person.key === key && r.person.problems);
 
   return (
-    <div className="account-page profile-page classmate-page">
-      <header>
-        <Link to={back}>Back to leaderboard</Link>
-        <h1>{classmate?.name ?? 'Classmate profile'}</h1>
-        {classmate && <p>Batch {board?.batch} · {period === 'week' ? 'This week' : period === 'month' ? 'This month' : 'All time'} leaderboard summary</p>}
-      </header>
-      {!accountClient ? <p>Account setup is pending.</p> : view.kind === 'checking' ? (
-        <p role="status">Checking batch access…</p>
-      ) : view.kind === 'guest' ? (
-        <p><Link to="/profile">Sign in</Link> to view shared scores in your batch.</p>
-      ) : view.kind === 'error' ? (
-        <p role="status">Could not load the shared profile. Refresh to retry.</p>
-      ) : !classmate ? (
-        <p>{requestedName ? 'This shared profile is unavailable in your batch.' : 'Choose a student on the leaderboard to open their shared profile.'}
-          {' '}<Link to={back}>Open leaderboard</Link>.</p>
-      ) : (
-        <div className="profile-spread">
-          <section className="account-sheet">
-            <h2 className="account-sheet__tab">student.ts · read-only</h2>
-            <div className="profile-identity">
-              <span className="profile-avatar" aria-hidden="true">{initials(classmate.name)}</span>
-              <div>
-                <p className="profile-code-label">const student = {'{'}</p>
-                <dl className="account-code">
-                  <div><dt>name</dt><dd className="profile-name">{classmate.name}</dd></div>
-                  <div><dt>batch</dt><dd>{board?.batch}</dd></div>
-                  <div><dt>rank</dt><dd>#{classmate.position}</dd></div>
-                  <div><dt>solved</dt><dd>{classmate.solved}</dd></div>
-                </dl>
-                <p className="profile-code-label">{'};'}</p>
+    <div className="acct-bg">
+      <div className="acct">
+        {!accountClient ? <p className="acct-note">Accounts aren&apos;t switched on yet.</p>
+          : session === undefined ? <p className="acct-note" role="status">Checking your account…</p>
+            : !session ? <div className="acct-states"><LoginCard title="Sign in to see classmates" /></div>
+              : state.status === 'error' ? <p className="acct-status is-bad" role="alert">Could not load your batch. Refresh to retry.</p>
+                : !board ? <p className="acct-note" role="status">Loading…</p>
+                  : !them ? <Private />
+                    : <Classmate them={them} ranked={ranked} now={now} />}
+      </div>
+    </div>
+  );
+}
+
+function Private() {
+  return (
+    <div className="acct-states">
+      <Sheet tab="403  ·  private">
+        <p className="acct-private-brace" aria-hidden="true">{'{ … }'}</p>
+        <h1 className="acct-h2">This profile is private</h1>
+        <p className="acct-note">They&apos;ve set <code>public: false</code>, aren&apos;t sharing a score, or aren&apos;t in your batch, so their progress stays with them.</p>
+        <p className="acct-note"><Link to="/leaderboard" className="acct-mono">← back to the heap</Link></p>
+      </Sheet>
+    </div>
+  );
+}
+
+function Classmate({ them, ranked, now }: { them: Ranked; ranked: Ranked[]; now: Date }) {
+  const course = useCourse();
+  const mine = useMine(now);
+  const sheet = course.sheet;
+  const registry = loadRegistry();
+  if (!sheet || !registry.ok || !them.person.problems) return null;
+  const problems = them.person.problems.filter((p) => sheet.byKey.has(p.id));
+  const data = asProgress(problems);
+  const solved = new Set(problems.map((p) => p.id));
+  const activity = new Map<string, number>();
+  for (const p of problems) if (p.day) activity.set(p.day, (activity.get(p.day) ?? 0) + 1);
+  const ringed = new Set([...course.lessonSteps].filter(([id, n]) => n > 0 && (them.person.lessons[id] ?? 0) >= n).flatMap(([id]) => course.lessonChapters.get(id)?.id ?? []));
+  const name = them.person.name;
+  const first = firstName(name);
+  const handle = first.toLowerCase().replace(/[^a-z0-9]/g, '') || 'classmate';
+  const me = ranked.find((r) => r.person.isYou);
+  const mineStats = me ? { points: me.stats.points, medium: me.stats.medium, hard: me.stats.hard, lessons: me.stats.lessonsDone }
+    : mine ? { points: mine.points, medium: mine.counts.medium, hard: mine.counts.hard, lessons: mine.lessonsDone.length } : null;
+  const s = them.stats;
+  const earned = badges(data, registry.registry, now);
+  const top = ranked[0]?.person.key === them.person.key;
+
+  return (
+    <>
+      <div className="acct-row" style={{ marginTop: 0 }}>
+        <div className="acct-main">
+          <Sheet tab={`${handle}.ts  ·  read-only`}>
+            <div className="acct-id">
+              <div className="acct-id__left">
+                <Avatar name={name} tilt={3} tone="tint" />
+                <Link to="/leaderboard" className="acct-mono">← heap</Link>
+              </div>
+              <div className="acct-code" aria-label={`${name}'s profile`}>
+                <div className="is-flush"><span className="kw">const</span> classmate: <span className="kw">Readonly</span>&lt;Student&gt; = {'{'}</div>
+                <div><span className="k">name</span>: <span className="name">&quot;{name}&quot;</span>,</div>
+                <div><span className="k">rank</span>: <b className="acct-hl">{them.position}</b>, <span className="c">{top ? '// root of the heap' : `// of ${ranked.length} sharing`}</span></div>
+                <div><span className="k">points</span>: <b className="acct-hl">{s.points}</b>,</div>
+                <div><span className="k">solved</span>: <span className="n">{s.solved}</span>, <span className="c">{`// of ${sheet.totals.all}`}</span></div>
+                <div><span className="c">{'// usernames, email and notes are private'}</span></div>
+                <div className="is-flush">{'};'}</div>
               </div>
             </div>
-          </section>
-          <section className="account-sheet">
-            <h2 className="account-sheet__tab">git diff you..student</h2>
-            {classmate.is_you ? <p>This is the summary your batch can see for you.</p> : mine ? (
-              <>
-                <div className="classmate-diff">
-                  <p><span>−</span> you · {mine.solved} solved</p>
-                  <p><span>+</span> {classmate.name} · {classmate.solved} solved</p>
-                </div>
-                <p>{difference === 0 ? 'Your shared solve counts match.' : `Difference: ${Math.abs(difference ?? 0)} solved.`}</p>
-              </>
-            ) : (
-              <p>Share your own backed-up score from the leaderboard to compare totals.</p>
-            )}
-          </section>
+          </Sheet>
         </div>
-      )}
-    </div>
+        <div className="acct-side">
+          {them.person.isYou ? (
+            <Sheet tab="streak()  ·  call stack"><CallStack streak={s.streak} best={s.best} activity={activity} now={now} who={first} /></Sheet>
+          ) : (
+            <Sheet tab={`git diff you..${handle}`}>
+              {mineStats ? (
+                <Diff them={first} rows={[
+                  { key: 'points', mine: mineStats.points, theirs: s.points },
+                  { key: 'medium', mine: mineStats.medium, theirs: s.medium },
+                  { key: 'hard', mine: mineStats.hard, theirs: s.hard },
+                  { key: 'lessons', mine: mineStats.lessons, theirs: s.lessonsDone },
+                ]} />
+              ) : <p className="acct-note">Solve a problem to compare.</p>}
+              {!me && <p className="acct-note">Your side comes from this browser (you aren&apos;t sharing a score).</p>}
+            </Sheet>
+          )}
+        </div>
+      </div>
+
+      <div className="acct-row">
+        <Sheet tab={`problems[${sheet.totals.all}]  ·  memory map`} className="acct-main">
+          <div className="acct-mem-head">
+            <div>
+              <h2 className="acct-h2">{s.solved} of {sheet.totals.all} slots filled</h2>
+              <p className="acct-note" style={{ marginTop: 6 }}>{first}&apos;s memory map. Lit cells are problems they&apos;ve solved, coloured by difficulty.</p>
+            </div>
+            <DifficultyRegisters counts={{ easy: s.easy, medium: s.medium, hard: s.hard }} totals={sheet.totals} />
+          </div>
+          <MemoryMap sheet={sheet} solved={solved} />
+        </Sheet>
+      </div>
+
+      <div className="acct-row">
+        <Sheet tab="chapters  ·  route map" className="acct-main">
+          <RouteMap sheet={sheet} solved={solved} finished={ringed} here={hereOf(data, sheet, course)} />
+        </Sheet>
+      </div>
+
+      <div className="acct-row">
+        <div className="acct-main">
+          <Sheet tab="git log --solves">
+            <GitLog entries={logEntries(asProgress(problems.filter((p) => p.day)), sheet).map((e) => ({ ...e, meta: e.meta.replace(/^ticked · /, '') }))} activity={activity} now={now} empty={`${first} hasn't logged a dated solve yet.`} dayOnly />
+          </Sheet>
+        </div>
+        <div className="acct-side">
+          <Sheet tab={`stickers  ·  ${earned.filter((b) => b.earned).length} / ${earned.length}`}>
+            <Stickers badges={earned} />
+          </Sheet>
+        </div>
+      </div>
+    </>
   );
 }
