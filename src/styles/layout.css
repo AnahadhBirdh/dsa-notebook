@@ -76,3 +76,17 @@
   color: var(--muted);
   text-align: center;
 }
+
+.app-footer__legal {
+  display: inline-flex;
+  gap: var(--space-3);
+}
+
+.app-footer__legal a {
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.app-footer__legal a:hover {
+  color: var(--ink-text);
+}
