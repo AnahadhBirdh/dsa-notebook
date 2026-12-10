@@ -13,8 +13,8 @@
 }
 .acct-bg { background: var(--acct-page); min-height: 100%; }
 .acct > * { position: relative; }
-.acct a { color: var(--acct-purple-text); }
-.acct a:hover { color: var(--acct-purple-hover); }
+.acct :where(a) { color: var(--acct-purple-text); }
+.acct :where(a):hover { color: var(--acct-purple-hover); }
 .acct :focus-visible { outline: 3px solid var(--acct-tint-3); outline-offset: 2px; }
 .acct code, .acct-mono { font-family: var(--acct-font-mono); }
 .acct-faint { color: var(--acct-faint); }
