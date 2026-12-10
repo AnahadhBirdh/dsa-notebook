@@ -24,6 +24,8 @@ export interface OwnInput {
   value: number;
   min: number;
   max: number;
+  /** A pick from a list: the value is the index (shown as a drop-down, not − / +). */
+  options?: string[];
 }
 
 export type OwnValues = Record<string, number>;

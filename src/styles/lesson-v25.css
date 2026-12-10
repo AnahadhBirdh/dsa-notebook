@@ -1910,6 +1910,11 @@
   max-height: 42%;
 }
 
+/* the live card takes its content's height (a 0 basis collapsed it to its border) and scrolls past 42% */
+.v25-live > .v25-card__body {
+  flex: 0 1 auto;
+}
+
 @media (max-width: 759px) {
   .lesson-v25 .crun-scenarios,
   .lesson-v25 .crun-scenarios > [role='tabpanel'] {
@@ -2280,3 +2285,27 @@
 .v25-title__text { min-width: 0; max-width: 100%; }
 /* the screen-reader text inside is absolutely placed: keep it inside the clipped eyebrow */
 .v25-eyebrow { position: relative; }
+
+/* the machine scene's "Your turn" pickers sit inside the scaled scene: drawn bigger so they read at
+   the same size as the rest of the page after scaling */
+.lesson-v25 .mach__controls {
+  font-size: 28px;
+  gap: 14px;
+  padding: 12px 16px;
+}
+
+.lesson-v25 .mach__controls select,
+.lesson-v25 .mach__controls .checkpoint__btn {
+  font-size: 26px;
+  padding: 8px 14px;
+}
+
+/* a drop-down in the Change the numbers box */
+.try-step__pick {
+  font: inherit;
+  font-family: var(--font-mono);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 2px 4px;
+}

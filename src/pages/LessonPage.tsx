@@ -27,7 +27,7 @@ import { DiagramPanel } from '../components/lesson/DiagramPanel';
 import { Notebook, NotebookTab } from '../components/lesson/Notebook';
 import { SideColumn, SideLive } from '../components/lesson/SideColumn';
 import { useTryIt } from '../components/lesson/TryIt';
-import { useOwnNumbers } from '../components/lesson/OwnNumbers';
+import { useOwnNumbers, useSceneNumbers } from '../components/lesson/OwnNumbers';
 import { GlossaryContext } from '../lib/glossary';
 import { FinishCard } from '../components/lesson/FinishCard';
 import { StepFooter } from '../components/lesson/StepFooter';
@@ -52,6 +52,7 @@ import type { Lesson } from '../types/lesson';
 import { InvalidLessonPage } from './InvalidLessonPage';
 import { NotFound } from './NotFound';
 import { learnStep } from '../lib/learn';
+import { followScene } from '../lib/sceneFollow';
 import { conceptPage } from '../lib/concepts';
 
 export function LessonPage() {
@@ -82,7 +83,15 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   // steps without code: a recipe per step (components/lesson/OwnNumbers.tsx).
   const codeTry = useTryIt(flat?.step);
   const ownTry = useOwnNumbers(lesson.id, flat?.step);
-  const tryIt = codeTry.panel ? codeTry : ownTry;
+  // steps whose See it scene takes the numbers (src/lib/sceneNumbers.ts)
+  const sceneTry = useSceneNumbers(lesson.id, flat?.step);
+  const tryIt = codeTry.panel ? codeTry : sceneTry.panel ? { step: null, key: sceneTry.key, panel: sceneTry.panel } : ownTry;
+  // a code step's See it scene follows the changed numbers too (src/lib/sceneFollow.ts)
+  const followed = useMemo(() => {
+    if (!flat || !codeTry.step) return null;
+    const scene = learnStep(lesson.id, flat.step.id)?.scene;
+    return scene ? followScene(flat.step, codeTry.step, scene) : null;
+  }, [flat, codeTry.step, lesson.id]);
   const [finishOpen, setFinishOpen] = useState(false);
   const homePath = `/${search}`;
   const mentorReview = isReviewSearch(search);
@@ -321,7 +330,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         <section className="v25-cardwrap" aria-labelledby="step-title">
           <CodeHighlightContext.Provider value={codeHighlight}>
             <V25PageContext.Provider value={true}>
-              <DiagramPanel key={tryIt.key} lesson={lesson} step={tryIt.step ?? flat.step} />
+              <DiagramPanel key={tryIt.key} lesson={lesson} step={tryIt.step ?? flat.step} sceneOverride={sceneTry.panel && !codeTry.panel ? sceneTry.scene : followed} stepChanged={tryIt.step !== null} />
             </V25PageContext.Provider>
           </CodeHighlightContext.Provider>
           <div id="v25-pop-slot" className="v25-pop-slot" />

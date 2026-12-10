@@ -1230,5 +1230,110 @@
    499999999,
    1
   ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "tle-power",
+  "number": 4,
+  "index": 0,
+  "label": "seconds",
+  "values": [
+   10,
+   5
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "tle-assume",
+  "number": 6,
+  "index": 0,
+  "label": "instructions per iteration",
+  "values": [
+   1,
+   20
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "tle-rule",
+  "number": 7,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   1000000000,
+   500000000
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "tle-rule",
+  "number": 7,
+  "index": 1,
+  "label": "instructions per iteration",
+  "values": [
+   1,
+   20
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "tle-try",
+  "number": 8,
+  "index": 0,
+  "label": "N",
+  "values": [
+   1,
+   1000000000,
+   500000000
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "con-q",
+  "number": 9,
+  "index": 0,
+  "label": "max N",
+  "values": [
+   1,
+   1000000,
+   500000
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "con-q",
+  "number": 9,
+  "index": 1,
+  "label": "max ar[i]",
+  "values": [
+   1,
+   1000000000000000,
+   500000000000000
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "con-q2",
+  "number": 12,
+  "index": 0,
+  "label": "max N",
+  "values": [
+   1,
+   1000000,
+   500000
+  ]
+ },
+ {
+  "lesson": "class-06",
+  "step": "con-q2",
+  "number": 12,
+  "index": 1,
+  "label": "max |ar[i]|",
+  "values": [
+   1,
+   1000000000000000,
+   500000000000000
+  ]
  }
 ]

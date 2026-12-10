@@ -6,7 +6,9 @@ import { expect, it } from 'vitest';
 import { loadLessons } from './loadLessons';
 import { flattenSteps } from './steps';
 import { knobsOf } from './tryIt';
-import { buildOwn, changeOne, recipeFor } from './ownNumbers';
+import { buildOwn, changeOne, recipeFor, type Recipe } from './ownNumbers';
+import { buildScene, SCENE_RECIPES } from './sceneNumbers';
+import { learnStep } from './learn';
 
 it('lists every step with a control', () => {
   const cases = loadLessons().lessons.flatMap((l) => flattenSteps(l).flatMap(({ step, number }) => {
@@ -26,6 +28,21 @@ it('lists every step with a control', () => {
   }));
   expect(own.length).toBeGreaterThan(30);
   cases.push(...own);
+  // See it scenes of steps without code (sceneNumbers.ts); `index` counts typed fields only
+  const scenes = loadLessons().lessons.flatMap((l) => flattenSteps(l).flatMap(({ step, number }) => {
+    const r = SCENE_RECIPES[`${l.id}/${step.id}`];
+    const scene = learnStep(l.id, step.id)?.scene;
+    if (!r || !scene || step.code) return [];
+    const typed = r.inputs.filter((i) => !i.options);
+    return typed.map((input, index) => {
+      const mid = Math.floor((input.min + input.max) / 2);
+      const values = [...new Set([input.min, input.max, mid].filter((v) => v !== input.value))]
+        .filter((v) => 'scene' in buildScene(r, scene, changeOne(r as unknown as Recipe, {}, input.id, v)));
+      return { lesson: l.id, step: step.id, number, index, label: input.name, values };
+    }).filter((c) => c.values.length > 0);
+  }));
+  expect(scenes.length).toBeGreaterThan(5);
+  cases.push(...scenes);
   expect(cases.length).toBeGreaterThan(40);
   if (process.env.WRITE_TRY_CASES) writeFileSync('tests/try-fit/cases.json', JSON.stringify(cases, null, 1));
 });

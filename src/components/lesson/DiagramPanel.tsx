@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { useSlot } from '../../lib/useSlot';
 import { learnStep } from '../../lib/learn';
 import { SceneView } from '../scenes/SceneView';
+import type { Scene } from '../../scenes/types';
 import { usesNestedRows } from '../../lib/nestedRows';
 import { NestedStage } from './NestedStage';
 import { MathText } from './MathText';
@@ -28,18 +29,23 @@ const STATIC_TYPES = new Set(['agenda', 'io-box', 'module-map', 'poll', 'syllabu
 interface DiagramPanelProps {
   lesson: Lesson;
   step: Step;
+  /** "Change the numbers" on a See it scene: the student's copy of the scene. */
+  sceneOverride?: Scene | null;
+  /** "Change the numbers" changed the step itself (the notes' diagram): open on Notes view to show it. */
+  stepChanged?: boolean;
 }
 
-export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
+export function DiagramPanel({ lesson, step, sceneOverride = null, stepChanged = false }: DiagramPanelProps) {
   const v25 = useV25Page();
   const predict = usePredict(stepKey(lesson.id, step.id), step.interaction);
   // a step with a Learn scene opens on See it; Notes view is one click away (Part 29: no Learn /
   // Revise switch any more)
-  const scene = learnStep(lesson.id, step.id)?.scene ?? null;
+  const scene = sceneOverride ?? learnStep(lesson.id, step.id)?.scene ?? null;
   // the reader's own pick holds for this step; a new step opens on See it
   const viewKey = `${lesson.id}/${step.id}`;
   const [picked, setPicked] = useState<{ key: string; view: 'scene' | 'notes' } | null>(null);
-  const view = picked?.key === viewKey ? picked.view : 'scene';
+  // a changed step's diagram is drawn in Notes view (the scene still shows the notes' numbers)
+  const view = picked?.key === viewKey ? picked.view : stepChanged && !sceneOverride ? 'notes' : 'scene';
   const setView = (v: 'scene' | 'notes') => setPicked({ key: viewKey, view: v });
   const showScene = scene !== null && view === 'scene';
   // UI v2.4: a two-level loop is the nested-rows scene (UI v2.5: no Table view)
