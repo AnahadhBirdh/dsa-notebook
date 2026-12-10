@@ -76,7 +76,7 @@ for (const vp of [
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export progress' }).click();
     const file = await (await download).path();
-    await page.evaluate(() => localStorage.clear());
+    await page.evaluate(() => { localStorage.clear(); localStorage.setItem('dsa-onboarding-done', '1'); localStorage.setItem('dsa-guide', '{"tourDone":true}'); });
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Nothing solved yet' })).toBeVisible();
     await page.getByTestId('import-file').setInputFiles(file);

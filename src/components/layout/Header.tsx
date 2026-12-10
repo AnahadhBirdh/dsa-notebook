@@ -24,7 +24,7 @@ export function Header() {
   return (
     <header className="app-header">
       <div className="app-header__inner">
-        <NavLink to="/" className="brand" end>
+        <NavLink to="/" className="brand" end aria-label={APP_NAME}>
           <span className="brand__tile" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" strokeWidth="2.2">
               <path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z" />
@@ -63,6 +63,9 @@ export function Header() {
                 {due}
               </span>
             )}
+          </NavLink>
+          <NavLink to="/guide" className={pill}>
+            Guide
           </NavLink>
         </nav>
         <span className="header-divider" aria-hidden="true" />

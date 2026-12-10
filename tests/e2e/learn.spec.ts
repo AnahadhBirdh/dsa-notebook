@@ -28,7 +28,7 @@ for (const vp of [
 
     test('tle-assume: wrong answer → watch again (beat 2 replays, the question returns) → right → beat 5', async ({ page }) => {
       await page.goto('/#/');
-      await page.evaluate(() => localStorage.clear());
+      await page.evaluate(() => { localStorage.clear(); localStorage.setItem('dsa-onboarding-done', '1'); localStorage.setItem('dsa-guide', '{"tourDone":true}'); });
       await page.goto(`/#/lesson/class-06/${stepNumber('class-06', 'tle-assume')}`);
       await expect(scene(page)).toBeVisible();
       // it plays to the checkpoint (beat index 3 → frame 4) and stops with the question
@@ -54,7 +54,7 @@ for (const vp of [
       // reduced motion: scenes open on their first beat and do not play by themselves
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/#/');
-      await page.evaluate(() => localStorage.clear());
+      await page.evaluate(() => { localStorage.clear(); localStorage.setItem('dsa-onboarding-done', '1'); localStorage.setItem('dsa-guide', '{"tourDone":true}'); });
       await expect(page.getByRole('group', { name: 'Mode' })).toHaveCount(0);
       const n = stepNumber('class-03', 'cmp-4');
       await page.goto(`/#/lesson/class-03/${n}`);

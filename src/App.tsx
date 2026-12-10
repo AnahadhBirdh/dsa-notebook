@@ -21,6 +21,7 @@ const MyProgressPage = lazy(() => import('./pages/MyProgressPage'));
 const ExplainPage = lazy(() => import('./pages/ExplainPage'));
 const ConceptPage = lazy(() => import('./pages/ConceptPage'));
 const ConceptsIndexPage = lazy(() => import('./pages/ConceptsIndexPage'));
+const GuidePage = lazy(() => import('./pages/GuidePage'));
 const practiceLoading = <p className="pg-loading">Loading practice…</p>;
 const playground = (
   <Suspense fallback={<p className="pg-loading">Loading the playground…</p>}>
@@ -131,6 +132,14 @@ export default function App() {
           element={
             <Suspense fallback={<p className="page">Loading…</p>}>
               <ConceptsIndexPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="guide"
+          element={
+            <Suspense fallback={<p className="page">Loading…</p>}>
+              <GuidePage />
             </Suspense>
           }
         />

@@ -2,6 +2,7 @@
 // the v2.4 layout with a big enough, full enough scene, no overflow and no empty panel box. Writes
 // docs/v24-coverage.md. Builds the site and serves it by itself.
 import { defineConfig } from '@playwright/test';
+import { guideOff } from './tests/guideOff';
 
 const PORT = 5196;
 
@@ -12,7 +13,7 @@ export default defineConfig({
   globalTeardown: './tests/v24/summary.ts',
   fullyParallel: true,
   reporter: [['dot']],
-  use: { baseURL: `http://localhost:${PORT}`, channel: process.env.PW_CHANNEL ?? 'chrome' },
+  use: { baseURL: `http://localhost:${PORT}`, storageState: guideOff(PORT), channel: process.env.PW_CHANNEL ?? 'chrome' },
   webServer: {
     command: `npx vite build --outDir dist-v24 --logLevel warn && npx vite preview --outDir dist-v24 --port ${PORT} --strictPort --bypass-lock`,
     url: `http://localhost:${PORT}`,

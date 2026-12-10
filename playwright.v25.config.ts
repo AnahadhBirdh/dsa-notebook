@@ -3,6 +3,7 @@
 // Back / Next are on screen; on every beat nothing is drawn outside the scene area or over the KEY
 // strip. Writes docs/v25-checks.md. Builds the site and serves it by itself.
 import { defineConfig } from '@playwright/test';
+import { guideOff } from './tests/guideOff';
 
 const PORT = 5195;
 
@@ -13,7 +14,7 @@ export default defineConfig({
   globalTeardown: './tests/v25/summary.ts',
   fullyParallel: true,
   reporter: [['dot']],
-  use: { baseURL: `http://localhost:${PORT}`, channel: process.env.PW_CHANNEL ?? 'chrome' },
+  use: { baseURL: `http://localhost:${PORT}`, storageState: guideOff(PORT), channel: process.env.PW_CHANNEL ?? 'chrome' },
   webServer: {
     command: `npx vite build --outDir dist-v25-check --logLevel warn && npx vite preview --outDir dist-v25-check --port ${PORT} --strictPort --bypass-lock`,
     url: `http://localhost:${PORT}`,

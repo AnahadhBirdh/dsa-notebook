@@ -54,6 +54,7 @@ import { NotFound } from './NotFound';
 import { learnStep } from '../lib/learn';
 import { followScene } from '../lib/sceneFollow';
 import { conceptPage } from '../lib/concepts';
+import { LessonTour } from '../components/guide/LessonTour';
 
 export function LessonPage() {
   const { lessonId = '', stepNumber } = useParams();
@@ -325,6 +326,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
             )}
           </div>
           <span id="stage-switch-slot" className="stage-switch-slot" />
+          {!mentorReview && <LessonTour stepKey={`${lesson.id}/${current}`} />}
           {hasQuestion && <QuestionChip answered={predictState.choice !== null} onOpen={() => setQuestion({ key: qKey, open: true })} />}
         </header>
         <section className="v25-cardwrap" aria-labelledby="step-title">

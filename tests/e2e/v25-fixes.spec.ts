@@ -56,7 +56,7 @@ for (const vp of [
     const problems: string[] = [];
     for (const { lesson, n, step } of questions) {
       await page.goto('/#/');
-      await page.evaluate(() => localStorage.clear());
+      await page.evaluate(() => { localStorage.clear(); localStorage.setItem('dsa-onboarding-done', '1'); localStorage.setItem('dsa-guide', '{"tourDone":true}'); });
       await page.goto(`/#/lesson/${lesson}/${n}`);
       await page.locator('.qpop__card').waitFor();
       await page.waitForTimeout(400);

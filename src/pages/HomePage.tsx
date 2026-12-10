@@ -17,6 +17,7 @@ import { findRoadmap } from '../lib/roadmap';
 import { flattenSteps, stepPath } from '../lib/steps';
 import type { Lesson } from '../types/lesson';
 import { MathText } from '../components/lesson/MathText';
+import { WelcomeDialog } from '../components/guide/WelcomeDialog';
 
 /** The four numbers under the hero buttons: counted from the content, never typed by hand. */
 function stats(lessons: Lesson[]) {
@@ -58,6 +59,7 @@ export function HomePage() {
 
   return (
     <div className="home2">
+      <WelcomeDialog />
       {/* ---------- hero ---------- */}
       <section className="home2-hero">
         <div className="home2-hero__text">
