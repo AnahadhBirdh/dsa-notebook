@@ -1,5 +1,6 @@
 // The playground's lexer: C++ source → tokens, each with its line, column and character offsets.
-// `#include …` lines and comments are skipped.
+// `#include …` lines and comments are skipped. `#define NAME value` (a constant, like `#define N 4`)
+// is kept: each later NAME is read as its value, so errors and the code view still point at NAME.
 
 import { syntaxError } from '../../playground/errors';
 
@@ -36,8 +37,9 @@ const OPS = [
   '+', '-', '*', '/', '%', '<', '>', '=', '!', '?', ':', '(', ')', '{', '}', '[', ']', ',', ';', '&', '|', '^', '~', '.',
 ];
 
-export function lex(src: string, options: { chars?: boolean } = {}): Token[] {
+export function lex(src: string, options: { chars?: boolean; macros?: Map<string, Token[]> } = {}): Token[] {
   const tokens: Token[] = [];
+  const macros = options.macros ?? new Map<string, Token[]>();
   let i = 0;
   let line = 1;
   let lineStart = 0;
@@ -58,9 +60,26 @@ export function lex(src: string, options: { chars?: boolean } = {}): Token[] {
       i++;
       continue;
     }
-    // # include / define lines: ignored (only at the start of a line)
+    // # lines (only at the start of a line): #define NAME value is remembered, the rest (#include,
+    // #pragma …) is skipped
     if (c === '#' && src.slice(lineStart, i).trim() === '') {
-      while (i < src.length && src[i] !== '\n') i++;
+      const hashCol = col(i);
+      let j = i;
+      while (j < src.length && src[j] !== '\n') j++;
+      const text = src.slice(i, j);
+      const def = /^#\s*define\s+([A-Za-z_]\w*)(\(?)(.*)$/.exec(text);
+      if (def) {
+        const [, name, paren, rest] = def as unknown as [string, string, string, string];
+        if (paren) throw syntaxError(line, hashCol, `Not supported in the playground yet: macros with ( ) like \`#define ${name}(…)\`. Write a function instead.`);
+        const body = rest.replace(/\/\/.*$/, '').replace(/\/\*.*?\*\//g, '').trim();
+        if (body.endsWith('\\')) throw syntaxError(line, hashCol, `\`#define ${name}\` goes on over several lines (\\): keep it on one line`);
+        // its value, read like code (earlier #defines inside it are expanded too)
+        const valueTokens = lex(body, { ...options, macros }).filter((t) => t.kind !== 'eof');
+        macros.set(name, valueTokens);
+      }
+      const undef = /^#\s*undef\s+([A-Za-z_]\w*)/.exec(text);
+      if (undef) macros.delete(undef[1] as string);
+      i = j;
       continue;
     }
     if (c === '/' && src[i + 1] === '/') {
@@ -115,6 +134,13 @@ export function lex(src: string, options: { chars?: boolean } = {}): Token[] {
       let j = i;
       while (/[A-Za-z0-9_]/.test(src[j] ?? '')) j++;
       const text = src.slice(i, j);
+      const macro = macros.get(text);
+      if (macro) {
+        // a #define'd name: its value, placed where the name is written
+        for (const t of macro) tokens.push({ ...t, line, col: tokCol, start, end: j });
+        i = j;
+        continue;
+      }
       tokens.push({ kind: KEYWORDS.has(text) ? 'keyword' : 'ident', text, line, col: tokCol, start, end: j });
       i = j;
       continue;
