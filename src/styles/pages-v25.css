@@ -424,8 +424,11 @@
   font-size: 13.5px;
 }
 
+/* the error text on its red box: readable in light and night (it was pink on pink) */
 .pg2-out__body .pg-error {
-  color: var(--bad-soft);
+  color: var(--bad-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .pg2-out__body .pg-warnings {
