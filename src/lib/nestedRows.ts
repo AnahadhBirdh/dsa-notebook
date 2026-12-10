@@ -50,9 +50,28 @@ export function rowsFromLoopRun(d: LoopRunDiagram, code?: string): NestedRowsPar
   };
 }
 
+/** The run's own loop lines when they are loop heads in the code shown; else the first two loops
+ * written in it (a runnable copy's lines can differ from the notes' code). */
+export function tableLines(t: CodeRunTable, code?: string): { outer?: number; inner?: number; body?: number } {
+  const lines = code?.split('\n') ?? [];
+  const isHead = (n: number) => /\b(for|while)\s*\(/.test(lines[n - 1] ?? '');
+  if (!t.lines || !isHead(t.lines.outer) || !isHead(t.lines.inner) || t.lines.inner <= t.lines.outer) return loopLines(code);
+  let body: number | undefined;
+  // `for (…) t++;` on one line: the body is that line
+  if (/;\s*(\/\/.*)?$/.test(lines[t.lines.inner - 1] ?? '') && /\)\s*[^\s{]/.test(lines[t.lines.inner - 1] ?? '')) return { outer: t.lines.outer, inner: t.lines.inner, body: t.lines.inner };
+  for (let k = t.lines.inner; k < lines.length; k++) {
+    const text = (lines[k] ?? '').trim();
+    if (text && !/^[{}]+$/.test(text)) {
+      body = k + 1;
+      break;
+    }
+  }
+  return { outer: t.lines.outer, inner: t.lines.inner, body };
+}
+
 /** A code-run "iterations" table: the rows of a real run. */
 export function rowsFromTable(t: CodeRunTable, code?: string): NestedRowsParams {
-  return { outerVar: t.outerVar, innerVar: t.innerVar, rows: t.rows.map((r) => ({ outer: r.outer, inner: r.allValues ?? r.values, count: r.count, ...(r.end !== undefined ? { end: r.end } : {}) })), lines: loopLines(code) };
+  return { outerVar: t.outerVar, innerVar: t.innerVar, rows: t.rows.map((r) => ({ outer: r.outer, inner: r.allValues ?? r.values, count: r.count, ...(r.end !== undefined ? { end: r.end } : {}) })), lines: tableLines(t, code), ...(t.starts && t.starts > 1 ? { starts: t.starts } : {}) };
 }
 
 /** The step's "N = 16" style arguments, for the Variables panel. */
@@ -63,9 +82,14 @@ export function stepArgs(step: Step): Record<string, string> {
   return {};
 }
 
-/** The default KEY lines for a nested-rows scene. */
-export function nestedRowsKey(outerVar: string, innerVar: string): string[] {
-  return [`row = one value of ${outerVar}`, 'cube = one round of the inner loop', `number = ${innerVar} before it changes`];
+/** The default KEY lines for a nested-rows scene (and which start of the loops it shows). */
+export function nestedRowsKey(outerVar: string, innerVar: string, starts?: number): string[] {
+  return [
+    `row = one value of ${outerVar}`,
+    'cube = one round of the inner loop',
+    `number = ${innerVar} before it changes`,
+    ...(starts && starts > 1 ? [`shown: the 1st of ${starts} times these loops ran (the function was called ${starts} times)`] : []),
+  ];
 }
 
 /** The inner loop's own check and body line, so the sentences say the real test (Part 28 item 10). */

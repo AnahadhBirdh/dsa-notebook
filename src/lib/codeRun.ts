@@ -43,6 +43,11 @@ export interface CodeRunTable {
   outer: number;
   inner: number;
   total: number;
+  /** The run's own loop lines (1-based), so the scene lights up these two loops and not the first
+   * two loops written in the file. */
+  lines?: { outer: number; inner: number };
+  /** The outer loop started more than once (a function called twice): the rows are its first start. */
+  starts?: number;
 }
 
 export interface CodeRunFrame {
@@ -184,7 +189,14 @@ function iterationFrames(run: RunLike): CodeRunFrame[] {
   const innerVar = inner.ownVar ?? 'j';
   const frames: CodeRunFrame[] = [];
   let innerSum = 0;
-  inner.runs.forEach((r, k) => {
+  // The two loops can start more than once (they are in a function called twice, like printing a
+  // board for each answer). Rows of different starts are not one loop: draw the first start only.
+  // (Only when the kept runs hold the whole first start; else every kept run, as before.)
+  const firstOnly = (outer.starts ?? 1) > 1 && inner.runs.some((r) => (r.start ?? 1) > 1);
+  const starts = firstOnly ? (outer.starts as number) : 1;
+  const runs = firstOnly ? inner.runs.filter((r) => (r.start ?? 1) === 1) : inner.runs;
+  const lines = { outer: outer.line, inner: inner.line };
+  runs.forEach((r, k) => {
     innerSum += r.count;
     const values = r.values.join(', ');
     const more = r.count > r.values.length ? ', …' : '';
@@ -198,16 +210,21 @@ function iterationFrames(run: RunLike): CodeRunFrame[] {
       line: inner.line,
       rows: null,
       output: '',
-      table: { outerVar, innerVar, rows: inner.runs.slice(0, k + 1), outer: k + 1, inner: innerSum, total: k + 1 + innerSum },
+      table: { outerVar, innerVar, rows: runs.slice(0, k + 1), outer: k + 1, inner: innerSum, total: k + 1 + innerSum, lines, ...(starts > 1 ? { starts } : {}) },
     });
   });
-  if (inner.runCount > inner.runs.length && frames.length > 0) {
+  if (starts === 1 && inner.runCount > inner.runs.length && frames.length > 0) {
     const last = frames.at(-1) as CodeRunFrame;
     frames.push({ ...last, say: `… and ${inner.runCount - inner.runs.length} more rounds of ${outerVar} …` });
   }
-  const totals = { outer: outer.total, inner: inner.total, total: outer.total + inner.total };
   const lastFrame = frames.at(-1);
-  if (lastFrame?.table) {
+  if (lastFrame?.table && starts > 1) {
+    // the counts of this first start; the whole run's counts are said, not drawn
+    const first = { outer: runs.length, inner: runs.reduce((a, r) => a + r.count, 0) };
+    lastFrame.table = { ...lastFrame.table, outer: first.outer, inner: first.inner, total: first.outer + first.inner };
+    lastFrame.say = `${lastFrame.say}\nThis is the **1st of ${starts}** separate times these loops ran (for example, the function was called ${starts} times). This time: outer **${first.outer}**, inner **${first.inner}**. All ${starts} times together: outer **${outer.total}**, inner **${inner.total}**.`;
+  } else if (lastFrame?.table) {
+    const totals = { outer: outer.total, inner: inner.total, total: outer.total + inner.total };
     lastFrame.table = { ...lastFrame.table, outer: totals.outer, inner: totals.inner, total: totals.total };
     lastFrame.say = `${lastFrame.say}\nOuter loop: **${totals.outer}**. Inner loop: **${totals.inner}** in total. Together: **${totals.total}** iterations.`;
   }

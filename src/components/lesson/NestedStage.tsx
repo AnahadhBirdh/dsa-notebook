@@ -142,7 +142,7 @@ function NestedStageReady({ step, params: raw }: { step: Step; params: NestedRow
   const phase = String(state.phase ?? '');
   const thisRow =
     phase === 'done'
-      ? `All ${String(state.outer)} rows are done.`
+      ? `All ${String(state.outer)} rows are done.${params.starts ? ` That was the 1st of ${params.starts} times these loops ran.` : ''}`
       : phase === 'gap'
         ? `Rows ${o} = ${String(state.ov)} are counted but not drawn.`
         : phase === 'start' || !state.ov
@@ -219,7 +219,7 @@ function NestedStageReady({ step, params: raw }: { step: Step; params: NestedRow
           {v25 && (
             <div className="v24-key" data-zone="labels">
               <p className="v24-key__title">KEY</p>
-              {[...nestedRowsKey(o, v), ...(keyExtra ? [keyExtra] : [])].map((l) => (
+              {[...nestedRowsKey(o, v, params.starts), ...(keyExtra ? [keyExtra] : [])].map((l) => (
                 <p key={l} className="v24-key__line" data-overflow-ok="" title={l}>
                   <MathText text={l} />
                 </p>

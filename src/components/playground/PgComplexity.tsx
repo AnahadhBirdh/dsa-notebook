@@ -12,6 +12,7 @@ import type { AnalysisInfo } from '../../playground/protocol';
 import { MathText } from '../lesson/MathText';
 import { formatCx, type Cx } from '../../analysis/cx';
 import { curveLabel, ratios } from '../../lib/measurePlan';
+import { whyUnknown } from '../../playground/honest';
 
 export interface Measure {
   code: string;
@@ -26,6 +27,8 @@ export interface Measure {
 
 interface Props {
   analysis: AnalysisInfo | null;
+  /** The code that was analysed (for the reason when there is no verdict). */
+  source?: string;
   failure: string | null;
   measuring: boolean;
   measure: Measure | null;
@@ -34,12 +37,15 @@ interface Props {
   details: ReactNode;
 }
 
-export function PgComplexity({ analysis, failure, measuring, measure, onExplain, explainHref, details }: Props) {
+export function PgComplexity({ analysis, source = '', failure, measuring, measure, onExplain, explainHref, details }: Props) {
   const counts = measure?.counts.filter((c): c is { n: number; count: number } => c.count !== null) ?? [];
   const max = Math.max(1, ...counts.map((c) => c.count));
   const last = counts.find((c) => c.n === 1000);
   const prev = counts.find((c) => c.n === 100);
-  const ratio = last && prev && prev.count > 0 ? last.count / prev.count : null;
+  // a growth sentence only from a complete measurement (every size ran) that agrees with a verdict
+  const complete = Boolean(measure && measure.counts.length >= 3 && measure.counts.every((c) => c.count !== null));
+  const ratio = complete && analysis?.time.cx && last && prev && prev.count > 0 ? last.count / prev.count : null;
+  const unknownWhy = analysis && analysis.time.cx === null && analysis.time.status === 'unknown' ? whyUnknown(analysis, source) : null;
   // N = 10⁵ is two more ×10 steps after N = 1000 (added for a slow growth like log N, multiplied otherwise)
   const at1e5 = last && prev && ratio !== null ? estimateAt1e5(prev.count, last.count) : null;
   const tle = at1e5 !== null && at1e5 > 1e8;
@@ -71,6 +77,11 @@ export function PgComplexity({ analysis, failure, measuring, measure, onExplain,
               </strong>
             </p>
           </div>
+        )}
+        {unknownWhy && (
+          <p className="pg2-cx__why">
+            <MathText text={unknownWhy} />
+          </p>
         )}
         {measure && (
           <div className="pg2-bars" aria-label="Iterations it really ran">
@@ -161,3 +172,4 @@ function RatioCheck({ series, curve, param }: { series: { n: number; count: numb
     </div>
   );
 }
+

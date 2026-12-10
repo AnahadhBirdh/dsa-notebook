@@ -74,6 +74,9 @@ export interface LoopRun {
   allValues?: string[];
   /** The value that made the check false and ended this run (absent after a break / return). */
   end?: string;
+  /** Which start of the outer loop this run belongs to (1 = the first time the outer loop ran; a
+   * function called twice starts its loops twice). */
+  start?: number;
 }
 
 /** Runs of a nested loop that are kept (the playground's Iterations tab shows the first 10). */
@@ -92,6 +95,8 @@ export interface LoopStat {
   ownVar: string | null;
   runs: LoopRun[];
   runCount: number;
+  /** How many separate times this loop started (a loop in a function called 3 times: 3). */
+  starts?: number;
 }
 
 export interface TraceArray {
@@ -265,6 +270,7 @@ interface Runtime {
   warnings: string[];
   warned: Set<string>;
   loopIters: number[];
+  loopStarts: number[];
   totalIters: number;
   calls: number;
   depth: number;
@@ -992,12 +998,14 @@ class Compiler {
     const recordRun = (env: Env, startCount: number, values: string[], end?: string) => {
       if (!readParent) return;
       info.runCount++;
-      if (info.runs.length < KEPT_RUNS) info.runs.push({ outer: formatValue(readParent(env), parentType), count: (RT.loopIters[id] ?? 0) - startCount, values: values.slice(0, 6), allValues: values, ...(end !== undefined ? { end } : {}) });
+      const start = parent ? (RT.loopStarts[parent.info.id] ?? 0) : 0;
+      if (info.runs.length < KEPT_RUNS) info.runs.push({ outer: formatValue(readParent(env), parentType), count: (RT.loopIters[id] ?? 0) - startCount, values: values.slice(0, 6), allValues: values, ...(end !== undefined ? { end } : {}), start });
     };
     const isDo = s.kind === 'dowhile';
     const bytes = this.fn === null ? 0 : scopeBytes(scope); // the for's own variables (int i)
 
     return withMemory(bytes, (env) => {
+      RT.loopStarts[id] = (RT.loopStarts[id] ?? 0) + 1;
       if (init) init(env);
       const startCount = RT.loopIters[id] ?? 0;
       const values: string[] = [];
@@ -2209,6 +2217,7 @@ class Compiler {
     const orderNote = unordered ? `The order of an ${this.text(s.range) ? `unordered container (${this.text(s.range)})` : 'unordered container'} is not fixed: a real compiler may print these in a different order.` : null;
     const bytes = this.fn === null ? 0 : scopeBytes(scope);
     return withMemory(bytes, (env) => {
+      RT.loopStarts[id] = (RT.loopStarts[id] ?? 0) + 1;
       const { items, vec } = getItems(env);
       const n = items.length;
       const before = RT.outLen;
@@ -3685,7 +3694,7 @@ export function defaultContainerArg(t: StlType): string {
 /** Parses (if needed), compiles and runs. Never throws: errors come back in `error`. */
 export function run(source: string | Program, options: RunOptions = {}): RunResult {
   RT = {
-    out: [], outLen: 0, outputCut: false, warnings: [], warned: new Set(), loopIters: [], totalIters: 0, calls: 0, depth: 0,
+    out: [], outLen: 0, outputCut: false, warnings: [], warned: new Set(), loopIters: [], loopStarts: [], totalIters: 0, calls: 0, depth: 0,
     maxWork: options.maxWork ?? Infinity, globals: [], ret: undefined, trace: options.trace ? [] : null, traceCut: false, lastCallLine: 0, maxDepth: 0, mem: 0, peakMem: 0, libWork: 0, runawayAt: options.runawayAt ?? RUNAWAY_ITERATIONS, access: [], vecAccess: [], stdin: options.stdin ?? '', inPos: 0, entryName: null, callSites: [],
   };
   STL.memHook.add = (bytes) => {
@@ -3750,7 +3759,7 @@ export function run(source: string | Program, options: RunOptions = {}): RunResu
       error = new PlaygroundError('recursion', `Stopped: more than ${depth} nested calls (Line ${RT.lastCallLine}). Is the base case missing?`, RT.lastCallLine);
     } else throw e;
   }
-  const loops: LoopStat[] = (compiler?.loops ?? []).map(({ id, ...l }) => ({ ...l, runs: [...l.runs], total: RT.loopIters[id] ?? 0 }));
+  const loops: LoopStat[] = (compiler?.loops ?? []).map(({ id, ...l }) => ({ ...l, runs: [...l.runs], total: RT.loopIters[id] ?? 0, starts: RT.loopStarts[id] ?? 0 }));
   return {
     ok: error === null,
     error,

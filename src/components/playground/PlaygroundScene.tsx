@@ -31,7 +31,7 @@ interface Props {
 export function PlaygroundScene({ code, lang, entry, args, stdin, run, runId }: Props) {
   const drawn = useMemo(() => sceneArgs(args), [args]);
   const big = Object.entries(args).some(([k, v]) => /^n$/i.test(k) && Number(v) > MAX_SCENE_N) || Object.values(drawn ?? {}).some((v) => Array.isArray(v) && v.length > MAX_SCENE_N);
-  const shape = run ? shapeOf(run, code) : null;
+  const shape = useMemo(() => (run ? shapeOf(run, code, lang) : null), [run, code, lang]);
   const lesson = useMemo<{ lesson: Lesson; step: Step } | null>(() => {
     if (!run || !shape || !drawn || big || run.error) return null;
     const step = {

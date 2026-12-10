@@ -538,6 +538,13 @@
   overflow: hidden;
 }
 
+.pg2-cx__why {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
 .pg2-cx__growth {
   margin: 4px 0 0;
   font-size: 13.5px;

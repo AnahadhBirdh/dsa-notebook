@@ -29,6 +29,8 @@ export interface NestedRowsParams {
   rows: NestedRowsRow[];
   /** 1-based code lines: outer loop head, inner loop head, inner body. */
   lines?: { outer?: number; inner?: number; body?: number };
+  /** The loops started more than once (a function called twice): the rows are the 1st of `starts`. */
+  starts?: number;
   /** The inner loop's real check, for sentences like "j = 6: 6 < 8 is true, so print("Hello2")
    * runs. Round 7 of 8 for i = 8." (PROMPTS-PART28.md item 10). Without it: plainer sentences. */
   check?: {

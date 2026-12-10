@@ -228,7 +228,12 @@ function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
       setMeasure(null);
       return;
     }
-    const focusName = done.ok ? (done.value.focus ?? done.value.entry) : null;
+    // no verdict (the analysis could not tell): measured counts would only look like an answer
+    if (!done.ok || done.value.time.cx === null) {
+      setMeasure(null);
+      return;
+    }
+    const focusName = done.value.focus ?? done.value.entry;
     const target = program.functions.find((f) => f.name === (focusName ?? entry)) ?? null;
     const plan = target ? measurePlan(target) : null;
     if (!target || !plan) {
@@ -249,8 +254,7 @@ function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
       setMeasure({ ...shown, counts: [...counts] });
     }
     // the check under "How we know": steps ÷ the time's curve at N = 8, 16, …, 1024 stays flat
-    const curve = done.ok ? done.value.time.cx : null;
-    if (!curve) return;
+    const curve = done.value.time.cx;
     const series: { n: number; count: number | null }[] = [];
     for (const n of RATIO_N) series.push({ n, count: await steps(n) });
     setMeasure({ ...shown, counts: [...counts], series, curve });
@@ -477,6 +481,7 @@ function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
             <VarsCard empty="Run the code: its variables show here, beat by beat." />
             <PgComplexity
               analysis={analysis && analysis.code === code ? analysis.result : null}
+              source={code}
               failure={analysisFailure}
               measuring={running === 'analyze'}
               measure={measure && measure.code === code ? measure : null}
