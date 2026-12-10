@@ -531,6 +531,7 @@ class Parser {
       if (dims) {
         let list: Expr[] | undefined;
         if (this.accept('=')) {
+          if (this.peek().kind === 'string') throw unsupported(`text in a char array (\`char ${name.text}[] = "…"\`): give the letters one by one, like {'a', 'b', '\\0'}`, this.peek().line, this.peek().col);
           const open = this.expect('{', `${name.text}[…] =`);
           list = [];
           if (!this.is('}')) {
@@ -693,7 +694,7 @@ class Parser {
   private assignment(): Expr {
     const left = this.ternary();
     const t = this.peek();
-    if (t.kind === 'op' && ['=', '+=', '-=', '*=', '/=', '%='].includes(t.text)) {
+    if (t.kind === 'op' && ['=', '+=', '-=', '*=', '/=', '%=', '^=', '&=', '|='].includes(t.text)) {
       this.next();
       if (!isPlace(left)) throw syntaxError(t.line, t.col, `you can only assign to a variable, not to \`${this.textOf(left)}\``);
       const value = this.is('{') && this.d.lang === 'cpp' ? this.braceList() : this.assignment();

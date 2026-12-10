@@ -2700,3 +2700,144 @@ body:has(.pg2) .app-footer {
   text-align: right;
   direction: rtl;
 }
+
+/* "Looks wrong?" under Line by line, and its dialog */
+.pg2-cx__links {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.pg2-cx__report {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.pg2-cx__report:hover {
+  color: var(--text);
+}
+
+.pg-report {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.pg-report::backdrop {
+  background: rgb(20 18 36 / 0.45);
+}
+
+.pg-report__title {
+  margin: 0 0 8px;
+  font: 700 22px/1.25 var(--font-display);
+  color: var(--text-strong);
+}
+
+.pg-report__text {
+  margin: 0 0 14px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.pg-report__kinds {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.pg-report__kind,
+.pg-report__consent {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.pg-report__label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.pg-report__note {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.pg-report__muted {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 13.5px;
+}
+
+.pg-report__warn {
+  margin: 10px 0 0;
+  color: var(--bad-text);
+}
+
+.pg-report__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+
+.pg-report__gap {
+  flex: 1;
+}
+
+.pg-report__btn {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pg-report__btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pg-report__btn.is-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-accent);
+}
+
+.pg-report__link {
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

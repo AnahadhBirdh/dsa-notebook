@@ -187,3 +187,46 @@ test('profile photo: a file that is not a picture is refused', async ({ page }) 
   await dialog.getByRole('button', { name: 'cancel' }).click();
   await expect(dialog).toBeHidden();
 });
+
+test('playground: "Looks wrong?" sends the code only after the student agrees', async ({ page }) => {
+  await open(page, '/playground');
+  await page.locator('.cm-content').click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.press('Delete');
+  await page.keyboard.insertText('#include <stdio.h>\nint main(void) {\n  int s = 0;\n  for (int i = 0; i < 3; i++) s += i;\n  printf("%d\\n", s);\n  return 0;\n}\n');
+  await page.getByRole('radio', { name: 'C', exact: true }).click();
+  await page.getByRole('button', { name: /Run/ }).click();
+  await expect(page.locator('.pg2-out__ok')).toBeVisible();
+  await page.getByRole('button', { name: 'Looks wrong?' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Does something look wrong?' });
+  await expect(dialog).toBeVisible();
+  const sendBtn = dialog.getByRole('button', { name: 'Send report' });
+  await expect(sendBtn).toBeDisabled();
+  await dialog.getByLabel('The complexity is wrong').check();
+  await dialog.getByLabel(/What did you expect/).fill('should be O(N)');
+  await dialog.getByLabel(/Send my code/).check();
+  const sent = page.waitForRequest((r) => r.url().includes('/rest/v1/playground_reports') && r.method() === 'POST');
+  await sendBtn.click();
+  const body = (await sent).postDataJSON();
+  expect(body).toMatchObject({ kind: 'complexity', note: 'should be O(N)', lang: 'c', entry: 'main' });
+  expect(body.code).toContain('s += i');
+  await expect(dialog.getByRole('status')).toContainText('Thank you');
+  const result = await new AxeBuilder({ page }).include('.pg-report').analyze();
+  expect(result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toHaveCount(0);
+});
+
+test('playground: signed out, "Looks wrong?" copies the report instead', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await open(page, '/playground', { signedIn: false });
+  await page.getByRole('button', { name: /Run/ }).click();
+  await page.getByRole('button', { name: 'Looks wrong?' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Does something look wrong?' });
+  await expect(dialog.getByRole('button', { name: 'Send report' })).toHaveCount(0);
+  await dialog.getByLabel(/Send my code/).check();
+  await dialog.getByRole('button', { name: 'Copy report' }).click();
+  await expect(dialog.getByRole('status')).toContainText('Copied');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain('DSA Notebook Playground: looks wrong');
+});

@@ -55,6 +55,10 @@ export async function installMock(page, opts = {}) {
       if ('avatar_url' in body) myAvatar = body.avatar_url;
       return json({ display_name: 'Anahadh Birdh', batch: '25B', gfg_username: 'anahadh', leetcode_username: 'AnahadhBirdh', is_public: isPublic, ...body }, 201);
     }
+    if (path === '/rest/v1/playground_reports') {
+      (page.__reports ??= []).push(req.postDataJSON?.() ?? null);
+      return route.fulfill({ status: 201, headers: { 'access-control-allow-origin': '*' }, body: '' });
+    }
     if (path === '/rest/v1/practice_backup' || path === '/rest/v1/lesson_backup') return json(req.method() === 'GET' ? [] : [], req.method() === 'GET' ? 200 : 201);
     if (path === '/rest/v1/rpc/my_batch_board') {
       if (!newRpc) return json({ code: 'PGRST202', message: 'Could not find the function' }, 404);

@@ -1,0 +1,450 @@
+{
+ "note": "Real programs for the Playground. `gcc`: what gcc / g++ -O0 printed. `playground: \"not supported yet\"`: the Playground can't run this code yet and must say so clearly (never a wrong answer). Add a program: tests/make-playground-corpus.py.",
+ "programs": [
+  {
+   "id": "array_max_min",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int a[6] = {4, -2, 9, 0, 7, 3};\n    int mx = a[0], mn = a[0];\n    for (int i = 1; i < 6; i++) { if (a[i] > mx) mx = a[i]; if (a[i] < mn) mn = a[i]; }\n    printf(\"%d %d\\n\", mx, mn);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "9 -2\n",
+   "exit": 0
+  },
+  {
+   "id": "array_reverse_two_pointers",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int a[7] = {1, 2, 3, 4, 5, 6, 7};\n    int l = 0, r = 6;\n    while (l < r) { int t = a[l]; a[l] = a[r]; a[r] = t; l++; r--; }\n    for (int i = 0; i < 7; i++) printf(\"%d \", a[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "7 6 5 4 3 2 1 \n",
+   "exit": 0
+  },
+  {
+   "id": "binary_search",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint search(int a[], int n, int key) {\n    int lo = 0, hi = n - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] == key) return mid;\n        if (a[mid] < key) lo = mid + 1; else hi = mid - 1;\n    }\n    return -1;\n}\nint main(void) {\n    int a[8] = {1, 3, 5, 7, 9, 11, 13, 15};\n    printf(\"%d %d\\n\", search(a, 8, 11), search(a, 8, 4));\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "5 -1\n",
+   "exit": 0
+  },
+  {
+   "id": "bits_check_set",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int n = 37;\n    for (int b = 5; b >= 0; b--) printf(\"%d\", (n >> b) & 1);\n    printf(\" %d %d\\n\", (n & (1 << 2)) != 0, n | 8);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "100101 1 45\n",
+   "exit": 0,
+   "playground": "not supported yet"
+  },
+  {
+   "id": "bits_count",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int n = 45, c = 0;\n    while (n) { c += n & 1; n >>= 1; }\n    printf(\"%d\\n\", c);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "4\n",
+   "exit": 0,
+   "playground": "not supported yet"
+  },
+  {
+   "id": "bits_single_number",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int a[7] = {4, 1, 2, 1, 2, 7, 4};\n    int x = 0;\n    for (int i = 0; i < 7; i++) x ^= a[i];\n    printf(\"%d\\n\", x);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "7\n",
+   "exit": 0
+  },
+  {
+   "id": "bubble_sort",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int a[6] = {5, 2, 9, 1, 5, 6};\n    int n = 6;\n    for (int i = 0; i < n - 1; i++) {\n        for (int j = 0; j < n - 1 - i; j++) {\n            if (a[j] > a[j + 1]) { int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }\n        }\n    }\n    for (int i = 0; i < n; i++) printf(\"%d \", a[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "1 2 5 5 6 9 \n",
+   "exit": 0
+  },
+  {
+   "id": "carry_forward_pairs",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    char s[] = \"abegag\";\n    int countA = 0, pairs = 0;\n    for (int i = 0; s[i] != '\\0'; i++) {\n        if (s[i] == 'a') countA++;\n        else if (s[i] == 'g') pairs += countA;\n    }\n    printf(\"%d\\n\", pairs);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "3\n",
+   "exit": 0,
+   "playground": "not supported yet"
+  },
+  {
+   "id": "define_size_array",
+   "lang": "c",
+   "code": "#include <stdio.h>\n#define SIZE 5\n#define DOUBLE_SIZE (SIZE * 2)\nint main(void) {\n    int a[SIZE];\n    for (int i = 0; i < SIZE; i++) a[i] = i * i;\n    int s = 0;\n    for (int i = 0; i < SIZE; i++) s += a[i];\n    printf(\"%d %d\\n\", s, DOUBLE_SIZE);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "30 10\n",
+   "exit": 0
+  },
+  {
+   "id": "fact_recursive",
+   "lang": "c",
+   "code": "#include <stdio.h>\nlong long fact(int n) {\n    if (n <= 1) return 1;\n    return n * fact(n - 1);\n}\nint main(void) {\n    printf(\"%lld\\n\", fact(10));\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "3628800\n",
+   "exit": 0
+  },
+  {
+   "id": "factors_count",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int n = 36, c = 0;\n    for (int i = 1; i * i <= n; i++) {\n        if (n % i == 0) { c++; if (i != n / i) c++; }\n    }\n    printf(\"%d\\n\", c);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "9\n",
+   "exit": 0
+  },
+  {
+   "id": "fib_recursive",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint fib(int n) {\n    if (n < 2) return n;\n    return fib(n - 1) + fib(n - 2);\n}\nint main(void) {\n    printf(\"%d\\n\", fib(10));\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "55\n",
+   "exit": 0
+  },
+  {
+   "id": "functions_swap_pointers",
+   "lang": "c",
+   "code": "#include <stdio.h>\nvoid swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }\nint main(void) {\n    int x = 3, y = 8;\n    swap(&x, &y);\n    printf(\"%d %d\\n\", x, y);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "8 3\n",
+   "exit": 0,
+   "playground": "not supported yet"
+  },
+  {
+   "id": "gcd_euclid",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint gcd(int a, int b) {\n    while (b != 0) { int t = a % b; a = b; b = t; }\n    return a;\n}\nint main(void) {\n    printf(\"%d %d %d\\n\", gcd(48, 18), gcd(17, 5), gcd(100, 75));\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "6 1 25\n",
+   "exit": 0
+  },
+  {
+   "id": "hanoi",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint moves = 0;\nvoid hanoi(int n, int from, int to, int via) {\n    if (n == 0) return;\n    hanoi(n - 1, from, via, to);\n    moves++;\n    hanoi(n - 1, via, to, from);\n}\nint main(void) {\n    hanoi(5, 1, 3, 2);\n    printf(\"%d\\n\", moves);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "31\n",
+   "exit": 0
+  },
+  {
+   "id": "kadane",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int a[8] = {-2, 1, -3, 4, -1, 2, 1, -5};\n    int best = a[0], cur = 0;\n    for (int i = 0; i < 8; i++) {\n        cur += a[i];\n        if (cur > best) best = cur;\n        if (cur < 0) cur = 0;\n    }\n    printf(\"%d\\n\", best);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "6\n",
+   "exit": 0
+  },
+  {
+   "id": "loops_break_continue",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int s = 0;\n    for (int i = 0; i < 20; i++) {\n        if (i % 3 == 0) continue;\n        if (i > 14) break;\n        s += i;\n    }\n    printf(\"%d\\n\", s);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "75\n",
+   "exit": 0
+  },
+  {
+   "id": "loops_do_while",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int x = 5, f = 1;\n    do { f *= x; x--; } while (x > 0);\n    printf(\"%d\\n\", f);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "120\n",
+   "exit": 0
+  },
+  {
+   "id": "loops_halving",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int n = 100, steps = 0;\n    for (int i = n; i > 1; i = i / 2) steps++;\n    printf(\"%d\\n\", steps);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "6\n",
+   "exit": 0
+  },
+  {
+   "id": "loops_nested_log",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int count = 0;\n    for (int i = 1; i <= 16; i = i * 2) {\n        for (int j = 0; j < i; j++) count++;\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "31\n",
+   "exit": 0
+  },
+  {
+   "id": "loops_nested_mult",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    for (int i = 1; i <= 3; i++) {\n        for (int j = 1; j <= 3; j++) {\n            printf(\"%d \", i * j);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "1 2 3 \n2 4 6 \n3 6 9 \n",
+   "exit": 0
+  },
+  {
+   "id": "loops_nested_triangle",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    for (int i = 1; i <= 4; i++) {\n        for (int j = 1; j <= i; j++) printf(\"*\");\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "*\n**\n***\n****\n",
+   "exit": 0
+  },
+  {
+   "id": "loops_reverse",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int n = 12340, rev = 0;\n    while (n != 0) { rev = rev * 10 + n % 10; n = n / 10; }\n    printf(\"%d\\n\", rev);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "4321\n",
+   "exit": 0
+  },
+  {
+   "id": "loops_sum",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int n = 10, s = 0;\n    for (int i = 1; i <= n; i++) s += i;\n    printf(\"%d\\n\", s);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "55\n",
+   "exit": 0
+  },
+  {
+   "id": "loops_while_digits",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int n = 90817, count = 0, sum = 0;\n    while (n > 0) { sum += n % 10; n /= 10; count++; }\n    printf(\"%d %d\\n\", count, sum);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "5 25\n",
+   "exit": 0
+  },
+  {
+   "id": "matrix_diagonal_sum",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int m[4][4] = {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}, {13, 14, 15, 16}};\n    int s = 0;\n    for (int i = 0; i < 4; i++) { s += m[i][i]; if (i != 3 - i) s += m[i][3 - i]; }\n    printf(\"%d\\n\", s);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "68\n",
+   "exit": 0,
+   "playground": "not supported yet"
+  },
+  {
+   "id": "matrix_spiral",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int m[3][4] = {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}};\n    int top = 0, bottom = 2, left = 0, right = 3;\n    while (top <= bottom && left <= right) {\n        for (int j = left; j <= right; j++) printf(\"%d \", m[top][j]);\n        top++;\n        for (int i = top; i <= bottom; i++) printf(\"%d \", m[i][right]);\n        right--;\n        if (top <= bottom) { for (int j = right; j >= left; j--) printf(\"%d \", m[bottom][j]); bottom--; }\n        if (left <= right) { for (int i = bottom; i >= top; i--) printf(\"%d \", m[i][left]); left++; }\n    }\n    printf(\"\\n\");\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "1 2 3 4 8 12 11 10 9 5 6 7 \n",
+   "exit": 0,
+   "playground": "not supported yet"
+  },
+  {
+   "id": "matrix_transpose",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int m[3][3] = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};\n    for (int i = 0; i < 3; i++)\n        for (int j = i + 1; j < 3; j++) { int t = m[i][j]; m[i][j] = m[j][i]; m[j][i] = t; }\n    for (int i = 0; i < 3; i++) {\n        for (int j = 0; j < 3; j++) printf(\"%d \", m[i][j]);\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "1 4 7 \n2 5 8 \n3 6 9 \n",
+   "exit": 0,
+   "playground": "not supported yet"
+  },
+  {
+   "id": "merge_sort",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint tmp[16];\nvoid merge(int a[], int l, int m, int r) {\n    int i = l, j = m + 1, k = l;\n    while (i <= m && j <= r) tmp[k++] = a[i] <= a[j] ? a[i++] : a[j++];\n    while (i <= m) tmp[k++] = a[i++];\n    while (j <= r) tmp[k++] = a[j++];\n    for (int t = l; t <= r; t++) a[t] = tmp[t];\n}\nvoid mergeSort(int a[], int l, int r) {\n    if (l >= r) return;\n    int m = (l + r) / 2;\n    mergeSort(a, l, m);\n    mergeSort(a, m + 1, r);\n    merge(a, l, m, r);\n}\nint main(void) {\n    int a[8] = {38, 27, 43, 3, 9, 82, 10, 1};\n    mergeSort(a, 0, 7);\n    for (int i = 0; i < 8; i++) printf(\"%d \", a[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "1 3 9 10 27 38 43 82 \n",
+   "exit": 0
+  },
+  {
+   "id": "mod_power",
+   "lang": "c",
+   "code": "#include <stdio.h>\n#define MOD 1000000007\nlong long modpow(long long a, long long e) {\n    long long r = 1;\n    a %= MOD;\n    while (e > 0) {\n        if (e & 1) r = r * a % MOD;\n        a = a * a % MOD;\n        e >>= 1;\n    }\n    return r;\n}\nint main(void) {\n    printf(\"%lld\\n\", modpow(2, 100));\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "976371285\n",
+   "exit": 0,
+   "playground": "not supported yet"
+  },
+  {
+   "id": "ncr_pascal",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int c[7][7];\n    for (int n = 0; n < 7; n++) {\n        for (int r = 0; r <= n; r++) {\n            if (r == 0 || r == n) c[n][r] = 1;\n            else c[n][r] = c[n - 1][r - 1] + c[n - 1][r];\n        }\n    }\n    printf(\"%d %d\\n\", c[6][3], c[5][2]);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "20 10\n",
+   "exit": 0
+  },
+  {
+   "id": "nqueens",
+   "lang": "c",
+   "code": "#include <stdio.h>\n#include <stdlib.h>\n\n#define N 4\n\n// queenCol[row] stores the column of the queen in that row.\nint isSafe(const int queenCol[], int row, int col) {\n    for (int prevRow = 0; prevRow < row; prevRow++) {\n        int prevCol = queenCol[prevRow];\n\n        if (prevCol == col || abs(prevCol - col) == row - prevRow) {\n            return 0;\n        }\n    }\n\n    return 1;\n}\n\nvoid printBoard(const int queenCol[]) {\n    for (int row = 0; row < N; row++) {\n        for (int col = 0; col < N; col++) {\n            printf(\"%c \", queenCol[row] == col ? 'Q' : '.');\n        }\n        printf(\"\\n\");\n    }\n    printf(\"\\n\");\n}\n\nint solve(int queenCol[], int row) {\n    if (row == N) {\n        printBoard(queenCol);\n        return 1;\n    }\n\n    int solutions = 0;\n\n    for (int col = 0; col < N; col++) {\n        if (isSafe(queenCol, row, col)) {\n            queenCol[row] = col;\n            solutions += solve(queenCol, row + 1);\n        }\n    }\n\n    return solutions;\n}\n\nint main(void) {\n    int queenCol[N];\n    int total = solve(queenCol, 0);\n\n    printf(\"Total solutions: %d\\n\", total);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": ". Q . . \n. . . Q \nQ . . . \n. . Q . \n\n. . Q . \nQ . . . \n. . . Q \n. Q . . \n\nTotal solutions: 2\n",
+   "exit": 0
+  },
+  {
+   "id": "power_fast",
+   "lang": "c",
+   "code": "#include <stdio.h>\nlong long power(long long a, int b) {\n    if (b == 0) return 1;\n    long long half = power(a, b / 2);\n    if (b % 2 == 0) return half * half;\n    return half * half * a;\n}\nint main(void) {\n    printf(\"%lld\\n\", power(3, 13));\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "1594323\n",
+   "exit": 0
+  },
+  {
+   "id": "prefix_sum",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int a[6] = {3, 1, 4, 1, 5, 9};\n    int p[6];\n    p[0] = a[0];\n    for (int i = 1; i < 6; i++) p[i] = p[i - 1] + a[i];\n    int l = 2, r = 4;\n    printf(\"%d\\n\", l == 0 ? p[r] : p[r] - p[l - 1]);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "10\n",
+   "exit": 0
+  },
+  {
+   "id": "primes_trial",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint isPrime(int n) {\n    if (n < 2) return 0;\n    for (int i = 2; i * i <= n; i++) if (n % i == 0) return 0;\n    return 1;\n}\nint main(void) {\n    for (int k = 1; k <= 30; k++) if (isPrime(k)) printf(\"%d \", k);\n    printf(\"\\n\");\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "2 3 5 7 11 13 17 19 23 29 \n",
+   "exit": 0
+  },
+  {
+   "id": "scanf_sum",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    int s = 0;\n    for (int i = 1; i <= n; i++) s += i * i;\n    printf(\"%d\\n\", s);\n    return 0;\n}\n",
+   "stdin": "7\n",
+   "gcc": "140\n",
+   "exit": 0
+  },
+  {
+   "id": "selection_sort_fn",
+   "lang": "c",
+   "code": "#include <stdio.h>\nvoid sortIt(int a[], int n) {\n    for (int i = 0; i < n; i++) {\n        int m = i;\n        for (int j = i + 1; j < n; j++) if (a[j] < a[m]) m = j;\n        int t = a[i]; a[i] = a[m]; a[m] = t;\n    }\n}\nint main(void) {\n    int a[5] = {64, 25, 12, 22, 11};\n    int b[3] = {3, 1, 2};\n    sortIt(a, 5);\n    sortIt(b, 3);\n    for (int i = 0; i < 5; i++) printf(\"%d \", a[i]);\n    for (int i = 0; i < 3; i++) printf(\"%d \", b[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "11 12 22 25 64 1 2 3 \n",
+   "exit": 0
+  },
+  {
+   "id": "sliding_window",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int a[7] = {2, 1, 5, 1, 3, 2, 9};\n    int k = 3, s = 0, best = 0;\n    for (int i = 0; i < 7; i++) {\n        s += a[i];\n        if (i >= k) s -= a[i - k];\n        if (i >= k - 1 && s > best) best = s;\n    }\n    printf(\"%d\\n\", best);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "14\n",
+   "exit": 0
+  },
+  {
+   "id": "strings_palindrome",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    char s[] = \"racecar\";\n    int n = 0;\n    while (s[n] != '\\0') n++;\n    int ok = 1;\n    for (int i = 0; i < n / 2; i++) if (s[i] != s[n - 1 - i]) ok = 0;\n    printf(\"%d %d\\n\", n, ok);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "7 1\n",
+   "exit": 0,
+   "playground": "not supported yet"
+  },
+  {
+   "id": "strings_vowels",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    char s[] = \"programming is fun\";\n    int v = 0;\n    for (int i = 0; s[i]; i++) {\n        char c = s[i];\n        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') v++;\n    }\n    printf(\"%d\\n\", v);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "5\n",
+   "exit": 0,
+   "playground": "not supported yet"
+  },
+  {
+   "id": "subarray_sums_all",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint main(void) {\n    int a[4] = {1, 2, 3, 4};\n    int total = 0;\n    for (int i = 0; i < 4; i++) {\n        int s = 0;\n        for (int j = i; j < 4; j++) { s += a[j]; total += s; }\n    }\n    printf(\"%d\\n\", total);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "50\n",
+   "exit": 0
+  },
+  {
+   "id": "subsets_backtrack",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint a[3] = {1, 2, 3};\nint pick[3];\nvoid subsets(int i, int k) {\n    if (i == 3) {\n        printf(\"{\");\n        for (int t = 0; t < k; t++) printf(\"%d\", pick[t]);\n        printf(\"} \");\n        return;\n    }\n    subsets(i + 1, k);\n    pick[k] = a[i];\n    subsets(i + 1, k + 1);\n}\nint main(void) {\n    subsets(0, 0);\n    printf(\"\\n\");\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "{} {3} {2} {23} {1} {13} {12} {123} \n",
+   "exit": 0
+  },
+  {
+   "id": "sum_digits_recursive",
+   "lang": "c",
+   "code": "#include <stdio.h>\nint sumDigits(int n) {\n    if (n == 0) return 0;\n    return n % 10 + sumDigits(n / 10);\n}\nint main(void) {\n    printf(\"%d\\n\", sumDigits(98765));\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "35\n",
+   "exit": 0
+  },
+  {
+   "id": "cpp_2d_vector",
+   "lang": "cpp",
+   "code": "#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n    int r = 3, c = 4;\n    vector<vector<int>> g(r, vector<int>(c, 0));\n    for (int i = 0; i < r; i++)\n        for (int j = 0; j < c; j++) g[i][j] = i * c + j;\n    int s = 0;\n    for (int i = 0; i < r; i++) s += g[i][c - 1];\n    cout << s << endl;\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "21\n",
+   "exit": 0
+  },
+  {
+   "id": "cpp_long_long_overflow_safe",
+   "lang": "cpp",
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    long long s = 0;\n    for (int i = 1; i <= 100000; i++) s += i;\n    cout << s << endl;\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "5000050000\n",
+   "exit": 0
+  },
+  {
+   "id": "cpp_map_frequency",
+   "lang": "cpp",
+   "code": "#include <iostream>\n#include <map>\n#include <vector>\nusing namespace std;\nint main() {\n    vector<int> v = {3, 1, 3, 2, 1, 3};\n    map<int, int> freq;\n    for (int x : v) freq[x]++;\n    for (auto p : freq) cout << p.first << \":\" << p.second << \" \";\n    cout << endl;\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "1:2 2:1 3:3 \n",
+   "exit": 0
+  },
+  {
+   "id": "cpp_prefix_queries",
+   "lang": "cpp",
+   "code": "#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n    vector<int> a = {1, 2, 3, 4, 5, 6};\n    vector<long long> p(a.size() + 1, 0);\n    for (int i = 0; i < (int)a.size(); i++) p[i + 1] = p[i] + a[i];\n    int q[3][2] = {{0, 2}, {1, 4}, {3, 5}};\n    for (int k = 0; k < 3; k++) cout << p[q[k][1] + 1] - p[q[k][0]] << \" \";\n    cout << endl;\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "6 14 15 \n",
+   "exit": 0,
+   "playground": "not supported yet"
+  },
+  {
+   "id": "cpp_recursion_print",
+   "lang": "cpp",
+   "code": "#include <iostream>\nusing namespace std;\nvoid countDown(int n) {\n    if (n == 0) { cout << \"go\" << endl; return; }\n    cout << n << \" \";\n    countDown(n - 1);\n}\nint main() {\n    countDown(5);\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "5 4 3 2 1 go\n",
+   "exit": 0
+  },
+  {
+   "id": "cpp_reference_param",
+   "lang": "cpp",
+   "code": "#include <iostream>\nusing namespace std;\nvoid addOne(int &x) { x++; }\nint main() {\n    int a = 41;\n    addOne(a);\n    cout << a << endl;\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "42\n",
+   "exit": 0,
+   "playground": "not supported yet"
+  },
+  {
+   "id": "cpp_set_distinct",
+   "lang": "cpp",
+   "code": "#include <iostream>\n#include <set>\n#include <vector>\nusing namespace std;\nint main() {\n    vector<int> v = {4, 2, 4, 9, 2, 1};\n    set<int> s(v.begin(), v.end());\n    cout << s.size() << \" \" << *s.begin() << endl;\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "4 1\n",
+   "exit": 0
+  },
+  {
+   "id": "cpp_sort_vector",
+   "lang": "cpp",
+   "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint main() {\n    vector<int> v = {9, 4, 7, 1, 8};\n    sort(v.begin(), v.end());\n    for (int x : v) cout << x << \" \";\n    cout << endl;\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "1 4 7 8 9 \n",
+   "exit": 0
+  },
+  {
+   "id": "cpp_string_reverse",
+   "lang": "cpp",
+   "code": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string s = \"hello\";\n    string r = \"\";\n    for (int i = (int)s.size() - 1; i >= 0; i--) r += s[i];\n    cout << r << \" \" << s.size() << endl;\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "olleh 5\n",
+   "exit": 0,
+   "playground": "not supported yet"
+  },
+  {
+   "id": "cpp_unordered_two_sum",
+   "lang": "cpp",
+   "code": "#include <iostream>\n#include <vector>\n#include <unordered_map>\nusing namespace std;\nint main() {\n    vector<int> a = {2, 7, 11, 15};\n    int target = 18;\n    unordered_map<int, int> seen;\n    for (int i = 0; i < (int)a.size(); i++) {\n        if (seen.count(target - a[i])) { cout << seen[target - a[i]] << \" \" << i << endl; break; }\n        seen[a[i]] = i;\n    }\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "1 2\n",
+   "exit": 0
+  },
+  {
+   "id": "cpp_vector_sum",
+   "lang": "cpp",
+   "code": "#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n    vector<int> v = {5, 3, 8, 1};\n    int s = 0;\n    for (int x : v) s += x;\n    v.push_back(10);\n    cout << s << \" \" << v.size() << endl;\n    return 0;\n}\n",
+   "stdin": "",
+   "gcc": "17 5\n",
+   "exit": 0
+  }
+ ]
+}

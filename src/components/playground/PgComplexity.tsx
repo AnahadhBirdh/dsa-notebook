@@ -35,9 +35,11 @@ interface Props {
   onExplain: () => void;
   explainHref: string;
   details: ReactNode;
+  /** "Looks wrong?" (after a run). */
+  onReport?: () => void;
 }
 
-export function PgComplexity({ analysis, source = '', failure, measuring, measure, onExplain, explainHref, details }: Props) {
+export function PgComplexity({ analysis, source = '', failure, measuring, measure, onExplain, explainHref, details, onReport }: Props) {
   const counts = measure?.counts.filter((c): c is { n: number; count: number } => c.count !== null) ?? [];
   const max = Math.max(1, ...counts.map((c) => c.count));
   const last = counts.find((c) => c.n === 1000);
@@ -130,9 +132,16 @@ export function PgComplexity({ analysis, source = '', failure, measuring, measur
         <button type="button" className="pg2-explain" onClick={onExplain}>
           ✦ Explain my code
         </button>
-        <Link to={explainHref} className="pg2-cx__page">
-          Line by line →
-        </Link>
+        <span className="pg2-cx__links">
+          <Link to={explainHref} className="pg2-cx__page">
+            Line by line →
+          </Link>
+          {onReport && (
+            <button type="button" className="pg2-cx__report" onClick={onReport}>
+              Looks wrong?
+            </button>
+          )}
+        </span>
       </footer>
     </section>
   );

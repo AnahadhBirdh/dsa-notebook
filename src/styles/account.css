@@ -168,7 +168,7 @@
   background: var(--acct-card);
 }
 .acct-stack__frames li.is-top { background: var(--acct-hl); color: var(--acct-hl-ink); }
-.acct-stack__frames li.is-ghost { border: 1.5px dashed var(--acct-border); color: var(--acct-off); justify-content: flex-end; min-height: 20px; }
+.acct-stack__frames li.is-ghost { border: 1.5px dashed var(--acct-border); color: var(--acct-faint); justify-content: flex-end; min-height: 20px; }
 .acct-stack__frames li.is-more { border-style: dotted; color: var(--acct-muted); justify-content: center; }
 .acct-note code { background: var(--acct-tint); color: var(--acct-ink); padding: 0 4px; border-radius: 4px; }
 

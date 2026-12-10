@@ -7,7 +7,7 @@
 // "Ask Satya": select code → "Ask about this"; "Ask about my code"; "Ask about this error".
 
 import helpText from '../data/help-text.json';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { type AskAbout } from '../components/assistant/AskAssistant';
 import { useProvideAskAbout, type AskPage } from '../lib/askAbout';
@@ -18,6 +18,7 @@ import { detectUnsupported, estimateFromReading, unsupportedText } from '../anal
 import { OutputTab } from '../components/playground/ResultTabs';
 import { PlaygroundScene } from '../components/playground/PlaygroundScene';
 import { PgComplexity, type Measure } from '../components/playground/PgComplexity';
+
 import { LoadFromLesson } from '../components/playground/LoadFromLesson';
 import { VarsCard } from '../components/lesson/SideColumn';
 import { CodeHighlightContext, type CodeHighlight, type CodeLine } from '../lib/codeHighlight';
@@ -43,6 +44,9 @@ import type { AnalysisInfo, RunInfo } from '../playground/protocol';
 import { explainPath } from '../lib/explain/share';
 import { originFor, type PlaygroundOrigin } from '../playground/origin';
 import { analyzeJob, runJob } from '../playground/runner';
+
+/** "Looks wrong?": loaded only when opened. */
+const ReportDialog = lazy(() => import('../components/playground/ReportDialog'));
 
 export const PLAYGROUND_LABEL = 'Playground: your own experiments, not part of the notes';
 
@@ -117,6 +121,7 @@ function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
   const [analysisFailure, setAnalysisFailure] = useState<string | null>(null);
   const [measure, setMeasure] = useState<Measure | null>(null);
   const [outTab, setOutTab] = useState<OutTab>('output');
+  const [reporting, setReporting] = useState(false);
   const [selection, setSelection] = useState<EditorSelection | null>(null);
   const [copied, setCopied] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -488,7 +493,13 @@ function PlaygroundView({ origin, draft, missing, shared }: ViewProps) {
               onExplain={() => openAsk({ attachment: { code }, question: 'Explain my code: what does it do, step by step, and how fast does it grow?', send: true })}
               explainHref={explainHref}
               details={analysis && analysis.code === code ? <AnalysisView a={analysis.result} targets={origin?.targets ?? null} code={code} /> : null}
+              onReport={ranWith ? () => setReporting(true) : undefined}
             />
+            {reporting && ranWith && (
+              <Suspense fallback={null}>
+                <ReportDialog input={{ code: ranWith.code, lang, entry: ranWith.entry, args: ranWith.args, stdin: ranWith.stdin }} onClose={() => setReporting(false)} />
+              </Suspense>
+            )}
           </div>
         </div>
       </div>
