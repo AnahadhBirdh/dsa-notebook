@@ -2292,6 +2292,20 @@ body:has(.pg2) .app-footer {
   color: var(--on-accent);
 }
 
+/* the code and error quoted inside a question: the bubble's text colour is for the purple bubble,
+   not for the white code box and the red error strip inside it (they were invisible) */
+.ask2-user .ask-quote__title {
+  color: var(--on-accent) !important;
+}
+
+.ask2-user .chat-code {
+  color: var(--text);
+}
+
+.ask2-user .ask-quote__error {
+  color: var(--bad-text);
+}
+
 .ask2-answer {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);

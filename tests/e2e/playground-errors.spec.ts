@@ -23,3 +23,26 @@ for (const theme of ['light', 'night'] as const)
     const result = await new AxeBuilder({ page }).include('.pg2-out').withRules(['color-contrast']).analyze();
     expect(result.violations.map((v) => v.nodes.map((n) => n.target.join(' ')).join(', '))).toEqual([]);
   });
+
+for (const theme of ['light', 'night'] as const)
+  test(`asking about an error: the quoted code and error are readable (${theme})`, async ({ page }) => {
+    await page.addInitScript((t) => {
+      localStorage.setItem('dsa-notebook:theme:v1', t);
+      localStorage.setItem('dsa-notebook:assistant-privacy', '1');
+    }, theme);
+    await page.route('**/api/ask', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ answer: 'Write the digits with a loop.', links: [] }) }));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/playground');
+    await page.locator('.cm-content').click();
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.press('Delete');
+    await page.keyboard.insertText(CODE);
+    await page.getByRole('radio', { name: 'C', exact: true }).click();
+    await page.getByRole('button', { name: /Run/ }).click();
+    await page.getByRole('button', { name: /about this error/ }).click();
+    const bubble = page.locator('.ask2-user').first();
+    await expect(bubble.locator('.chat-code')).toContainText('long long memo[4][4][4];');
+    await expect(bubble.locator('.ask-quote__error')).toContainText('arrays with more than 2 dimensions');
+    const result = await new AxeBuilder({ page }).include('.ask2-user').withRules(['color-contrast']).analyze();
+    expect(result.violations.map((v) => v.nodes.map((n) => n.target.join(' ')).join(', '))).toEqual([]);
+  });
