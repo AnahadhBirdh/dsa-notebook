@@ -202,7 +202,7 @@ function Row({ r, index, detailed }: { r: Ranked; index: number; detailed: boole
       </td>
       <td>
         <span className="acct-student">
-          <Avatar name={r.person.name} size="sm" tone={r.person.isYou ? 'hl' : 'tint'} />
+          <Avatar name={r.person.name} photo={r.person.avatar} size="sm" tone={r.person.isYou ? 'hl' : 'tint'} />
           {link ? <Link to={link}>{r.person.name}{r.person.isYou ? ' (you)' : ''}</Link> : <span className="name">{r.person.name}{r.person.isYou ? ' (you)' : ''}</span>}
         </span>
       </td>

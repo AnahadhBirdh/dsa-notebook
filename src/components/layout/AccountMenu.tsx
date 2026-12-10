@@ -8,6 +8,7 @@ import { initials, rankBoard } from '../../account/board';
 import { useMine } from '../../account/mine';
 import { displayNameOf, useBoard, useCourse, useNow, useSession } from '../../account/useAccount';
 import { Avatar } from '../account/parts';
+import { useAvatarUrl, useMyAvatarPath } from '../../account/avatar';
 import '../../styles/account.css';
 
 export default function AccountMenu() {
@@ -23,6 +24,8 @@ function SignedInMenu({ session }: { session: Session }) {
   const summary = useRef<HTMLElement>(null);
   const [error, setError] = useState('');
   const name = displayNameOf(session);
+  const photo = useMyAvatarPath(session.user.id);
+  const photoUrl = useAvatarUrl(photo);
   const now = useNow();
   const mine = useMine(now);
   const state = useBoard();
@@ -46,11 +49,11 @@ function SignedInMenu({ session }: { session: Session }) {
       close();
       summary.current?.focus();
     }}>
-      <summary ref={summary} aria-label={`Account menu for ${name}`}>{initials(name)}</summary>
+      <summary ref={summary} aria-label={`Account menu for ${name}`} className={photoUrl ? 'has-photo' : undefined}>{photoUrl ? <img src={photoUrl} alt="" /> : initials(name)}</summary>
       <div className="acct-menu__panel">
         <span className="acct-tab" aria-hidden="true">menu.open</span>
         <div className="acct-menu__who">
-          <Avatar name={name} size="sm" />
+          <Avatar name={name} photo={photo} size="sm" />
           <div><b>{name}</b><span className="acct-mono">{facts}</span></div>
         </div>
         <ul className="acct-menu__links">

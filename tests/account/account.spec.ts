@@ -64,6 +64,9 @@ test('leaderboard: you are highlighted, search, periods, open a classmate', asyn
   await page.getByRole('button', { name: '.thisWeek()' }).click();
   await expect(page).toHaveURL(/period=week/);
   await page.getByRole('button', { name: '.allTime()' }).click();
+  // wait until the heap shows all time again before reading its root (it re-ranks after the click)
+  await expect(page.getByRole('button', { name: '.allTime()' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).not.toHaveURL(/period=week/);
   const root = page.locator('a.acct-node.is-root');
   const href = await root.getAttribute('href');
   const full = (await root.locator('.acct-node__name .sr-only').textContent())?.trim();
@@ -111,4 +114,76 @@ test('the account menu shows rank, points and links', async ({ page }) => {
   await expect(page.locator('.acct-menu__panel')).toContainText('pts');
   await page.getByRole('link', { name: '→ heap' }).click();
   await expect(page).toHaveURL(/leaderboard/);
+});
+
+test('profile photo: pick, drag, zoom, save; remove; classmates\' photos on the heap', async ({ page }) => {
+  await open(page, '/profile');
+  await expect(page.locator('.acct-code .name')).toHaveText('"Anahadh Birdh"');
+  const uploads: { type: string; bytes: number }[] = [];
+  page.on('request', (r) => {
+    // the picture goes up as one form part: read its own type from the body
+    if (r.method() === 'POST' && r.url().includes('/storage/v1/object/avatars/')) {
+      const body = r.postDataBuffer() ?? Buffer.alloc(0);
+      uploads.push({ type: /Content-Type: (image\/\w+)/i.exec(body.toString('latin1'))?.[1] ?? r.headers()['content-type'] ?? '', bytes: body.length });
+    }
+  });
+  await page.getByRole('button', { name: '+ photo' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Your profile photo' });
+  await expect(dialog).toBeVisible();
+  // a wide 600 × 300 picture (left red, right blue), made in the page
+  const dataUrl = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 600; c.height = 300;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#d33'; g.fillRect(0, 0, 300, 300);
+    g.fillStyle = '#33d'; g.fillRect(300, 0, 300, 300);
+    return c.toDataURL('image/png');
+  });
+  await dialog.locator('input[type=file]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(dataUrl.split(',')[1]!, 'base64') });
+  const frame = dialog.getByRole('img', { name: /Your photo in the frame/ });
+  await expect(frame.locator('img')).toBeVisible();
+  // zoom with the slider, then drag right: the photo moves with the pointer
+  await dialog.locator('input[type=range]').fill('2');
+  const before = await frame.locator('img').boundingBox();
+  const box = (await frame.boundingBox())!;
+  await page.mouse.move(box.x + 120, box.y + 120);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 170, box.y + 120, { steps: 5 });
+  await page.mouse.up();
+  const after = await frame.locator('img').boundingBox();
+  expect(Math.round(after!.x - before!.x)).toBe(50);
+  // keyboard too
+  await frame.focus();
+  await page.keyboard.press('ArrowLeft');
+  await noSeriousA11y(page);
+  await dialog.getByRole('button', { name: 'save()' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Photo saved.')).toBeVisible();
+  await expect(page.locator('.acct-id .acct-avatar img')).toBeVisible();
+  expect(uploads).toHaveLength(1);
+  expect(uploads[0]!.type).toMatch(/^image\/(webp|jpeg)$/);
+  expect(uploads[0]!.bytes).toBeLessThan(300_000);
+  // the header menu shows it too
+  await expect(page.locator('.acct-menu > summary img')).toBeVisible();
+  // remove: the initials come back
+  await page.getByRole('button', { name: 'photo()' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'remove photo' }).click();
+  await expect(page.getByText('Photo removed')).toBeVisible();
+  await expect(page.locator('.acct-id .acct-avatar img')).toHaveCount(0);
+  await expect(page.locator('.acct-id .acct-avatar')).toHaveText('AB');
+  // classmates who have a photo show it on the heap and in the table
+  await page.goto('/#/leaderboard');
+  await expect(page.locator('.acct-node__photo').first()).toBeVisible();
+  expect(await page.locator('table .acct-avatar img').count()).toBeGreaterThan(0);
+  await noSeriousA11y(page);
+});
+
+test('profile photo: a file that is not a picture is refused', async ({ page }) => {
+  await open(page, '/profile');
+  await page.getByRole('button', { name: '+ photo' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Your profile photo' });
+  await dialog.locator('input[type=file]').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
+  await expect(dialog.getByRole('alert')).toContainText('not a picture');
+  await dialog.getByRole('button', { name: 'cancel' }).click();
+  await expect(dialog).toBeHidden();
 });

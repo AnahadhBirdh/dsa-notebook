@@ -12,6 +12,8 @@ import { rankBoard, type Ranked } from '../account/board';
 import { useMine, type Mine } from '../account/mine';
 import { displayNameOf, refreshBoard, useBoard, useCourse, useNow, useSession } from '../account/useAccount';
 import { LoginCard } from '../components/account/LoginCard';
+import { PhotoEditor } from '../components/account/PhotoEditor';
+import { useMyAvatarPath } from '../account/avatar';
 import { Avatar, CallStack, DifficultyRegisters, GitLog, MemoryMap, RouteMap, Sheet, Stickers } from '../components/account/parts';
 import { loadRegistry } from '../lib/registry';
 import { countBreakdown, timeAgo } from '../progress/stats';
@@ -83,6 +85,8 @@ function Signed({ session }: { session: Session }) {
   const [editing, setEditing] = useState(false);
   const [status, setStatus] = useState<{ text: string; bad?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const photo = useMyAvatarPath(userId);
 
   useEffect(() => {
     if (!accountClient) return;
@@ -133,10 +137,15 @@ function Signed({ session }: { session: Session }) {
           <Sheet tab="profile.ts">
             <div className="acct-id">
               <div className="acct-id__left">
-                <Avatar name={name} />
-                <button type="button" className="acct-btn acct-btn--small" aria-expanded={editing} aria-controls="acct-edit" onClick={() => setEditing((e) => !e)} disabled={!profile}>
-                  {editing ? 'close()' : 'edit()'}
-                </button>
+                <Avatar name={name} photo={photo} />
+                <div className="acct-id__buttons">
+                  <button type="button" className="acct-btn acct-btn--small" aria-expanded={editing} aria-controls="acct-edit" onClick={() => setEditing((e) => !e)} disabled={!profile}>
+                    {editing ? 'close()' : 'edit()'}
+                  </button>
+                  <button type="button" className="acct-btn acct-btn--small" onClick={() => setPhotoOpen(true)} disabled={!profile} aria-haspopup="dialog">
+                    {photo ? 'photo()' : '+ photo'}
+                  </button>
+                </div>
               </div>
               <StudentCode name={name} profile={profile} mine={mine} you={you} batch={board?.batch ?? null} members={board?.members ?? 0}
                 total={sheet.totals.all} busy={busy} onToggle={() => void togglePublic()} />
@@ -151,6 +160,9 @@ function Signed({ session }: { session: Session }) {
         </div>
       </div>
 
+      {photoOpen && (
+        <PhotoEditor userId={userId} hasPhoto={Boolean(photo)} onClose={() => setPhotoOpen(false)} onSaved={(text) => { setPhotoOpen(false); setStatus({ text }); refreshBoard(); }} />
+      )}
       {editing && profile && (
         <Editor userId={userId} profile={profile} onDone={(p, text) => { setProfile(p); setEditing(false); setStatus({ text }); }} onCancel={() => setEditing(false)} />
       )}

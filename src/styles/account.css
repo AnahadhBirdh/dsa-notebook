@@ -497,3 +497,42 @@ a.acct-node:hover .acct-node__circle { box-shadow: 0 0 0 3px var(--acct-tint-3);
 .acct-points-key .is-easy { color: var(--acct-easy-text); }
 .acct-points-key .is-medium { color: var(--acct-medium-text); }
 .acct-points-key .is-hard { color: var(--acct-hard-text); }
+
+/* ---------------------------------------------------------------- profile photos (photo.crop()) */
+.acct-avatar.has-photo { overflow: hidden; padding: 0; background: var(--acct-card); }
+.acct-avatar > img, .acct-menu > summary > img, .acct-node__photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.acct-menu > summary.has-photo { overflow: hidden; padding: 0; }
+.acct-node__photo { border-radius: 50%; }
+.acct-node__circle:has(.acct-node__photo) { overflow: visible; }
+.acct-node__circle:has(.acct-node__photo) .acct-node__photo { position: absolute; inset: 0; }
+.acct-id__buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+.acct-photo {
+  width: min(420px, calc(100vw - 24px));
+  padding: 26px 22px 20px;
+  border: 2px solid var(--acct-ink);
+  border-radius: 18px;
+  background: var(--acct-card);
+  color: var(--acct-ink);
+  overflow: visible;
+}
+.acct-photo::backdrop { background: rgb(20 18 40 / 0.45); }
+.acct-photo > .acct-tab { position: absolute; top: -13px; left: 18px; }
+.acct-photo__frame {
+  position: relative;
+  margin: 14px auto 10px;
+  overflow: hidden;
+  border: 2px solid var(--acct-ink);
+  border-radius: 28px;
+  background: var(--acct-page);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.acct-photo__frame:active { cursor: grabbing; }
+.acct-photo__frame.is-empty { display: grid; place-items: center; cursor: default; border-style: dashed; }
+.acct-photo__frame > img { position: absolute; max-width: none; pointer-events: none; }
+.acct-photo__frame:focus-visible { outline: 3px solid var(--acct-tint-3); outline-offset: 3px; }
+.acct-photo__zoom { display: flex; align-items: center; gap: 12px; margin: 4px auto 0; max-width: 260px; }
+.acct-photo__zoom input { flex: 1; accent-color: var(--acct-purple); min-height: 28px; }
+.acct-photo .acct-actions { justify-content: center; }

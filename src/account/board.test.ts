@@ -78,7 +78,13 @@ describe('parse', () => {
       { key: 'k1', name: ' Asha ', is_you: true, problems: [{ id: 'x', day: '2026-12-01' }, { id: 'y', day: 'bad' }, 5], lessons: { 'class-00': 3, bad: 'x' } },
       { key: 2, name: 'Nope', problems: [] },
     ] });
-    expect(b?.people).toEqual([{ key: 'k1', name: 'Asha', isYou: true, problems: [{ id: 'x', day: '2026-12-01' }], lessons: { 'class-00': 3 } }]);
+    expect(b?.people).toEqual([{ key: 'k1', name: 'Asha', isYou: true, problems: [{ id: 'x', day: '2026-12-01' }], lessons: { 'class-00': 3 }, avatar: null }]);
+    // a photo path is kept only in its exact "<id>/avatar?v=<time>" form
+    const id = '00000000-0000-4000-8000-000000000001';
+    const photo = (avatar: unknown) => parseBoard({ people: [{ key: id, name: 'A', problems: [], lessons: {}, avatar }] })?.people[0]?.avatar;
+    expect(photo(`${id}/avatar?v=123`)).toBe(`${id}/avatar?v=123`);
+    expect(photo('https://evil.example/x.png')).toBeNull();
+    expect(photo(undefined)).toBeNull();
     expect(parseBoard({ nope: true })).toBeNull();
   });
   it('falls back to the old answer: solved only, no points', () => {

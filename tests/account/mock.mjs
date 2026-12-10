@@ -3,11 +3,21 @@
 import { readFileSync } from 'node:fs';
 
 export const MOCK_URL = 'http://mock.supabase.test';
+// 8 × 8 pictures: yours (green), and three classmate colours
+const PNGS = [
+  'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFklEQVR4XmOc/TCWARtgwirKwDBIJQB1KwHpNQ4qcwAAAABJRU5ErkJggg==',
+  'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFklEQVR4XmPMiXnOgA0wYRVlYBikEgBT9gG/M1lJsgAAAABJRU5ErkJggg==',
+  'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFklEQVR4XmP8MC2AARtgwirKwDBIJQBzOwHmoGRlbQAAAABJRU5ErkJggg==',
+  'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFklEQVR4XmMMWHWHARtgwirKwDBIJQByDwHmeAEbHAAAAABJRU5ErkJggg==',
+];
 const fixture = JSON.parse(readFileSync(new URL('./batch-fixture.json', import.meta.url), 'utf8'));
 const ME = fixture.people.find((p) => p.name === 'Anahadh Birdh');
 
 export async function installMock(page, opts = {}) {
-  const { signedIn = true, inBatch = true, sharing = true, newRpc = true, isPublic = true, localSolves = true } = opts;
+  const { signedIn = true, inBatch = true, sharing = true, newRpc = true, isPublic = true, localSolves = true, photos = true } = opts;
+  // profile photos: two classmates have one; yours starts empty (the test uploads it)
+  let myAvatar = null;
+  const avatarOf = (p, i) => (photos && p.key !== ME.key && i % 3 === 0 ? `${p.key}/avatar?v=1` : p.key === ME.key ? myAvatar : null);
   const now = Math.floor(Date.now() / 1000);
   const user = { id: ME.key, aud: 'authenticated', role: 'authenticated', email: 'anahadh@example.com',
     user_metadata: { full_name: 'Anahadh Birdh' }, app_metadata: { provider: 'google' } };
@@ -40,15 +50,16 @@ export async function installMock(page, opts = {}) {
     if (path.startsWith('/auth/v1/user')) return json(user);
     if (path.startsWith('/auth/v1/logout')) return json({}, 204);
     if (path === '/rest/v1/profiles') {
-      if (req.method() === 'GET') return json({ display_name: 'Anahadh Birdh', batch: '25B', gfg_username: 'anahadh', leetcode_username: 'AnahadhBirdh', is_public: isPublic });
+      if (req.method() === 'GET') return json({ display_name: 'Anahadh Birdh', batch: '25B', gfg_username: 'anahadh', leetcode_username: 'AnahadhBirdh', is_public: isPublic, avatar_url: myAvatar });
       const body = req.postDataJSON?.() ?? {};
+      if ('avatar_url' in body) myAvatar = body.avatar_url;
       return json({ display_name: 'Anahadh Birdh', batch: '25B', gfg_username: 'anahadh', leetcode_username: 'AnahadhBirdh', is_public: isPublic, ...body }, 201);
     }
     if (path === '/rest/v1/practice_backup' || path === '/rest/v1/lesson_backup') return json(req.method() === 'GET' ? [] : [], req.method() === 'GET' ? 200 : 201);
     if (path === '/rest/v1/rpc/my_batch_board') {
       if (!newRpc) return json({ code: 'PGRST202', message: 'Could not find the function' }, 404);
       if (!inBatch) return json({ batch: null, members: 0, sharing: false, people: [] });
-      return json({ batch: fixture.batch, members: fixture.members, sharing, people: people.map((p) => ({ ...p, is_you: p.key === ME.key })) });
+      return json({ batch: fixture.batch, members: fixture.members, sharing, people: people.map((p, i) => ({ ...p, is_you: p.key === ME.key, avatar: avatarOf(p, i) })) });
     }
     if (path.startsWith('/rest/v1/rpc/my_batch_leaderboard')) {
       if (!inBatch) return json({ batch: null, sharing: false, entries: [] });
@@ -56,6 +67,19 @@ export async function installMock(page, opts = {}) {
       return json({ batch: fixture.batch, sharing, entries: sorted.map((p, i) => ({ name: p.name, solved: p.problems.length, is_you: p.key === ME.key, position: i + 1 })) });
     }
     if (path.startsWith('/rest/v1/rpc/')) return json(null);
+    // storage: upload / remove your photo, sign links, and serve a tiny picture for each link
+    if (path.startsWith('/storage/v1/object/sign/avatars/')) {
+      const png = Buffer.from(PNGS[path.includes(ME.key) ? 0 : 1 + (path.charCodeAt(path.length - 8) % 3)], 'base64');
+      return route.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: png });
+    }
+    if (path === '/storage/v1/object/sign/avatars') {
+      const { paths = [] } = req.postDataJSON?.() ?? {};
+      return json(paths.map((p) => ({ path: p, signedURL: `/object/sign/avatars/${p}?token=t`, error: null })));
+    }
+    if (path.startsWith('/storage/v1/object/avatars')) {
+      if (req.method() === 'DELETE') { return json([{ name: `${ME.key}/avatar` }]); }
+      return json({ Key: `avatars/${ME.key}/avatar`, Id: 'x' });
+    }
     return json([]);
   });
 }

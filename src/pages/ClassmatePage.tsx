@@ -80,7 +80,7 @@ function Classmate({ them, ranked, now }: { them: Ranked; ranked: Ranked[]; now:
           <Sheet tab={`${handle}.ts  ·  read-only`}>
             <div className="acct-id">
               <div className="acct-id__left">
-                <Avatar name={name} tilt={3} tone="tint" />
+                <Avatar name={name} photo={them.person.avatar} tilt={3} tone="tint" />
                 <Link to="/leaderboard" className="acct-mono">← heap</Link>
               </div>
               <div className="acct-code" aria-label={`${name}'s profile`}>

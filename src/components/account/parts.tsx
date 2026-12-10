@@ -7,6 +7,7 @@ import { CHAPTERS, type Chapter } from '../../account/chapters';
 import { firstName, initials, shortHash, type Difficulty, type Ranked, type Sheet } from '../../account/board';
 import { addDays, localDay } from '../../progress/store';
 import { MONTHS, timeAgo, type Badge } from '../../progress/stats';
+import { useAvatarUrl } from '../../account/avatar';
 
 // ---------------------------------------------------------------- the card ("sheet") with its tab
 
@@ -19,12 +20,20 @@ export function Sheet({ tab, children, className = '', id, labelledBy }: { tab: 
   );
 }
 
-export function Avatar({ name, tilt = -3, tone = 'hl', size = 'lg' }: { name: string; tilt?: number; tone?: 'hl' | 'tint'; size?: 'lg' | 'sm' }) {
+/** Your photo (a path in storage, see src/account/avatar.ts) or, without one, your initials. */
+export function Avatar({ name, photo = null, tilt = -3, tone = 'hl', size = 'lg' }: { name: string; photo?: string | null; tilt?: number; tone?: 'hl' | 'tint'; size?: 'lg' | 'sm' }) {
+  const url = useAvatarUrl(photo);
   return (
-    <span className={`acct-avatar acct-avatar--${size} acct-avatar--${tone}`} style={{ '--tilt': `${tilt}deg` } as CSSProperties} aria-hidden="true">
-      {initials(name)}
+    <span className={`acct-avatar acct-avatar--${size} acct-avatar--${tone}${url ? ' has-photo' : ''}`} style={{ '--tilt': `${tilt}deg` } as CSSProperties} aria-hidden="true">
+      {url ? <img src={url} alt="" /> : initials(name)}
     </span>
   );
+}
+
+/** A heap node's face: the classmate's photo, or their initials. */
+function NodeFace({ name, photo }: { name: string; photo?: string | null }) {
+  const url = useAvatarUrl(photo);
+  return url ? <img className="acct-node__photo" src={url} alt="" aria-hidden="true" /> : <span aria-hidden="true">{initials(name)}</span>;
 }
 
 // ---------------------------------------------------------------- streak() · call stack
@@ -267,7 +276,7 @@ export function Heap({ top, unit, linkOf }: { top: Ranked[]; unit: string; linkO
           <>
             <span className="acct-node__circle" style={{ width: D[level] ?? 42, height: D[level] ?? 42 }}>
               <span className="acct-node__tag acct-mono"><span className="sr-only">rank </span>#{r.position}</span>
-              <span aria-hidden="true">{initials(r.person.name)}</span>
+              <NodeFace name={r.person.name} photo={r.person.avatar} />
             </span>
             <span className="acct-node__name"><span aria-hidden="true">{firstName(r.person.name)}</span><span className="sr-only">{r.person.name}</span>{r.person.isYou ? ' (you)' : ''}</span>
             <span className="acct-node__score acct-mono">{r.score} {unit}</span>

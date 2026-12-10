@@ -23,6 +23,8 @@ export interface BoardPerson {
   solvedOnly?: number;
   /** Lesson id → viewed steps. */
   lessons: Record<string, number>;
+  /** Their profile photo's path in storage (src/account/avatar.ts), or null: initials. */
+  avatar?: string | null;
 }
 export interface Board {
   batch: string | null;
@@ -197,7 +199,7 @@ export function parseBoard(raw: unknown): Board | null {
     if (!isObj(p) || typeof p.key !== 'string' || typeof p.name !== 'string' || !Array.isArray(p.problems)) continue;
     const problems = p.problems.flatMap((x): BoardProblem[] => (isObj(x) && typeof x.id === 'string' && (x.day === null || (typeof x.day === 'string' && DAY.test(x.day))) ? [{ id: x.id, day: x.day as string | null }] : []));
     const lessons = isObj(p.lessons) ? Object.fromEntries(Object.entries(p.lessons).filter(([, n]) => typeof n === 'number')) as Record<string, number> : {};
-    people.push({ key: p.key, name: p.name.trim() || 'Student', isYou: p.is_you === true, problems, lessons });
+    people.push({ key: p.key, name: p.name.trim() || 'Student', isYou: p.is_you === true, problems, lessons, avatar: typeof p.avatar === 'string' && /^[0-9a-f-]{36}\/avatar\?v=\d{1,16}$/.test(p.avatar) ? p.avatar : null });
   }
   return {
     batch: typeof raw.batch === 'string' ? raw.batch : null,
