@@ -17,7 +17,7 @@ export function ProgressSettings() {
   const describe = (r: SyncResult) =>
     !r.ran
       ? 'Add a username to sync.'
-      : [r.added ? `${r.added} new problem${r.added === 1 ? '' : 's'} found.` : 'Up to date: nothing new.', ...r.failed.map((s) => `Couldn't reach ${s} right now.`)].join(' ');
+      : [r.added ? `${r.added} new problem${r.added === 1 ? '' : 's'} found.` : r.failed.length ? '' : 'Up to date: nothing new.', ...r.failed.map((s) => `Couldn't complete sync with ${s}.`)].filter(Boolean).join(' ');
 
   const sync = async () => {
     setBusy(true);
@@ -48,7 +48,7 @@ export function ProgressSettings() {
       <h2 id={`${id}-h`} className="pp-card__title">
         Auto-detect solved problems
       </h2>
-      <p className="pp-note">GeeksforGeeks and LeetCode problems are ticked for you. Your usernames stay in this browser.</p>
+      <p className="pp-note">Your usernames are used to fetch public GeeksforGeeks and LeetCode activity. Matching problems are ticked on your sheet.</p>
       <label className="pp-field">
         <span>GeeksforGeeks username</span>
         <input value={gfg} onChange={(e) => setGfg(e.target.value)} autoComplete="off" spellCheck={false} aria-invalid={bad(gfg)} aria-describedby={bad(gfg) ? `${id}-gfg-err` : undefined} />

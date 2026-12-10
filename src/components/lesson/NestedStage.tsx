@@ -25,6 +25,7 @@ import { NestedRowsScene } from '../scenes/NestedRowsScene';
 import { useCodeHighlight } from '../../lib/codeHighlight';
 import { useLaneCode } from '../../lib/laneCode';
 import { MathText } from './MathText';
+import { Meaning } from './Meaning';
 
 type Load = { status: 'loading' } | { status: 'ready'; params: NestedRowsParams } | { status: 'failed'; message: string };
 
@@ -156,7 +157,6 @@ function NestedStageReady({ step, params: raw }: { step: Step; params: NestedRow
     [v, innerNow, phase === 'cube' || phase === 'end'],
     ...Object.entries(args).map(([k, x]) => [k, x, false] as [string, string, boolean]),
   ];
-  const isExtraSummary = summary?.source !== 'notes';
   // the loop test of this beat ("j > 1 → 4 > 1 ✓"), from the code's own loop line
   const testLine = phase === 'row' ? params.lines?.outer : phase === 'cube' || phase === 'end' ? params.lines?.inner : undefined;
   const testCond = loopCondition(step.code?.content, testLine);
@@ -175,6 +175,7 @@ function NestedStageReady({ step, params: raw }: { step: Step; params: NestedRow
         {vars.map(([name, value, hot]) => (
           <div key={name} className={`v24-var vt-tile${hot ? ' is-hot is-changed' : ''}`}>
             <span className="v24-var__name vt-tile__name">{name}</span>
+            <Meaning name={name} />
             <span className="v24-var__value vt-tile__value">{value}</span>
           </div>
         ))}
@@ -234,7 +235,7 @@ function NestedStageReady({ step, params: raw }: { step: Step; params: NestedRow
             tone="total"
             value={Number(state.total ?? 0)}
             formula={answered ? summary?.total : undefined}
-            hint={!answered ? 'guess first to see the formula' : summary && isExtraSummary ? 'formulas: Extra, not from class notes' : undefined}
+            hint={!answered ? 'guess first to see the formula' : undefined}
           />
         </div>
       </section>

@@ -5,7 +5,6 @@
 import { useId, useState } from 'react';
 import { iterationsText, tleRows, type Verdict } from '../../lib/space';
 import type { TleCheckDiagram as TleCheckData } from '../../types/lesson';
-import { ExtraLabel } from '../lesson/ExtraBox';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { useFrames } from './animation/useFrames';
 import { useNarration } from './diagramContext';
@@ -37,7 +36,6 @@ export function TleCheckDiagram({ diagram }: { diagram: TleCheckData }) {
       {cur && <IsoTray iterations={cur.iterations} label={`${cur.label} with N = ${iterationsText(n)}: ${cur.text} iterations, ${cur.verdict}`} />}
       {diagram.interactive && frames.isLast && (
         <div className="extra-box tle__try">
-          <ExtraLabel title="Try it" />
           <label htmlFor={id}>
             N = <strong>{iterationsText(n)}</strong>
           </label>

@@ -6,7 +6,6 @@ import { motion } from 'motion/react';
 import { useId, useMemo, useState } from 'react';
 import { ladderRows, outOfOrder, type LadderRow } from '../../lib/growth';
 import type { OrderLadderDiagram as OrderLadderData } from '../../types/lesson';
-import { ExtraLabel } from '../lesson/ExtraBox';
 import { MathText } from '../lesson/MathText';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
@@ -47,7 +46,6 @@ export function OrderLadderDiagram({ diagram }: { diagram: OrderLadderData }) {
         )}
         {diagram.interactive && frames.isLast && (
           <div className="extra-box oladder__try">
-            <ExtraLabel title="Try it" />
             <label htmlFor={sliderId}>
               N = <strong>{n}</strong>
             </label>

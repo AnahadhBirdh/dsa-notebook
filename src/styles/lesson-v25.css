@@ -2125,3 +2125,158 @@
 .srow.is-later {
   visibility: hidden;
 }
+
+/* ---- "Change the numbers" (components/lesson/TryIt.tsx), between the code and its footer ---- */
+.try {
+  flex: none;
+  padding: 8px 14px 10px;
+  border-top: 1px solid var(--line);
+  background: var(--panel-2);
+  display: grid;
+  gap: 8px;
+}
+.try__title {
+  margin: 0;
+  font: 700 11px/1.3 var(--font-ui);
+  letter-spacing: 0.08em;
+  color: var(--ink-text);
+}
+.try__title span { font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.try__knobs { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.try-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px 2px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  font: 14px var(--font-mono);
+}
+.try-step.is-changed { border-color: var(--ink); background: var(--hl-soft); }
+.try-step__name { color: var(--ink-text); white-space: pre; margin-right: 2px; }
+.try-step button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-text);
+  font: 700 16px var(--font-ui);
+  cursor: pointer;
+}
+.try-step button:hover:not(:disabled) { background: var(--ink-tint); }
+.try-step button:disabled { opacity: 0.35; cursor: not-allowed; }
+.try-step button:focus-visible, .try-step input:focus-visible, .try__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.try-step input {
+  min-width: 2ch;
+  max-width: 12ch;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font: 700 14px var(--font-mono);
+  color: var(--text-strong);
+  padding: 4px 0;
+}
+.try__unused { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-2); flex-basis: 100%; }
+.try__unused code { font-family: var(--font-mono); color: var(--ink-text); }
+.try__result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14px; color: var(--text-2); }
+.try__result b { color: var(--text-strong); font-family: var(--font-mono); }
+.try__was { font: 12px var(--font-mono); color: var(--muted); }
+.try__link {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  margin-left: 6px;
+  color: var(--ink-text);
+  font: 700 13px var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.try__note, .try__error { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.try__note code { font-family: var(--font-mono); color: var(--ink-text); }
+.try__error { color: var(--bad-text); }
+.try__log { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font: 12px/1.5 var(--font-mono); color: var(--muted); max-height: 4.8em; overflow: auto; }
+/* the code keeps room for ~8 lines however much the panel grows */
+.v25-code .v25-card__body { min-height: 8em; }
+.try__log li { display: flex; justify-content: space-between; gap: 12px; padding: 0 6px; border-radius: 4px; }
+.try__log li.is-latest { background: var(--hl-soft); color: var(--text-strong); }
+/* with "Change the numbers" the Code card gets the larger share of the column */
+.v25-side .v25-code:has(.try) { flex-grow: 1.7; }
+/* long values (10-digit N) shrink instead of breaking over two lines */
+.vt-tile__value.is-long { font-size: 16px; white-space: nowrap; }
+.v25-try-card { flex: none; overflow: hidden; }
+.v25-try-card .try { border-top: 0; }
+/* the section's goal under the step title (src/data/lesson-context.json) */
+.v25-goal {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v25-goal b { color: var(--ink-text); font-weight: 700; }
+/* what a variable means, under its name in the Variables card */
+.vt-tile__meaning {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font: 11px/1.3 var(--font-ui);
+  color: var(--muted);
+  margin-top: 1px;
+}
+.vt-array .vt-tile__meaning { display: inline; margin-left: 6px; }
+
+/* ---- "Finish Class N": what next (components/lesson/FinishCard.tsx) ---- */
+.finish {
+  width: min(460px, calc(100vw - 32px));
+  padding: 26px 26px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+.finish::backdrop { background: rgb(20 18 32 / 0.35); }
+.finish__eyebrow { margin: 0; font: 700 12px var(--font-ui); letter-spacing: 0.08em; color: var(--ink-green); }
+.finish__title { margin: 4px 0 16px; font: 700 24px/1.2 var(--font-display); color: var(--text-strong); }
+.finish__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: finish; }
+.finish__list li { counter-increment: finish; }
+.finish__list a {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--panel-2);
+  color: var(--text-strong);
+  text-decoration: none;
+}
+.finish__list a::before {
+  content: counter(finish);
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--on-accent);
+  font: 700 13px var(--font-ui);
+}
+.finish__list a::after { content: '→'; grid-column: 3; grid-row: 1 / 3; color: var(--ink-text); font-weight: 700; }
+.finish__list a:hover { border-color: var(--ink); background: var(--ink-tint); }
+.finish__list b { font-weight: 700; }
+.finish__list span { grid-column: 2; font-size: 13px; color: var(--muted); }
+.finish__close { margin-top: 14px; border: 0; background: none; color: var(--muted); font: 600 13px var(--font-ui); text-decoration: underline; cursor: pointer; padding: 6px 0; }
+/* a long class name in the eyebrow is cut with "…", never widening the page on a phone */
+.v25-title__text { min-width: 0; max-width: 100%; }
+/* the screen-reader text inside is absolutely placed: keep it inside the clipped eyebrow */
+.v25-eyebrow { position: relative; }

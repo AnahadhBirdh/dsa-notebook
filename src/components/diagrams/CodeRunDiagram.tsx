@@ -4,7 +4,7 @@
 //   view "iterations"  the notes' "i | inner values | count" table, row by row, with counters
 // If the notes' code is not valid C++ as written (e.g. 2^N meaning a power), the error is shown
 // like the playground shows it, explained, and the step's `runAs` runs instead; that version is in
-// a collapsible "Runnable version (Extra)" panel with the changed lines marked. The notes' code
+// a collapsible "Runnable version" panel with the changed lines marked. The notes' code
 // panel always shows the notes' code, unchanged.
 
 import { motion, type Transition } from 'motion/react';
@@ -15,7 +15,6 @@ import { runJob } from '../../playground/runner';
 import { langOfTag } from '../../lang';
 import { scrollWithin } from '../../lib/scrollWithin';
 import type { CodeRunDiagram as CodeRunData } from '../../types/lesson';
-import { ExtraLabel } from '../lesson/ExtraBox';
 import { tokenizeCode } from '../lesson/codeTokens';
 import { SummarySlots } from './LoopRunDiagram';
 import { TraceBoard } from './TraceBoard';
@@ -305,8 +304,7 @@ function RunnableVersion({ notes, runAs, note, open, line }: { notes: string; ru
   }, [line]);
   return (
     <details className="runas" open={open || undefined}>
-      <summary>Runnable version (Extra)</summary>
-      <ExtraLabel />
+      <summary>Runnable version</summary>
       {note && <p className="runas__note">{note}</p>}
       <pre ref={pre} className="runas__code" tabIndex={0} aria-label="Runnable version of the code">
         <code>

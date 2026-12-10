@@ -39,7 +39,7 @@ for (const vp of [
     test('paste the triangle, play it, open a Learn this link and come back', async ({ page }) => {
       const f = fixture('ex-triangle');
       await page.goto('/#/explain');
-      await expect(page.getByText('Explain my code: your code, explained by the app (not from the notes)')).toBeVisible();
+      await expect(page.getByText('Explain my code: your code, explained by the app', { exact: true })).toBeVisible();
       await typeCode(page, f.code);
       await page.getByRole('textbox', { name: 'Value of N' }).fill('4');
       await page.getByRole('button', { name: '✨ Explain my code' }).click();

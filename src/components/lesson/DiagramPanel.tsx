@@ -1,4 +1,3 @@
-import { useReviewMode } from '../../lib/reviewMode';
 import type { Lesson, Step } from '../../types/lesson';
 import { stepKey } from '../../user/model';
 import { PredictGateContext, usePredict } from '../../user/predict';
@@ -32,10 +31,7 @@ interface DiagramPanelProps {
 }
 
 export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
-  const review = useReviewMode();
   const v25 = useV25Page();
-  const extraOnly = step.extraOnly === true;
-  const fromExtra = step.diagram.filledByExtra === true || extraOnly;
   const predict = usePredict(stepKey(lesson.id, step.id), step.interaction);
   // a step with a Learn scene opens on See it; Notes view is one click away (Part 29: no Learn /
   // Revise switch any more)
@@ -50,13 +46,11 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
   const nested = usesNestedRows(step.diagram);
   // UI v2: the switch sits at the right of the stage card's head (LessonPage's slot), if there is one
   const slot = useSlot('stage-switch-slot');
-  // UI v2.5: the Extra label sits in the title row (it never takes a row from the scene)
-  const extraSlot = useSlot('v25-extra-slot');
   const inSlot = (node: ReactNode) => (slot ? createPortal(node, slot) : node);
 
   return (
     <section
-      className={`diagram-panel${fromExtra && review ? ' is-extra-review' : ''}`}
+      className="diagram-panel"
       aria-label="Diagram"
     >
       {!nested && scene && inSlot(
@@ -112,14 +106,6 @@ export function DiagramPanel({ lesson, step }: DiagramPanelProps) {
           )
         )}
       </PredictGateContext.Provider>
-      {fromExtra &&
-        (v25 && extraSlot
-          ? createPortal(<p className={`diagram-extra-label is-chip${review ? ' is-review' : ''}`}>{extraOnly ? 'Extra step — not from class notes' : 'Diagram values added (Extra)'}</p>, extraSlot)
-          : (
-            <p className={`diagram-extra-label${review ? ' is-review' : ''}`}>
-              {extraOnly ? 'Extra step — not from class notes' : 'Diagram values added (Extra) — not from class notes'}
-            </p>
-          ))}
     </section>
   );
 }

@@ -65,9 +65,10 @@ export function NestedRowsScene({ state, params, keyLines, inlineKey = true }: {
   const labels: React.ReactNode[] = [];
   slots.forEach((slot, j) => {
     if (slot.kind === 'gap') {
-      const [x, y] = pt(g, 0.7, j + 0.5);
+      // on the i=… column, sized like the labels, so it never sits on the next row's first cube
+      const [x, y] = pt(g, 0.45, j + 0.45);
       labels.push(
-        <text key="gap" className="nr-gap" x={x} y={y + 4} textAnchor="middle">
+        <text key="gap" className="nr-gap" x={x} y={y + fontSize * 0.35} textAnchor="middle" style={{ fontSize: Math.round(fontSize * 1.35) }}>
           ⋮
         </text>,
       );
@@ -117,6 +118,7 @@ export function NestedRowsScene({ state, params, keyLines, inlineKey = true }: {
       });
       const label = r.inner[c];
       if (label === undefined) continue;
+
       // flat: on the top face; in a tower: on the front face (each cube keeps its own number)
       const pad = (1 - CUBE_INSET) / 2;
       const [x, y] = towers ? pt(g, 1.4 + col + 0.5, j + 1 - pad, layer * g.ch + g.ch / 2) : geo.topCenter;

@@ -252,6 +252,7 @@ export function runSync({ force = false, fetcher = (u: string) => fetch(u), now 
           return r.data;
         });
     }
+    if (failed.length === 0) updateProgress((d) => ({ ...d, lastSuccessfulSyncAt: now().getTime() }));
     const result: SyncResult = { ran: true, added, failed, streak: streakOf(combinedActivity(getProgress(), getCalendars()), now()) };
     emitSyncToast(result);
     return result;

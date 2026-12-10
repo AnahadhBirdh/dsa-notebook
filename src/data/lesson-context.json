@@ -1,0 +1,1017 @@
+{
+ "about": "Per-section context for beginners: a one-line goal (problem or concept, with the notes page where relevant) and what each variable means. Shown together with the mentor's notes as one explanation. Agenda/intro sections are exempt.",
+ "lessons": {
+  "class-00": {
+   "primes": {
+    "goal": {
+     "kind": "problem",
+     "text": "Count the prime numbers: are there infinitely many, a finite number, or can we not say?",
+     "page": 2
+    },
+    "glossary": [
+     {
+      "term": "prime",
+      "meaning": "a number with exactly 2 factors: 1 and itself"
+     },
+     {
+      "term": "factor",
+      "meaning": "a number that divides another with no remainder"
+     },
+     {
+      "term": "gcd(a, b)",
+      "meaning": "the highest common factor of a and b"
+     },
+     {
+      "term": "N",
+      "meaning": "in the proof: how many primes we pretend exist"
+     },
+     {
+      "term": "X",
+      "meaning": "all N primes multiplied together"
+     },
+     {
+      "term": "Y",
+      "meaning": "X + 1"
+     },
+     {
+      "term": "Ph",
+      "meaning": "a prime that divides Y but is not in the list"
+     }
+    ]
+   },
+   "overview": {
+    "goal": {
+     "kind": "about",
+     "text": "Who teaches the course and every topic it covers."
+    }
+   },
+   "expectations": {
+    "goal": {
+     "kind": "about",
+     "text": "What the mentor expects from every student."
+    }
+   }
+  },
+  "class-01": {
+   "algo-ds": {
+    "goal": {
+     "kind": "concept",
+     "text": "What an algorithm is and what a data structure is, using an ATM and a house."
+    },
+    "glossary": [
+     {
+      "term": "algorithm",
+      "meaning": "step by step process to do a task"
+     },
+     {
+      "term": "data structure",
+      "meaning": "a way of arranging data in memory for a use case"
+     },
+     {
+      "term": "stack",
+      "meaning": "insert and delete from the same side (top)"
+     }
+    ]
+   },
+   "count-factors": {
+    "goal": {
+     "kind": "problem",
+     "text": "Given N > 0, return the number of factors of N.",
+     "page": 4
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the number whose factors we count"
+     },
+     {
+      "term": "i",
+      "meaning": "the number we are testing: does it divide N?"
+     },
+     {
+      "term": "c",
+      "meaning": "how many factors found so far"
+     },
+     {
+      "term": "N % i",
+      "meaning": "the remainder of N ÷ i; 0 means i is a factor"
+     },
+     {
+      "term": "iteration",
+      "meaning": "one round of the loop"
+     }
+    ]
+   },
+   "optimization": {
+    "goal": {
+     "kind": "problem",
+     "text": "Count the factors of N faster, by stopping at √N."
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the number whose factors we count"
+     },
+     {
+      "term": "i, N/i",
+      "meaning": "a factor and its partner: i × (N/i) = N"
+     },
+     {
+      "term": "c",
+      "meaning": "factors found so far (+2 per pair, +1 when i == N/i)"
+     },
+     {
+      "term": "√N",
+      "meaning": "square root of N: where the pairs start repeating"
+     },
+     {
+      "term": "i",
+      "meaning": "the current position of the outer or only loop"
+     }
+    ]
+   }
+  },
+  "class-02": {
+   "fire": {
+    "goal": {
+     "kind": "problem",
+     "text": "Bunk 1 blasts at t = 0. Fire moves through petrol pipes at 1 km/min. When does each bunk blast?",
+     "page": 2
+    },
+    "glossary": [
+     {
+      "term": "bunk (b1, b2 …)",
+      "meaning": "a petrol pump: a point on the map"
+     },
+     {
+      "term": "pipe length (5k)",
+      "meaning": "5 km = 5 minutes for the fire"
+     },
+     {
+      "term": "t",
+      "meaning": "the time a bunk blasts"
+     },
+     {
+      "term": "source",
+      "meaning": "the bunk where the fire starts"
+     }
+    ]
+   },
+   "overview": {
+    "goal": {
+     "kind": "about",
+     "text": "The full course plan: every module and class."
+    }
+   }
+  },
+  "class-03": {
+   "compare": {
+    "goal": {
+     "kind": "problem",
+     "text": "Two algorithms sort the same array. How do we fairly decide which is faster?"
+    },
+    "glossary": [
+     {
+      "term": "execution time",
+      "meaning": "seconds a program takes: changes with machine, language, place"
+     },
+     {
+      "term": "iteration",
+      "meaning": "one round of a loop: the same on every machine"
+     },
+     {
+      "term": "N",
+      "meaning": "how many elements / how many times the loop runs"
+     },
+     {
+      "term": "s",
+      "meaning": "the running sum"
+     },
+     {
+      "term": "i",
+      "meaning": "the current position of the outer or only loop"
+     }
+    ]
+   },
+   "maths": {
+    "goal": {
+     "kind": "concept",
+     "text": "The maths needed to count iterations: logs, ranges [a..b], and the sum 1 + 2 + … + N."
+    },
+    "glossary": [
+     {
+      "term": "log_b(a)",
+      "meaning": "to what power do we raise b to get a"
+     },
+     {
+      "term": "[a..b]",
+      "meaning": "all numbers from a to b, both included: b − a + 1 numbers"
+     },
+     {
+      "term": "[a..b)",
+      "meaning": "a included, b left out: b − a numbers"
+     },
+     {
+      "term": "S_N",
+      "meaning": "1 + 2 + … + N = N(N+1)/2"
+     },
+     {
+      "term": "N",
+      "meaning": "the final number in the sum from 1 to N"
+     }
+    ]
+   },
+   "iterations": {
+    "goal": {
+     "kind": "problem",
+     "text": "For each loop, how many times does it run, in terms of N?"
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the input size: change it and watch the count"
+     },
+     {
+      "term": "i",
+      "meaning": "the loop variable"
+     },
+     {
+      "term": "s",
+      "meaning": "a running sum the loop builds (it doesn't change the count)"
+     },
+     {
+      "term": "k",
+      "meaning": "how many iterations the loop runs"
+     },
+     {
+      "term": "M",
+      "meaning": "the second input size, used as a separate loop bound"
+     }
+    ]
+   },
+   "nested": {
+    "goal": {
+     "kind": "problem",
+     "text": "A loop inside a loop: count the outer, the inner and the total iterations."
+    },
+    "glossary": [
+     {
+      "term": "outer loop (i)",
+      "meaning": "runs first; each value of i is one row"
+     },
+     {
+      "term": "inner loop (j)",
+      "meaning": "runs fully again for every i"
+     },
+     {
+      "term": "total",
+      "meaning": "outer iterations + inner iterations"
+     },
+     {
+      "term": "N",
+      "meaning": "the input size"
+     },
+     {
+      "term": "l",
+      "meaning": "a variable created outside both loops: never reset"
+     },
+     {
+      "term": "i",
+      "meaning": "the current position of the outer or only loop"
+     },
+     {
+      "term": "j",
+      "meaning": "the current position of the inner loop"
+     }
+    ]
+   }
+  },
+  "class-03-5": {
+   "questions": {
+    "goal": {
+     "kind": "problem",
+     "text": "For each code, calculate how many times the loop runs.",
+     "page": 1
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the input size: try different values"
+     },
+     {
+      "term": "i",
+      "meaning": "the loop variable"
+     },
+     {
+      "term": "s",
+      "meaning": "a running sum; in Q4 and Q7 the loop stops on s, not i"
+     }
+    ]
+   }
+  },
+  "class-04": {
+   "nested": {
+    "goal": {
+     "kind": "problem",
+     "text": "Calculate iterations for nested loops: outer, inner and total.",
+     "page": 1
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the input size. Some codes take N but never use it: then the count never changes"
+     },
+     {
+      "term": "outer loop (i)",
+      "meaning": "each value of i is one row"
+     },
+     {
+      "term": "inner loop (j)",
+      "meaning": "runs fully for every i"
+     },
+     {
+      "term": "total",
+      "meaning": "outer + inner iterations"
+     },
+     {
+      "term": "l",
+      "meaning": "created outside both loops: never reset"
+     },
+     {
+      "term": "i",
+      "meaning": "the current outer-loop round"
+     },
+     {
+      "term": "j",
+      "meaning": "the current inner-loop round for this i"
+     }
+    ]
+   },
+   "homework": {
+    "goal": {
+     "kind": "problem",
+     "text": "Estimate the iterations and Big O of each code. The notes leave the answers blank."
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the input size"
+     },
+     {
+      "term": "2^N",
+      "meaning": "2 to the power N (in C++ write pow(2,N); ^ is XOR)"
+     },
+     {
+      "term": "k",
+      "meaning": "a fixed number (the runnable copy uses 2)"
+     },
+     {
+      "term": "i",
+      "meaning": "the current position of the outer or only loop"
+     },
+     {
+      "term": "j",
+      "meaning": "the current position of the inner loop"
+     },
+     {
+      "term": "p",
+      "meaning": "the computed limit of the inner loop"
+     },
+     {
+      "term": "arr",
+      "meaning": "the array being read"
+     }
+    ]
+   }
+  },
+  "class-05": {
+   "compare": {
+    "goal": {
+     "kind": "problem",
+     "text": "DSort does 100·log₂N iterations, NSort does N/10. Which is faster?",
+     "page": 2
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the number of elements to sort"
+     },
+     {
+      "term": "iterations",
+      "meaning": "how much work the code does"
+     }
+    ]
+   },
+   "asymptotic": {
+    "goal": {
+     "kind": "concept",
+     "text": "Asymptotic analysis: look only at how the work grows for large N.",
+     "page": 3
+    },
+    "glossary": [
+     {
+      "term": "asymptotic analysis",
+      "meaning": "analyse performance of an algorithm for large inputs"
+     },
+     {
+      "term": "Big O",
+      "meaning": "the growth rate after dropping lower terms and constants"
+     }
+    ]
+   },
+   "order": {
+    "goal": {
+     "kind": "problem",
+     "text": "Find the Big O of an iteration count by keeping only the highest order term."
+    },
+    "glossary": [
+     {
+      "term": "term",
+      "meaning": "one piece of a sum: 4N + 3N log N + 1 has three"
+     },
+     {
+      "term": "coefficient",
+      "meaning": "the number in front of a term"
+     },
+     {
+      "term": "highest order term",
+      "meaning": "the term that grows fastest"
+     }
+    ]
+   },
+   "why-ho": {
+    "goal": {
+     "kind": "concept",
+     "text": "Why the smaller terms can be ignored for large inputs."
+    }
+   },
+   "constants": {
+    "goal": {
+     "kind": "concept",
+     "text": "Why constant coefficients can be ignored for large inputs."
+    }
+   },
+   "issues": {
+    "goal": {
+     "kind": "concept",
+     "text": "Two limits of Big O: it is only about large N, and equal Big O doesn't mean equal speed."
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the input size shared by the two algorithms being compared"
+     }
+    ]
+   },
+   "cases": {
+    "goal": {
+     "kind": "problem",
+     "text": "Estimate the iterations of each code, best case and worst case.",
+     "page": 6
+    },
+    "glossary": [
+     {
+      "term": "arr",
+      "meaning": "the array we search"
+     },
+     {
+      "term": "N",
+      "meaning": "the array's length"
+     },
+     {
+      "term": "k",
+      "meaning": "the value we look for"
+     },
+     {
+      "term": "best / worst case",
+      "meaning": "the fewest / most iterations any input can cause"
+     },
+     {
+      "term": "i",
+      "meaning": "the current position of the outer or only loop"
+     }
+    ]
+   },
+   "tle": {
+    "goal": {
+     "kind": "concept",
+     "text": "Why online judges stop slow code (TLE). Class 6 finishes this."
+    },
+    "glossary": [
+     {
+      "term": "TLE",
+      "meaning": "Time Limit Exceeded"
+     },
+     {
+      "term": "N",
+      "meaning": "the number whose factors we count"
+     },
+     {
+      "term": "c",
+      "meaning": "the number of factors found so far"
+     },
+     {
+      "term": "i",
+      "meaning": "the current position of the outer or only loop"
+     }
+    ]
+   }
+  },
+  "class-06": {
+   "o1": {
+    "goal": {
+     "kind": "concept",
+     "text": "O(1): a fixed number of iterations that does not depend on the input.",
+     "page": 2
+    },
+    "glossary": [
+     {
+      "term": "O(1)",
+      "meaning": "constant iterations: fixed, not depending on input"
+     },
+     {
+      "term": "N",
+      "meaning": "the array length: here it doesn't change the work"
+     },
+     {
+      "term": "ar",
+      "meaning": "the array being read"
+     },
+     {
+      "term": "s",
+      "meaning": "the running sum"
+     },
+     {
+      "term": "i",
+      "meaning": "the current position of the outer or only loop"
+     }
+    ]
+   },
+   "tle": {
+    "goal": {
+     "kind": "problem",
+     "text": "Why does TLE happen? Count instructions and compare with what the server runs in 1 second."
+    },
+    "glossary": [
+     {
+      "term": "instruction",
+      "meaning": "one small operation: a declaration, an operator, i++ …"
+     },
+     {
+      "term": "10⁸ iterations/sec",
+      "meaning": "what the online server can do"
+     },
+     {
+      "term": "N",
+      "meaning": "the input number or size used by this example"
+     },
+     {
+      "term": "c",
+      "meaning": "the number of factors found so far"
+     },
+     {
+      "term": "i",
+      "meaning": "the current position of the outer or only loop"
+     }
+    ]
+   },
+   "constraints": {
+    "goal": {
+     "kind": "problem",
+     "text": "Given ar[], calculate the sum of its elements: which data type does the sum need?",
+     "page": 4
+    },
+    "glossary": [
+     {
+      "term": "constraints",
+      "meaning": "the range of the inputs"
+     },
+     {
+      "term": "N",
+      "meaning": "how many elements"
+     },
+     {
+      "term": "ar[i]",
+      "meaning": "one element's value"
+     },
+     {
+      "term": "s",
+      "meaning": "the sum"
+     },
+     {
+      "term": "ar",
+      "meaning": "the array being read"
+     },
+     {
+      "term": "i",
+      "meaning": "the index of the current array element"
+     }
+    ]
+   },
+   "space": {
+    "goal": {
+     "kind": "concept",
+     "text": "Space complexity: total space vs auxiliary (extra) space.",
+     "page": 5
+    },
+    "glossary": [
+     {
+      "term": "total space",
+      "meaning": "input + output + extra space"
+     },
+     {
+      "term": "auxiliary space",
+      "meaning": "extra space used by the algorithm"
+     },
+     {
+      "term": "B",
+      "meaning": "bytes: int = 4 B, long = 8 B"
+     },
+     {
+      "term": "N",
+      "meaning": "the value or array length passed into the function"
+     },
+     {
+      "term": "x",
+      "meaning": "the first local int"
+     },
+     {
+      "term": "y",
+      "meaning": "the second local int"
+     },
+     {
+      "term": "z",
+      "meaning": "the long integer stored by the function"
+     },
+     {
+      "term": "ar",
+      "meaning": "the array whose elements each take 4 bytes"
+     },
+     {
+      "term": "arr",
+      "meaning": "the one-dimensional array with N elements"
+     },
+     {
+      "term": "d",
+      "meaning": "the square two-dimensional array"
+     },
+     {
+      "term": "i",
+      "meaning": "the current position of the outer or only loop"
+     }
+    ]
+   },
+   "trick": {
+    "goal": {
+     "kind": "problem",
+     "text": "Estimate the time complexity of this code.",
+     "page": 7
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the input number or size used by this example"
+     },
+     {
+      "term": "i",
+      "meaning": "the current position of the outer or only loop"
+     },
+     {
+      "term": "p",
+      "meaning": "the computed limit of the inner loop"
+     },
+     {
+      "term": "k",
+      "meaning": "the power used in the inner-loop bound"
+     },
+     {
+      "term": "j",
+      "meaning": "the current position of the inner loop"
+     }
+    ]
+   }
+  },
+  "class-06-5": {
+   "factorial": {
+    "goal": {
+     "kind": "problem",
+     "text": "Given N, print the factorial of N.",
+     "page": 2
+    },
+    "glossary": [
+     {
+      "term": "N!",
+      "meaning": "1 × 2 × … × N; 0! = 1"
+     },
+     {
+      "term": "f",
+      "meaning": "the product so far"
+     },
+     {
+      "term": "N",
+      "meaning": "the number read from input whose factorial is computed"
+     },
+     {
+      "term": "i",
+      "meaning": "the next multiplier in the factorial"
+     }
+    ]
+   },
+   "ncr": {
+    "goal": {
+     "kind": "problem",
+     "text": "Given N and R where N >= R, calculate nCr.",
+     "page": 3
+    },
+    "glossary": [
+     {
+      "term": "nCr",
+      "meaning": "N! / ((N−R)! × R!)"
+     },
+     {
+      "term": "Nf, NRf, Rf",
+      "meaning": "N!, (N−R)! and R!"
+     },
+     {
+      "term": "N",
+      "meaning": "the total number of items to choose from"
+     },
+     {
+      "term": "R",
+      "meaning": "how many items are chosen from N"
+     },
+     {
+      "term": "i",
+      "meaning": "the next multiplier in one of the factorial loops"
+     }
+    ]
+   },
+   "fn-intro": {
+    "goal": {
+     "kind": "concept",
+     "text": "What a function is: a logic block you write once and reuse.",
+     "page": 4
+    }
+   },
+   "editor": {
+    "goal": {
+     "kind": "concept",
+     "text": "The 7 rules of functions, each shown running.",
+     "page": 6
+    },
+    "glossary": [
+     {
+      "term": "h",
+      "meaning": "the standard header filename extension"
+     },
+     {
+      "term": "n",
+      "meaning": "the number whose factorial is computed"
+     },
+     {
+      "term": "f",
+      "meaning": "the factorial product so far"
+     },
+     {
+      "term": "i",
+      "meaning": "the current position of the outer or only loop"
+     },
+     {
+      "term": "a",
+      "meaning": "the first value or argument"
+     },
+     {
+      "term": "b",
+      "meaning": "the second value or argument"
+     },
+     {
+      "term": "c",
+      "meaning": "the sum returned by the sum function"
+     },
+     {
+      "term": "x",
+      "meaning": "the variable receiving the returned sum"
+     }
+    ]
+   },
+   "sum-even": {
+    "goal": {
+     "kind": "problem",
+     "text": "Given N, return the sum of all even numbers till N.",
+     "page": 5
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the upper limit"
+     },
+     {
+      "term": "s",
+      "meaning": "the sum so far"
+     },
+     {
+      "term": "i",
+      "meaning": "the current position of the outer or only loop"
+     }
+    ]
+   },
+   "more-rules": {
+    "goal": {
+     "kind": "concept",
+     "text": "When a function ends, and what happens next.",
+     "page": 7
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the input number or size used by this example"
+     }
+    ]
+   },
+   "quizzes": {
+    "goal": {
+     "kind": "problem",
+     "text": "Predict the output of each program."
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the input number or size used by this example"
+     },
+     {
+      "term": "h",
+      "meaning": "the standard header filename extension"
+     },
+     {
+      "term": "a",
+      "meaning": "the first value or argument"
+     },
+     {
+      "term": "b",
+      "meaning": "the second value or argument"
+     },
+     {
+      "term": "x",
+      "meaning": "the first value passed to sum in the call examples"
+     },
+     {
+      "term": "y",
+      "meaning": "the second value passed to sum in the call examples"
+     }
+    ]
+   },
+   "leetcode": {
+    "goal": {
+     "kind": "concept",
+     "text": "Why LeetCode functions must keep their name, return type and parameters.",
+     "page": 12
+    }
+   },
+   "confusing": {
+    "goal": {
+     "kind": "concept",
+     "text": "Two return rules beginners get wrong.",
+     "page": 13
+    },
+    "glossary": [
+     {
+      "term": "h",
+      "meaning": "the standard header filename extension"
+     },
+     {
+      "term": "N",
+      "meaning": "the input number or size used by this example"
+     }
+    ]
+   },
+   "loops": {
+    "goal": {
+     "kind": "problem",
+     "text": "Implement the functions below.",
+     "page": 14
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the limit to print up to or down from"
+     },
+     {
+      "term": "i",
+      "meaning": "the current position of the outer or only loop"
+     }
+    ]
+   },
+   "perfect": {
+    "goal": {
+     "kind": "problem",
+     "text": "Given N, check if it is a perfect square.",
+     "page": 15
+    },
+    "glossary": [
+     {
+      "term": "perfect square",
+      "meaning": "a product of 2 equal positive integers"
+     },
+     {
+      "term": "i",
+      "meaning": "the candidate: is i × i == N?"
+     },
+     {
+      "term": "N",
+      "meaning": "the input number or size used by this example"
+     }
+    ]
+   }
+  },
+  "class-08": {
+   "primitives": {
+    "goal": {
+     "kind": "concept",
+     "text": "Three one-line tools for digits: extract, remove and add a last digit.",
+     "page": 1
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the number we work on"
+     },
+     {
+      "term": "d",
+      "meaning": "one digit"
+     },
+     {
+      "term": "N % 10",
+      "meaning": "the last digit of N"
+     },
+     {
+      "term": "N / 10",
+      "meaning": "N without its last digit (integer division)"
+     }
+    ]
+   },
+   "count-digits": {
+    "goal": {
+     "kind": "problem",
+     "text": "Count the digits of N.",
+     "page": 3
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the number whose digits we count (0 ≤ N ≤ 10⁹)"
+     },
+     {
+      "term": "c",
+      "meaning": "digits counted so far"
+     }
+    ]
+   },
+   "reverse": {
+    "goal": {
+     "kind": "problem",
+     "text": "Reverse the number N (198 → 891).",
+     "page": 4
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the number to reverse"
+     },
+     {
+      "term": "d",
+      "meaning": "the last digit, taken off N"
+     },
+     {
+      "term": "r",
+      "meaning": "the reversed number built so far"
+     }
+    ]
+   },
+   "sum-till-one": {
+    "goal": {
+     "kind": "problem",
+     "text": "Add the digits of N; if the sum is more than one digit, repeat until it is one digit.",
+     "page": 5
+    },
+    "glossary": [
+     {
+      "term": "N",
+      "meaning": "the number we start with"
+     },
+     {
+      "term": "round",
+      "meaning": "one pass that adds every digit"
+     },
+     {
+      "term": "s",
+      "meaning": "the sum from this round"
+     },
+     {
+      "term": "result",
+      "meaning": "the single digit left at the end"
+     }
+    ]
+   }
+  }
+ }
+}

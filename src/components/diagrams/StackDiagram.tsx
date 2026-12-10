@@ -33,11 +33,6 @@ export function StackDiagram({ diagram }: { diagram: StackData }) {
   ];
   return (
     <AnimatedDiagram frames={frames} narration={frameText} tiles={tiles}>
-      {frame.extra && (
-        <span className="stack-extra-chip" data-fit-skip="">
-          Extra <span className="sr-only">: this frame is not in the class notes</span>
-        </span>
-      )}
       <IsoPile items={frame.items} waiting={frame.waiting ?? []} capacity={capacity} popped={frame.action === 'pop' ? (frame.actionItem ?? null) : null} label={`A stack, bottom to top: ${frame.items.join(', ') || 'empty'}`} />
     </AnimatedDiagram>
   );

@@ -10,8 +10,7 @@ export function ReviewBanner() {
     <div className="review-banner" role="status">
       <div className="review-banner__inner">
         <span>
-          <strong>Review mode.</strong> Source pages, review flags (yellow) and Extra outlines are
-          shown.
+          <strong>Review mode.</strong> Source pages and review flags are shown.
         </span>
         <Link to={pathname + searchWithoutReview(search)} className="review-banner__off">
           Turn off

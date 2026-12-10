@@ -8,7 +8,6 @@ import { useId, useMemo, useState } from 'react';
 import { axisFraction, axisPoints, chartRange, colorOf, crossText, growthFrames, ticks, shortNumber, variantFunctions, type ChartFrame } from '../../lib/growth';
 import { evaluate, formatNumber, pretty } from '../../lib/mathExpr';
 import type { GrowthChartDiagram as GrowthChartData, GrowthFunction } from '../../types/lesson';
-import { ExtraLabel } from '../lesson/ExtraBox';
 import { AnimatedDiagram } from './animation/AnimatedDiagram';
 import { transitionFor, useFrames } from './animation/useFrames';
 import { useNarration } from './diagramContext';
@@ -279,7 +278,6 @@ function GrowthChartView({ diagram, variant }: { diagram: GrowthChartData; varia
         </ul>
         {note && (
           <div className="extra-box gc-note">
-            <ExtraLabel />
             <p className="extra-box__line">{note}</p>
           </div>
         )}
@@ -319,7 +317,6 @@ function TrySlider({
   const winner = fs[values.indexOf(lo)];
   return (
     <div className="extra-box gc-try">
-      <ExtraLabel title="Try it" />
       <label htmlFor={id} className="gc-try__label">
         N = <strong>{formatNumber(n)}</strong>
       </label>

@@ -5,6 +5,7 @@
 // browser; not from the class notes.
 import { useEffect, useId, useRef, useState, type ChangeEvent, type CSSProperties, type RefObject } from 'react';
 import { Link } from 'react-router';
+import { CloudProgress } from '../components/progress/CloudProgress';
 import { ProgressSettings } from '../components/progress/ProgressSettings';
 import { loadRegistry } from '../lib/registry';
 import { badges, cellLabel, countBreakdown, logUniqueTotal, undetectedLeetCode, classProgress, heatmap, recentSolves, sheetProblems, thisWeek, timeAgo, totals, type HeatCell } from '../progress/stats';
@@ -47,11 +48,12 @@ export default function MyProgressPage() {
       </p>
       <h1 className="ps-h1">My Progress</h1>
       <p className="ps-source">This counts problems from the 25B problem sheet only, so it can differ from other sites&apos; totals.</p>
-      <p className="ps-source">Your problem-sheet progress. It is saved only in this browser.</p>
+      <p className="ps-source">Your problem-sheet progress. It is saved in this browser as you work.</p>
       <div className="pp-grid">
         <div className="pp-col">
           <YouCard progress={progress} solved={solved} total={keys.size} now={now} activity={activity} />
           <ProgressSettings />
+          <CloudProgress registry={registry} />
         </div>
         <div className="pp-col">
           {solved === 0 && activity.size === 0 ? (

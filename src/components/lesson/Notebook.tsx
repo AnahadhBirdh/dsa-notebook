@@ -2,34 +2,18 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useReviewMode } from '../../lib/reviewMode';
 import type { Step } from '../../types/lesson';
-import { ExtraLabel } from './ExtraBox';
 import { MathText } from './MathText';
 import { ReviewFlag } from './ReviewFlag';
 import { SourceBadge } from './SourceBadge';
 import { TagChip } from './TagChip';
 import { PractiseThisChip } from '../practice/PracticeClassCard';
-import { CALLOUT_LABEL, calloutsFor, splitNotes, whyFromAnswer, type CalloutKind, type ExtraItem } from '../../lib/stepText';
+import { calloutsFor, splitNotes, whyFromAnswer, type ExtraItem } from '../../lib/stepText';
 import { useCaveat } from '../../lib/fonts';
 import type { PredictState } from '../../user/predict';
 
-const CALLOUT_ICON: Record<CalloutKind, string> = { picture: '◇', remember: '★', 'watch': '!', cpp: '{}', extra: 'i' };
 
-/** One extra item as a small card: icon, "PICTURE IT · EXTRA", the text (UI v2.4 section 2.5). */
-export function CalloutCard({ kind, text, review }: { kind: CalloutKind; text: string; review: boolean }) {
-  const label = kind === 'extra' ? 'EXTRA · NOT FROM CLASS NOTES' : `${CALLOUT_LABEL[kind]} · EXTRA`;
-  return (
-    <aside className={`callout2 is-${kind}${review ? ' is-review' : ''}`} aria-label={`${CALLOUT_LABEL[kind].toLowerCase()}: Extra, not from class notes`}>
-      <span className="callout2__icon" aria-hidden="true">
-        {CALLOUT_ICON[kind]}
-      </span>
-      <div className="callout2__body">
-        <p className="callout2__label">{label}</p>
-        <p className="callout2__text">
-          <MathText text={text} bold />
-        </p>
-      </div>
-    </aside>
-  );
+export function CalloutCard({ text }: { text: string }) {
+  return <p className="notes2__comment"><MathText text={text} /></p>;
 }
 
 /** "From the notes · page N": the mentor's lines on ruled paper; app comments under it in plain text. */
@@ -39,7 +23,7 @@ export function NotesCard({ notes, page, note }: { notes: string[]; page: number
   return (
     <div className="notes2">
       <p className="panel-label">
-        FROM THE NOTES <span className="panel-label__sub">page {page}</span>
+        <span className="panel-label__sub">page {page}</span>
       </p>
       {paper.length > 0 && (
         <div className="notes2__paper notes">
@@ -64,12 +48,12 @@ export function NotesCard({ notes, page, note }: { notes: string[]; page: number
 export function ComplexityChips({ step }: { step: Step }) {
   const cx = step.complexity;
   if (!cx) return null;
-  const extra = cx.time.source === 'extra' || cx.space.source === 'extra';
   return (
     <p className="why__chips" aria-label="Complexity">
       <span className="cx-chip">Time {cx.time.value}</span>
       <span className="cx-chip">Space {cx.space.value}</span>
-      {extra && <span className="cx-chip__extra">Extra</span>}
+      {cx.time.basis && <span>{cx.time.basis}</span>}
+      {cx.space.basis && <span>{cx.space.basis}</span>}
     </p>
   );
 }
@@ -78,10 +62,7 @@ export function ComplexityChips({ step }: { step: Step }) {
 export function WhyBlock({ step, review }: { step: Step; review: boolean }) {
   const { points, check, note } = whyFromAnswer(step.answer ?? []);
   return (
-    <section className={`why${review ? ' is-review' : ''}`} aria-label="Why: Extra, not from class notes">
-      <p className="panel-label">
-        WHY <span className="panel-label__extra">· EXTRA</span>
-      </p>
+    <section className={`why${review ? ' is-review' : ''}`} aria-label="Why">
       {points.length > 0 && (
         <ol className="why__list">
           {points.map((pt, i) => (
@@ -175,15 +156,11 @@ export function Notebook({ step, classNumber, stepNumber, stepCount, tools, pred
       </header>
 
       <div className="notebook__body">
-        {extraOnly && <ExtraLabel />}
         {review && <SourceBadge classNumber={classNumber} source={step.source} prominent />}
         {review && step.reviewFlag && <ReviewFlag text={step.reviewFlag} />}
         {/* The mentor's notes: one line per item, exactly as written; a whole-Extra step says so instead */}
-        {extraOnly ? (
-          <p className="extra-only-card">This whole step is Extra, not from the class notes.</p>
-        ) : (
-          step.notes.length > 0 && <NotesCard notes={step.notes} page={step.source.page} note={step.source.note} />
-        )}
+        <h2 className="panel-label">Explanation</h2>
+        {step.notes.length > 0 && <NotesCard notes={step.notes} page={step.source.page} note={step.source.note} />}
 
         {step.answer &&
           (answered ? (
@@ -195,7 +172,7 @@ export function Notebook({ step, classNumber, stepNumber, stepCount, tools, pred
           ))}
 
         {callouts.map((c, i) => (
-          <CalloutCard key={i} kind={c.kind} text={c.text} review={review} />
+          <CalloutCard key={i} text={c.text} />
         ))}
         {answered && <ComplexityChips step={step} />}
 

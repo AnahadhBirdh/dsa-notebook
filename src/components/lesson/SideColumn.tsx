@@ -5,6 +5,8 @@
 //   Variables  one tile per variable (the changed one flashes, its old value struck through), the
 //              "tested now" line, arrays as a row of cells with indexes; a scene can add its own
 //              tiles and "This row" (NestedStage, through the slot).
+import type { ReactNode } from 'react';
+import { Meaning } from './Meaning';
 import { Link } from 'react-router';
 import { useCodeHighlight } from '../../lib/codeHighlight';
 import { usePlayerState } from '../../lib/playerBus';
@@ -19,11 +21,13 @@ import { ArrayCells } from './VariablesPanel';
 
 interface Props {
   step: Step;
+  /** "Change the numbers" (TryIt), under the code. */
+  tryPanel?: ReactNode;
   classNumber: number;
   playgroundPath: string;
 }
 
-export function SideColumn({ step, classNumber, playgroundPath }: Props) {
+export function SideColumn({ step, tryPanel, classNumber, playgroundPath }: Props) {
   const { line } = useCodeHighlight();
   const running = usePlayerState()?.playing === true;
   const code = step.code;
@@ -40,6 +44,7 @@ export function SideColumn({ step, classNumber, playgroundPath }: Props) {
         <div className="v25-card__body">
           <CodeBlock code={code} highlightLine={line} running={running} wrap />
         </div>
+        {tryPanel}
         {run.kind !== 'template' && (
           <footer className="v25-card__foot">
             {run.kind === 'coming-soon' ? (
@@ -91,7 +96,7 @@ export function VarTiles({ rows }: { rows: VariableRow[] }) {
       {/* Part 30: arrays first (their cells and pointers are the picture), then the plain values */}
       {arrays.map((r) => (
         <div key={r.name} className="vt-array">
-          <span className="vt-tile__name">{r.name}</span>
+          <span className="vt-tile__name">{r.name} <Meaning name={r.name} /></span>
           {r.array && <ArrayCells name={r.name} array={r.array} />}
         </div>
       ))}
@@ -100,6 +105,7 @@ export function VarTiles({ rows }: { rows: VariableRow[] }) {
           {scalars.map((r) => (
             <div key={r.name} className={`vt-tile${r.changed ? ' is-changed' : ''}${r.value === null ? ' is-unset' : ''}`}>
               <span className="vt-tile__name">{r.name}</span>
+              <Meaning name={r.name} />
               <span className="vt-tile__row">
                 {r.old !== null && r.changed && (
                   <s className="vt-tile__old">
@@ -107,7 +113,7 @@ export function VarTiles({ rows }: { rows: VariableRow[] }) {
                     {r.old}
                   </s>
                 )}
-                <span key={`${r.name}-${r.value ?? ''}`} className={`vt-tile__value${r.changed ? ' flash' : ''}`}>
+                <span key={`${r.name}-${r.value ?? ''}`} className={`vt-tile__value${r.changed ? ' flash' : ''}${String(r.value ?? '').length > 7 ? ' is-long' : ''}`}>
                   {r.value ?? '—'}
                 </span>
               </span>
@@ -141,3 +147,4 @@ export function SideLive() {
     </section>
   );
 }
+

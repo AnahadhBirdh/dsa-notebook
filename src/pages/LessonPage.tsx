@@ -26,6 +26,9 @@ import { usePredict } from '../user/predict';
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
 import { Notebook, NotebookTab } from '../components/lesson/Notebook';
 import { SideColumn, SideLive } from '../components/lesson/SideColumn';
+import { useTryIt } from '../components/lesson/TryIt';
+import { GlossaryContext } from '../lib/glossary';
+import { FinishCard } from '../components/lesson/FinishCard';
 import { StepFooter } from '../components/lesson/StepFooter';
 import { MathText } from '../components/lesson/MathText';
 import { V25PageContext } from '../lib/v25';
@@ -74,6 +77,9 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const steps = useMemo(() => flattenSteps(lesson), [lesson]);
   const current = parseStepNumber(rawStepNumber, steps.length);
   const flat = current === null ? undefined : steps[current - 1];
+  // "Change the numbers": a re-runnable copy of the step (components/lesson/TryIt.tsx)
+  const tryIt = useTryIt(flat?.step);
+  const [finishOpen, setFinishOpen] = useState(false);
   const homePath = `/${search}`;
   const mentorReview = isReviewSearch(search);
   const user = useUser();
@@ -276,6 +282,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   const shortTitle = flat.step.title.replace(/^[A-Z][A-Za-z ]{0,20} \d+(?:\.\d+)?[a-z]?: (?=\S)/, '');
 
   return (
+    <GlossaryContext.Provider value={flat.section.glossary ?? []}>
     <div ref={pageRef} className={`lesson-page lesson-v25${hasCode ? ' has-code' : ' no-code'}${hasCode && nb.open ? ' nb-open' : ''}`}>
       <CourseRail currentLessonId={lesson.id} currentStep={current} search={search} markers={mentorReview ? undefined : markers} />
 
@@ -298,15 +305,19 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
                 </span>
               )}
             </h1>
+            {flat.section.goal && flat.section.goal.kind !== 'about' && (
+              <p className="v25-goal" data-overflow-ok="" title={flat.section.goal.text}>
+                <b>{flat.section.goal.kind === 'problem' ? 'Goal' : 'Idea'}:</b> <MathText text={flat.section.goal.text} />
+              </p>
+            )}
           </div>
-          <span id="v25-extra-slot" className="v25-extra-slot" />
           <span id="stage-switch-slot" className="stage-switch-slot" />
           {hasQuestion && <QuestionChip answered={predictState.choice !== null} onOpen={() => setQuestion({ key: qKey, open: true })} />}
         </header>
         <section className="v25-cardwrap" aria-labelledby="step-title">
           <CodeHighlightContext.Provider value={codeHighlight}>
             <V25PageContext.Provider value={true}>
-              <DiagramPanel lesson={lesson} step={flat.step} />
+              <DiagramPanel key={tryIt.key} lesson={lesson} step={tryIt.step ?? flat.step} />
             </V25PageContext.Provider>
           </CodeHighlightContext.Provider>
           <div id="v25-pop-slot" className="v25-pop-slot" />
@@ -315,22 +326,24 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         <StepFooter
           prevPath={prevPath}
           nextPath={nextPath}
-          homePath={homePath}
+          onFinish={() => setFinishOpen(true)}
           nextTitle={nextStep?.step.title}
           stepNumber={current}
           stepCount={steps.length}
           seen={(n) => seenIds.has(steps[n - 1]?.step.id ?? '')}
           classNumber={lesson.classNumber}
         />
+        <FinishCard lessonId={lesson.id} classNumber={lesson.classNumber} search={search} homePath={homePath} open={finishOpen} onClose={() => setFinishOpen(false)} />
       </div>
 
       <aside className="v25-side" aria-label={hasCode ? 'Code and variables' : 'Notebook'}>
         {hasCode ? (
           <CodeHighlightContext.Provider value={codeHighlight}>
-            <SideColumn step={flat.step} classNumber={lesson.classNumber} playgroundPath={`/playground/${lesson.id}/${current}${search}`} />
+            <SideColumn step={tryIt.step ?? flat.step} tryPanel={tryIt.panel} classNumber={lesson.classNumber} playgroundPath={`/playground/${lesson.id}/${current}${search}`} />
           </CodeHighlightContext.Provider>
         ) : (
           <>
+            {tryIt.panel && <section className="v25-card v25-try-card">{tryIt.panel}</section>}
             <SideLive />
             {notebook}
           </>
@@ -354,5 +367,6 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         />
       )}
     </div>
+    </GlossaryContext.Provider>
   );
 }

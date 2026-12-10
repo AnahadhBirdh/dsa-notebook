@@ -303,9 +303,10 @@ function noteLines(): string[] {
 }
 
 const HOW = [
-  { n: '1', kind: 'notes', t: 'Read the notes', d: "The mentor's own lines, exactly as written in class, with page numbers. Our extras are always marked.", art: [] as string[] },
+  { n: '1', kind: 'notes', t: 'Read the notes', d: "The mentor's own lines, exactly as written in class, with page numbers, explained for beginners right next to them.", art: [] as string[] },
   { n: '2', kind: 'beat', t: 'See it run', d: 'A 3D scene shows what the computer does, with a guide that talks you through every beat and quick checks on the way.', art: ['▶  beat 3 / 6', 'cubes drop into the tray'] },
-  { n: '3', kind: 'code', t: 'Try it yourself', d: 'Edit the code in the playground, or solve linked practice questions. The judge tells you which step to revise.', art: ['for(int i=1; i<=N; i++)', '  ✓ 4 / 4 tests passed'] },
+  { n: '3', kind: 'code', t: 'Change the numbers', d: 'Every code step lets you pick your own N or loop limits. The animation re-runs, so you see when the work grows and when it stays the same.', art: ['N =  −  5  +', '→ 30 iterations'] },
+  { n: '4', kind: 'track', t: 'Practise and track', d: "Solve the class's questions and its problem sheet. Your GeeksforGeeks and LeetCode solves show up in My Progress.", art: ['✓ 4 / 4 tests passed', '5-day streak · 42 solved'] },
 ] as const;
 
 function Ring({ value }: { value: number }) {

@@ -1,4 +1,4 @@
-import { useEffect, type MouseEvent } from 'react';
+import { lazy, Suspense, useEffect, type MouseEvent } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { resumePoint } from '../../lib/resume';
 import { stepPath } from '../../lib/steps';
@@ -11,6 +11,8 @@ import { BackupBanner } from '../user/BackupBanner';
 import { AskAssistant } from '../assistant/AskAssistant';
 import { GENERAL_ABOUT, useAskPage } from '../../lib/askAbout';
 import { SyncHost } from '../progress/SyncHost';
+
+const AutoSyncHost = lazy(() => import('../progress/AutoSyncHost'));
 
 /** The frame around every page: skip link, header, and the page itself (<Outlet />). */
 export function AppShell() {
@@ -57,6 +59,7 @@ export function AppShell() {
       <Footer />
       <AskHost />
       <SyncHost />
+      <Suspense fallback={null}><AutoSyncHost /></Suspense>
     </>
   );
 }

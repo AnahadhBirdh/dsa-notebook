@@ -77,7 +77,6 @@ export function Showcase() {
   const pick = trayPick ?? trayAt(pos.beat);
   const info: BeatInfo = isTray ? trayBeat(pick) : stageBeat(scene, pos.beat);
   const codeLines = isTray ? trayCodeLines(pick.n) : scene.code.lines;
-  const codeExtra = isTray ? true : scene.code.extra;
 
   const pickScene = (k: number) => {
     setPos({ scene: k, beat: reduced ? last(k) : 0 });
@@ -184,7 +183,6 @@ export function Showcase() {
           )}
           {view === 'code' && (
             <div className="showcase__code">
-              {codeExtra && <div className="showcase__code-tag">Example · Extra, not from the class notes</div>}
               {codeLines.map((line, k) => (
                 <div key={k} className={`showcase__code-line${info.line === k ? ' is-on' : ''}`}>
                   <span className="showcase__code-n">{k + 1}</span>

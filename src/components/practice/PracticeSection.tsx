@@ -22,9 +22,7 @@ export function PracticeSection({ practice }: { practice: Practice }) {
     <section className={`practice${review ? ' is-review' : ''}`} aria-labelledby="practice-title">
       <div className="practice__head">
         <h2 id="practice-title">Practice</h2>
-        <span className="practice__label">{practice.label}</span>
       </div>
-      <p className="practice__note">{practice.note}</p>
 
       {practice.problems && practice.problems.length > 0 && (
         <div className="practice__group">

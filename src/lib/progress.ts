@@ -16,6 +16,13 @@ export interface LessonProgress {
   completed: boolean;
 }
 
+const LAST_STEP = 'dsa-notebook:last-step';
+
+export function lastVisitedStep(): { lessonId: string; stepId: string } | null {
+  const [lessonId, stepId] = readStorage(LAST_STEP)?.split('/') ?? [];
+  return lessonId && stepId ? { lessonId, stepId } : null;
+}
+
 const EMPTY: LessonProgress = { seen: [], completed: false };
 
 function parse(raw: string | null): LessonProgress {
@@ -58,6 +65,7 @@ export function getLessonProgress(lessonId: string): LessonProgress {
 
 /** Records that a step was visited; visiting the last step marks the lesson complete. */
 export function markStepSeen(lessonId: string, stepId: string, isLastStep: boolean): void {
+  writeStorage(LAST_STEP, `${lessonId}/${stepId}`);
   const current = getLessonProgress(lessonId);
   const alreadySeen = current.seen.includes(stepId);
   const completed = current.completed || isLastStep;
@@ -70,6 +78,19 @@ export function markStepSeen(lessonId: string, stepId: string, isLastStep: boole
   writeStorage(STORAGE_KEYS.progressPrefix + lessonId, JSON.stringify(next));
   version++;
   listeners.forEach((listener) => listener());
+}
+
+/** Merge validated step IDs without moving the browser's last-visited step. */
+export function mergeLessonBackup(lessonId: string, seen: readonly string[], lastStepId?: string): number {
+  const current = getLessonProgress(lessonId);
+  const merged = [...new Set([...current.seen, ...seen])];
+  const added = merged.length - current.seen.length;
+  const completed = current.completed || (lastStepId !== undefined && seen.includes(lastStepId));
+  if (added === 0 && completed === current.completed) return 0;
+  writeStorage(STORAGE_KEYS.progressPrefix + lessonId, JSON.stringify({ seen: merged, completed }));
+  version++;
+  listeners.forEach((listener) => listener());
+  return added;
 }
 
 export function useLessonProgress(lessonId: string): LessonProgress {

@@ -30,3 +30,7 @@ dist-v25/
 dist-v25-check/
 tests/v25/.out/
 tests/v25/.results/
+dist-account-check/
+tests/account/.out/
+dist-try-fit/
+tests/try-fit/.out/

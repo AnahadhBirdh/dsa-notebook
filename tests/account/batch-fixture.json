@@ -1,0 +1,5858 @@
+{
+ "batch": "25B",
+ "members": 64,
+ "people": [
+  {
+   "key": "00000000-0000-4000-8000-000000000000",
+   "name": "Meera Nair",
+   "problems": [
+    {
+     "id": "gfg:boundary-traversal-of-matrix-1587115620",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:product-of-primes5328",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:linked-list-length-even-or-odd",
+     "day": "2026-11-28"
+    },
+    {
+     "id": "leetcode:two-sum",
+     "day": null
+    },
+    {
+     "id": "gfg:even-subsets",
+     "day": "2026-11-19"
+    },
+    {
+     "id": "gfg:missing-element-of-ap2228",
+     "day": "2026-09-22"
+    },
+    {
+     "id": "gfg:aggressive-cows",
+     "day": "2026-12-02"
+    },
+    {
+     "id": "gfg:perfect-number3759",
+     "day": "2026-10-15"
+    },
+    {
+     "id": "gfg:linked-list-insertion-1587115620",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "gfg:diagonal-sum0158",
+     "day": "2026-12-02"
+    },
+    {
+     "id": "leetcode:first-unique-even-element",
+     "day": "2026-08-29"
+    },
+    {
+     "id": "gfg:insert-in-middle-of-linked-list",
+     "day": "2026-10-03"
+    },
+    {
+     "id": "leetcode:palindrome-number",
+     "day": null
+    },
+    {
+     "id": "gfg:maximum-prefix-sum-for-a-given-range0227",
+     "day": "2026-11-27"
+    },
+    {
+     "id": "interviewbit:nestedcmpl3",
+     "day": null
+    },
+    {
+     "id": "leetcode:koko-eating-bananas",
+     "day": null
+    },
+    {
+     "id": "gfg:intersection-of-two-arrays-with-duplicate-elements",
+     "day": null
+    },
+    {
+     "id": "interviewbit:reccmpl1",
+     "day": "2026-11-26"
+    },
+    {
+     "id": "gfg:find-the-number-which-contain-the-digit-d4144",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "gfg:anagram-palindrome4720",
+     "day": "2026-11-21"
+    },
+    {
+     "id": "gfg:longest-consecutive-1s-1587115620",
+     "day": "2026-11-26"
+    },
+    {
+     "id": "leetcode:count-special-triplets",
+     "day": "2026-09-10"
+    },
+    {
+     "id": "leetcode:first-bad-version",
+     "day": null
+    },
+    {
+     "id": "gfg:sum-of-digit-modified1409",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "gfg:merge-and-sort5821",
+     "day": "2026-11-16"
+    },
+    {
+     "id": "gfg:reverse-an-array",
+     "day": "2026-08-15"
+    },
+    {
+     "id": "interviewbit:whilecmpl",
+     "day": "2026-09-09"
+    },
+    {
+     "id": "gfg:recursive-sequence1611",
+     "day": "2026-09-01"
+    },
+    {
+     "id": "gfg:digital-root",
+     "day": "2026-09-20"
+    },
+    {
+     "id": "gfg:k-sorted-array1610",
+     "day": "2026-09-05"
+    },
+    {
+     "id": "gfg:inversion-of-array-1587115620",
+     "day": null
+    },
+    {
+     "id": "gfg:smallest-number-subset1220",
+     "day": "2026-08-14"
+    },
+    {
+     "id": "interviewbit:loopcmpl2",
+     "day": "2026-11-05"
+    },
+    {
+     "id": "gfg:isomorphic-strings-1587115620",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "gfg:cyclically-rotate-an-array-by-one2614",
+     "day": "2026-09-17"
+    },
+    {
+     "id": "leetcode:majority-element",
+     "day": "2026-09-20"
+    },
+    {
+     "id": "gfg:insertion-sort",
+     "day": "2026-09-28"
+    },
+    {
+     "id": "leetcode:spiral-matrix-iii",
+     "day": "2026-09-19"
+    },
+    {
+     "id": "leetcode:find-peak-element",
+     "day": "2026-11-23"
+    },
+    {
+     "id": "gfg:rearrange-an-array-with-o1-extra-space3142",
+     "day": "2026-10-22"
+    },
+    {
+     "id": "gfg:magic-triplets4003",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "gfg:find-position-of-set-bit3706",
+     "day": "2026-09-10"
+    },
+    {
+     "id": "gfg:count-odd-factors0844",
+     "day": "2026-09-29"
+    },
+    {
+     "id": "gfg:smallest-sum-contiguous-subarray",
+     "day": "2026-09-07"
+    },
+    {
+     "id": "gfg:spiral-matrix--141631",
+     "day": "2026-08-25"
+    },
+    {
+     "id": "gfg:who-will-win-1587115621",
+     "day": "2026-10-21"
+    },
+    {
+     "id": "gfg:find-unique-element2632",
+     "day": null
+    },
+    {
+     "id": "leetcode:best-time-to-buy-and-sell-stock",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:ncr1019",
+     "day": "2026-09-19"
+    },
+    {
+     "id": "gfg:minimum-distance-between-two-numbers",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "gfg:sum-of-upper-and-lower-triangles-1587115621",
+     "day": null
+    },
+    {
+     "id": "gfg:factorial-number2446",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:rank-the-permutations2229",
+     "day": "2026-12-02"
+    },
+    {
+     "id": "gfg:akku-and-binary-numbers0902",
+     "day": null
+    },
+    {
+     "id": "gfg:missing-number-in-array1416",
+     "day": "2026-11-20"
+    },
+    {
+     "id": "gfg:divide-the-number5320",
+     "day": "2026-09-29"
+    },
+    {
+     "id": "gfg:selection-sort",
+     "day": "2026-09-25"
+    },
+    {
+     "id": "gfg:elements-before-which-no-element-is-bigger0602",
+     "day": "2026-08-21"
+    },
+    {
+     "id": "gfg:floor-in-a-sorted-array-1587115620",
+     "day": "2026-10-26"
+    },
+    {
+     "id": "leetcode:magnetic-force-between-two-balls",
+     "day": "2026-09-17"
+    },
+    {
+     "id": "gfg:squares-in-a-matrix5716",
+     "day": "2026-09-18"
+    },
+    {
+     "id": "gfg:bit-manipulation-1666686020",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:shortest-un-ordered-subarray3634",
+     "day": null
+    },
+    {
+     "id": "leetcode:intersection-of-two-arrays-ii",
+     "day": null
+    },
+    {
+     "id": "leetcode:count-number-of-pairs-with-absolute-difference-k",
+     "day": "2026-11-08"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621--165510",
+     "day": "2026-11-05"
+    },
+    {
+     "id": "gfg:number-of-factors1435",
+     "day": "2026-08-24"
+    },
+    {
+     "id": "gfg:reversing-the-columns-of-a-matrix-1587115621",
+     "day": "2026-09-21"
+    },
+    {
+     "id": "leetcode:maximum-product-of-three-numbers",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "gfg:bubble-sort",
+     "day": "2026-09-14"
+    },
+    {
+     "id": "interviewbit:pick-from-both-sides",
+     "day": "2026-09-26"
+    },
+    {
+     "id": "leetcode:count-partitions-with-even-sum-difference",
+     "day": "2026-10-24"
+    },
+    {
+     "id": "gfg:is-binary-number-multiple-of-30654",
+     "day": "2026-10-28"
+    },
+    {
+     "id": "gfg:find-difference-between-sum-of-diagonals1554",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "leetcode:spiral-matrix-ii",
+     "day": "2026-09-09"
+    },
+    {
+     "id": "leetcode:search-insert-position",
+     "day": null
+    },
+    {
+     "id": "gfg:array-subset-of-another-array2317",
+     "day": "2026-09-13"
+    },
+    {
+     "id": "gfg:count-distinct-elements-in-every-window",
+     "day": "2026-10-22"
+    },
+    {
+     "id": "gfg:find-the-odd-occurence4820",
+     "day": null
+    },
+    {
+     "id": "leetcode:count-elements-with-at-least-k-greater-values",
+     "day": "2026-10-17"
+    },
+    {
+     "id": "gfg:maximum-number-of-partitions-that-can-be-sorted-individually-to-make-sorted2926",
+     "day": null
+    },
+    {
+     "id": "gfg:boundary-elements-of-matrix1102",
+     "day": "2026-11-22"
+    },
+    {
+     "id": "gfg:print-diagonally4331",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "gfg:maximum-product-of-two-numbers2730",
+     "day": "2026-11-04"
+    },
+    {
+     "id": "leetcode:number-of-arithmetic-triplets",
+     "day": "2026-11-13"
+    },
+    {
+     "id": "gfg:max-sum-subarray-of-size-k5313",
+     "day": null
+    },
+    {
+     "id": "leetcode:factorial-trailing-zeroes",
+     "day": "2026-09-30"
+    },
+    {
+     "id": "gfg:modular-node",
+     "day": "2026-10-30"
+    },
+    {
+     "id": "gfg:c-matrix-rotation-by-180-degree0745",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "leetcode:prime-pairs-with-target-sum",
+     "day": "2026-10-04"
+    },
+    {
+     "id": "leetcode:guess-number-higher-or-lower",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:gf-series3535",
+     "day": "2026-10-22"
+    },
+    {
+     "id": "gfg:search-in-linked-list-1664434326",
+     "day": "2026-10-25"
+    },
+    {
+     "id": "gfg:count-sorted-rows2702",
+     "day": "2026-10-31"
+    },
+    {
+     "id": "gfg:largest-three-distinct-elements",
+     "day": "2026-10-30"
+    },
+    {
+     "id": "gfg:ishaans-curiosity0853",
+     "day": "2026-09-13"
+    },
+    {
+     "id": "leetcode:k-diff-pairs-in-an-array",
+     "day": "2026-09-21"
+    },
+    {
+     "id": "leetcode:sum-of-all-odd-length-subarrays",
+     "day": "2026-11-02"
+    },
+    {
+     "id": "gfg:pascal-triangle0652",
+     "day": "2026-11-26"
+    },
+    {
+     "id": "leetcode:valid-perfect-square",
+     "day": "2026-09-09"
+    },
+    {
+     "id": "interviewbit:reccmpl2",
+     "day": "2026-09-18"
+    },
+    {
+     "id": "leetcode:sum-of-unique-elements",
+     "day": null
+    },
+    {
+     "id": "gfg:sums-of-i-th-row-and-i-th-column3054",
+     "day": "2026-09-20"
+    },
+    {
+     "id": "gfg:remove-vowels-from-string1446",
+     "day": "2026-09-07"
+    },
+    {
+     "id": "gfg:count-digits5716",
+     "day": "2026-09-03"
+    },
+    {
+     "id": "gfg:balanced-array07200720",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "leetcode:ransom-note",
+     "day": "2026-08-21"
+    },
+    {
+     "id": "gfg:merge-sort",
+     "day": "2026-09-19"
+    },
+    {
+     "id": "gfg:frequency-of-array-elements-1587115620",
+     "day": "2026-10-26"
+    },
+    {
+     "id": "gfg:magic-square",
+     "day": "2026-10-18"
+    },
+    {
+     "id": "leetcode:unique-number-of-occurrences",
+     "day": null
+    },
+    {
+     "id": "gfg:subarray-with-0-sum-1587115621",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "gfg:cube-root-of-a-number0915",
+     "day": "2026-09-12"
+    },
+    {
+     "id": "gfg:palindromic-array-1587115620",
+     "day": "2026-11-02"
+    },
+    {
+     "id": "leetcode:count-of-smaller-numbers-after-self",
+     "day": "2026-09-07"
+    },
+    {
+     "id": "leetcode:reverse-string",
+     "day": "2026-11-09"
+    },
+    {
+     "id": "leetcode:maximum-sum-of-distinct-subarrays-with-length-k",
+     "day": "2026-09-28"
+    },
+    {
+     "id": "gfg:equilibrium-point-1587115620",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "gfg:distinct-elements-in-a-stream1557",
+     "day": "2026-10-04"
+    },
+    {
+     "id": "gfg:play-with-or5515",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "gfg:count-nodes-of-linked-list",
+     "day": null
+    },
+    {
+     "id": "gfg:zero-sum-subarrays1825",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "gfg:even-occurring-elements4332",
+     "day": "2026-11-19"
+    },
+    {
+     "id": "gfg:difference-between-highest-and-lowest-occurrence4613",
+     "day": null
+    },
+    {
+     "id": "gfg:set-bits0143",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "gfg:minimum-swaps-required-to-bring-all-elements-less-than-or-equal-to-k-together4847",
+     "day": "2026-10-23"
+    },
+    {
+     "id": "gfg:print-pattern3549",
+     "day": "2026-10-21"
+    },
+    {
+     "id": "leetcode:rotate-array",
+     "day": "2026-10-21"
+    },
+    {
+     "id": "leetcode:capacity-to-ship-packages-within-d-days",
+     "day": "2026-09-14"
+    },
+    {
+     "id": "gfg:parenthesis-checker2744",
+     "day": "2026-09-08"
+    },
+    {
+     "id": "gfg:check-perfect-square2503",
+     "day": "2026-10-05"
+    },
+    {
+     "id": "gfg:column-sum-in-a-matrix",
+     "day": "2026-08-30"
+    },
+    {
+     "id": "gfg:juggler-sequence3930",
+     "day": "2026-09-04"
+    },
+    {
+     "id": "interviewbit:loopcmpl",
+     "day": null
+    },
+    {
+     "id": "leetcode:maximum-subarray",
+     "day": "2026-12-01"
+    },
+    {
+     "id": "gfg:find-unique-number",
+     "day": null
+    },
+    {
+     "id": "gfg:check-arithmetic-progression1842",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "leetcode:distinct-prime-factors-of-product-of-array",
+     "day": "2026-09-06"
+    },
+    {
+     "id": "gfg:count-odd-even",
+     "day": "2026-10-10"
+    },
+    {
+     "id": "gfg:implement-lower-bound",
+     "day": "2026-09-27"
+    },
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": null
+    },
+    {
+     "id": "gfg:starting-point0909",
+     "day": "2026-12-03"
+    },
+    {
+     "id": "gfg:lcm-and-gcd4516",
+     "day": "2026-09-10"
+    },
+    {
+     "id": "gfg:add-binary-strings3805",
+     "day": "2026-09-04"
+    },
+    {
+     "id": "gfg:count-pairs-with-given-sum--150253",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:armstrong-numbers2727",
+     "day": "2026-12-03"
+    },
+    {
+     "id": "gfg:c-strings4609",
+     "day": "2026-11-07"
+    },
+    {
+     "id": "gfg:find-one-extra-character",
+     "day": "2026-11-15"
+    },
+    {
+     "id": "gfg:bleak-numbers1552",
+     "day": "2026-10-24"
+    },
+    {
+     "id": "hackerrank:print-the-elements-of-a-linked-list",
+     "day": "2026-10-27"
+    },
+    {
+     "id": "gfg:sum-of-digits-of-a-number",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "leetcode:merge-sorted-array",
+     "day": null
+    },
+    {
+     "id": "gfg:recamans-sequence4856",
+     "day": "2026-11-17"
+    },
+    {
+     "id": "gfg:power-of-2-1587115620",
+     "day": "2026-10-08"
+    },
+    {
+     "id": "gfg:power-using-recursion",
+     "day": "2026-09-16"
+    },
+    {
+     "id": "gfg:check-if-an-array-is-sorted0701",
+     "day": "2026-10-23"
+    },
+    {
+     "id": "leetcode:length-of-last-word",
+     "day": "2026-10-10"
+    },
+    {
+     "id": "leetcode:find-the-difference",
+     "day": null
+    },
+    {
+     "id": "gfg:index-of-first-1-in-a-sorted-array-of-0s-and-1s4048",
+     "day": "2026-11-10"
+    },
+    {
+     "id": "gfg:count-pairs-in-array-divisible-by-k",
+     "day": "2026-08-22"
+    },
+    {
+     "id": "leetcode:find-first-and-last-position-of-element-in-sorted-array",
+     "day": "2026-10-27"
+    },
+    {
+     "id": "gfg:type-of-array4605",
+     "day": "2026-09-28"
+    },
+    {
+     "id": "gfg:repeated-character2058",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:maximum-value-in-a-bitonic-array3001",
+     "day": "2026-11-23"
+    },
+    {
+     "id": "gfg:find-the-closest-pair-from-two-arrays4215",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "gfg:key-pair5616",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "gfg:find-the-closest-number5513",
+     "day": "2026-09-15"
+    },
+    {
+     "id": "gfg:product-of-array-element",
+     "day": "2026-10-13"
+    },
+    {
+     "id": "interviewbit:choose3",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:print-gfg-n-times",
+     "day": null
+    },
+    {
+     "id": "gfg:is-digital-root-of-n-a-prime2522",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "gfg:happiest-triplet2921",
+     "day": "2026-08-23"
+    },
+    {
+     "id": "interviewbit:choose2",
+     "day": "2026-08-21"
+    },
+    {
+     "id": "gfg:factorial5739",
+     "day": "2026-08-17"
+    },
+    {
+     "id": "gfg:find-element-occuring-once-when-all-other-are-present-thrice",
+     "day": "2026-08-18"
+    },
+    {
+     "id": "leetcode:maximum-average-subarray-i",
+     "day": null
+    },
+    {
+     "id": "gfg:stable-sort-and-position1359",
+     "day": "2026-09-03"
+    },
+    {
+     "id": "leetcode:minimum-speed-to-arrive-on-time",
+     "day": "2026-08-29"
+    },
+    {
+     "id": "gfg:array-insert-at-index",
+     "day": "2026-11-14"
+    },
+    {
+     "id": "gfg:sum-of-all-divisors-from-1-to-n4738",
+     "day": "2026-09-01"
+    },
+    {
+     "id": "gfg:rotate-by-90-degree-1587115621",
+     "day": "2026-10-24"
+    },
+    {
+     "id": "leetcode:bulb-switcher",
+     "day": "2026-09-25"
+    },
+    {
+     "id": "gfg:find-distinct-elements--130928",
+     "day": null
+    },
+    {
+     "id": "gfg:palindrome-string0817",
+     "day": "2026-09-21"
+    },
+    {
+     "id": "gfg:spirally-traversing-a-matrix-1587115621",
+     "day": "2026-11-17"
+    },
+    {
+     "id": "gfg:find-missing-and-repeating2512",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "gfg:the-painters-partition-problem1535",
+     "day": null
+    },
+    {
+     "id": "leetcode:count-primes",
+     "day": "2026-09-16"
+    },
+    {
+     "id": "interviewbit:nestedcmpl2",
+     "day": null
+    },
+    {
+     "id": "leetcode:contiguous-array",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "gfg:pair-with-given-sum-in-a-sorted-array4940",
+     "day": "2026-11-09"
+    },
+    {
+     "id": "leetcode:single-element-in-a-sorted-array",
+     "day": "2026-11-28"
+    },
+    {
+     "id": "gfg:sum-of-elements-in-a-matrix2000",
+     "day": null
+    },
+    {
+     "id": "leetcode:maximum-distance-between-a-pair-of-values",
+     "day": "2026-09-20"
+    },
+    {
+     "id": "gfg:largest-subarray-with-0-sum",
+     "day": "2026-10-24"
+    },
+    {
+     "id": "gfg:pairs-with-difference-k1713",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "leetcode:reverse-pairs",
+     "day": "2026-09-05"
+    },
+    {
+     "id": "gfg:remove-duplicates-in-small-prime-array",
+     "day": null
+    },
+    {
+     "id": "gfg:closest-pair-sum-in-an-unsorted-array",
+     "day": null
+    },
+    {
+     "id": "leetcode:ways-to-make-a-fair-array",
+     "day": null
+    },
+    {
+     "id": "gfg:sort-the-half-sorted2157",
+     "day": "2026-12-04"
+    },
+    {
+     "id": "leetcode:running-sum-of-1d-array",
+     "day": "2026-08-23"
+    },
+    {
+     "id": "gfg:quick-left-rotation3806",
+     "day": "2026-11-09"
+    },
+    {
+     "id": "leetcode:longest-palindrome",
+     "day": "2026-09-06"
+    },
+    {
+     "id": "gfg:reverse-sub-array5620",
+     "day": "2026-09-25"
+    },
+    {
+     "id": "leetcode:minimize-maximum-pair-sum-in-array",
+     "day": null
+    },
+    {
+     "id": "gfg:find-first-set-bit-1587115620",
+     "day": "2026-09-09"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 29,
+    "class-04": 13
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000001",
+   "name": "Ishaan Kapoor",
+   "problems": [
+    {
+     "id": "gfg:last-duplicate-element-in-a-sorted-array5539",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "interviewbit:reccmpl1",
+     "day": "2026-08-16"
+    },
+    {
+     "id": "gfg:remove-duplicates-in-small-prime-array",
+     "day": "2026-10-31"
+    },
+    {
+     "id": "leetcode:count-number-of-pairs-with-absolute-difference-k",
+     "day": null
+    },
+    {
+     "id": "leetcode:two-sum",
+     "day": "2026-08-14"
+    },
+    {
+     "id": "gfg:recursive-sequence1611",
+     "day": "2026-08-24"
+    },
+    {
+     "id": "gfg:count-odd-even",
+     "day": null
+    },
+    {
+     "id": "leetcode:transpose-matrix",
+     "day": "2026-10-08"
+    },
+    {
+     "id": "gfg:pascal-triangle0652",
+     "day": "2026-10-29"
+    },
+    {
+     "id": "gfg:magic-square",
+     "day": "2026-09-18"
+    },
+    {
+     "id": "interviewbit:nestedcmpl2",
+     "day": null
+    },
+    {
+     "id": "leetcode:ransom-note",
+     "day": "2026-10-02"
+    },
+    {
+     "id": "gfg:repeated-character2058",
+     "day": "2026-09-08"
+    },
+    {
+     "id": "gfg:count-unset-bits-in-a-given-range1216",
+     "day": "2026-10-25"
+    },
+    {
+     "id": "leetcode:maximum-subarray",
+     "day": "2026-09-11"
+    },
+    {
+     "id": "gfg:difference-between-highest-and-lowest-occurrence4613",
+     "day": "2026-10-21"
+    },
+    {
+     "id": "gfg:frequency-of-array-elements-1587115620",
+     "day": "2026-11-16"
+    },
+    {
+     "id": "gfg:rearrange-an-array-with-o1-extra-space3142",
+     "day": "2026-11-08"
+    },
+    {
+     "id": "leetcode:maximize-sum-of-at-most-k-distinct-elements",
+     "day": "2026-11-27"
+    },
+    {
+     "id": "gfg:armstrong-numbers2727",
+     "day": "2026-10-17"
+    },
+    {
+     "id": "gfg:reverse-sub-array5620",
+     "day": null
+    },
+    {
+     "id": "gfg:n-divisors5123",
+     "day": "2026-09-10"
+    },
+    {
+     "id": "gfg:power-using-recursion",
+     "day": "2026-12-02"
+    },
+    {
+     "id": "gfg:boundary-traversal-of-matrix-1587115620",
+     "day": "2026-10-16"
+    },
+    {
+     "id": "gfg:three-distinct-factors5613",
+     "day": "2026-11-04"
+    },
+    {
+     "id": "gfg:print-gfg-n-times",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "gfg:shortest-un-ordered-subarray3634",
+     "day": "2026-10-19"
+    },
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:bit-manipulation-1666686020",
+     "day": "2026-11-02"
+    },
+    {
+     "id": "gfg:sum-of-subarrays2229",
+     "day": "2026-11-06"
+    },
+    {
+     "id": "gfg:product-of-array-element",
+     "day": "2026-08-12"
+    },
+    {
+     "id": "leetcode:reverse-string",
+     "day": "2026-10-29"
+    },
+    {
+     "id": "gfg:leaders-in-an-array-1587115620",
+     "day": "2026-09-03"
+    },
+    {
+     "id": "gfg:cyclically-rotate-an-array-by-one2614",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "gfg:number-of-factors1435",
+     "day": "2026-10-08"
+    },
+    {
+     "id": "gfg:count-number-of-elements-between-two-given-elements-in-array4044",
+     "day": "2026-09-10"
+    },
+    {
+     "id": "leetcode:excel-sheet-column-number",
+     "day": "2026-09-05"
+    },
+    {
+     "id": "gfg:identical-matrices1042",
+     "day": "2026-12-04"
+    },
+    {
+     "id": "leetcode:bulb-switcher",
+     "day": "2026-10-04"
+    },
+    {
+     "id": "gfg:boundary-elements-of-matrix1102",
+     "day": "2026-10-28"
+    },
+    {
+     "id": "interviewbit:loopcmpl2",
+     "day": "2026-10-01"
+    },
+    {
+     "id": "gfg:smallest-number-repeating-k-times3239",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "gfg:balanced-array07200720",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "leetcode:prime-pairs-with-target-sum",
+     "day": "2026-10-11"
+    },
+    {
+     "id": "gfg:zero-sum-subarrays1825",
+     "day": "2026-10-10"
+    },
+    {
+     "id": "gfg:find-first-set-bit-1587115620",
+     "day": "2026-09-13"
+    },
+    {
+     "id": "gfg:sums-of-i-th-row-and-i-th-column3054",
+     "day": "2026-11-14"
+    },
+    {
+     "id": "gfg:find-the-number-which-contain-the-digit-d4144",
+     "day": null
+    },
+    {
+     "id": "gfg:juggler-sequence3930",
+     "day": null
+    },
+    {
+     "id": "gfg:factorial-number2446",
+     "day": null
+    },
+    {
+     "id": "gfg:josephus-problem",
+     "day": "2026-11-05"
+    },
+    {
+     "id": "gfg:find-one-extra-character",
+     "day": null
+    },
+    {
+     "id": "leetcode:ways-to-make-a-fair-array",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:bit-difference-1587115620",
+     "day": "2026-09-06"
+    },
+    {
+     "id": "gfg:quick-left-rotation3806",
+     "day": "2026-11-07"
+    },
+    {
+     "id": "gfg:reverse-an-array",
+     "day": "2026-11-27"
+    },
+    {
+     "id": "leetcode:closest-prime-numbers-in-range",
+     "day": "2026-10-10"
+    },
+    {
+     "id": "gfg:first-and-last-bit2357",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "leetcode:length-of-last-word",
+     "day": "2026-09-15"
+    },
+    {
+     "id": "gfg:magic-triplets4003",
+     "day": "2026-11-05"
+    },
+    {
+     "id": "interviewbit:choose2",
+     "day": "2026-11-08"
+    },
+    {
+     "id": "gfg:longest-common-prefix-in-an-array5129",
+     "day": "2026-09-16"
+    },
+    {
+     "id": "gfg:count-pairs-in-array-divisible-by-k",
+     "day": "2026-09-12"
+    },
+    {
+     "id": "gfg:reverse-spiral-form-of-matrix4033",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:check-perfect-square2503",
+     "day": "2026-08-30"
+    },
+    {
+     "id": "leetcode:contains-duplicate",
+     "day": "2026-10-25"
+    },
+    {
+     "id": "gfg:ncr1019",
+     "day": "2026-11-25"
+    },
+    {
+     "id": "leetcode:maximum-average-subarray-i",
+     "day": "2026-09-09"
+    },
+    {
+     "id": "gfg:largest-three-distinct-elements",
+     "day": "2026-11-18"
+    },
+    {
+     "id": "leetcode:majority-element",
+     "day": "2026-10-13"
+    },
+    {
+     "id": "gfg:split-an-array-into-two-equal-sum-subarrays",
+     "day": "2026-11-15"
+    },
+    {
+     "id": "leetcode:number-of-arithmetic-triplets",
+     "day": "2026-08-29"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621",
+     "day": null
+    },
+    {
+     "id": "gfg:array-subset-of-another-array2317",
+     "day": "2026-09-04"
+    },
+    {
+     "id": "gfg:minimum-swaps-required-to-bring-all-elements-less-than-or-equal-to-k-together4847",
+     "day": null
+    },
+    {
+     "id": "leetcode:sum-of-unique-elements",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "gfg:max-sum-subarray-of-size-k5313",
+     "day": "2026-09-13"
+    },
+    {
+     "id": "leetcode:running-sum-of-1d-array",
+     "day": "2026-11-14"
+    },
+    {
+     "id": "gfg:count-odd-factors0844",
+     "day": "2026-10-18"
+    },
+    {
+     "id": "gfg:print-diagonally4331",
+     "day": "2026-08-15"
+    },
+    {
+     "id": "leetcode:first-unique-even-element",
+     "day": null
+    },
+    {
+     "id": "gfg:is-binary-number-multiple-of-30654",
+     "day": "2026-09-09"
+    },
+    {
+     "id": "gfg:count-pairs-with-given-sum--150253",
+     "day": "2026-11-10"
+    },
+    {
+     "id": "leetcode:best-time-to-buy-and-sell-stock",
+     "day": "2026-10-18"
+    },
+    {
+     "id": "gfg:c-strings4609",
+     "day": "2026-10-24"
+    },
+    {
+     "id": "gfg:maximum-prefix-sum-for-a-given-range0227",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:print-pattern3549",
+     "day": "2026-12-01"
+    },
+    {
+     "id": "leetcode:count-elements-with-at-least-k-greater-values",
+     "day": "2026-09-23"
+    },
+    {
+     "id": "leetcode:count-special-triplets",
+     "day": "2026-08-26"
+    },
+    {
+     "id": "leetcode:longest-palindrome",
+     "day": "2026-08-12"
+    },
+    {
+     "id": "leetcode:distinct-prime-factors-of-product-of-array",
+     "day": "2026-09-03"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621--165510",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "gfg:set-all-the-bits-in-given-range-of-a-number4538",
+     "day": "2026-09-14"
+    },
+    {
+     "id": "gfg:insertion-sort",
+     "day": "2026-11-07"
+    },
+    {
+     "id": "leetcode:palindrome-number",
+     "day": "2026-09-28"
+    },
+    {
+     "id": "gfg:equilibrium-point-1587115620",
+     "day": "2026-10-02"
+    },
+    {
+     "id": "leetcode:spiral-matrix-iii",
+     "day": null
+    },
+    {
+     "id": "gfg:sum-of-upper-and-lower-triangles-1587115621",
+     "day": "2026-09-25"
+    },
+    {
+     "id": "gfg:pairs-with-difference-k1713",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:isomorphic-strings-1587115620",
+     "day": "2026-09-03"
+    },
+    {
+     "id": "gfg:missing-number-in-array1416",
+     "day": "2026-10-07"
+    },
+    {
+     "id": "interviewbit:choose4",
+     "day": "2026-08-20"
+    },
+    {
+     "id": "leetcode:factorial-trailing-zeroes",
+     "day": "2026-11-09"
+    },
+    {
+     "id": "gfg:anagram-palindrome4720",
+     "day": "2026-09-26"
+    },
+    {
+     "id": "gfg:divide-the-number5320",
+     "day": "2026-10-30"
+    },
+    {
+     "id": "gfg:factorial5739",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "gfg:palindrome-string0817",
+     "day": "2026-08-22"
+    },
+    {
+     "id": "gfg:multiply-2-matrices4144",
+     "day": "2026-10-25"
+    },
+    {
+     "id": "gfg:print-n-to-1-without-loop",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:play-with-or5515",
+     "day": "2026-08-21"
+    },
+    {
+     "id": "gfg:is-digital-root-of-n-a-prime2522",
+     "day": "2026-10-10"
+    },
+    {
+     "id": "gfg:count-sorted-rows2702",
+     "day": "2026-09-22"
+    },
+    {
+     "id": "gfg:swapping-triangles5209",
+     "day": "2026-10-23"
+    },
+    {
+     "id": "gfg:ishaans-curiosity0853",
+     "day": "2026-09-16"
+    },
+    {
+     "id": "gfg:product-of-primes5328",
+     "day": "2026-10-17"
+    },
+    {
+     "id": "leetcode:reverse-integer",
+     "day": "2026-11-18"
+    },
+    {
+     "id": "gfg:count-digits5716",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:elements-before-which-no-element-is-bigger0602",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "interviewbit:whilecmpl",
+     "day": "2026-11-06"
+    },
+    {
+     "id": "gfg:stable-sort-and-position1359",
+     "day": "2026-09-23"
+    },
+    {
+     "id": "gfg:check-if-an-array-is-sorted0701",
+     "day": "2026-09-09"
+    },
+    {
+     "id": "gfg:find-missing-and-repeating2512",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "gfg:smallest-sum-contiguous-subarray",
+     "day": "2026-08-25"
+    },
+    {
+     "id": "hackerrank:prefix-sum-queries-1",
+     "day": "2026-10-04"
+    },
+    {
+     "id": "leetcode:count-primes",
+     "day": null
+    },
+    {
+     "id": "leetcode:intersection-of-two-arrays-ii",
+     "day": "2026-11-02"
+    },
+    {
+     "id": "gfg:find-unique-element2632",
+     "day": "2026-09-15"
+    },
+    {
+     "id": "gfg:subarray-with-0-sum-1587115621",
+     "day": "2026-08-16"
+    },
+    {
+     "id": "gfg:distinct-elements-in-a-stream1557",
+     "day": "2026-09-10"
+    },
+    {
+     "id": "gfg:modular-exponentiation-for-large-numbers5537",
+     "day": "2026-11-18"
+    },
+    {
+     "id": "gfg:find-element-occuring-once-when-all-other-are-present-thrice",
+     "day": "2026-09-08"
+    },
+    {
+     "id": "gfg:c-nega-bit2019",
+     "day": "2026-10-25"
+    },
+    {
+     "id": "leetcode:super-pow",
+     "day": "2026-09-26"
+    },
+    {
+     "id": "gfg:perfect-number3759",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:print-all-bitwise-subsets-of-a-number-n3301",
+     "day": "2026-11-30"
+    },
+    {
+     "id": "gfg:akku-and-binary-numbers0902",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "gfg:sum-of-elements-in-a-matrix2000",
+     "day": "2026-09-17"
+    },
+    {
+     "id": "gfg:spirally-traversing-a-matrix-1587115621",
+     "day": "2026-09-20"
+    },
+    {
+     "id": "leetcode:count-partitions-with-even-sum-difference",
+     "day": "2026-09-18"
+    },
+    {
+     "id": "gfg:check-whether-k-th-bit-is-set-or-not-1587115620",
+     "day": null
+    },
+    {
+     "id": "interviewbit:choose1",
+     "day": "2026-10-08"
+    },
+    {
+     "id": "gfg:gf-series3535",
+     "day": null
+    },
+    {
+     "id": "leetcode:unique-number-of-occurrences",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "gfg:reverse-words-in-a-given-string5459",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "leetcode:maximum-product-of-three-numbers",
+     "day": "2026-10-01"
+    },
+    {
+     "id": "leetcode:find-the-difference",
+     "day": "2026-11-12"
+    },
+    {
+     "id": "gfg:minimum-distance-between-two-numbers",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "gfg:find-distinct-elements--130928",
+     "day": null
+    },
+    {
+     "id": "gfg:average4856",
+     "day": "2026-08-21"
+    },
+    {
+     "id": "gfg:add-binary-strings3805",
+     "day": "2026-10-22"
+    },
+    {
+     "id": "gfg:sum-of-digit-modified1409",
+     "day": null
+    },
+    {
+     "id": "interviewbit:reccmpl3",
+     "day": "2026-09-12"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 29,
+    "class-04": 15,
+    "class-05": 19,
+    "class-06-5": 38
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000002",
+   "name": "Nikhil Rao",
+   "problems": [
+    {
+     "id": "gfg:reverse-sub-array5620",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "interviewbit:whilecmpl",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:intersection-of-two-arrays-with-duplicate-elements",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "leetcode:distinct-prime-factors-of-product-of-array",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:akku-and-binary-numbers0902",
+     "day": "2026-10-18"
+    },
+    {
+     "id": "gfg:find-unique-element2632",
+     "day": "2026-10-30"
+    },
+    {
+     "id": "gfg:print-all-bitwise-subsets-of-a-number-n3301",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "gfg:recamans-sequence4856",
+     "day": "2026-11-08"
+    },
+    {
+     "id": "gfg:largest-three-distinct-elements",
+     "day": null
+    },
+    {
+     "id": "gfg:set-bits0143",
+     "day": "2026-11-15"
+    },
+    {
+     "id": "gfg:print-n-to-1-without-loop",
+     "day": "2026-11-29"
+    },
+    {
+     "id": "gfg:print-1-to-n-without-using-loops3621",
+     "day": null
+    },
+    {
+     "id": "gfg:gf-series3535",
+     "day": "2026-09-23"
+    },
+    {
+     "id": "gfg:josephus-problem",
+     "day": "2026-09-02"
+    },
+    {
+     "id": "gfg:count-pairs-in-array-divisible-by-k",
+     "day": null
+    },
+    {
+     "id": "gfg:repeated-character2058",
+     "day": "2026-08-17"
+    },
+    {
+     "id": "gfg:magic-square",
+     "day": null
+    },
+    {
+     "id": "leetcode:contains-duplicate",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "gfg:power-of-2-1587115620",
+     "day": "2026-11-26"
+    },
+    {
+     "id": "gfg:maximum-prefix-sum-for-a-given-range0227",
+     "day": "2026-08-22"
+    },
+    {
+     "id": "gfg:identical-matrices1042",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "leetcode:palindrome-number",
+     "day": null
+    },
+    {
+     "id": "gfg:bubble-sort",
+     "day": "2026-11-13"
+    },
+    {
+     "id": "gfg:parenthesis-checker2744",
+     "day": "2026-11-23"
+    },
+    {
+     "id": "gfg:squares-in-a-matrix5716",
+     "day": "2026-11-28"
+    },
+    {
+     "id": "leetcode:subarray-sum-equals-k",
+     "day": "2026-11-05"
+    },
+    {
+     "id": "gfg:reverse-an-array",
+     "day": null
+    },
+    {
+     "id": "interviewbit:choose4",
+     "day": "2026-09-12"
+    },
+    {
+     "id": "gfg:perfect-number3759",
+     "day": "2026-11-06"
+    },
+    {
+     "id": "gfg:frequency-of-array-elements-1587115620",
+     "day": "2026-09-21"
+    },
+    {
+     "id": "gfg:remove-duplicates-in-small-prime-array",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "leetcode:contiguous-array",
+     "day": "2026-10-11"
+    },
+    {
+     "id": "gfg:distinct-elements-in-a-stream1557",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:find-difference-between-sum-of-diagonals1554",
+     "day": "2026-11-15"
+    },
+    {
+     "id": "gfg:longest-consecutive-1s-1587115620",
+     "day": "2026-08-23"
+    },
+    {
+     "id": "leetcode:first-unique-even-element",
+     "day": "2026-10-13"
+    },
+    {
+     "id": "gfg:count-pairs-with-given-sum--150253",
+     "day": "2026-09-25"
+    },
+    {
+     "id": "leetcode:maximum-sum-of-distinct-subarrays-with-length-k",
+     "day": "2026-09-14"
+    },
+    {
+     "id": "leetcode:ransom-note",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "leetcode:intersection-of-two-arrays-ii",
+     "day": "2026-08-27"
+    },
+    {
+     "id": "leetcode:factorial-trailing-zeroes",
+     "day": "2026-11-28"
+    },
+    {
+     "id": "gfg:max-sum-subarray-of-size-k5313",
+     "day": "2026-11-05"
+    },
+    {
+     "id": "gfg:product-of-primes5328",
+     "day": null
+    },
+    {
+     "id": "gfg:leaders-in-an-array-1587115620",
+     "day": "2026-09-01"
+    },
+    {
+     "id": "gfg:pronic-number0729",
+     "day": "2026-09-15"
+    },
+    {
+     "id": "gfg:count-total-digits-in-a-number",
+     "day": "2026-10-07"
+    },
+    {
+     "id": "gfg:inversion-of-array-1587115620",
+     "day": "2026-10-24"
+    },
+    {
+     "id": "gfg:lcm-and-gcd4516",
+     "day": "2026-10-19"
+    },
+    {
+     "id": "gfg:find-element-occuring-once-when-all-other-are-present-thrice",
+     "day": "2026-10-08"
+    },
+    {
+     "id": "gfg:shortest-un-ordered-subarray3634",
+     "day": "2026-10-17"
+    },
+    {
+     "id": "gfg:sum-of-digits-of-a-number",
+     "day": "2026-08-29"
+    },
+    {
+     "id": "gfg:type-of-array4605",
+     "day": "2026-09-02"
+    },
+    {
+     "id": "gfg:multiply-2-matrices4144",
+     "day": null
+    },
+    {
+     "id": "interviewbit:nestedcmpl2",
+     "day": "2026-11-18"
+    },
+    {
+     "id": "leetcode:majority-element",
+     "day": "2026-08-30"
+    },
+    {
+     "id": "leetcode:longest-palindrome",
+     "day": "2026-10-12"
+    },
+    {
+     "id": "gfg:magic-triplets4003",
+     "day": "2026-09-07"
+    },
+    {
+     "id": "gfg:selection-sort",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "leetcode:running-sum-of-1d-array",
+     "day": "2026-10-27"
+    },
+    {
+     "id": "leetcode:super-pow",
+     "day": "2026-10-03"
+    },
+    {
+     "id": "gfg:is-binary-number-multiple-of-30654",
+     "day": "2026-08-23"
+    },
+    {
+     "id": "gfg:find-first-set-bit-1587115620",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:first-and-last-bit2357",
+     "day": "2026-10-29"
+    },
+    {
+     "id": "gfg:largest-subarray-with-0-sum",
+     "day": "2026-10-03"
+    },
+    {
+     "id": "gfg:equilibrium-point-1587115620",
+     "day": "2026-11-04"
+    },
+    {
+     "id": "gfg:print-diagonally4331",
+     "day": "2026-08-23"
+    },
+    {
+     "id": "gfg:finding-the-numbers0215",
+     "day": "2026-11-16"
+    },
+    {
+     "id": "gfg:reverse-words-in-a-given-string5459",
+     "day": "2026-08-30"
+    },
+    {
+     "id": "gfg:c-strings4609",
+     "day": "2026-11-21"
+    },
+    {
+     "id": "gfg:array-subset-of-another-array2317",
+     "day": "2026-09-25"
+    },
+    {
+     "id": "gfg:smallest-sum-contiguous-subarray",
+     "day": "2026-09-21"
+    },
+    {
+     "id": "gfg:sum-of-digit-modified1409",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "gfg:check-if-an-array-is-sorted0701",
+     "day": "2026-10-17"
+    },
+    {
+     "id": "gfg:palindrome-string0817",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "leetcode:maximum-average-subarray-i",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "gfg:merge-and-sort5821",
+     "day": "2026-10-31"
+    },
+    {
+     "id": "leetcode:sum-of-unique-elements",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "leetcode:squares-of-a-sorted-array",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "gfg:longest-common-prefix-in-an-array5129",
+     "day": "2026-11-19"
+    },
+    {
+     "id": "gfg:find-distinct-elements--130928",
+     "day": "2026-11-26"
+    },
+    {
+     "id": "gfg:minimum-distance-between-two-numbers",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "gfg:split-an-array-into-two-equal-sum-subarrays",
+     "day": "2026-11-09"
+    },
+    {
+     "id": "gfg:prime-number2314",
+     "day": null
+    },
+    {
+     "id": "gfg:sum-of-all-divisors-from-1-to-n4738",
+     "day": "2026-11-22"
+    },
+    {
+     "id": "gfg:sum-of-subarrays2229",
+     "day": "2026-08-27"
+    },
+    {
+     "id": "gfg:rank-the-permutations2229",
+     "day": "2026-10-05"
+    },
+    {
+     "id": "gfg:three-distinct-factors5613",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "leetcode:unique-number-of-occurrences",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "leetcode:prime-pairs-with-target-sum",
+     "day": null
+    },
+    {
+     "id": "gfg:n-divisors5123",
+     "day": "2026-10-27"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621--165510",
+     "day": "2026-11-08"
+    },
+    {
+     "id": "gfg:ishaans-curiosity0853",
+     "day": null
+    },
+    {
+     "id": "gfg:rearrange-an-array-with-o1-extra-space3142",
+     "day": null
+    },
+    {
+     "id": "leetcode:best-time-to-buy-and-sell-stock",
+     "day": "2026-09-14"
+    },
+    {
+     "id": "gfg:count-odd-factors0844",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:check-whether-k-th-bit-is-set-or-not-1587115620",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:missing-number-in-array1416",
+     "day": "2026-10-03"
+    },
+    {
+     "id": "gfg:addition-of-two-square-matrices4916",
+     "day": "2026-10-07"
+    },
+    {
+     "id": "gfg:insertion-sort",
+     "day": "2026-09-20"
+    },
+    {
+     "id": "gfg:count-odd-even",
+     "day": "2026-11-26"
+    },
+    {
+     "id": "interviewbit:reccmpl2",
+     "day": "2026-09-14"
+    },
+    {
+     "id": "gfg:last-duplicate-element-in-a-sorted-array5539",
+     "day": "2026-10-08"
+    },
+    {
+     "id": "gfg:c-matrix-rotation-by-180-degree0745",
+     "day": null
+    },
+    {
+     "id": "leetcode:two-sum",
+     "day": null
+    },
+    {
+     "id": "gfg:print-pattern3549",
+     "day": null
+    },
+    {
+     "id": "gfg:even-subsets",
+     "day": "2026-09-16"
+    },
+    {
+     "id": "gfg:pascal-triangle0652",
+     "day": "2026-08-30"
+    },
+    {
+     "id": "gfg:digital-root",
+     "day": "2026-09-10"
+    },
+    {
+     "id": "gfg:product-of-array-element",
+     "day": "2026-09-18"
+    },
+    {
+     "id": "gfg:c-nega-bit2019",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "leetcode:maximum-subarray",
+     "day": null
+    },
+    {
+     "id": "leetcode:reverse-string",
+     "day": "2026-08-18"
+    },
+    {
+     "id": "gfg:count-sorted-rows2702",
+     "day": "2026-11-07"
+    },
+    {
+     "id": "leetcode:maximize-sum-of-at-most-k-distinct-elements",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "gfg:swapping-triangles5209",
+     "day": "2026-11-22"
+    },
+    {
+     "id": "gfg:balanced-array07200720",
+     "day": "2026-11-09"
+    },
+    {
+     "id": "gfg:reversing-the-columns-of-a-matrix-1587115621",
+     "day": "2026-10-12"
+    },
+    {
+     "id": "gfg:armstrong-numbers2727",
+     "day": "2026-09-01"
+    },
+    {
+     "id": "gfg:count-digits5716",
+     "day": "2026-09-10"
+    },
+    {
+     "id": "leetcode:count-primes",
+     "day": "2026-11-08"
+    },
+    {
+     "id": "gfg:merging-two-unsorted-arrays-in-sorted-order1020",
+     "day": "2026-11-25"
+    },
+    {
+     "id": "gfg:merge-sort",
+     "day": "2026-10-30"
+    },
+    {
+     "id": "gfg:add-binary-strings3805",
+     "day": "2026-09-22"
+    },
+    {
+     "id": "gfg:number-of-factors1435",
+     "day": "2026-08-19"
+    },
+    {
+     "id": "interviewbit:nestedcmpl",
+     "day": "2026-08-15"
+    },
+    {
+     "id": "gfg:bit-manipulation-1666686020",
+     "day": "2026-10-16"
+    },
+    {
+     "id": "leetcode:sum-of-subarray-ranges",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:ncr1019",
+     "day": "2026-09-10"
+    },
+    {
+     "id": "gfg:spirally-traversing-a-matrix-1587115621",
+     "day": "2026-10-16"
+    },
+    {
+     "id": "gfg:is-digital-root-of-n-a-prime2522",
+     "day": "2026-09-08"
+    },
+    {
+     "id": "gfg:starting-point0909",
+     "day": "2026-09-18"
+    },
+    {
+     "id": "gfg:difference-between-highest-and-lowest-occurrence4613",
+     "day": "2026-10-27"
+    },
+    {
+     "id": "gfg:factorial5739",
+     "day": "2026-09-11"
+    },
+    {
+     "id": "gfg:divide-the-number5320",
+     "day": "2026-11-19"
+    },
+    {
+     "id": "gfg:palindromic-array-1587115620",
+     "day": "2026-10-08"
+    },
+    {
+     "id": "interviewbit:reccmpl3",
+     "day": "2026-10-13"
+    },
+    {
+     "id": "leetcode:count-of-smaller-numbers-after-self",
+     "day": null
+    },
+    {
+     "id": "leetcode:ways-to-make-a-fair-array",
+     "day": "2026-10-17"
+    },
+    {
+     "id": "gfg:subarray-with-0-sum-1587115621",
+     "day": "2026-09-02"
+    },
+    {
+     "id": "gfg:find-position-of-set-bit3706",
+     "day": "2026-09-21"
+    },
+    {
+     "id": "gfg:check-arithmetic-progression1842",
+     "day": null
+    },
+    {
+     "id": "gfg:cyclically-rotate-an-array-by-one2614",
+     "day": "2026-10-17"
+    },
+    {
+     "id": "leetcode:count-number-of-pairs-with-absolute-difference-k",
+     "day": "2026-09-02"
+    },
+    {
+     "id": "leetcode:fibonacci-number",
+     "day": "2026-11-27"
+    },
+    {
+     "id": "gfg:boundary-elements-of-matrix1102",
+     "day": "2026-12-03"
+    },
+    {
+     "id": "gfg:set-all-the-bits-in-given-range-of-a-number4538",
+     "day": "2026-11-06"
+    },
+    {
+     "id": "gfg:rotate-by-90-degree-1587115621",
+     "day": null
+    },
+    {
+     "id": "gfg:array-insert-at-index",
+     "day": "2026-10-15"
+    },
+    {
+     "id": "gfg:zero-sum-subarrays1825",
+     "day": null
+    },
+    {
+     "id": "gfg:modular-exponentiation-for-large-numbers5537",
+     "day": "2026-10-22"
+    },
+    {
+     "id": "gfg:quick-left-rotation3806",
+     "day": "2026-11-20"
+    },
+    {
+     "id": "gfg:bleak-numbers1552",
+     "day": "2026-09-09"
+    },
+    {
+     "id": "gfg:find-the-odd-occurence4820",
+     "day": null
+    },
+    {
+     "id": "leetcode:number-of-arithmetic-triplets",
+     "day": "2026-09-08"
+    },
+    {
+     "id": "leetcode:count-elements-with-at-least-k-greater-values",
+     "day": "2026-09-03"
+    },
+    {
+     "id": "leetcode:rotate-array",
+     "day": null
+    },
+    {
+     "id": "interviewbit:loopcmpl",
+     "day": "2026-10-18"
+    },
+    {
+     "id": "leetcode:find-the-difference",
+     "day": "2026-11-20"
+    },
+    {
+     "id": "gfg:print-gfg-n-times",
+     "day": "2026-10-26"
+    },
+    {
+     "id": "gfg:power-using-recursion",
+     "day": "2026-08-23"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 22
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000003",
+   "name": "Ishita Verma",
+   "problems": [
+    {
+     "id": "gfg:set-bits0143",
+     "day": "2026-08-22"
+    },
+    {
+     "id": "gfg:isomorphic-strings-1587115620",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "gfg:frequency-of-array-elements-1587115620",
+     "day": null
+    },
+    {
+     "id": "gfg:rank-the-permutations2229",
+     "day": "2026-08-16"
+    },
+    {
+     "id": "gfg:subarray-with-0-sum-1587115621",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "gfg:print-diagonally4331",
+     "day": "2026-11-15"
+    },
+    {
+     "id": "gfg:anagram-palindrome4720",
+     "day": "2026-10-05"
+    },
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": "2026-09-07"
+    },
+    {
+     "id": "interviewbit:choose1",
+     "day": null
+    },
+    {
+     "id": "gfg:cyclically-rotate-an-array-by-one2614",
+     "day": null
+    },
+    {
+     "id": "leetcode:bulb-switcher",
+     "day": "2026-11-14"
+    },
+    {
+     "id": "leetcode:closest-prime-numbers-in-range",
+     "day": "2026-10-11"
+    },
+    {
+     "id": "gfg:bit-difference-1587115620",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "gfg:pairs-with-difference-k1713",
+     "day": "2026-10-06"
+    },
+    {
+     "id": "leetcode:intersection-of-two-arrays",
+     "day": null
+    },
+    {
+     "id": "gfg:bit-manipulation-1666686020",
+     "day": "2026-08-24"
+    },
+    {
+     "id": "gfg:maximum-prefix-sum-for-a-given-range0227",
+     "day": "2026-11-16"
+    },
+    {
+     "id": "gfg:distinct-elements-in-a-stream1557",
+     "day": "2026-09-20"
+    },
+    {
+     "id": "leetcode:excel-sheet-column-number",
+     "day": "2026-08-13"
+    },
+    {
+     "id": "leetcode:length-of-last-word",
+     "day": "2026-10-13"
+    },
+    {
+     "id": "leetcode:increasing-triplet-subsequence",
+     "day": "2026-10-15"
+    },
+    {
+     "id": "gfg:find-first-set-bit-1587115620",
+     "day": "2026-10-23"
+    },
+    {
+     "id": "gfg:three-distinct-factors5613",
+     "day": null
+    },
+    {
+     "id": "leetcode:spiral-matrix-iii",
+     "day": "2026-08-13"
+    },
+    {
+     "id": "interviewbit:nestedcmpl3",
+     "day": "2026-10-19"
+    },
+    {
+     "id": "gfg:column-sum-in-a-matrix",
+     "day": "2026-10-15"
+    },
+    {
+     "id": "gfg:even-subsets",
+     "day": "2026-09-19"
+    },
+    {
+     "id": "gfg:check-arithmetic-progression1842",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "leetcode:distinct-prime-factors-of-product-of-array",
+     "day": "2026-08-23"
+    },
+    {
+     "id": "gfg:count-pairs-with-given-sum--150253",
+     "day": "2026-10-23"
+    },
+    {
+     "id": "gfg:reverse-sub-array5620",
+     "day": "2026-10-31"
+    },
+    {
+     "id": "gfg:reverse-words-in-a-given-string5459",
+     "day": "2026-08-24"
+    },
+    {
+     "id": "gfg:perfect-number3759",
+     "day": "2026-10-13"
+    },
+    {
+     "id": "gfg:product-of-array-element",
+     "day": "2026-11-23"
+    },
+    {
+     "id": "gfg:quick-left-rotation3806",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "leetcode:sum-of-unique-elements",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "gfg:set-all-the-bits-in-given-range-of-a-number4538",
+     "day": "2026-09-09"
+    },
+    {
+     "id": "gfg:print-n-to-1-without-loop",
+     "day": null
+    },
+    {
+     "id": "leetcode:subarray-sum-equals-k",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "interviewbit:choose4",
+     "day": null
+    },
+    {
+     "id": "gfg:max-sum-subarray-of-size-k5313",
+     "day": "2026-09-26"
+    },
+    {
+     "id": "leetcode:rotate-array",
+     "day": null
+    },
+    {
+     "id": "gfg:find-the-odd-occurence4820",
+     "day": "2026-08-12"
+    },
+    {
+     "id": "gfg:missing-number-in-array1416",
+     "day": "2026-09-06"
+    },
+    {
+     "id": "gfg:array-insert-at-index",
+     "day": null
+    },
+    {
+     "id": "gfg:is-digital-root-of-n-a-prime2522",
+     "day": "2026-11-25"
+    },
+    {
+     "id": "gfg:count-pairs-in-array-divisible-by-k",
+     "day": "2026-08-12"
+    },
+    {
+     "id": "gfg:reversing-the-columns-of-a-matrix-1587115621",
+     "day": "2026-08-24"
+    },
+    {
+     "id": "leetcode:palindrome-number",
+     "day": "2026-08-21"
+    },
+    {
+     "id": "gfg:count-number-of-elements-between-two-given-elements-in-array4044",
+     "day": "2026-09-06"
+    },
+    {
+     "id": "gfg:find-element-occuring-once-when-all-other-are-present-thrice",
+     "day": "2026-10-05"
+    },
+    {
+     "id": "gfg:factorial-number2446",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "gfg:smallest-sum-contiguous-subarray",
+     "day": "2026-08-12"
+    },
+    {
+     "id": "gfg:print-1-to-n-without-using-loops3621",
+     "day": "2026-09-26"
+    },
+    {
+     "id": "gfg:check-if-an-array-is-sorted0701",
+     "day": "2026-09-15"
+    },
+    {
+     "id": "gfg:find-the-number-which-contain-the-digit-d4144",
+     "day": null
+    },
+    {
+     "id": "gfg:zero-sum-subarrays1825",
+     "day": null
+    },
+    {
+     "id": "interviewbit:reccmpl2",
+     "day": "2026-09-30"
+    },
+    {
+     "id": "gfg:find-missing-and-repeating2512",
+     "day": "2026-10-16"
+    },
+    {
+     "id": "gfg:squares-in-a-matrix5716",
+     "day": "2026-11-30"
+    },
+    {
+     "id": "gfg:difference-between-highest-and-lowest-occurrence4613",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:factorial5739",
+     "day": null
+    },
+    {
+     "id": "gfg:check-perfect-square2503",
+     "day": "2026-10-17"
+    },
+    {
+     "id": "interviewbit:loopcmpl",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "leetcode:transpose-matrix",
+     "day": "2026-08-18"
+    },
+    {
+     "id": "leetcode:first-unique-even-element",
+     "day": "2026-09-13"
+    },
+    {
+     "id": "gfg:pronic-number0729",
+     "day": "2026-09-27"
+    },
+    {
+     "id": "gfg:add-binary-strings3805",
+     "day": null
+    },
+    {
+     "id": "gfg:ncr1019",
+     "day": "2026-09-10"
+    },
+    {
+     "id": "gfg:remove-vowels-from-string1446",
+     "day": "2026-09-16"
+    },
+    {
+     "id": "gfg:type-of-array4605",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "gfg:power-of-2-1587115620",
+     "day": "2026-08-18"
+    },
+    {
+     "id": "gfg:is-binary-number-multiple-of-30654",
+     "day": "2026-11-10"
+    },
+    {
+     "id": "interviewbit:pick-from-both-sides",
+     "day": "2026-09-15"
+    },
+    {
+     "id": "gfg:identical-matrices1042",
+     "day": "2026-10-30"
+    },
+    {
+     "id": "gfg:last-duplicate-element-in-a-sorted-array5539",
+     "day": "2026-10-29"
+    },
+    {
+     "id": "leetcode:find-the-difference",
+     "day": "2026-10-04"
+    },
+    {
+     "id": "gfg:rotate-by-90-degree-1587115621",
+     "day": "2026-12-04"
+    },
+    {
+     "id": "leetcode:contains-duplicate",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:ishaans-curiosity0853",
+     "day": "2026-08-25"
+    },
+    {
+     "id": "gfg:leaders-in-an-array-1587115620",
+     "day": "2026-09-11"
+    },
+    {
+     "id": "gfg:c-strings4609",
+     "day": "2026-11-30"
+    },
+    {
+     "id": "hackerrank:prefix-sum-queries-1",
+     "day": "2026-10-30"
+    },
+    {
+     "id": "leetcode:maximize-sum-of-at-most-k-distinct-elements",
+     "day": "2026-10-05"
+    },
+    {
+     "id": "gfg:even-occurring-elements4332",
+     "day": "2026-11-10"
+    },
+    {
+     "id": "gfg:palindromic-array-1587115620",
+     "day": null
+    },
+    {
+     "id": "leetcode:majority-element",
+     "day": "2026-11-06"
+    },
+    {
+     "id": "leetcode:sum-of-all-odd-length-subarrays",
+     "day": "2026-09-29"
+    },
+    {
+     "id": "gfg:remove-duplicates-in-small-prime-array",
+     "day": "2026-12-04"
+    },
+    {
+     "id": "gfg:count-unset-bits-in-a-given-range1216",
+     "day": "2026-09-27"
+    },
+    {
+     "id": "interviewbit:reccmpl1",
+     "day": null
+    },
+    {
+     "id": "gfg:row-sum-in-a-matrix",
+     "day": "2026-10-22"
+    },
+    {
+     "id": "gfg:boundary-traversal-of-matrix-1587115620",
+     "day": "2026-09-26"
+    },
+    {
+     "id": "gfg:finding-the-numbers0215",
+     "day": "2026-10-28"
+    },
+    {
+     "id": "gfg:find-distinct-elements--130928",
+     "day": "2026-10-16"
+    },
+    {
+     "id": "gfg:count-odd-even",
+     "day": "2026-11-20"
+    },
+    {
+     "id": "gfg:count-sorted-rows2702",
+     "day": "2026-08-18"
+    },
+    {
+     "id": "gfg:sum-of-digit-modified1409",
+     "day": "2026-09-13"
+    },
+    {
+     "id": "leetcode:contiguous-array",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "gfg:akku-and-binary-numbers0902",
+     "day": "2026-10-28"
+    },
+    {
+     "id": "gfg:find-difference-between-sum-of-diagonals1554",
+     "day": "2026-09-30"
+    },
+    {
+     "id": "interviewbit:loopcmpl2",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "gfg:starting-point0909",
+     "day": "2026-08-25"
+    },
+    {
+     "id": "gfg:n-divisors5123",
+     "day": null
+    },
+    {
+     "id": "leetcode:ways-to-make-a-fair-array",
+     "day": "2026-09-12"
+    },
+    {
+     "id": "gfg:boundary-elements-of-matrix1102",
+     "day": "2026-10-14"
+    },
+    {
+     "id": "gfg:palindrome-string0817",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "gfg:magic-triplets4003",
+     "day": "2026-09-08"
+    },
+    {
+     "id": "leetcode:find-n-unique-integers-sum-up-to-zero",
+     "day": "2026-10-10"
+    },
+    {
+     "id": "gfg:find-unique-element2632",
+     "day": "2026-09-06"
+    },
+    {
+     "id": "gfg:multiply-2-matrices4144",
+     "day": "2026-11-02"
+    },
+    {
+     "id": "interviewbit:whilecmpl",
+     "day": "2026-11-04"
+    },
+    {
+     "id": "leetcode:maximum-average-subarray-i",
+     "day": "2026-10-23"
+    },
+    {
+     "id": "gfg:equilibrium-point-1587115620",
+     "day": "2026-11-25"
+    },
+    {
+     "id": "leetcode:best-time-to-buy-and-sell-stock",
+     "day": null
+    },
+    {
+     "id": "leetcode:count-primes",
+     "day": "2026-11-13"
+    },
+    {
+     "id": "gfg:find-unique-number",
+     "day": "2026-11-12"
+    },
+    {
+     "id": "interviewbit:max-non-negative-subarray",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "interviewbit:reccmpl3",
+     "day": "2026-08-24"
+    },
+    {
+     "id": "gfg:count-distinct-elements-in-every-window",
+     "day": "2026-11-17"
+    },
+    {
+     "id": "gfg:play-with-or5515",
+     "day": "2026-12-01"
+    },
+    {
+     "id": "gfg:longest-common-prefix-in-an-array5129",
+     "day": "2026-08-13"
+    },
+    {
+     "id": "gfg:sum-of-upper-and-lower-triangles-1587115621",
+     "day": "2026-11-05"
+    },
+    {
+     "id": "leetcode:count-special-triplets",
+     "day": "2026-09-05"
+    },
+    {
+     "id": "gfg:c-matrix-rotation-by-180-degree0745",
+     "day": null
+    },
+    {
+     "id": "gfg:array-subset-of-another-array2317",
+     "day": "2026-10-23"
+    },
+    {
+     "id": "leetcode:number-of-arithmetic-triplets",
+     "day": "2026-08-15"
+    },
+    {
+     "id": "gfg:sum-of-subarrays2229",
+     "day": "2026-08-24"
+    },
+    {
+     "id": "gfg:armstrong-numbers2727",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:first-and-last-bit2357",
+     "day": "2026-10-04"
+    },
+    {
+     "id": "leetcode:count-number-of-pairs-with-absolute-difference-k",
+     "day": null
+    },
+    {
+     "id": "gfg:product-of-primes5328",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "gfg:count-total-digits-in-a-number",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621--165510",
+     "day": null
+    },
+    {
+     "id": "interviewbit:choose2",
+     "day": "2026-11-20"
+    },
+    {
+     "id": "interviewbit:nestedcmpl2",
+     "day": "2026-08-17"
+    },
+    {
+     "id": "gfg:shortest-un-ordered-subarray3634",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621",
+     "day": "2026-10-06"
+    },
+    {
+     "id": "gfg:minimum-distance-between-two-numbers",
+     "day": "2026-08-13"
+    },
+    {
+     "id": "gfg:number-of-factors1435",
+     "day": "2026-10-01"
+    },
+    {
+     "id": "leetcode:intersection-of-two-arrays-ii",
+     "day": "2026-10-22"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 29,
+    "class-04": 15,
+    "class-05": 19,
+    "class-06-5": 38
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000004",
+   "name": "Kabir Shah",
+   "problems": [
+    {
+     "id": "gfg:sums-of-i-th-row-and-i-th-column3054",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "interviewbit:whilecmpl",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:rotate-by-90-degree-1587115621",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "gfg:parenthesis-checker2744",
+     "day": null
+    },
+    {
+     "id": "gfg:perfect-number3759",
+     "day": "2026-11-21"
+    },
+    {
+     "id": "gfg:find-the-number-which-contain-the-digit-d4144",
+     "day": "2026-11-30"
+    },
+    {
+     "id": "gfg:count-odd-factors0844",
+     "day": "2026-11-16"
+    },
+    {
+     "id": "gfg:identical-matrices1042",
+     "day": null
+    },
+    {
+     "id": "gfg:subarray-with-0-sum-1587115621",
+     "day": "2026-09-26"
+    },
+    {
+     "id": "gfg:missing-number-in-array1416",
+     "day": "2026-09-20"
+    },
+    {
+     "id": "leetcode:count-elements-with-at-least-k-greater-values",
+     "day": "2026-11-19"
+    },
+    {
+     "id": "leetcode:intersection-of-two-arrays",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "gfg:magic-triplets4003",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "gfg:c-strings4609",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "leetcode:reverse-integer",
+     "day": "2026-11-30"
+    },
+    {
+     "id": "gfg:three-distinct-factors5613",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "gfg:multiply-2-matrices4144",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "gfg:lcm-and-gcd4516",
+     "day": "2026-09-20"
+    },
+    {
+     "id": "gfg:frequency-of-array-elements-1587115620",
+     "day": "2026-09-08"
+    },
+    {
+     "id": "leetcode:first-unique-even-element",
+     "day": "2026-10-24"
+    },
+    {
+     "id": "gfg:swapping-triangles5209",
+     "day": "2026-09-21"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621",
+     "day": "2026-11-07"
+    },
+    {
+     "id": "gfg:palindrome-string0817",
+     "day": "2026-09-22"
+    },
+    {
+     "id": "gfg:rank-the-permutations2229",
+     "day": "2026-11-12"
+    },
+    {
+     "id": "leetcode:number-of-arithmetic-triplets",
+     "day": "2026-08-25"
+    },
+    {
+     "id": "gfg:print-diagonally4331",
+     "day": null
+    },
+    {
+     "id": "gfg:boundary-elements-of-matrix1102",
+     "day": null
+    },
+    {
+     "id": "gfg:row-sum-in-a-matrix",
+     "day": "2026-10-23"
+    },
+    {
+     "id": "gfg:anagram-palindrome4720",
+     "day": null
+    },
+    {
+     "id": "gfg:quick-left-rotation3806",
+     "day": "2026-10-04"
+    },
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": "2026-09-19"
+    },
+    {
+     "id": "leetcode:excel-sheet-column-number",
+     "day": "2026-11-23"
+    },
+    {
+     "id": "leetcode:running-sum-of-1d-array",
+     "day": "2026-09-08"
+    },
+    {
+     "id": "gfg:elements-before-which-no-element-is-bigger0602",
+     "day": null
+    },
+    {
+     "id": "gfg:bleak-numbers1552",
+     "day": "2026-08-30"
+    },
+    {
+     "id": "gfg:find-difference-between-sum-of-diagonals1554",
+     "day": "2026-08-20"
+    },
+    {
+     "id": "gfg:max-sum-subarray-of-size-k5313",
+     "day": "2026-10-31"
+    },
+    {
+     "id": "gfg:sum-of-digit-modified1409",
+     "day": "2026-09-17"
+    },
+    {
+     "id": "gfg:minimum-distance-between-two-numbers",
+     "day": "2026-10-05"
+    },
+    {
+     "id": "leetcode:spiral-matrix-iii",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "gfg:balanced-array07200720",
+     "day": "2026-11-19"
+    },
+    {
+     "id": "leetcode:contiguous-array",
+     "day": "2026-11-16"
+    },
+    {
+     "id": "gfg:find-missing-and-repeating2512",
+     "day": "2026-11-06"
+    },
+    {
+     "id": "gfg:difference-between-highest-and-lowest-occurrence4613",
+     "day": "2026-09-16"
+    },
+    {
+     "id": "gfg:squares-in-a-matrix5716",
+     "day": "2026-08-14"
+    },
+    {
+     "id": "gfg:smallest-number-repeating-k-times3239",
+     "day": "2026-10-01"
+    },
+    {
+     "id": "leetcode:ransom-note",
+     "day": "2026-10-25"
+    },
+    {
+     "id": "leetcode:transpose-matrix",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "gfg:longest-consecutive-1s-1587115620",
+     "day": "2026-11-02"
+    },
+    {
+     "id": "gfg:find-first-set-bit-1587115620",
+     "day": null
+    },
+    {
+     "id": "leetcode:closest-prime-numbers-in-range",
+     "day": "2026-10-06"
+    },
+    {
+     "id": "gfg:leaders-in-an-array-1587115620",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "gfg:longest-common-prefix-in-an-array5129",
+     "day": "2026-08-15"
+    },
+    {
+     "id": "gfg:repeated-character2058",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "interviewbit:choose1",
+     "day": "2026-10-03"
+    },
+    {
+     "id": "gfg:spirally-traversing-a-matrix-1587115621",
+     "day": "2026-09-27"
+    },
+    {
+     "id": "gfg:rearrange-an-array-with-o1-extra-space3142",
+     "day": null
+    },
+    {
+     "id": "gfg:c-nega-bit2019",
+     "day": "2026-10-21"
+    },
+    {
+     "id": "leetcode:count-partitions-with-even-sum-difference",
+     "day": "2026-11-08"
+    },
+    {
+     "id": "gfg:reverse-words-in-a-given-string5459",
+     "day": "2026-09-10"
+    },
+    {
+     "id": "gfg:diagonal-sum0158",
+     "day": "2026-10-24"
+    },
+    {
+     "id": "gfg:sum-of-subarrays2229",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "gfg:pascal-triangle0652",
+     "day": "2026-08-18"
+    },
+    {
+     "id": "gfg:remove-vowels-from-string1446",
+     "day": "2026-09-19"
+    },
+    {
+     "id": "gfg:set-all-the-bits-in-given-range-of-a-number4538",
+     "day": "2026-09-13"
+    },
+    {
+     "id": "gfg:find-distinct-elements--130928",
+     "day": "2026-11-13"
+    },
+    {
+     "id": "gfg:akku-and-binary-numbers0902",
+     "day": "2026-08-19"
+    },
+    {
+     "id": "leetcode:bulb-switcher",
+     "day": "2026-09-26"
+    },
+    {
+     "id": "gfg:find-position-of-set-bit3706",
+     "day": "2026-10-29"
+    },
+    {
+     "id": "gfg:last-duplicate-element-in-a-sorted-array5539",
+     "day": "2026-10-08"
+    },
+    {
+     "id": "gfg:bit-difference-1587115620",
+     "day": "2026-09-30"
+    },
+    {
+     "id": "gfg:find-the-odd-occurence4820",
+     "day": "2026-12-01"
+    },
+    {
+     "id": "gfg:zero-sum-subarrays1825",
+     "day": "2026-12-01"
+    },
+    {
+     "id": "interviewbit:nestedcmpl2",
+     "day": "2026-09-20"
+    },
+    {
+     "id": "gfg:ishaans-curiosity0853",
+     "day": null
+    },
+    {
+     "id": "gfg:n-divisors5123",
+     "day": null
+    },
+    {
+     "id": "gfg:count-unset-bits-in-a-given-range1216",
+     "day": "2026-09-06"
+    },
+    {
+     "id": "gfg:first-and-last-bit2357",
+     "day": "2026-10-26"
+    },
+    {
+     "id": "gfg:check-if-an-array-is-sorted0701",
+     "day": "2026-10-26"
+    },
+    {
+     "id": "leetcode:count-special-triplets",
+     "day": "2026-09-09"
+    },
+    {
+     "id": "gfg:magic-square",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "interviewbit:loopcmpl2",
+     "day": "2026-09-05"
+    },
+    {
+     "id": "interviewbit:choose3",
+     "day": "2026-08-12"
+    },
+    {
+     "id": "interviewbit:choose2",
+     "day": "2026-11-23"
+    },
+    {
+     "id": "gfg:cyclically-rotate-an-array-by-one2614",
+     "day": "2026-08-21"
+    },
+    {
+     "id": "leetcode:spiral-matrix-ii",
+     "day": null
+    },
+    {
+     "id": "leetcode:rotate-array",
+     "day": "2026-08-24"
+    },
+    {
+     "id": "gfg:bit-manipulation-1666686020",
+     "day": "2026-10-25"
+    },
+    {
+     "id": "leetcode:contains-duplicate",
+     "day": "2026-10-22"
+    },
+    {
+     "id": "leetcode:two-sum",
+     "day": "2026-08-17"
+    },
+    {
+     "id": "gfg:product-of-primes5328",
+     "day": null
+    },
+    {
+     "id": "leetcode:distinct-prime-factors-of-product-of-array",
+     "day": "2026-09-10"
+    },
+    {
+     "id": "gfg:finding-the-numbers0215",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "gfg:find-unique-number",
+     "day": "2026-11-27"
+    },
+    {
+     "id": "gfg:find-one-extra-character",
+     "day": "2026-10-31"
+    },
+    {
+     "id": "interviewbit:nestedcmpl3",
+     "day": null
+    },
+    {
+     "id": "gfg:number-of-factors1435",
+     "day": "2026-11-14"
+    },
+    {
+     "id": "gfg:play-with-or5515",
+     "day": "2026-10-02"
+    },
+    {
+     "id": "leetcode:prime-pairs-with-target-sum",
+     "day": null
+    },
+    {
+     "id": "leetcode:sum-of-subarray-ranges",
+     "day": "2026-11-13"
+    },
+    {
+     "id": "gfg:armstrong-numbers2727",
+     "day": "2026-11-04"
+    },
+    {
+     "id": "gfg:is-digital-root-of-n-a-prime2522",
+     "day": null
+    },
+    {
+     "id": "gfg:shortest-un-ordered-subarray3634",
+     "day": "2026-11-07"
+    },
+    {
+     "id": "gfg:addition-of-two-square-matrices4916",
+     "day": "2026-10-05"
+    },
+    {
+     "id": "gfg:check-arithmetic-progression1842",
+     "day": "2026-08-29"
+    },
+    {
+     "id": "gfg:count-sorted-rows2702",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "gfg:sum-of-elements-in-a-matrix2000",
+     "day": "2026-10-27"
+    },
+    {
+     "id": "gfg:power-of-2-1587115620",
+     "day": "2026-11-02"
+    },
+    {
+     "id": "gfg:check-perfect-square2503",
+     "day": "2026-10-05"
+    },
+    {
+     "id": "gfg:check-whether-k-th-bit-is-set-or-not-1587115620",
+     "day": null
+    },
+    {
+     "id": "gfg:maximum-prefix-sum-for-a-given-range0227",
+     "day": "2026-09-13"
+    },
+    {
+     "id": "gfg:add-binary-strings3805",
+     "day": "2026-10-12"
+    },
+    {
+     "id": "gfg:find-unique-element2632",
+     "day": "2026-10-15"
+    },
+    {
+     "id": "leetcode:count-primes",
+     "day": "2026-10-07"
+    },
+    {
+     "id": "gfg:product-of-array-element",
+     "day": "2026-08-17"
+    },
+    {
+     "id": "gfg:ncr1019",
+     "day": null
+    },
+    {
+     "id": "gfg:sum-of-all-divisors-from-1-to-n4738",
+     "day": "2026-10-25"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621--165510",
+     "day": "2026-10-12"
+    },
+    {
+     "id": "leetcode:best-time-to-buy-and-sell-stock",
+     "day": "2026-11-12"
+    },
+    {
+     "id": "gfg:c-matrix-rotation-by-180-degree0745",
+     "day": "2026-08-23"
+    },
+    {
+     "id": "gfg:print-all-bitwise-subsets-of-a-number-n3301",
+     "day": "2026-10-03"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 27
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000005",
+   "name": "Aanya Reddy",
+   "problems": [
+    {
+     "id": "gfg:bit-difference-1587115620",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "leetcode:palindrome-number",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "leetcode:reverse-string",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "leetcode:sum-of-unique-elements",
+     "day": "2026-09-30"
+    },
+    {
+     "id": "gfg:lcm-and-gcd4516",
+     "day": "2026-08-20"
+    },
+    {
+     "id": "gfg:sum-of-upper-and-lower-triangles-1587115621",
+     "day": "2026-10-02"
+    },
+    {
+     "id": "gfg:cyclically-rotate-an-array-by-one2614",
+     "day": null
+    },
+    {
+     "id": "gfg:balanced-array07200720",
+     "day": "2026-10-30"
+    },
+    {
+     "id": "gfg:find-difference-between-sum-of-diagonals1554",
+     "day": "2026-09-12"
+    },
+    {
+     "id": "gfg:spirally-traversing-a-matrix-1587115621",
+     "day": "2026-09-22"
+    },
+    {
+     "id": "gfg:quick-left-rotation3806",
+     "day": "2026-09-23"
+    },
+    {
+     "id": "gfg:three-distinct-factors5613",
+     "day": null
+    },
+    {
+     "id": "gfg:parenthesis-checker2744",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:boundary-elements-of-matrix1102",
+     "day": "2026-08-30"
+    },
+    {
+     "id": "interviewbit:choose4",
+     "day": null
+    },
+    {
+     "id": "gfg:count-digits5716",
+     "day": "2026-12-01"
+    },
+    {
+     "id": "leetcode:increasing-triplet-subsequence",
+     "day": null
+    },
+    {
+     "id": "gfg:perfect-number3759",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "gfg:type-of-array4605",
+     "day": "2026-11-23"
+    },
+    {
+     "id": "leetcode:maximize-sum-of-at-most-k-distinct-elements",
+     "day": null
+    },
+    {
+     "id": "gfg:minimum-swaps-required-to-bring-all-elements-less-than-or-equal-to-k-together4847",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "gfg:reverse-an-array",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "interviewbit:max-non-negative-subarray",
+     "day": "2026-11-30"
+    },
+    {
+     "id": "leetcode:factorial-trailing-zeroes",
+     "day": "2026-12-02"
+    },
+    {
+     "id": "gfg:max-sum-subarray-of-size-k5313",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "interviewbit:choose1",
+     "day": "2026-09-13"
+    },
+    {
+     "id": "leetcode:find-n-unique-integers-sum-up-to-zero",
+     "day": "2026-08-20"
+    },
+    {
+     "id": "gfg:reverse-words-in-a-given-string5459",
+     "day": "2026-10-04"
+    },
+    {
+     "id": "gfg:smallest-sum-contiguous-subarray",
+     "day": "2026-09-01"
+    },
+    {
+     "id": "gfg:find-element-occuring-once-when-all-other-are-present-thrice",
+     "day": "2026-11-30"
+    },
+    {
+     "id": "gfg:identical-matrices1042",
+     "day": null
+    },
+    {
+     "id": "gfg:maximum-prefix-sum-for-a-given-range0227",
+     "day": "2026-10-03"
+    },
+    {
+     "id": "gfg:sum-of-all-divisors-from-1-to-n4738",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "gfg:check-if-an-array-is-sorted0701",
+     "day": "2026-09-05"
+    },
+    {
+     "id": "gfg:power-of-2-1587115620",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "interviewbit:choose2",
+     "day": "2026-08-15"
+    },
+    {
+     "id": "gfg:elements-before-which-no-element-is-bigger0602",
+     "day": "2026-10-31"
+    },
+    {
+     "id": "gfg:split-an-array-into-two-equal-sum-subarrays",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "leetcode:transpose-matrix",
+     "day": "2026-08-19"
+    },
+    {
+     "id": "leetcode:best-time-to-buy-and-sell-stock",
+     "day": "2026-09-15"
+    },
+    {
+     "id": "interviewbit:nestedcmpl",
+     "day": "2026-09-22"
+    },
+    {
+     "id": "gfg:find-the-number-which-contain-the-digit-d4144",
+     "day": "2026-09-08"
+    },
+    {
+     "id": "gfg:boundary-traversal-of-matrix-1587115620",
+     "day": "2026-10-29"
+    },
+    {
+     "id": "leetcode:count-elements-with-at-least-k-greater-values",
+     "day": "2026-12-01"
+    },
+    {
+     "id": "gfg:c-matrix-rotation-by-180-degree0745",
+     "day": "2026-09-23"
+    },
+    {
+     "id": "gfg:c-nega-bit2019",
+     "day": null
+    },
+    {
+     "id": "gfg:squares-in-a-matrix5716",
+     "day": "2026-11-07"
+    },
+    {
+     "id": "leetcode:ways-to-make-a-fair-array",
+     "day": "2026-11-10"
+    },
+    {
+     "id": "gfg:count-odd-even",
+     "day": "2026-08-23"
+    },
+    {
+     "id": "gfg:sum-of-digit-modified1409",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "gfg:check-whether-k-th-bit-is-set-or-not-1587115620",
+     "day": "2026-08-15"
+    },
+    {
+     "id": "gfg:diagonal-sum0158",
+     "day": null
+    },
+    {
+     "id": "gfg:ishaans-curiosity0853",
+     "day": "2026-10-02"
+    },
+    {
+     "id": "gfg:finding-the-numbers0215",
+     "day": null
+    },
+    {
+     "id": "gfg:factorial5739",
+     "day": null
+    },
+    {
+     "id": "gfg:reverse-sub-array5620",
+     "day": "2026-09-05"
+    },
+    {
+     "id": "gfg:multiply-2-matrices4144",
+     "day": "2026-08-24"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621--165510",
+     "day": "2026-08-20"
+    },
+    {
+     "id": "gfg:find-position-of-set-bit3706",
+     "day": "2026-11-09"
+    },
+    {
+     "id": "gfg:equilibrium-point-1587115620",
+     "day": "2026-08-25"
+    },
+    {
+     "id": "gfg:bit-manipulation-1666686020",
+     "day": "2026-12-04"
+    },
+    {
+     "id": "gfg:shortest-un-ordered-subarray3634",
+     "day": "2026-09-13"
+    },
+    {
+     "id": "gfg:pronic-number0729",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "interviewbit:choose3",
+     "day": "2026-10-12"
+    },
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "gfg:armstrong-numbers2727",
+     "day": "2026-09-28"
+    },
+    {
+     "id": "interviewbit:loopcmpl",
+     "day": "2026-08-19"
+    },
+    {
+     "id": "leetcode:first-unique-even-element",
+     "day": "2026-09-23"
+    },
+    {
+     "id": "leetcode:count-partitions-with-even-sum-difference",
+     "day": "2026-11-02"
+    },
+    {
+     "id": "leetcode:reverse-integer",
+     "day": "2026-11-30"
+    },
+    {
+     "id": "gfg:sums-of-i-th-row-and-i-th-column3054",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "leetcode:rotate-array",
+     "day": "2026-10-10"
+    },
+    {
+     "id": "leetcode:maximum-average-subarray-i",
+     "day": null
+    },
+    {
+     "id": "leetcode:spiral-matrix-ii",
+     "day": "2026-09-13"
+    },
+    {
+     "id": "gfg:longest-common-prefix-in-an-array5129",
+     "day": "2026-09-25"
+    },
+    {
+     "id": "interviewbit:whilecmpl",
+     "day": "2026-12-02"
+    },
+    {
+     "id": "gfg:palindromic-array-1587115620",
+     "day": "2026-10-13"
+    },
+    {
+     "id": "gfg:sum-of-subarrays2229",
+     "day": "2026-11-10"
+    },
+    {
+     "id": "gfg:find-one-extra-character",
+     "day": "2026-09-11"
+    },
+    {
+     "id": "gfg:addition-of-two-square-matrices4916",
+     "day": "2026-10-20"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 29,
+    "class-04": 15,
+    "class-05": 17
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000006",
+   "name": "Vihaan Gupta",
+   "problems": [
+    {
+     "id": "leetcode:transpose-matrix",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:reverse-spiral-form-of-matrix4033",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:lcm-and-gcd4516",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "interviewbit:choose2",
+     "day": null
+    },
+    {
+     "id": "gfg:balanced-array07200720",
+     "day": "2026-10-04"
+    },
+    {
+     "id": "gfg:print-all-bitwise-subsets-of-a-number-n3301",
+     "day": "2026-11-26"
+    },
+    {
+     "id": "gfg:max-sum-subarray-of-size-k5313",
+     "day": "2026-08-22"
+    },
+    {
+     "id": "gfg:bleak-numbers1552",
+     "day": "2026-11-28"
+    },
+    {
+     "id": "gfg:equilibrium-point-1587115620",
+     "day": "2026-11-25"
+    },
+    {
+     "id": "leetcode:length-of-last-word",
+     "day": null
+    },
+    {
+     "id": "gfg:elements-before-which-no-element-is-bigger0602",
+     "day": "2026-09-28"
+    },
+    {
+     "id": "interviewbit:whilecmpl",
+     "day": "2026-10-04"
+    },
+    {
+     "id": "gfg:three-distinct-factors5613",
+     "day": "2026-08-12"
+    },
+    {
+     "id": "leetcode:number-of-arithmetic-triplets",
+     "day": null
+    },
+    {
+     "id": "leetcode:first-unique-even-element",
+     "day": "2026-11-27"
+    },
+    {
+     "id": "gfg:array-insert-at-index",
+     "day": "2026-11-10"
+    },
+    {
+     "id": "gfg:spiral-matrix--141631",
+     "day": "2026-11-10"
+    },
+    {
+     "id": "gfg:pronic-number0729",
+     "day": "2026-11-19"
+    },
+    {
+     "id": "gfg:first-and-last-bit2357",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:find-the-number-which-contain-the-digit-d4144",
+     "day": "2026-11-16"
+    },
+    {
+     "id": "gfg:palindromic-array-1587115620",
+     "day": "2026-08-24"
+    },
+    {
+     "id": "gfg:rotate-by-90-degree-1587115621",
+     "day": null
+    },
+    {
+     "id": "gfg:sum-of-subarrays2229",
+     "day": null
+    },
+    {
+     "id": "gfg:count-pairs-in-array-divisible-by-k",
+     "day": "2026-09-19"
+    },
+    {
+     "id": "gfg:even-occurring-elements4332",
+     "day": "2026-09-12"
+    },
+    {
+     "id": "gfg:akku-and-binary-numbers0902",
+     "day": "2026-12-03"
+    },
+    {
+     "id": "gfg:isomorphic-strings-1587115620",
+     "day": null
+    },
+    {
+     "id": "gfg:parenthesis-checker2744",
+     "day": "2026-11-19"
+    },
+    {
+     "id": "gfg:count-odd-even",
+     "day": "2026-10-28"
+    },
+    {
+     "id": "gfg:even-subsets",
+     "day": "2026-09-14"
+    },
+    {
+     "id": "leetcode:reverse-string",
+     "day": "2026-11-07"
+    },
+    {
+     "id": "interviewbit:choose3",
+     "day": "2026-11-16"
+    },
+    {
+     "id": "gfg:find-element-occuring-once-when-all-other-are-present-thrice",
+     "day": "2026-10-01"
+    },
+    {
+     "id": "gfg:set-bits0143",
+     "day": "2026-10-28"
+    },
+    {
+     "id": "interviewbit:choose1",
+     "day": "2026-10-12"
+    },
+    {
+     "id": "gfg:column-sum-in-a-matrix",
+     "day": "2026-10-19"
+    },
+    {
+     "id": "gfg:ishaans-curiosity0853",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:squares-in-a-matrix5716",
+     "day": "2026-10-22"
+    },
+    {
+     "id": "gfg:missing-number-in-array1416",
+     "day": "2026-11-14"
+    },
+    {
+     "id": "gfg:reverse-an-array",
+     "day": "2026-09-20"
+    },
+    {
+     "id": "leetcode:spiral-matrix-ii",
+     "day": "2026-09-23"
+    },
+    {
+     "id": "leetcode:ways-to-make-a-fair-array",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "gfg:power-of-2-1587115620",
+     "day": null
+    },
+    {
+     "id": "gfg:sums-of-i-th-row-and-i-th-column3054",
+     "day": null
+    },
+    {
+     "id": "gfg:palindrome-string0817",
+     "day": "2026-08-17"
+    },
+    {
+     "id": "leetcode:bulb-switcher",
+     "day": null
+    },
+    {
+     "id": "gfg:find-first-set-bit-1587115620",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "leetcode:sum-of-all-odd-length-subarrays",
+     "day": "2026-08-16"
+    },
+    {
+     "id": "leetcode:palindrome-number",
+     "day": "2026-11-05"
+    },
+    {
+     "id": "gfg:boundary-elements-of-matrix1102",
+     "day": "2026-11-29"
+    },
+    {
+     "id": "gfg:split-an-array-into-two-equal-sum-subarrays",
+     "day": "2026-08-22"
+    },
+    {
+     "id": "gfg:magic-square",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "gfg:armstrong-numbers2727",
+     "day": "2026-09-08"
+    },
+    {
+     "id": "gfg:find-unique-number",
+     "day": null
+    },
+    {
+     "id": "gfg:longest-common-prefix-in-an-array5129",
+     "day": "2026-11-28"
+    },
+    {
+     "id": "gfg:reverse-sub-array5620",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "gfg:starting-point0909",
+     "day": "2026-08-30"
+    },
+    {
+     "id": "gfg:is-binary-number-multiple-of-30654",
+     "day": "2026-10-15"
+    },
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": null
+    },
+    {
+     "id": "leetcode:unique-number-of-occurrences",
+     "day": "2026-10-16"
+    },
+    {
+     "id": "gfg:prime-number2314",
+     "day": null
+    },
+    {
+     "id": "leetcode:running-sum-of-1d-array",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:last-duplicate-element-in-a-sorted-array5539",
+     "day": "2026-10-26"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621--165510",
+     "day": "2026-11-27"
+    },
+    {
+     "id": "gfg:set-all-the-bits-in-given-range-of-a-number4538",
+     "day": "2026-09-06"
+    },
+    {
+     "id": "leetcode:count-special-triplets",
+     "day": "2026-10-25"
+    },
+    {
+     "id": "gfg:shortest-un-ordered-subarray3634",
+     "day": "2026-11-30"
+    },
+    {
+     "id": "gfg:add-binary-strings3805",
+     "day": null
+    },
+    {
+     "id": "gfg:bit-difference-1587115620",
+     "day": "2026-09-02"
+    },
+    {
+     "id": "interviewbit:loopcmpl",
+     "day": "2026-11-28"
+    },
+    {
+     "id": "leetcode:sum-of-unique-elements",
+     "day": null
+    },
+    {
+     "id": "gfg:magic-triplets4003",
+     "day": "2026-10-03"
+    },
+    {
+     "id": "gfg:sum-of-upper-and-lower-triangles-1587115621",
+     "day": "2026-09-09"
+    },
+    {
+     "id": "gfg:longest-consecutive-1s-1587115620",
+     "day": "2026-10-08"
+    },
+    {
+     "id": "leetcode:maximize-sum-of-at-most-k-distinct-elements",
+     "day": "2026-11-06"
+    },
+    {
+     "id": "gfg:addition-of-two-square-matrices4916",
+     "day": "2026-11-13"
+    },
+    {
+     "id": "leetcode:count-elements-with-at-least-k-greater-values",
+     "day": "2026-10-14"
+    },
+    {
+     "id": "gfg:diagonal-sum0158",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "gfg:number-of-factors1435",
+     "day": "2026-11-09"
+    },
+    {
+     "id": "interviewbit:pick-from-both-sides",
+     "day": "2026-08-15"
+    },
+    {
+     "id": "leetcode:find-n-unique-integers-sum-up-to-zero",
+     "day": "2026-08-20"
+    },
+    {
+     "id": "leetcode:increasing-triplet-subsequence",
+     "day": null
+    },
+    {
+     "id": "gfg:find-the-odd-occurence4820",
+     "day": "2026-10-27"
+    },
+    {
+     "id": "gfg:cyclically-rotate-an-array-by-one2614",
+     "day": "2026-10-17"
+    },
+    {
+     "id": "leetcode:factorial-trailing-zeroes",
+     "day": "2026-08-25"
+    }
+   ],
+   "lessons": {
+    "class-00": 20
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000007",
+   "name": "Sara Thomas",
+   "problems": [
+    {
+     "id": "gfg:minimum-distance-between-two-numbers",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:magic-square",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "hackerrank:prefix-sum-queries-1",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "leetcode:palindrome-number",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "leetcode:transpose-matrix",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "gfg:quick-left-rotation3806",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "leetcode:first-unique-even-element",
+     "day": "2026-11-07"
+    },
+    {
+     "id": "gfg:max-sum-subarray-of-size-k5313",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "leetcode:count-elements-with-at-least-k-greater-values",
+     "day": "2026-11-22"
+    },
+    {
+     "id": "gfg:spirally-traversing-a-matrix-1587115621",
+     "day": "2026-12-03"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621--165510",
+     "day": null
+    },
+    {
+     "id": "gfg:find-difference-between-sum-of-diagonals1554",
+     "day": "2026-09-29"
+    },
+    {
+     "id": "interviewbit:nestedcmpl2",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "gfg:is-digital-root-of-n-a-prime2522",
+     "day": "2026-10-23"
+    },
+    {
+     "id": "leetcode:spiral-matrix-ii",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "leetcode:count-special-triplets",
+     "day": "2026-09-29"
+    },
+    {
+     "id": "leetcode:reverse-integer",
+     "day": "2026-11-20"
+    },
+    {
+     "id": "gfg:equilibrium-point-1587115620",
+     "day": null
+    },
+    {
+     "id": "leetcode:find-n-unique-integers-sum-up-to-zero",
+     "day": null
+    },
+    {
+     "id": "gfg:sums-of-i-th-row-and-i-th-column3054",
+     "day": "2026-10-21"
+    },
+    {
+     "id": "gfg:reverse-an-array",
+     "day": "2026-10-06"
+    },
+    {
+     "id": "interviewbit:nestedcmpl",
+     "day": null
+    },
+    {
+     "id": "gfg:sum-of-all-divisors-from-1-to-n4738",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "gfg:maximum-prefix-sum-for-a-given-range0227",
+     "day": "2026-10-30"
+    },
+    {
+     "id": "leetcode:length-of-last-word",
+     "day": "2026-12-04"
+    },
+    {
+     "id": "gfg:perfect-number3759",
+     "day": "2026-08-15"
+    },
+    {
+     "id": "gfg:boundary-elements-of-matrix1102",
+     "day": null
+    },
+    {
+     "id": "gfg:reverse-words-in-a-given-string5459",
+     "day": "2026-10-07"
+    },
+    {
+     "id": "interviewbit:choose1",
+     "day": "2026-10-03"
+    },
+    {
+     "id": "gfg:reversing-the-columns-of-a-matrix-1587115621",
+     "day": "2026-11-23"
+    },
+    {
+     "id": "gfg:count-odd-even",
+     "day": "2026-08-14"
+    },
+    {
+     "id": "gfg:identical-matrices1042",
+     "day": "2026-10-16"
+    },
+    {
+     "id": "leetcode:running-sum-of-1d-array",
+     "day": "2026-10-25"
+    },
+    {
+     "id": "interviewbit:choose2",
+     "day": "2026-10-23"
+    },
+    {
+     "id": "gfg:palindrome-string0817",
+     "day": "2026-11-15"
+    },
+    {
+     "id": "interviewbit:pick-from-both-sides",
+     "day": "2026-09-16"
+    },
+    {
+     "id": "gfg:array-insert-at-index",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "gfg:check-if-an-array-is-sorted0701",
+     "day": "2026-11-16"
+    },
+    {
+     "id": "leetcode:number-of-arithmetic-triplets",
+     "day": null
+    },
+    {
+     "id": "leetcode:maximum-average-subarray-i",
+     "day": "2026-09-02"
+    },
+    {
+     "id": "gfg:armstrong-numbers2727",
+     "day": "2026-10-21"
+    },
+    {
+     "id": "gfg:parenthesis-checker2744",
+     "day": "2026-11-23"
+    },
+    {
+     "id": "leetcode:ways-to-make-a-fair-array",
+     "day": null
+    },
+    {
+     "id": "interviewbit:choose3",
+     "day": "2026-08-12"
+    },
+    {
+     "id": "gfg:smallest-number-repeating-k-times3239",
+     "day": "2026-08-14"
+    },
+    {
+     "id": "gfg:count-digits5716",
+     "day": "2026-10-18"
+    },
+    {
+     "id": "gfg:number-of-factors1435",
+     "day": "2026-09-22"
+    },
+    {
+     "id": "gfg:minimum-swaps-required-to-bring-all-elements-less-than-or-equal-to-k-together4847",
+     "day": "2026-11-17"
+    },
+    {
+     "id": "gfg:addition-of-two-square-matrices4916",
+     "day": null
+    },
+    {
+     "id": "gfg:cyclically-rotate-an-array-by-one2614",
+     "day": "2026-11-30"
+    },
+    {
+     "id": "gfg:longest-common-prefix-in-an-array5129",
+     "day": "2026-11-04"
+    },
+    {
+     "id": "leetcode:factorial-trailing-zeroes",
+     "day": "2026-12-01"
+    },
+    {
+     "id": "leetcode:sum-of-subarray-ranges",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "interviewbit:loopcmpl",
+     "day": "2026-11-28"
+    },
+    {
+     "id": "gfg:starting-point0909",
+     "day": null
+    },
+    {
+     "id": "gfg:lcm-and-gcd4516",
+     "day": "2026-08-23"
+    },
+    {
+     "id": "gfg:type-of-array4605",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:reverse-spiral-form-of-matrix4033",
+     "day": "2026-10-08"
+    },
+    {
+     "id": "gfg:smallest-sum-contiguous-subarray",
+     "day": "2026-10-17"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 29,
+    "class-04": 13
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000008",
+   "name": "Arjun Mehta",
+   "problems": [
+    {
+     "id": "gfg:factorial5739",
+     "day": "2026-08-18"
+    },
+    {
+     "id": "gfg:check-if-an-array-is-sorted0701",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "gfg:type-of-array4605",
+     "day": "2026-10-29"
+    },
+    {
+     "id": "leetcode:first-unique-even-element",
+     "day": null
+    },
+    {
+     "id": "leetcode:count-elements-with-at-least-k-greater-values",
+     "day": "2026-11-09"
+    },
+    {
+     "id": "gfg:balanced-array07200720",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "leetcode:palindrome-number",
+     "day": "2026-12-01"
+    },
+    {
+     "id": "gfg:quick-left-rotation3806",
+     "day": "2026-08-12"
+    },
+    {
+     "id": "leetcode:bulb-switcher",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "gfg:elements-before-which-no-element-is-bigger0602",
+     "day": "2026-11-19"
+    },
+    {
+     "id": "gfg:reversing-the-columns-of-a-matrix-1587115621",
+     "day": "2026-11-15"
+    },
+    {
+     "id": "gfg:shortest-un-ordered-subarray3634",
+     "day": "2026-09-03"
+    },
+    {
+     "id": "gfg:even-occurring-elements4332",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:divide-the-number5320",
+     "day": "2026-09-16"
+    },
+    {
+     "id": "gfg:print-diagonally4331",
+     "day": null
+    },
+    {
+     "id": "interviewbit:choose3",
+     "day": null
+    },
+    {
+     "id": "leetcode:find-n-unique-integers-sum-up-to-zero",
+     "day": "2026-11-13"
+    },
+    {
+     "id": "gfg:boundary-elements-of-matrix1102",
+     "day": "2026-11-17"
+    },
+    {
+     "id": "interviewbit:nestedcmpl",
+     "day": "2026-08-14"
+    },
+    {
+     "id": "gfg:average4856",
+     "day": "2026-10-19"
+    },
+    {
+     "id": "gfg:addition-of-two-square-matrices4916",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "leetcode:sum-of-all-odd-length-subarrays",
+     "day": "2026-09-06"
+    },
+    {
+     "id": "interviewbit:loopcmpl",
+     "day": "2026-10-07"
+    },
+    {
+     "id": "gfg:cyclically-rotate-an-array-by-one2614",
+     "day": "2026-09-30"
+    },
+    {
+     "id": "hackerrank:prefix-sum-queries-1",
+     "day": "2026-09-09"
+    },
+    {
+     "id": "gfg:sum-of-all-divisors-from-1-to-n4738",
+     "day": "2026-09-07"
+    },
+    {
+     "id": "gfg:pronic-number0729",
+     "day": "2026-09-02"
+    },
+    {
+     "id": "gfg:column-sum-in-a-matrix",
+     "day": "2026-10-21"
+    },
+    {
+     "id": "interviewbit:whilecmpl",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "leetcode:ways-to-make-a-fair-array",
+     "day": "2026-11-23"
+    },
+    {
+     "id": "gfg:factorial-number2446",
+     "day": "2026-10-19"
+    },
+    {
+     "id": "leetcode:sum-of-unique-elements",
+     "day": null
+    },
+    {
+     "id": "leetcode:factorial-trailing-zeroes",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "gfg:magic-triplets4003",
+     "day": "2026-09-03"
+    },
+    {
+     "id": "gfg:perfect-number3759",
+     "day": "2026-11-05"
+    },
+    {
+     "id": "gfg:number-of-factors1435",
+     "day": "2026-08-19"
+    },
+    {
+     "id": "interviewbit:loopcmpl2",
+     "day": "2026-10-06"
+    },
+    {
+     "id": "gfg:reverse-spiral-form-of-matrix4033",
+     "day": "2026-12-01"
+    },
+    {
+     "id": "gfg:reverse-sub-array5620",
+     "day": "2026-10-16"
+    },
+    {
+     "id": "gfg:reverse-an-array",
+     "day": "2026-10-25"
+    },
+    {
+     "id": "interviewbit:nestedcmpl2",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:array-insert-at-index",
+     "day": null
+    },
+    {
+     "id": "leetcode:sum-of-subarray-ranges",
+     "day": "2026-11-17"
+    },
+    {
+     "id": "gfg:split-an-array-into-two-equal-sum-subarrays",
+     "day": "2026-10-28"
+    },
+    {
+     "id": "interviewbit:choose2",
+     "day": "2026-09-20"
+    },
+    {
+     "id": "gfg:check-perfect-square2503",
+     "day": "2026-10-29"
+    },
+    {
+     "id": "leetcode:count-special-triplets",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:sum-of-subarrays2229",
+     "day": "2026-11-10"
+    },
+    {
+     "id": "gfg:minimum-distance-between-two-numbers",
+     "day": "2026-11-20"
+    },
+    {
+     "id": "gfg:swapping-triangles5209",
+     "day": "2026-08-25"
+    }
+   ],
+   "lessons": {
+    "class-00": 20
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000009",
+   "name": "Diya Sharma",
+   "problems": [
+    {
+     "id": "gfg:equilibrium-point-1587115620",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:c-matrix-rotation-by-180-degree0745",
+     "day": "2026-10-05"
+    },
+    {
+     "id": "gfg:average4856",
+     "day": "2026-08-30"
+    },
+    {
+     "id": "gfg:magic-triplets4003",
+     "day": null
+    },
+    {
+     "id": "interviewbit:max-non-negative-subarray",
+     "day": null
+    },
+    {
+     "id": "gfg:balanced-array07200720",
+     "day": "2026-08-25"
+    },
+    {
+     "id": "gfg:palindrome-string0817",
+     "day": "2026-09-25"
+    },
+    {
+     "id": "gfg:column-sum-in-a-matrix",
+     "day": "2026-10-21"
+    },
+    {
+     "id": "gfg:isomorphic-strings-1587115620",
+     "day": null
+    },
+    {
+     "id": "leetcode:count-elements-with-at-least-k-greater-values",
+     "day": "2026-09-01"
+    },
+    {
+     "id": "gfg:pronic-number0729",
+     "day": "2026-08-23"
+    },
+    {
+     "id": "gfg:addition-of-two-square-matrices4916",
+     "day": "2026-08-17"
+    },
+    {
+     "id": "interviewbit:whilecmpl",
+     "day": null
+    },
+    {
+     "id": "gfg:last-duplicate-element-in-a-sorted-array5539",
+     "day": "2026-09-06"
+    },
+    {
+     "id": "gfg:find-difference-between-sum-of-diagonals1554",
+     "day": "2026-11-27"
+    },
+    {
+     "id": "interviewbit:nestedcmpl3",
+     "day": "2026-09-14"
+    },
+    {
+     "id": "interviewbit:nestedcmpl2",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "leetcode:maximum-subarray",
+     "day": "2026-11-23"
+    },
+    {
+     "id": "gfg:remove-vowels-from-string1446",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "gfg:reverse-sub-array5620",
+     "day": "2026-08-26"
+    },
+    {
+     "id": "gfg:sums-of-i-th-row-and-i-th-column3054",
+     "day": "2026-11-22"
+    },
+    {
+     "id": "gfg:reverse-an-array",
+     "day": "2026-10-11"
+    },
+    {
+     "id": "gfg:count-digits5716",
+     "day": "2026-08-30"
+    },
+    {
+     "id": "gfg:magic-square",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621--165510",
+     "day": "2026-08-23"
+    },
+    {
+     "id": "gfg:parenthesis-checker2744",
+     "day": "2026-12-02"
+    },
+    {
+     "id": "leetcode:maximize-sum-of-at-most-k-distinct-elements",
+     "day": "2026-09-03"
+    },
+    {
+     "id": "interviewbit:loopcmpl2",
+     "day": "2026-11-20"
+    },
+    {
+     "id": "gfg:spiral-matrix--141631",
+     "day": "2026-11-10"
+    },
+    {
+     "id": "gfg:armstrong-numbers2727",
+     "day": null
+    },
+    {
+     "id": "interviewbit:choose4",
+     "day": "2026-09-28"
+    },
+    {
+     "id": "leetcode:spiral-matrix-ii",
+     "day": "2026-11-30"
+    },
+    {
+     "id": "gfg:lcm-and-gcd4516",
+     "day": "2026-09-05"
+    },
+    {
+     "id": "interviewbit:nestedcmpl",
+     "day": null
+    },
+    {
+     "id": "gfg:spirally-traversing-a-matrix-1587115621",
+     "day": "2026-10-29"
+    },
+    {
+     "id": "gfg:factorial5739",
+     "day": "2026-11-20"
+    },
+    {
+     "id": "leetcode:reverse-string",
+     "day": "2026-09-22"
+    },
+    {
+     "id": "leetcode:running-sum-of-1d-array",
+     "day": "2026-09-04"
+    },
+    {
+     "id": "leetcode:best-time-to-buy-and-sell-stock",
+     "day": "2026-08-27"
+    },
+    {
+     "id": "leetcode:maximum-average-subarray-i",
+     "day": "2026-11-09"
+    },
+    {
+     "id": "gfg:multiply-2-matrices4144",
+     "day": "2026-09-21"
+    },
+    {
+     "id": "gfg:starting-point0909",
+     "day": "2026-11-22"
+    },
+    {
+     "id": "leetcode:transpose-matrix",
+     "day": "2026-11-09"
+    },
+    {
+     "id": "gfg:diagonal-sum0158",
+     "day": "2026-09-21"
+    },
+    {
+     "id": "gfg:reverse-words-in-a-given-string5459",
+     "day": null
+    },
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": "2026-10-13"
+    },
+    {
+     "id": "interviewbit:choose1",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:check-whether-k-th-bit-is-set-or-not-1587115620",
+     "day": "2026-10-28"
+    },
+    {
+     "id": "leetcode:reverse-integer",
+     "day": "2026-09-06"
+    },
+    {
+     "id": "gfg:sum-of-upper-and-lower-triangles-1587115621",
+     "day": "2026-09-29"
+    },
+    {
+     "id": "gfg:split-an-array-into-two-equal-sum-subarrays",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:even-occurring-elements4332",
+     "day": "2026-09-20"
+    },
+    {
+     "id": "leetcode:unique-number-of-occurrences",
+     "day": "2026-08-22"
+    },
+    {
+     "id": "gfg:count-sorted-rows2702",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "leetcode:count-special-triplets",
+     "day": "2026-11-07"
+    },
+    {
+     "id": "leetcode:bulb-switcher",
+     "day": "2026-12-01"
+    },
+    {
+     "id": "interviewbit:choose3",
+     "day": "2026-10-12"
+    },
+    {
+     "id": "gfg:find-distinct-elements--130928",
+     "day": null
+    },
+    {
+     "id": "gfg:three-distinct-factors5613",
+     "day": "2026-10-03"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 22
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000010",
+   "name": "Rohan Iyer",
+   "problems": [
+    {
+     "id": "leetcode:count-partitions-with-even-sum-difference",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "leetcode:sum-of-all-odd-length-subarrays",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:boundary-elements-of-matrix1102",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "gfg:equilibrium-point-1587115620",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:spiral-matrix--141631",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "leetcode:best-time-to-buy-and-sell-stock",
+     "day": null
+    },
+    {
+     "id": "gfg:average4856",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "gfg:isomorphic-strings-1587115620",
+     "day": "2026-10-14"
+    },
+    {
+     "id": "gfg:perfect-number3759",
+     "day": "2026-10-16"
+    },
+    {
+     "id": "interviewbit:loopcmpl2",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "gfg:pronic-number0729",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "gfg:boundary-traversal-of-matrix-1587115620",
+     "day": "2026-09-08"
+    },
+    {
+     "id": "gfg:reverse-an-array",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "gfg:c-matrix-rotation-by-180-degree0745",
+     "day": "2026-10-26"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621",
+     "day": "2026-08-27"
+    },
+    {
+     "id": "gfg:three-distinct-factors5613",
+     "day": null
+    },
+    {
+     "id": "leetcode:count-elements-with-at-least-k-greater-values",
+     "day": null
+    },
+    {
+     "id": "gfg:even-occurring-elements4332",
+     "day": "2026-09-03"
+    },
+    {
+     "id": "gfg:magic-square",
+     "day": "2026-08-29"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621--165510",
+     "day": "2026-10-18"
+    },
+    {
+     "id": "leetcode:spiral-matrix-iii",
+     "day": "2026-09-21"
+    },
+    {
+     "id": "gfg:prime-number2314",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "gfg:rotate-by-90-degree-1587115621",
+     "day": "2026-10-11"
+    },
+    {
+     "id": "gfg:sum-of-upper-and-lower-triangles-1587115621",
+     "day": null
+    },
+    {
+     "id": "interviewbit:nestedcmpl2",
+     "day": "2026-09-12"
+    },
+    {
+     "id": "gfg:column-sum-in-a-matrix",
+     "day": null
+    },
+    {
+     "id": "gfg:armstrong-numbers2727",
+     "day": "2026-09-09"
+    },
+    {
+     "id": "gfg:starting-point0909",
+     "day": "2026-08-27"
+    },
+    {
+     "id": "gfg:c-strings4609",
+     "day": "2026-11-24"
+    },
+    {
+     "id": "gfg:magic-triplets4003",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "leetcode:reverse-string",
+     "day": "2026-11-08"
+    },
+    {
+     "id": "interviewbit:loopcmpl",
+     "day": "2026-09-19"
+    },
+    {
+     "id": "leetcode:ways-to-make-a-fair-array",
+     "day": "2026-11-09"
+    },
+    {
+     "id": "gfg:reverse-sub-array5620",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": "2026-10-07"
+    },
+    {
+     "id": "gfg:spirally-traversing-a-matrix-1587115621",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "interviewbit:choose2",
+     "day": null
+    },
+    {
+     "id": "leetcode:maximize-sum-of-at-most-k-distinct-elements",
+     "day": null
+    },
+    {
+     "id": "gfg:reverse-words-in-a-given-string5459",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "leetcode:palindrome-number",
+     "day": "2026-10-01"
+    },
+    {
+     "id": "gfg:factorial-number2446",
+     "day": null
+    },
+    {
+     "id": "leetcode:running-sum-of-1d-array",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:count-odd-even",
+     "day": "2026-08-14"
+    },
+    {
+     "id": "leetcode:rotate-array",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "interviewbit:choose3",
+     "day": "2026-11-08"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 29,
+    "class-04": 15,
+    "class-05": 19,
+    "class-06-5": 40,
+    "class-06": 16
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000011",
+   "name": "Tara Bose",
+   "problems": [
+    {
+     "id": "gfg:remove-vowels-from-string1446",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "leetcode:ways-to-make-a-fair-array",
+     "day": "2026-11-23"
+    },
+    {
+     "id": "interviewbit:nestedcmpl2",
+     "day": null
+    },
+    {
+     "id": "gfg:magic-square",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "gfg:palindrome-string0817",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:find-difference-between-sum-of-diagonals1554",
+     "day": "2026-10-23"
+    },
+    {
+     "id": "interviewbit:whilecmpl",
+     "day": "2026-10-05"
+    },
+    {
+     "id": "gfg:addition-of-two-square-matrices4916",
+     "day": null
+    },
+    {
+     "id": "gfg:starting-point0909",
+     "day": "2026-08-31"
+    },
+    {
+     "id": "gfg:find-the-number-which-contain-the-digit-d4144",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "gfg:equilibrium-point-1587115620",
+     "day": "2026-11-22"
+    },
+    {
+     "id": "gfg:armstrong-numbers2727",
+     "day": null
+    },
+    {
+     "id": "interviewbit:choose2",
+     "day": "2026-10-29"
+    },
+    {
+     "id": "gfg:balanced-array07200720",
+     "day": "2026-09-28"
+    },
+    {
+     "id": "gfg:factorial5739",
+     "day": "2026-09-03"
+    },
+    {
+     "id": "gfg:cyclically-rotate-an-array-by-one2614",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "gfg:row-sum-in-a-matrix",
+     "day": "2026-09-17"
+    },
+    {
+     "id": "gfg:three-distinct-factors5613",
+     "day": null
+    },
+    {
+     "id": "gfg:multiply-2-matrices4144",
+     "day": "2026-08-29"
+    },
+    {
+     "id": "gfg:sum-of-upper-and-lower-triangles-1587115621",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "leetcode:unique-number-of-occurrences",
+     "day": "2026-12-01"
+    },
+    {
+     "id": "gfg:palindromic-array-1587115620",
+     "day": "2026-10-10"
+    },
+    {
+     "id": "gfg:reverse-an-array",
+     "day": "2026-11-30"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621",
+     "day": "2026-10-05"
+    },
+    {
+     "id": "leetcode:factorial-trailing-zeroes",
+     "day": null
+    },
+    {
+     "id": "gfg:isomorphic-strings-1587115620",
+     "day": null
+    },
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": "2026-08-24"
+    },
+    {
+     "id": "gfg:reverse-spiral-form-of-matrix4033",
+     "day": "2026-09-04"
+    },
+    {
+     "id": "gfg:last-duplicate-element-in-a-sorted-array5539",
+     "day": null
+    },
+    {
+     "id": "interviewbit:choose4",
+     "day": "2026-09-14"
+    },
+    {
+     "id": "gfg:sum-of-digit-modified1409",
+     "day": "2026-08-27"
+    },
+    {
+     "id": "gfg:perfect-number3759",
+     "day": "2026-08-14"
+    },
+    {
+     "id": "gfg:elements-before-which-no-element-is-bigger0602",
+     "day": null
+    },
+    {
+     "id": "leetcode:transpose-matrix",
+     "day": "2026-11-22"
+    },
+    {
+     "id": "gfg:number-of-factors1435",
+     "day": "2026-08-24"
+    },
+    {
+     "id": "gfg:count-sorted-rows2702",
+     "day": "2026-09-14"
+    },
+    {
+     "id": "gfg:squares-in-a-matrix5716",
+     "day": "2026-09-16"
+    },
+    {
+     "id": "gfg:pronic-number0729",
+     "day": "2026-08-12"
+    },
+    {
+     "id": "gfg:count-odd-even",
+     "day": "2026-11-01"
+    },
+    {
+     "id": "gfg:find-distinct-elements--130928",
+     "day": "2026-08-24"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 22
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000012",
+   "name": "Yash Patil",
+   "problems": [
+    {
+     "id": "gfg:even-occurring-elements4332",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:spirally-traversing-a-matrix-1587115621",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "interviewbit:loopcmpl",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "gfg:find-the-number-which-contain-the-digit-d4144",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:column-sum-in-a-matrix",
+     "day": "2026-10-29"
+    },
+    {
+     "id": "gfg:sum-of-elements-in-a-matrix2000",
+     "day": "2026-09-21"
+    },
+    {
+     "id": "leetcode:length-of-last-word",
+     "day": "2026-09-06"
+    },
+    {
+     "id": "interviewbit:nestedcmpl",
+     "day": "2026-09-02"
+    },
+    {
+     "id": "interviewbit:choose1",
+     "day": "2026-12-01"
+    },
+    {
+     "id": "gfg:boundary-elements-of-matrix1102",
+     "day": "2026-11-02"
+    },
+    {
+     "id": "leetcode:count-special-triplets",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "leetcode:reverse-integer",
+     "day": "2026-11-19"
+    },
+    {
+     "id": "gfg:squares-in-a-matrix5716",
+     "day": "2026-10-25"
+    },
+    {
+     "id": "gfg:count-sorted-rows2702",
+     "day": "2026-09-10"
+    },
+    {
+     "id": "interviewbit:nestedcmpl3",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "gfg:sum-of-upper-and-lower-triangles-1587115621",
+     "day": "2026-10-24"
+    },
+    {
+     "id": "gfg:multiply-2-matrices4144",
+     "day": "2026-11-13"
+    },
+    {
+     "id": "gfg:find-distinct-elements--130928",
+     "day": "2026-09-28"
+    },
+    {
+     "id": "interviewbit:loopcmpl2",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "gfg:row-sum-in-a-matrix",
+     "day": "2026-12-03"
+    },
+    {
+     "id": "interviewbit:nestedcmpl2",
+     "day": "2026-09-13"
+    },
+    {
+     "id": "gfg:factorial5739",
+     "day": "2026-09-24"
+    },
+    {
+     "id": "gfg:quick-left-rotation3806",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "interviewbit:choose2",
+     "day": "2026-09-08"
+    },
+    {
+     "id": "gfg:balanced-array07200720",
+     "day": "2026-11-07"
+    },
+    {
+     "id": "gfg:smallest-number-repeating-k-times3239",
+     "day": null
+    },
+    {
+     "id": "gfg:c-matrix-rotation-by-180-degree0745",
+     "day": null
+    },
+    {
+     "id": "gfg:type-of-array4605",
+     "day": "2026-10-25"
+    },
+    {
+     "id": "gfg:identical-matrices1042",
+     "day": null
+    },
+    {
+     "id": "interviewbit:choose3",
+     "day": "2026-08-22"
+    },
+    {
+     "id": "gfg:reverse-spiral-form-of-matrix4033",
+     "day": "2026-12-06"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 22
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000013",
+   "name": "Neha Kulkarni",
+   "problems": [
+    {
+     "id": "interviewbit:choose3",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:starting-point0909",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "leetcode:count-elements-with-at-least-k-greater-values",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "gfg:print-diagonally4331",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:prime-number2314",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "leetcode:bulb-switcher",
+     "day": "2026-12-04"
+    },
+    {
+     "id": "gfg:is-digital-root-of-n-a-prime2522",
+     "day": "2026-11-21"
+    },
+    {
+     "id": "gfg:balanced-array07200720",
+     "day": "2026-08-30"
+    },
+    {
+     "id": "gfg:sum-of-digit-modified1409",
+     "day": "2026-11-16"
+    },
+    {
+     "id": "gfg:sums-of-i-th-row-and-i-th-column3054",
+     "day": "2026-10-12"
+    },
+    {
+     "id": "gfg:boundary-elements-of-matrix1102",
+     "day": "2026-08-22"
+    },
+    {
+     "id": "gfg:column-sum-in-a-matrix",
+     "day": "2026-10-24"
+    },
+    {
+     "id": "gfg:sum-of-elements-in-a-matrix2000",
+     "day": "2026-08-12"
+    },
+    {
+     "id": "gfg:array-insert-at-index",
+     "day": "2026-08-17"
+    },
+    {
+     "id": "gfg:parenthesis-checker2744",
+     "day": "2026-09-03"
+    },
+    {
+     "id": "gfg:factorial5739",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "gfg:identical-matrices1042",
+     "day": "2026-11-11"
+    },
+    {
+     "id": "gfg:multiply-2-matrices4144",
+     "day": "2026-08-30"
+    },
+    {
+     "id": "interviewbit:nestedcmpl2",
+     "day": null
+    },
+    {
+     "id": "gfg:check-perfect-square2503",
+     "day": "2026-10-07"
+    },
+    {
+     "id": "gfg:last-duplicate-element-in-a-sorted-array5539",
+     "day": "2026-11-14"
+    },
+    {
+     "id": "gfg:magic-square",
+     "day": "2026-11-10"
+    },
+    {
+     "id": "leetcode:reverse-integer",
+     "day": "2026-10-11"
+    },
+    {
+     "id": "gfg:magic-triplets4003",
+     "day": "2026-10-03"
+    },
+    {
+     "id": "gfg:rotate-by-90-degree-1587115621",
+     "day": "2026-08-15"
+    },
+    {
+     "id": "gfg:count-digits5716",
+     "day": "2026-12-04"
+    },
+    {
+     "id": "gfg:three-distinct-factors5613",
+     "day": "2026-08-16"
+    },
+    {
+     "id": "leetcode:rotate-array",
+     "day": "2026-10-15"
+    },
+    {
+     "id": "gfg:quick-left-rotation3806",
+     "day": "2026-11-12"
+    },
+    {
+     "id": "gfg:transpose-of-matrix-1587115621",
+     "day": "2026-10-12"
+    },
+    {
+     "id": "gfg:c-matrix-rotation-by-180-degree0745",
+     "day": null
+    },
+    {
+     "id": "leetcode:unique-number-of-occurrences",
+     "day": null
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 22
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000014",
+   "name": "Om Joshi",
+   "problems": [
+    {
+     "id": "gfg:factorial5739",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:palindrome-string0817",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:quick-left-rotation3806",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "gfg:armstrong-numbers2727",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:print-diagonally4331",
+     "day": "2026-09-13"
+    },
+    {
+     "id": "leetcode:transpose-matrix",
+     "day": null
+    },
+    {
+     "id": "gfg:palindromic-array-1587115620",
+     "day": null
+    },
+    {
+     "id": "leetcode:rotate-array",
+     "day": null
+    },
+    {
+     "id": "gfg:diagonal-sum0158",
+     "day": "2026-12-02"
+    },
+    {
+     "id": "gfg:count-digits5716",
+     "day": null
+    },
+    {
+     "id": "gfg:magic-triplets4003",
+     "day": "2026-10-19"
+    },
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": "2026-10-13"
+    },
+    {
+     "id": "gfg:smallest-number-repeating-k-times3239",
+     "day": "2026-09-06"
+    },
+    {
+     "id": "gfg:c-strings4609",
+     "day": "2026-09-09"
+    },
+    {
+     "id": "gfg:spirally-traversing-a-matrix-1587115621",
+     "day": "2026-09-25"
+    },
+    {
+     "id": "gfg:count-odd-even",
+     "day": "2026-10-16"
+    },
+    {
+     "id": "gfg:spiral-matrix--141631",
+     "day": "2026-10-02"
+    },
+    {
+     "id": "gfg:check-if-an-array-is-sorted0701",
+     "day": "2026-10-24"
+    },
+    {
+     "id": "gfg:three-distinct-factors5613",
+     "day": null
+    },
+    {
+     "id": "gfg:identical-matrices1042",
+     "day": "2026-12-02"
+    },
+    {
+     "id": "gfg:last-duplicate-element-in-a-sorted-array5539",
+     "day": "2026-11-22"
+    },
+    {
+     "id": "gfg:find-difference-between-sum-of-diagonals1554",
+     "day": "2026-08-26"
+    },
+    {
+     "id": "gfg:even-occurring-elements4332",
+     "day": "2026-10-06"
+    },
+    {
+     "id": "gfg:reverse-spiral-form-of-matrix4033",
+     "day": "2026-11-14"
+    },
+    {
+     "id": "gfg:reversing-the-columns-of-a-matrix-1587115621",
+     "day": "2026-10-09"
+    },
+    {
+     "id": "gfg:lcm-and-gcd4516",
+     "day": "2026-11-08"
+    },
+    {
+     "id": "gfg:reverse-an-array",
+     "day": "2026-11-29"
+    },
+    {
+     "id": "leetcode:first-unique-even-element",
+     "day": "2026-10-20"
+    },
+    {
+     "id": "leetcode:spiral-matrix-iii",
+     "day": null
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 29,
+    "class-04": 15,
+    "class-05": 19,
+    "class-06-5": 40,
+    "class-06": 18,
+    "class-08": 13
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000015",
+   "name": "Ritika Sen",
+   "problems": [
+    {
+     "id": "gfg:find-the-number-which-contain-the-digit-d4144",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:sum-of-upper-and-lower-triangles-1587115621",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:reverse-sub-array5620",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "gfg:cyclically-rotate-an-array-by-one2614",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:boundary-elements-of-matrix1102",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": "2026-12-04"
+    },
+    {
+     "id": "gfg:pronic-number0729",
+     "day": "2026-12-03"
+    },
+    {
+     "id": "interviewbit:choose3",
+     "day": null
+    },
+    {
+     "id": "gfg:starting-point0909",
+     "day": null
+    },
+    {
+     "id": "gfg:divide-the-number5320",
+     "day": "2026-08-27"
+    },
+    {
+     "id": "gfg:number-of-factors1435",
+     "day": "2026-09-22"
+    },
+    {
+     "id": "leetcode:find-n-unique-integers-sum-up-to-zero",
+     "day": null
+    },
+    {
+     "id": "leetcode:maximize-sum-of-at-most-k-distinct-elements",
+     "day": "2026-09-28"
+    },
+    {
+     "id": "gfg:sum-of-all-divisors-from-1-to-n4738",
+     "day": "2026-08-18"
+    },
+    {
+     "id": "gfg:is-digital-root-of-n-a-prime2522",
+     "day": "2026-11-15"
+    },
+    {
+     "id": "leetcode:factorial-trailing-zeroes",
+     "day": "2026-11-19"
+    },
+    {
+     "id": "interviewbit:nestedcmpl",
+     "day": null
+    },
+    {
+     "id": "gfg:armstrong-numbers2727",
+     "day": "2026-08-17"
+    },
+    {
+     "id": "gfg:spiral-matrix--141631",
+     "day": "2026-09-18"
+    },
+    {
+     "id": "gfg:palindromic-array-1587115620",
+     "day": "2026-09-11"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 29,
+    "class-04": 15,
+    "class-05": 19,
+    "class-06-5": 38
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000016",
+   "name": "Riya Das",
+   "problems": [
+    {
+     "id": "gfg:sum-of-digit-modified1409",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:reverse-sub-array5620",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "leetcode:sum-of-unique-elements",
+     "day": "2026-08-28"
+    },
+    {
+     "id": "gfg:print-diagonally4331",
+     "day": "2026-09-14"
+    },
+    {
+     "id": "interviewbit:choose3",
+     "day": "2026-09-22"
+    },
+    {
+     "id": "gfg:three-distinct-factors5613",
+     "day": "2026-10-01"
+    },
+    {
+     "id": "gfg:magic-triplets4003",
+     "day": null
+    },
+    {
+     "id": "gfg:find-distinct-elements--130928",
+     "day": null
+    },
+    {
+     "id": "gfg:sums-of-i-th-row-and-i-th-column3054",
+     "day": "2026-10-17"
+    },
+    {
+     "id": "interviewbit:choose2",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "leetcode:count-elements-with-at-least-k-greater-values",
+     "day": "2026-10-08"
+    },
+    {
+     "id": "gfg:smallest-number-repeating-k-times3239",
+     "day": "2026-11-19"
+    },
+    {
+     "id": "gfg:column-sum-in-a-matrix",
+     "day": "2026-11-04"
+    },
+    {
+     "id": "gfg:elements-before-which-no-element-is-bigger0602",
+     "day": "2026-08-18"
+    },
+    {
+     "id": "interviewbit:choose4",
+     "day": null
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 29,
+    "class-04": 15,
+    "class-05": 19,
+    "class-06-5": 40,
+    "class-06": 18,
+    "class-08": 13
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000017",
+   "name": "Anahadh Birdh",
+   "problems": [
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:count-digits5716",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:print-diagonally4331",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "gfg:pronic-number0729",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:multiply-2-matrices4144",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "gfg:palindromic-array-1587115620",
+     "day": "2026-11-06"
+    },
+    {
+     "id": "interviewbit:nestedcmpl3",
+     "day": "2026-09-27"
+    },
+    {
+     "id": "leetcode:factorial-trailing-zeroes",
+     "day": "2026-11-19"
+    },
+    {
+     "id": "gfg:quick-left-rotation3806",
+     "day": "2026-11-06"
+    },
+    {
+     "id": "gfg:sums-of-i-th-row-and-i-th-column3054",
+     "day": "2026-09-16"
+    },
+    {
+     "id": "interviewbit:nestedcmpl2",
+     "day": "2026-09-02"
+    },
+    {
+     "id": "gfg:find-distinct-elements--130928",
+     "day": "2026-11-08"
+    },
+    {
+     "id": "gfg:identical-matrices1042",
+     "day": "2026-10-09"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 29,
+    "class-04": 13
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000018",
+   "name": "Dev Malhotra",
+   "problems": [
+    {
+     "id": "gfg:perfect-number3759",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:row-sum-in-a-matrix",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:count-odd-even",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "leetcode:find-n-unique-integers-sum-up-to-zero",
+     "day": "2026-12-06"
+    },
+    {
+     "id": "gfg:swapping-triangles5209",
+     "day": "2026-12-05"
+    },
+    {
+     "id": "gfg:multiply-2-matrices4144",
+     "day": "2026-12-04"
+    },
+    {
+     "id": "gfg:pronic-number0729",
+     "day": "2026-12-03"
+    },
+    {
+     "id": "leetcode:count-elements-with-at-least-k-greater-values",
+     "day": "2026-11-04"
+    },
+    {
+     "id": "gfg:identical-matrices1042",
+     "day": "2026-10-01"
+    },
+    {
+     "id": "gfg:addition-of-two-square-matrices4916",
+     "day": "2026-09-07"
+    },
+    {
+     "id": "gfg:palindromic-array-1587115620",
+     "day": "2026-10-31"
+    },
+    {
+     "id": "gfg:balanced-array07200720",
+     "day": "2026-08-18"
+    },
+    {
+     "id": "gfg:factorial-number2446",
+     "day": "2026-10-23"
+    },
+    {
+     "id": "gfg:sums-of-i-th-row-and-i-th-column3054",
+     "day": "2026-10-21"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 27
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000019",
+   "name": "Pooja Reddy",
+   "problems": [
+    {
+     "id": "gfg:factorial5739",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:balanced-array07200720",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:check-perfect-square2503",
+     "day": "2026-11-22"
+    },
+    {
+     "id": "leetcode:rotate-array",
+     "day": "2026-09-17"
+    },
+    {
+     "id": "gfg:reverse-sub-array5620",
+     "day": "2026-08-13"
+    },
+    {
+     "id": "gfg:type-of-array4605",
+     "day": null
+    },
+    {
+     "id": "gfg:squares-in-a-matrix5716",
+     "day": "2026-11-16"
+    },
+    {
+     "id": "interviewbit:choose4",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "interviewbit:choose3",
+     "day": "2026-09-23"
+    },
+    {
+     "id": "leetcode:count-special-triplets",
+     "day": "2026-08-22"
+    },
+    {
+     "id": "gfg:lcm-and-gcd4516",
+     "day": "2026-10-03"
+    },
+    {
+     "id": "gfg:array-insert-at-index",
+     "day": "2026-08-13"
+    }
+   ],
+   "lessons": {
+    "class-00": 20
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000020",
+   "name": "Aditya Nair",
+   "problems": [
+    {
+     "id": "gfg:find-distinct-elements--130928",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "leetcode:find-n-unique-integers-sum-up-to-zero",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "interviewbit:nestedcmpl3",
+     "day": "2026-11-20"
+    },
+    {
+     "id": "gfg:elements-before-which-no-element-is-bigger0602",
+     "day": "2026-11-09"
+    },
+    {
+     "id": "leetcode:reverse-integer",
+     "day": "2026-12-02"
+    },
+    {
+     "id": "gfg:cyclically-rotate-an-array-by-one2614",
+     "day": null
+    },
+    {
+     "id": "gfg:maximum-perimeter-of-triangle-from-array4322",
+     "day": "2026-08-19"
+    },
+    {
+     "id": "gfg:count-sorted-rows2702",
+     "day": null
+    },
+    {
+     "id": "gfg:sums-of-i-th-row-and-i-th-column3054",
+     "day": "2026-11-03"
+    },
+    {
+     "id": "interviewbit:loopcmpl2",
+     "day": null
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 29,
+    "class-04": 15,
+    "class-05": 17
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  },
+  {
+   "key": "00000000-0000-4000-8000-000000000021",
+   "name": "Sneha Pillai",
+   "problems": [
+    {
+     "id": "gfg:squares-in-a-matrix5716",
+     "day": "2026-12-09"
+    },
+    {
+     "id": "gfg:sum-of-elements-in-a-matrix2000",
+     "day": "2026-12-08"
+    },
+    {
+     "id": "gfg:sums-of-i-th-row-and-i-th-column3054",
+     "day": "2026-12-07"
+    },
+    {
+     "id": "gfg:count-digits5716",
+     "day": "2026-11-13"
+    },
+    {
+     "id": "leetcode:bulb-switcher",
+     "day": null
+    },
+    {
+     "id": "interviewbit:nestedcmpl3",
+     "day": null
+    },
+    {
+     "id": "gfg:array-insert-at-index",
+     "day": "2026-11-23"
+    }
+   ],
+   "lessons": {
+    "class-00": 22,
+    "class-01": 24,
+    "class-02": 24,
+    "class-03-5": 8,
+    "class-03": 27
+   },
+   "last_backup": "2026-12-09T06:30:00.000Z"
+  }
+ ]
+}

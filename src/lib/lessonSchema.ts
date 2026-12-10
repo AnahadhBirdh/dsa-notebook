@@ -4,6 +4,7 @@
 // This schema does that: it checks every lesson file's shape plus the "Validation rules"
 // section of the docs. Every object is strict, so an unknown (e.g. misspelled) field is an error.
 
+import { addLessonContext, GoalSchema, GlossarySchema } from './lessonContext';
 import { z } from 'zod';
 import type { Diagram, KnownDiagramType, Lesson, Loop, SyllabusDataset } from '../types/lesson';
 import { isConnected } from './graph';
@@ -993,12 +994,6 @@ const StepSchema = z
         ctx.addIssue({ code: 'custom', path: [key], message: `\`${key}\` is only allowed on steps that have \`code\`` });
       }
     }
-    for (const part of ['time', 'space'] as const) {
-      const target = step.complexity?.[part];
-      if (target?.source === 'notes' && target.page === undefined) {
-        ctx.addIssue({ code: 'custom', path: ['complexity', part, 'page'], message: 'a target from the notes needs its `page`' });
-      }
-    }
     for (const [param, range] of Object.entries(step.problem?.constraints ?? {})) {
       if (range[0] > range[1]) ctx.addIssue({ code: 'custom', path: ['problem', 'constraints', param], message: 'min is larger than max' });
     }
@@ -1124,6 +1119,8 @@ const StepSchema = z
   });
 
 const SectionSchema = z.strictObject({
+  goal: GoalSchema.optional(),
+  glossary: GlossarySchema.optional(),
   id: nonEmptyString,
   title: nonEmptyString,
   steps: z.array(StepSchema).min(1),
@@ -1347,5 +1344,5 @@ export function validateLessonData(fileId: string, data: unknown): LessonValidat
     }),
   );
 
-  return { ok: true, lesson, warnings };
+  return { ok: true, lesson: addLessonContext(lesson), warnings };
 }

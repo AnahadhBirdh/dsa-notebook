@@ -9,6 +9,50 @@
 :root {
   color-scheme: light;
 
+  /* ---- Account pages (profile, leaderboard, classmate): the "data structures on a notebook page"
+     design (DESIGN-SPEC.md). Fonts load with the site's (index.html). ---- */
+  --acct-page: #f5f3ee;
+  --acct-card: #ffffff;
+  --acct-border: #e5e1d8;
+  --acct-rule: #ece8df;
+  --acct-margin: #efcfcb;
+  --acct-ink: #1e1b2e;
+  --acct-ink-2: #3b3850;
+  --acct-muted: #565b73;
+  --acct-faint: #6e7389;
+  --acct-off: #b9bed0;
+  --acct-purple: #5145cd;
+  --acct-purple-text: #5145cd;
+  --acct-purple-hover: #3a2fa8;
+  --acct-on-purple: #ffffff;
+  --acct-tint: #efedfb;
+  --acct-tint-2: #e7e3fa;
+  --acct-tint-3: #a39be8;
+  --acct-hl: #dcefc8;
+  --acct-hl-row: #eef6e4;
+  --acct-hl-ink: #2f5e17;
+  --acct-easy: #1e9e62;
+  --acct-medium: #d98e04;
+  --acct-hard: #dc3d43;
+  --acct-easy-text: #13784a;
+  --acct-medium-text: #9a6300;
+  --acct-hard-text: #b42318;
+  --acct-up: #1e7a4c;
+  --acct-up-bg: #ecfbf1;
+  --acct-down: #b42318;
+  --acct-down-bg: #fff1f0;
+  --acct-down-line: #f5c2bd;
+  --acct-num: #c2410c;
+  --acct-string: #1e7a4c;
+  --acct-cell: #f5f3ee;
+  --acct-cell-line: #ddd8cc;
+  --acct-heat-1: #d9d4f7;
+  --acct-heat-2: #a39be8;
+  --acct-heat-3: #7a6fe0;
+  --acct-heat-4: #5145cd;
+  --acct-font-display: 'Bricolage Grotesque', 'Space Grotesk', Inter, system-ui, sans-serif;
+  --acct-font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+
   /* ---- UI v2 tokens (docs/UI_V2.md section 1) ---- */
   --bg: #f6f4ee;
   --panel: #ffffff;
@@ -233,6 +277,47 @@
 /* ---- Night theme (optional): the dark notebook-at-night tokens of UI v2 ---- */
 :root[data-theme='night'] {
   color-scheme: dark;
+
+  /* ---- Account pages, night ---- */
+  --acct-page: #14121d;
+  --acct-card: #1d1a29;
+  --acct-border: #34304a;
+  --acct-rule: #2b2840;
+  --acct-margin: #4a2c33;
+  --acct-ink: #f4f0fd;
+  --acct-ink-2: #e0d8f0;
+  --acct-muted: #c3b8da;
+  --acct-faint: #a49bbd;
+  --acct-off: #5c5672;
+  --acct-purple: #6a5cf0;
+  --acct-purple-text: #c4b9ff;
+  --acct-purple-hover: #ddd6ff;
+  --acct-on-purple: #ffffff;
+  --acct-tint: #2b2450;
+  --acct-tint-2: #352b5e;
+  --acct-tint-3: #6a5cf0;
+  --acct-hl: #2d4a1f;
+  --acct-hl-row: #24331d;
+  --acct-hl-ink: #cdeeb0;
+  --acct-easy: #2bb673;
+  --acct-medium: #e9a21a;
+  --acct-hard: #ef5a5f;
+  --acct-easy-text: #6fdca5;
+  --acct-medium-text: #f3c060;
+  --acct-hard-text: #ff9a94;
+  --acct-up: #6fdca5;
+  --acct-up-bg: #173226;
+  --acct-down: #ff9a94;
+  --acct-down-bg: #3a1c1e;
+  --acct-down-line: #6b2f30;
+  --acct-num: #ffa36b;
+  --acct-string: #8fe0b4;
+  --acct-cell: #262236;
+  --acct-cell-line: #3d3854;
+  --acct-heat-1: #3a3266;
+  --acct-heat-2: #5a4fb0;
+  --acct-heat-3: #7f72ee;
+  --acct-heat-4: #b1a6ff;
 
   /* ---- UI v2 tokens (docs/UI_V2.md section 1) ---- */
   --bg: #0e1016;
