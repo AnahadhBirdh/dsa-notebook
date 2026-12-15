@@ -95,7 +95,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 1 | agenda-1 | agenda | ✓ flat | ✓ 878 × 583 | ✓ 93% w · 34% h | ✓ 0 | ✓ ok |
 | 2 | cmp-1 | derivation | ✓ flat derivation | ✓ 878 × 571 | ✓ 96% w · 17% h | ✓ 0 | ✓ ok |
 | 3 | cmp-2 | env-compare | ✓ flat | ✓ 878 × 571 | ✓ 96% w · 82% h | ✓ 0 | ✓ ok |
-| 4 | cmp-3 | agenda | ✓ flat | ✓ 878 × 583 | ✓ 91% w · 45% h | ✓ 0 | ✓ ok |
+| 4 | cmp-3 | agenda | ✓ flat | ✓ 878 × 583 | ✓ 93% w · 46% h | ✓ 0 | ✓ ok |
 | 5 | cmp-4 | loop-run | ✓ learn: loop-machine | ✓ 878 × 552 | ✓ 78% w · 86% h | ✓ 0 | ✓ ok |
 | 6 | log-1 | derivation | ✓ flat derivation | ✓ 878 × 571 | ✓ 96% w · 28% h | ✓ 0 | ✓ ok |
 | 7 | log-2 | power-ladder | ✓ flat bars | ✓ 878 × 492 | ✓ 96% w · 30% h | ✓ 0 | ✓ ok |
@@ -152,7 +152,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 11 | hw1 | code-run | ✓ 3D nested-rows | ✓ 878 × 520 | ✓ 89% w · 78% h | ✓ 0 | ✓ ok |
 | 12 | hw2 | code-run | ✓ 3D nested-rows | ✓ 878 × 520 | ✓ 90% w · 78% h | ✓ 0 | ✓ ok |
 | 13 | hw3 | code-run | ✓ 3D nested-rows | ✓ 878 × 520 | ✓ 90% w · 78% h | ✓ 0 | ✓ ok |
-| 14 | hw4 | code-run | ✓ 3D nested-rows | ✓ 878 × 520 | ✓ 66% w · 77% h | ✓ 0 | ✓ ok |
+| 14 | hw4 | code-run | ✓ 3D nested-rows | ✓ 878 × 520 | ✓ 84% w · 75% h | ✓ 0 | ✓ ok |
 | 15 | hw5 | derivation | ✓ flat derivation | ✓ 878 × 571 | ✓ 96% w · 49% h | ✓ 0 | ✓ ok |
 
 ## Class 5 (`class-05`)

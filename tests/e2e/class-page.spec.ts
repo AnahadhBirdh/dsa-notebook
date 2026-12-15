@@ -63,9 +63,9 @@ test('Start → Continue → Review follow the progress', async ({ page }) => {
   await expect(ch1).toHaveAttribute('href', '#/lesson/class-03/2');
   // the home page's class card opens the Class page
   await page.goto('/#/');
-  await page.locator('.home2-class', { hasText: 'Time Complexity 1' }).first().click();
+  await page.locator('.home3-class', { hasText: 'Time Complexity 1' }).first().click();
   await expect(page).toHaveURL(/#\/class\/class-03$/);
-  // ← All classes goes back to the journey
+  // ← All classes goes back to the course
   await page.getByRole('link', { name: '← All classes' }).click();
   await expect(page).toHaveURL(/#\/$/);
 });

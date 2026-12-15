@@ -36,10 +36,10 @@ for (const vp of [
     test.use({ viewport: vp });
     test.setTimeout(120_000);
 
-    test('the home page lists Class 6.5 right after Class 6 (the TC station of the journey)', async ({ page }) => {
+    test('the home page lists Class 6.5 right after Class 6 (the TC topic of the course)', async ({ page }) => {
       await page.goto('/#/');
-      await page.locator('.home2-station').nth(1).click(); // station 2 of DSA 1: TC
-      const text = (await page.locator('.home2-classes').textContent()) ?? '';
+      await page.locator('.home3-topic').nth(1).click(); // topic 2 of DSA 1: TC
+      const text = (await page.locator('.home3-classes').textContent()) ?? '';
       const six = text.search(/CLASS 6(?!\.5)/);
       const sixFive = text.indexOf('CLASS 6.5');
       expect(sixFive).toBeGreaterThan(-1);

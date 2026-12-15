@@ -76,7 +76,7 @@ test('first visit: welcome → tour through every feature → done; then the ? b
   await page.reload();
   await expect(page.locator('.guide-toggle')).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/#/');
-  await expect(page.locator('.home2')).toBeVisible();
+  await expect(page.locator('.home3')).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Welcome to DSA Notebook' })).toHaveCount(0);
 });
 
@@ -85,7 +85,7 @@ test('Skip tour hides the marks; Close on the welcome is remembered', async ({ p
   await page.goto('/#/');
   await page.getByRole('dialog', { name: 'Welcome to DSA Notebook' }).getByRole('button', { name: 'Close' }).click();
   await page.reload();
-  await expect(page.locator('.home2')).toBeVisible();
+  await expect(page.locator('.home3')).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Welcome to DSA Notebook' })).toHaveCount(0);
   await page.goto('/#/lesson/class-04/2?tour=1');
   await expect(card(page)).toBeVisible({ timeout: 15_000 });

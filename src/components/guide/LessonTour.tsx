@@ -95,17 +95,29 @@ export function LessonTour({ stepKey }: { stepKey: string }) {
 
   // "?tour=1" in the address (from the welcome card or the Guide page) starts the tour
   const wantsTour = new URLSearchParams(location.search).get('tour') === '1';
+  // It starts once the page has settled: some features appear a moment after the step draws (the
+  // "Change the numbers" box works out its controls after 900 ms), and a tour that counted before
+  // them would say "1 of 14" and then grow to 15. So: at least 1.2 s, and the same stops found three
+  // checks in a row (at most 4 s).
   useEffect(() => {
     if (!wantsTour) return;
-    const t = setTimeout(() => {
+    const started = Date.now();
+    const counts: number[] = [];
+    const t = setInterval(() => {
+      counts.push(findStops().length);
+      const last = counts.slice(-3);
+      const settled = last.length === 3 && last.every((n) => n === last[0]) && (last[0] ?? 0) > 0;
+      const waited = Date.now() - started;
+      if (!((waited >= 1200 && settled) || waited >= 4000)) return;
+      clearInterval(t);
       const first = findStops()[0];
       if (first) setOpen({ id: first.stop.id, tour: true });
       const params = new URLSearchParams(location.search);
       params.delete('tour');
       const q = params.toString();
       navigate({ pathname: location.pathname, search: q ? `?${q}` : '' }, { replace: true });
-    }, 700);
-    return () => clearTimeout(t);
+    }, 250);
+    return () => clearInterval(t);
   }, [wantsTour, location.pathname, location.search, navigate]);
 
   // the feature cards close when the step changes

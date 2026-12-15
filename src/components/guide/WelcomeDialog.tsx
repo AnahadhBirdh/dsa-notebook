@@ -31,6 +31,8 @@ export function WelcomeDialog() {
       ref={dialog}
       className="guide-welcome"
       aria-labelledby={titleId}
+      // Esc ends here too. The dialog's close event comes a moment later (a queued task), so Close
+      // saves at once as well: a reload right after Close must not bring the welcome back.
       onClose={() => { if (!again) markWelcomeSeen(); setShow(false); }}
     >
       <p className="guide-eyebrow">First time here?</p>
@@ -52,7 +54,7 @@ export function WelcomeDialog() {
       </div>
       <div className="guide-welcome__foot">
         <label><input type="checkbox" checked={again} onChange={(e) => setAgain(e.target.checked)} /> Show this again next time</label>
-        <button type="button" className="guide-card__skip" onClick={() => dialog.current?.close()}>Close</button>
+        <button type="button" className="guide-card__skip" onClick={() => { if (!again) markWelcomeSeen(); dialog.current?.close(); }}>Close</button>
       </div>
     </dialog>
   );

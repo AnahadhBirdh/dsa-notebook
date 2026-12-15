@@ -1,14 +1,13 @@
-// The home page (docs/HOME_V2_2.md, Phase 91; UI v3 changed only the parts under the hero): hero (pill, headline, sentence, Continue / Start,
-// four numbers computed from the content) with the live tray demo; the resume card (only with
-// progress); how every step works; the journey along the Class 0 roadmap (two metro lines,
-// stations as buttons, the selected station's classes as cards); the Playground and Practice
-// cards; invalid lesson files are listed with their errors so they are never silently hidden.
+// The home page (docs/HOME_V3.md): the hero (pill, headline, one sentence, Start Class 0 or the
+// Continue card, the 3D lesson pages); how every step works (Read, Watch it run, Try it); the
+// course (the Class 0 roadmap's DSA 1 topics as buttons, the picked topic's classes as cards, DSA 2
+// in one line); Practice, Playground and Ask Satya Sir; invalid lesson files are listed with their
+// errors so they are never silently hidden.
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Showcase } from '../components/home/Showcase';
+import { HeroPages } from '../components/home/HeroPages';
+import { openAsk } from '../components/assistant/assistantBus';
 import { CLASS_MODULE } from '../config';
-import { LANGS } from '../lang';
-import { learnStep } from '../lib/learn';
 import { loadLessons } from '../lib/loadLessons';
 import { loadPractice } from '../lib/practice/load';
 import { countSeen, getLessonProgress, useProgressVersion } from '../lib/progress';
@@ -20,266 +19,230 @@ import type { Lesson } from '../types/lesson';
 import { MathText } from '../components/lesson/MathText';
 import { WelcomeDialog } from '../components/guide/WelcomeDialog';
 
-/** The four numbers under the hero buttons: counted from the content, never typed by hand. */
-function stats(lessons: Lesson[]) {
-  let animated = 0;
-  for (const l of lessons) for (const s of l.sections) for (const st of s.steps) if ('animation' in st.diagram && st.diagram.animation ? true : Boolean(learnStep(l.id, st.id)?.scene)) animated++;
-  const langs = LANGS.filter((x) => x.available);
-  return [
-    { v: String(lessons.length), l: 'classes so far' },
-    { v: String(animated), l: 'animated steps' },
-    { v: String(loadPractice().questions.length), l: 'practice questions' },
-    { v: String(langs.length), l: `languages: ${langs.map((x) => x.name).sort().join(', ')}` },
-  ];
-}
-
 export function HomePage() {
   const { lessons, invalid } = loadLessons();
   useProgressVersion();
   const resume = resumePoint();
   const roadmap = findRoadmap(lessons);
-  const numbers = stats(lessons);
   const practiceCount = loadPractice().questions.length;
-  // the journey: per roadmap item (first module, from 1) its classes, done / here / coming
   const moduleOf = (l: Lesson) => CLASS_MODULE[l.id] ?? 0;
+  const classesIn = (m: number) => lessons.filter((l) => moduleOf(l) === m);
   const here = resume ? moduleOf(resume.lesson) : 1;
   const [picked, setPicked] = useState<number>(here);
-  const classesIn = (m: number) => lessons.filter((l) => moduleOf(l) === m);
-  const classDone = (l: Lesson) => getLessonProgress(l.id).completed;
-  const stationState = (m: number): 'done' | 'here' | 'coming' => {
-    const cls = classesIn(m);
-    if (m === here && resume) return 'here';
-    if (cls.length && cls.every(classDone)) return 'done';
-    return m === here ? 'here' : 'coming';
-  };
   const groups = roadmap?.diagram.groups ?? [];
   const first = groups[0];
-  const doneCount = first ? first.items.filter((_, k) => stationState(k + 1) === 'done').length : 0;
-  const pickedClasses = classesIn(picked);
-  const pickedName = first?.items[picked - 1] ?? '';
-  // "← All classes" on a Class page comes back to the journey
-  const { state } = useLocation();
-  const toJourney = (state as { scrollTo?: string } | null)?.scrollTo === 'journey';
-  useEffect(() => {
-    if (toJourney) document.getElementById('journey-heading')?.scrollIntoView({ block: 'start' });
-  }, [toJourney]);
+  const later = groups.slice(1);
+  const topicDone = (m: number) => {
+    const cls = classesIn(m);
+    return cls.length > 0 && cls.every((l) => getLessonProgress(l.id).completed);
+  };
   const resumeAt = resume ? chapterOf(resume.lesson, resume.step.number) : null;
+  const firstLesson = lessons[0];
+
+  // "← All classes" on a Class page comes back to the course
+  const { state } = useLocation();
+  const toCourse = (state as { scrollTo?: string } | null)?.scrollTo === 'journey';
+  useEffect(() => {
+    if (toCourse) document.getElementById('course-heading')?.scrollIntoView({ block: 'start' });
+  }, [toCourse]);
 
   return (
-    <div className="home2">
+    <div className="home3">
       <WelcomeDialog />
+
       {/* ---------- hero ---------- */}
-      <section className="home2-hero">
-        <div className="home2-hero__text">
-          <p className="home2-pill">
-            <span className="home2-pill__dot" aria-hidden="true" />
-            <span>YOUR MENTOR&apos;S NOTES, ANIMATED</span>
-          </p>
-          <h1 className="home2-hero__title">
-            See what your code <mark className="home2-mark">really does.</mark>
-          </h1>
-          <p className="home2-hero__lead">
-            Every step of the DSA class notes, turned into 3D animations that show what the computer does, a playground that runs your code, and practice that checks your answers.
-          </p>
-          <div className="home2-hero__buttons">
+      <section className="home3-hero">
+        <div className="home3-hero__in">
+          <div className="home3-hero__text">
+            <p className="home3-pill">
+              <span className="home3-pill__dot" aria-hidden="true" />
+              Satya Sir&apos;s DSA class · {lessons.length} {lessons.length === 1 ? 'class' : 'classes'} ready
+            </p>
+            <h1 className="home3-title">
+              Your DSA class, one clear step <mark className="home3-mark">at a time.</mark>
+            </h1>
+            <p className="home3-lead">Read the mentor&apos;s notes, watch the code run line by line, then practice. Made for anyone who missed a class or wants to see it again.</p>
             {resume ? (
-              <Link className="home2-btn is-dark" to={stepPath(resume.lesson.id, resume.step.number)}>
-                <span>
-                  Continue Class {resume.lesson.classNumber} · step {resume.step.number}
+              <Link className="home3-resume" to={stepPath(resume.lesson.id, resume.step.number)}>
+                <span className="home3-resume__n" aria-hidden="true">
+                  C{resume.lesson.classNumber}
                 </span>
-                <span className="home2-btn__arrow" aria-hidden="true">
+                <span className="home3-resume__text">
+                  <span className="home3-resume__eyebrow">Continue where you stopped</span>
+                  <span className="home3-resume__title">
+                    Class {resume.lesson.classNumber} · {resumeAt ? `${resumeAt.chapter.label} · step ${resumeAt.stepInChapter} of ${resumeAt.stepsInChapter}` : `step ${resume.step.number} of ${resume.steps.length}`}
+                  </span>
+                  <span className="home3-resume__line">
+                    <MathText text={resume.step.step.title} />
+                  </span>
+                  <span className="home3-bar" aria-hidden="true">
+                    <span style={{ width: `${Math.round(resume.done * 100)}%` }} />
+                  </span>
+                </span>
+                <span className="home3-resume__arrow" aria-hidden="true">
                   →
                 </span>
               </Link>
             ) : (
-              <Link className="home2-btn is-dark" to={lessons[0] ? stepPath(lessons[0].id, 1) : '/'}>
-                <span>Start Class 0</span>
-                <span className="home2-btn__arrow" aria-hidden="true">
-                  →
-                </span>
-              </Link>
-            )}
-            <Link className="home2-btn is-outline" to={lessons[0] ? stepPath(lessons[0].id, 1) : '/'}>
-              Start from Class 0
-            </Link>
-          </div>
-          <dl className="home2-stats">
-            {numbers.map((s) => (
-              <div key={s.l}>
-                <dt className="sr-only">{s.l}</dt>
-                <dd className="home2-stats__v">{s.v}</dd>
-                <dd className="home2-stats__l" aria-hidden="true">
-                  {s.l}
-                </dd>
+              <div className="home3-cta">
+                <Link className="home3-btn" to={firstLesson ? stepPath(firstLesson.id, 1) : '/'}>
+                  Start with Class {firstLesson?.classNumber ?? 0} <span aria-hidden="true">→</span>
+                </Link>
+                <a className="home3-link" href="#course-heading" onClick={(e) => { e.preventDefault(); document.getElementById('course-heading')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }}>
+                  See all classes <span aria-hidden="true">↓</span>
+                </a>
               </div>
-            ))}
-          </dl>
-        </div>
-        <Showcase />
-      </section>
-
-      {/* ---------- resume ---------- */}
-      {resume && (
-        <section className="home2-resume lift" aria-label="Pick up where you left off">
-          <Ring value={resume.done} />
-          <div className="home2-resume__text">
-            <p className="home2-eyebrow is-muted">PICK UP WHERE YOU LEFT OFF</p>
-            <h2 className="home2-resume__title">
-              Class {resume.lesson.classNumber} · {resumeAt ? `${resumeAt.chapter.label} · ` : ''}<MathText text={resume.step.section.title} />
-            </h2>
-            <p className="home2-resume__line">
-              {resumeAt ? `Step ${resumeAt.stepInChapter} of ${resumeAt.stepsInChapter}` : `Step ${resume.step.number} of ${resume.steps.length}`}: <MathText text={resume.step.step.title} />
-              {resume.next && (
-                <>
-                  {' '}
-                  · next up: <MathText text={resume.next.step.title} />
-                </>
-              )}
-            </p>
+            )}
           </div>
-          <Link className="home2-btn is-ink" to={stepPath(resume.lesson.id, resume.step.number)}>
-            Resume →
-          </Link>
-        </section>
-      )}
+          <HeroPages />
+        </div>
+      </section>
 
       {/* ---------- how every step works ---------- */}
-      <section className="home2-section" aria-labelledby="how-heading">
-        <p className="home2-eyebrow">HOW EVERY STEP WORKS</p>
-        <h2 id="how-heading" className="home2-h2">
-          Read it, watch it, check it. Then Next.
+      <section className="home3-section" aria-labelledby="how-heading">
+        <h2 id="how-heading" className="home3-eyebrow">
+          Every step works the same way
         </h2>
-        <div className="home2-how">
-          {HOW.map((h) => (
-            <article key={h.n} className="home2-how__card lift">
-              <div className={`home2-how__art is-${h.kind}`} aria-hidden="true">
-                {h.kind === 'notes'
-                  ? noteLines().map((x) => (
-                      <span key={x} className="home2-how__line">
-                        <MathText text={x} />
-                      </span>
-                    ))
-                  : h.art.map((x) => (
-                      <span key={x} className="home2-how__line">
-                        {x}
-                      </span>
-                    ))}
-              </div>
-              <h3 className="home2-how__title">
-                <span className="home2-how__n">{h.n}</span>
-                <span>{h.t}</span>
-              </h3>
-              <p className="home2-how__text">{h.d}</p>
-            </article>
-          ))}
-        </div>
+        <ol className="home3-how">
+          <li>
+            <span className="home3-how__icon is-notes" aria-hidden="true">1</span>
+            <span>
+              <b>Read</b>
+              <span>The mentor&apos;s notes, word for word, with a plain explanation under them.</span>
+            </span>
+          </li>
+          <li>
+            <span className="home3-how__icon is-play" aria-hidden="true">▶</span>
+            <span>
+              <b>Watch it run</b>
+              <span>Press Play: the code runs line by line and a note says what each move does.</span>
+            </span>
+          </li>
+          <li>
+            <span className="home3-how__icon is-try" aria-hidden="true">✓</span>
+            <span>
+              <b>Try it</b>
+              <span>Change the numbers, guess first, then solve the class&apos;s practice problems.</span>
+            </span>
+          </li>
+        </ol>
       </section>
 
-      {/* ---------- the journey ---------- */}
-      <section className="home2-section" aria-labelledby="journey-heading">
-        <div className="home2-journey__head">
+      {/* ---------- the course ---------- */}
+      <section className="home3-section" aria-labelledby="course-heading">
+        <div className="home3-course__head">
           <div>
-            <p className="home2-eyebrow">
-              THE COURSE · FROM THE CLASS {roadmap?.classNumber ?? 0} ROADMAP{roadmap ? ` (PAGE ${roadmap.page})` : ''}
-            </p>
-            <h2 id="journey-heading" className="home2-h2">
-              Your journey, station by station.
+            <h2 id="course-heading" className="home3-h2">
+              The course
             </h2>
+            <p className="home3-sub">Pick a topic, then a class. Topics in grey are coming as the classes are added.</p>
           </div>
-          <p className="home2-legend" aria-hidden="true">
-            <span className="is-done">done</span>
-            <span className="is-here">you are here</span>
-            <span className="is-coming">coming</span>
-          </p>
+          {roadmap && (
+            <p className="home3-source">
+              From the Class {roadmap.classNumber} roadmap · notes page {roadmap.page}
+            </p>
+          )}
         </div>
-        {roadmap ? (
-          <div className="home2-journey">
-            {groups.map((g, gi) => (
-              <div key={g.name} className="home2-line">
-                <p className="home2-line__name">{g.name}</p>
-                <div className="home2-line__scroll" data-scroll-x>
-                  <ol className="home2-line__stations" style={{ gridTemplateColumns: `repeat(${g.items.length}, minmax(76px, 1fr))` }}>
-                    <span className="home2-line__track" aria-hidden="true" />
-                    {gi === 0 && doneCount > 0 && <span className="home2-line__done" aria-hidden="true" style={{ width: `${((doneCount - 0.5) / g.items.length) * 100}%` }} />}
-                    {g.items.map((item, k) => {
-                      const m = gi === 0 ? k + 1 : -1;
-                      const st = gi === 0 ? stationState(m) : 'coming';
-                      return (
-                        <li key={item}>
-                          <button type="button" className={`home2-station is-${st}`} aria-pressed={gi === 0 && picked === m} disabled={gi !== 0} onClick={() => setPicked(m)}>
-                            <span className="home2-station__dot">{k + 1}</span>
-                            <span className="home2-station__name">{item}</span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </div>
-              </div>
-            ))}
-            <div className="home2-classes" aria-live="polite">
-              <p className="home2-classes__head">
-                <span className="home2-classes__title">{pickedName}</span>
-                <span className="home2-classes__sub">
-                  {pickedClasses.length ? `${stationState(picked) === 'here' ? 'you are here' : stationState(picked)} · ${pickedClasses.length} class${pickedClasses.length === 1 ? '' : 'es'}` : 'coming soon: lessons are added as the classes are converted'}
-                </span>
-              </p>
-              {pickedClasses.length > 0 && (
-                <ul className="home2-classes__grid">
-                  {pickedClasses.map((l) => {
-                    const steps = flattenSteps(l);
-                    const seen = countSeen(getLessonProgress(l.id), steps.map((f) => f.step.id));
-                    const done = getLessonProgress(l.id).completed;
-                    const current = resume?.lesson.id === l.id;
-                    const tag = current ? 'In progress' : done ? 'Done' : seen > 0 ? 'In progress' : 'Next';
-                    const chapterCount = listChapters(l).filter((c) => !c.isIntro).length;
-                    return (
-                      <li key={l.id}>
-                        <Link className={`home2-class lift${current ? ' is-current' : ''}`} to={classPath(l.id)}>
-                          <span className="home2-class__top">
-                            <span className="home2-class__n">CLASS {l.classNumber}</span>
-                            <span className={`home2-class__tag is-${tag === 'Done' ? 'done' : tag === 'Next' ? 'next' : 'here'}`}>{tag}</span>
-                          </span>
-                          <span className="home2-class__title">{l.title}</span>
-                          <span className="home2-class__bar" aria-hidden="true">
-                            <span style={{ width: `${done ? 100 : steps.length ? (seen / steps.length) * 100 : 0}%` }} className={done ? 'is-done' : ''} />
-                          </span>
-                          <span className="home2-class__steps">{chapterCount} {chapterCount === 1 ? 'chapter' : 'chapters'} · {done ? 'all steps seen' : `${steps.length} steps${seen ? ` · ${seen} seen` : ''}`}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+        {first ? (
+          <>
+            <div className="home3-topics" role="group" aria-label={`${first.name} topics`} data-scroll-x>
+              {first.items.map((item, k) => {
+                const m = k + 1;
+                const soon = classesIn(m).length === 0;
+                const done = topicDone(m);
+                return (
+                  <button key={item} type="button" className={`home3-topic${picked === m ? ' is-on' : ''}${done ? ' is-done' : ''}`} aria-pressed={picked === m} disabled={soon} onClick={() => setPicked(m)}>
+                    <span className="home3-topic__n" aria-hidden="true">
+                      {done ? '✓' : m}
+                    </span>
+                    {item}
+                    {done && <span className="sr-only"> (done)</span>}
+                    {soon && <span className="sr-only"> (coming)</span>}
+                  </button>
+                );
+              })}
             </div>
-          </div>
+            <ul className="home3-classes" aria-live="polite" aria-label={`${first.items[picked - 1] ?? ''} classes`}>
+              {classesIn(picked).map((l) => {
+                const steps = flattenSteps(l);
+                const progress = getLessonProgress(l.id);
+                const seen = countSeen(progress, steps.map((s) => s.step.id));
+                const done = progress.completed;
+                const current = resume?.lesson.id === l.id && !done;
+                const startHere = !resume && l.id === firstLesson?.id;
+                const badge = done ? 'Done' : current || seen > 0 ? 'In progress' : startHere ? 'Start here' : '';
+                const chapters = listChapters(l).filter((c) => !c.isIntro).length;
+                const pct = done ? 100 : steps.length ? Math.round((seen / steps.length) * 100) : 0;
+                return (
+                  <li key={l.id}>
+                    <Link className={`home3-class${current ? ' is-current' : ''}`} to={classPath(l.id)}>
+                      <span className="home3-class__top">
+                        <span className="home3-class__n">CLASS {l.classNumber}</span>
+                        {badge && <span className={`home3-badge${done ? ' is-done' : ''}`}>{badge}</span>}
+                      </span>
+                      <span className="home3-class__title">{l.title}</span>
+                      <span className="home3-class__foot">
+                        <span className={`home3-bar${done ? ' is-done' : ''}`} aria-hidden="true">
+                          <span style={{ width: `${pct}%` }} />
+                        </span>
+                        <span className="home3-class__meta">
+                          <span>
+                            {chapters} {chapters === 1 ? 'chapter' : 'chapters'} · {steps.length} steps{seen > 0 && !done ? ` · ${seen} seen` : ''}
+                          </span>
+                          <span className="home3-class__cta">{done ? 'Review' : seen > 0 ? 'Continue' : 'Start'} →</span>
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            {later.map((g) => (
+              <p key={g.name} className="home3-later">
+                After {first.name} comes <b>{g.name}</b>: {g.items.join(', ')}.
+              </p>
+            ))}
+          </>
         ) : (
           <p className="empty-note">The roadmap is not available: it comes from the Class 0 lesson file, which is missing or invalid.</p>
         )}
       </section>
 
-      {/* ---------- playground and practice ---------- */}
-      <section className="home2-features">
-        <div className="home2-feature is-dark lift">
-          <p className="home2-eyebrow is-light">PLAYGROUND</p>
-          <h2 className="home2-feature__title">Paste any code. Watch it run.</h2>
-          <p className="home2-feature__text">C and C++, line by line, with variables, the call stack and an honest time and space complexity.</p>
-          <Link className="home2-btn is-green" to="/playground">
-            Open the playground
+      {/* ---------- tools ---------- */}
+      <section className="home3-section is-last" aria-labelledby="tools-heading">
+        <h2 id="tools-heading" className="home3-eyebrow">
+          When you want more
+        </h2>
+        <div className="home3-tools">
+          <Link className="home3-tool" to="/practice">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="20" height="20" rx="5" />
+              <path d="M9 14.5l3 3 7-7" />
+            </svg>
+            <b>Practice</b>
+            <span>
+              {practiceCount} questions linked to their lessons, and the class&apos;s problem sheet.
+            </span>
           </Link>
-        </div>
-        <div className="home2-feature is-ink lift">
-          <p className="home2-eyebrow is-ink">PRACTICE</p>
-          <h2 className="home2-feature__title">{practiceCount} questions, each linked to its lesson.</h2>
-          <p className="home2-feature__text">Guess the output, pick the complexity, or write the code: the judge checks it and points you back to the step to revise.</p>
-          <Link className="home2-btn is-ink" to="/practice">
-            Start practising
+          <Link className="home3-tool" to="/playground">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M10 8l-6 6 6 6M18 8l6 6-6 6" />
+            </svg>
+            <b>Playground</b>
+            <span>Run your own C or C++ line by line, with its time and space complexity.</span>
           </Link>
+          <button type="button" className="home3-tool" onClick={() => openAsk({ attachment: {}, question: '' })}>
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 7h18v11H12l-5 4v-4H5z" />
+            </svg>
+            <b>Ask Satya Sir</b>
+            <span>Stuck on a step? Ask the AI helper (press / on any page). It is not your mentor and can make mistakes.</span>
+          </button>
         </div>
       </section>
 
       {invalid.length > 0 && (
-        <section className="home2-section" aria-label="Lesson files with errors">
+        <section className="home3-section" aria-label="Lesson files with errors">
           <ul className="lesson-list">
             {invalid.map((file) => (
               <li key={file.fileId}>
@@ -303,34 +266,5 @@ export function HomePage() {
         </section>
       )}
     </div>
-  );
-}
-
-/** "1 Read the notes": three of the mentor's own lines (Class 6, "10⁸ iterations per second"). */
-function noteLines(): string[] {
-  const { lessons } = loadLessons();
-  const step = lessons.find((l) => l.id === 'class-06')?.sections.flatMap((s) => s.steps).find((s) => s.id === 'tle-assume');
-  return step ? step.notes.slice(1, 4) : [];
-}
-
-// UI v3: a step reads top to bottom in three blocks, then one Next button (docs/UI_V3.md)
-const HOW = [
-  { n: '1', kind: 'notes', t: 'Read and understand', d: "The mentor's own lines, exactly as written in class, with page numbers, then the same idea in simple words, with tips and common mistakes.", art: [] as string[] },
-  { n: '2', kind: 'beat', t: 'Watch it run and try it', d: 'Press Play: a scene shows what the computer does, beat by beat, with the code line and the variables. Change N and it runs again. ⤢ Pop out makes it big.', art: ['▶ Play  ·  ‹ 3 / 6 ›', 'N = 5 → 30 iterations'] },
-  { n: '3', kind: 'code', t: 'Check yourself', d: 'Some steps ask you to guess first: what will the code do? Then the animation shows if you were right, and why.', art: ['Guess: how many times?', '✓ Right! 10 + 10N'] },
-  { n: '4', kind: 'track', t: 'Next, chapter by chapter', d: "One Next button. A class is a few chapters; each chapter's last step leads to the next one. Then practise the class and solve its problem sheet.", art: ['Chapter 1  ✓ ✓ ✓ 4', 'Next chapter →'] },
-] as const;
-
-function Ring({ value }: { value: number }) {
-  const c = 2 * Math.PI * 32;
-  const pctText = `${Math.round(value * 100)}%`;
-  return (
-    <svg className="home2-ring" width="78" height="78" viewBox="0 0 80 80" role="img" aria-label={`This class is ${pctText} done`}>
-      <circle cx="40" cy="40" r="32" className="home2-ring__bg" />
-      <circle cx="40" cy="40" r="32" className="home2-ring__fill" strokeDasharray={`${(value * c).toFixed(1)} ${c.toFixed(1)}`} transform="rotate(-90 40 40)" />
-      <text x="40" y="45" textAnchor="middle" className="home2-ring__text">
-        {pctText}
-      </text>
-    </svg>
   );
 }

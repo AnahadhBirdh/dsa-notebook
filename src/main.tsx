@@ -27,6 +27,7 @@ import './styles/panel-v24.css';
 import './styles/stage-v24.css';
 import './styles/home-v22.css';
 import './styles/showcase.css';
+import './styles/home-v3.css';
 import './styles/scene-kinds.css';
 import './styles/lesson-v25.css';
 import './styles/pages-v25.css';
