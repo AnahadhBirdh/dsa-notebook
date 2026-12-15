@@ -12,8 +12,9 @@ export const MENTOR_NAME = 'N. Satya Sai Siva Rama Krishna';
 
 /**
  * The home page's journey (docs/HOME_V2_2.md section 5): which item of the Class 0 course roadmap
- * (the first module, numbered from 1) each class teaches. Classes 0–2 are "Intro", 3–6.5 are "TC"
- * (as in design/home-v2-2.dc.html). Add a line here when a new class is added.
+ * (the first module, numbered from 1) each class teaches. Classes 0–2 are "Intro", 3–6.5 are "TC",
+ * 8 (Loops) is "Problem Solving" (as in design/home-v2-2.dc.html). Add a line here when a new class is
+ * added: a class without a line is on no station, so the home page never shows it.
  */
 export const CLASS_MODULE: Record<string, number> = {
   'class-00': 1,
@@ -25,6 +26,7 @@ export const CLASS_MODULE: Record<string, number> = {
   'class-05': 2,
   'class-06': 2,
   'class-06-5': 2,
+  'class-08': 3,
 };
 
 /** Footer line shown on every page. */
