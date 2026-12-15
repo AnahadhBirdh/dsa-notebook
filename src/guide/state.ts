@@ -1,6 +1,7 @@
 // What this browser remembers about the guide: whether the first-visit welcome was answered, whether
 // the lesson tour was finished or skipped, and whether the ? marks on lesson pages are on.
-// Until the tour is done the marks show by themselves; after that only when the student turns them on.
+// The marks show only during the tour, or when the student turns them on with the Help button
+// (they used to show by themselves until the tour was done: too many ? on a page that scrolls).
 import { useSyncExternalStore } from 'react';
 
 export const WELCOME_KEY = 'dsa-onboarding-done';
@@ -34,7 +35,7 @@ export function useGuideState() {
     listeners.add(l);
     return () => listeners.delete(l);
   }, () => state, () => state);
-  return { tourDone: s.tourDone, marksOn: s.marks ?? !s.tourDone };
+  return { tourDone: s.tourDone, marksOn: s.marks ?? false };
 }
 
 export const finishTour = () => save({ ...state, tourDone: true });

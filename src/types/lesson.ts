@@ -22,6 +22,9 @@ export interface Lesson {
   practice?: Practice;
   /** Named data shared by several steps (e.g. a big table). A diagram refers to it by name. */
   datasets?: Record<string, unknown>;
+  /** The course roadmap from the notes (a module map and its notes page), shown on the home page
+   * when it is not a step of the lesson. */
+  roadmap?: { page: number; diagram: ModuleMapDiagram };
 }
 
 // ---------- Section & Step ----------

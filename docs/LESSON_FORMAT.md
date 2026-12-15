@@ -18,6 +18,7 @@ This document is the source of truth. `src/types/lesson.ts` and `src/lib/lessonS
 | `sections` | Section[] | At least 1 |
 | `practice?` | Practice | Practice questions shown at the end |
 | `datasets?` | object | Named data shared by several steps (e.g. a big table), so it is written once. A diagram refers to it by name (`dataset`) |
+| `roadmap?` | `{ page: number, diagram: module-map }` | The course roadmap from the notes, for the home page's journey, when it is not shown as a step (Class 0 keeps it here). A `module-map` step, if there is one, still comes first |
 
 ## Section
 

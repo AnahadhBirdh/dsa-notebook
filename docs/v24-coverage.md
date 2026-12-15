@@ -5,7 +5,7 @@ uses (✗ if the old layout or no scene), the scene area (✗ under 800 × 400),
 picture fills (✗ under 65% of the width **and** under 70% of the height), the overflow count from
 `check:overflow` at this size, and the panel parts (✗ on an empty box).
 
-**214 steps, 214 all ✓, 0 with a ✗.**
+**210 steps, 210 all ✓, 0 with a ✗.**
 
 ## Class 0 (`class-00`)
 
@@ -29,10 +29,6 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 16 | proof-4 | number-line | ✓ flat tokens | ✓ 878 × 571 | ✓ 85% w · 42% h | ✓ 0 | ✓ ok |
 | 17 | proof-5 | number-line | ✓ flat tokens | ✓ 878 × 571 | ✓ 91% w · 60% h | ✓ 0 | ✓ ok |
 | 18 | proof-6 | poll | ✓ flat | ✓ 878 × 583 | ✓ 74% w · 77% h | ✓ 0 | ✓ ok |
-| 19 | overview-1 | timeline | ✓ flat | ✓ 878 × 583 | ✓ 89% w · 75% h | ✓ 0 | ✓ ok |
-| 20 | overview-2 | module-map | ✓ flat | ✓ 878 × 583 | ✓ 76% w · 88% h | ✓ 0 | ✓ ok |
-| 21 | overview-3 | agenda | ✓ flat | ✓ 878 × 583 | ✓ 91% w · 45% h | ✓ 0 | ✓ ok |
-| 22 | expectations-1 | agenda | ✓ flat | ✓ 878 × 583 | ✓ 91% w · 33% h | ✓ 0 | ✓ ok |
 
 ## Class 1 (`class-01`)
 
@@ -44,7 +40,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 4 | ds-1 | grouping | ✓ flat | ✓ 878 × 571 | ✓ 96% w · 50% h | ✓ 0 | ✓ ok |
 | 5 | ds-2 | grouping | ✓ flat | ✓ 878 × 571 | ✓ 96% w · 50% h | ✓ 0 | ✓ ok |
 | 6 | stack-1 | stack | ✓ 3D plate stack | ✓ 878 × 492 | ✓ 86% w · 79% h | ✓ 0 | ✓ ok |
-| 7 | stack-2 | agenda | ✓ flat | ✓ 878 × 583 | ✓ 93% w · 34% h | ✓ 0 | ✓ ok |
+| 7 | stack-2 | agenda | ✓ flat | ✓ 878 × 583 | ✓ 91% w · 33% h | ✓ 0 | ✓ ok |
 | 8 | cf-1 | derivation | ✓ flat derivation | ✓ 878 × 571 | ✓ 96% w · 39% h | ✓ 0 | ✓ ok |
 | 9 | cf-2 | factor-scan | ✓ 3D number strip | ✓ 878 × 492 | ✓ 82% w · 80% h | ✓ 0 | ✓ ok |
 | 10 | cf-3 | factor-scan | ✓ 3D number strip | ✓ 878 × 492 | ✓ 79% w · 80% h | ✓ 0 | ✓ ok |
@@ -156,7 +152,7 @@ picture fills (✗ under 65% of the width **and** under 70% of the height), the 
 | 11 | hw1 | code-run | ✓ 3D nested-rows | ✓ 878 × 520 | ✓ 89% w · 78% h | ✓ 0 | ✓ ok |
 | 12 | hw2 | code-run | ✓ 3D nested-rows | ✓ 878 × 520 | ✓ 90% w · 78% h | ✓ 0 | ✓ ok |
 | 13 | hw3 | code-run | ✓ 3D nested-rows | ✓ 878 × 520 | ✓ 90% w · 78% h | ✓ 0 | ✓ ok |
-| 14 | hw4 | code-run | ✓ 3D nested-rows | ✓ 878 × 520 | ✓ 84% w · 75% h | ✓ 0 | ✓ ok |
+| 14 | hw4 | code-run | ✓ 3D nested-rows | ✓ 878 × 520 | ✓ 66% w · 77% h | ✓ 0 | ✓ ok |
 | 15 | hw5 | derivation | ✓ flat derivation | ✓ 878 × 571 | ✓ 96% w · 49% h | ✓ 0 | ✓ ok |
 
 ## Class 5 (`class-05`)

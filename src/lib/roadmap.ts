@@ -1,4 +1,5 @@
-// The course roadmap is the first module-map diagram in the Class 0 lesson (never hard-coded).
+// The course roadmap is the first module-map diagram in the Class 0 lesson, or its `roadmap` field
+// (the notes' page 5 map, kept there since the overview chapter is not a lesson chapter). Never hard-coded.
 import type { Lesson, ModuleMapDiagram } from '../types/lesson';
 
 export interface Roadmap {
@@ -17,5 +18,6 @@ export function findRoadmap(lessons: Lesson[]): Roadmap | null {
       }
     }
   }
+  if (intro.roadmap) return { diagram: intro.roadmap.diagram, classNumber: intro.classNumber, page: intro.roadmap.page };
   return null;
 }

@@ -38,18 +38,6 @@
       "meaning": "a prime that divides Y but is not in the list"
      }
     ]
-   },
-   "overview": {
-    "goal": {
-     "kind": "about",
-     "text": "Who teaches the course and every topic it covers."
-    }
-   },
-   "expectations": {
-    "goal": {
-     "kind": "about",
-     "text": "What the mentor expects from every student."
-    }
    }
   },
   "class-01": {

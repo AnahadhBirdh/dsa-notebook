@@ -21,7 +21,7 @@
         {
           "id": "agenda-1",
           "title": "Today's content",
-          "intro": "The three things this first class covers.",
+          "intro": "Page 1 of the notes lists three topics for this class. This lesson teaches the first one: Prime Numbers Count.",
           "tag": "INTRO",
           "source": {
             "page": 1
@@ -993,139 +993,45 @@
           }
         }
       ]
-    },
-    {
-      "id": "overview",
-      "title": "Overview of Content",
-      "steps": [
+    }
+  ],
+  "roadmap": {
+    "page": 5,
+    "diagram": {
+      "type": "module-map",
+      "groups": [
         {
-          "id": "overview-1",
-          "title": "About the mentor",
-          "intro": "Who is teaching this course.",
-          "tag": "INTRO",
-          "source": {
-            "page": 5
-          },
-          "reviewFlag": "Personal details: mentor to confirm spelling and whether to show this in the app.",
-          "notes": [
-            "N. Satya Sai Siva Rama Krishna",
-            "2019",
-            "Smart Interviews: 1 year",
-            "Scaler: 4 years",
-            "PhysicsWallah: 1 year"
-          ],
-          "diagram": {
-            "type": "timeline"
-          }
+          "name": "DSA 1",
+          "items": [
+            "Intro",
+            "TC",
+            "Problem Solving",
+            "Array",
+            "Bit Manipulation",
+            "Recursion",
+            "Sorting",
+            "Binary Search",
+            "2 pointer",
+            "Strings & Pattern Match",
+            "Hashing",
+            "Maths",
+            "Linked List"
+          ]
         },
         {
-          "id": "overview-2",
-          "title": "Course overview",
-          "intro": "Every topic in DSA 1 and DSA 2, in the order they are taught.",
-          "tag": "OVERVIEW",
-          "source": {
-            "page": 5
-          },
-          "notes": [
-            "DSA 1: 1. Intro, 2. TC, 3. Problem Solving, 4. Array, 5. Bit Manipulation, 6. Recursion, 7. Sorting, 8. Binary Search, 9. 2 pointer, 10. Strings & Pattern Match, 11. Hashing, 12. Maths, 13. Linked List",
-            "DSA 2: 1. Stack / Queue / DeQue, 2. Trees: BT / BST / BBT / Heaps / Tries / Segment Trees, 3. Greedy Algorithm, 4. BackTracking, 5. Dynamic Programming, 6. Graphs"
-          ],
-          "extra": [
-            "TC = Time Complexity. BT = Binary Tree, BST = Binary Search Tree, BBT = Balanced Binary Tree."
-          ],
-          "diagram": {
-            "type": "module-map",
-            "groups": [
-              {
-                "name": "DSA 1",
-                "items": [
-                  "Intro",
-                  "TC",
-                  "Problem Solving",
-                  "Array",
-                  "Bit Manipulation",
-                  "Recursion",
-                  "Sorting",
-                  "Binary Search",
-                  "2 pointer",
-                  "Strings & Pattern Match",
-                  "Hashing",
-                  "Maths",
-                  "Linked List"
-                ]
-              },
-              {
-                "name": "DSA 2",
-                "items": [
-                  "Stack / Queue / DeQue",
-                  "Trees: BT / BST / BBT / Heaps / Tries / Segment Trees",
-                  "Greedy Algorithm",
-                  "BackTracking",
-                  "Dynamic Programming",
-                  "Graphs"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "overview-3",
-          "title": "Outcomes",
-          "intro": "What you will be able to do by the end of the course.",
-          "tag": "OVERVIEW",
-          "source": {
-            "page": 5
-          },
-          "notes": [
-            "1. Estimating TC & optimizations",
-            "2. Debugging",
-            "3. Fun",
-            "4. Interview Prep (end goal)"
-          ],
-          "diagram": {
-            "type": "agenda",
-            "items": [
-              "Estimating TC & optimizations",
-              "Debugging",
-              "Fun",
-              "Interview Prep"
-            ],
-            "highlightItem": 3,
-            "highlightLabel": "End goal"
-          }
-        }
-      ]
-    },
-    {
-      "id": "expectations",
-      "title": "My Expectations",
-      "steps": [
-        {
-          "id": "expectations-1",
-          "title": "My expectations",
-          "intro": "What the mentor expects from every student.",
-          "tag": "INTRO",
-          "source": {
-            "page": 6
-          },
-          "reviewFlag": "Mentor to confirm wording of (b).",
-          "notes": [
-            "a. At least 90% live classes",
-            "b. Solve without active backlogs",
-            "c. Stick with classes"
-          ],
-          "diagram": {
-            "type": "agenda",
-            "items": [
-              "At least 90% live classes",
-              "Solve without active backlogs",
-              "Stick with classes"
-            ]
-          }
+          "name": "DSA 2",
+          "items": [
+            "Stack / Queue / DeQue",
+            "Trees: BT / BST / BBT / Heaps / Tries / Segment Trees",
+            "Greedy Algorithm",
+            "BackTracking",
+            "Dynamic Programming",
+            "Graphs"
+          ]
         }
       ]
     }
-  ],
+  },
   "practice": {
     "label": "Extra",
     "note": "Not in the notes. Added for practice; mentor may edit or remove.",

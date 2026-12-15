@@ -20,7 +20,7 @@ export default function GuidePage() {
             <Link to={TOUR_PATH} className="guide-btn is-dark">Take the lesson tour <span>1 min</span></Link>
             <a href="#guide-keys" className="guide-btn" onClick={(e) => { e.preventDefault(); document.getElementById('guide-keys')?.scrollIntoView({ block: 'start' }); }}>Keyboard shortcuts</a>
           </div>
-          <p className="guide-note">On any lesson, the <span className="guide-q" aria-hidden="true">?</span> button puts a ? on each feature: click one to see what it does.</p>
+          <p className="guide-note">On any lesson, the <span className="guide-q" aria-hidden="true">?</span> Help button (by the step title) puts a ? on each feature: click one to see what it does. Hide help, or Esc, takes them away.</p>
         </div>
         <ol className="guide-loop" aria-label="The loop every class follows">
           <li className="guide-loop__head" aria-hidden="true">The loop every class follows</li>

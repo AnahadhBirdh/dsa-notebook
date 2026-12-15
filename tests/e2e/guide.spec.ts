@@ -24,9 +24,16 @@ test('first visit: welcome → tour through every feature → done; then the ? b
   await expect(page).toHaveURL(/#\/lesson\/class-04\/2$/);
   await expect(card(page)).toBeVisible({ timeout: 15_000 });
   await expect(card(page).getByRole('heading')).toHaveText(TOUR[0]!.title);
-  // ? marks are on while the tour has not been done (UI v3: the page scrolls; a mark shows on each
-  // feature that is on screen)
+  // during the tour a ? sits on each feature that is on screen (UI v3: the page scrolls), never two
+  // in the same place
   expect(await page.locator('.guide-mark').count()).toBeGreaterThanOrEqual(3);
+  const spots = await page.locator('.guide-mark').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
+  for (let a = 0; a < spots.length; a++)
+    for (let b = a + 1; b < spots.length; b++) {
+      const [ax, ay] = spots[a] as number[];
+      const [bx, by] = spots[b] as number[];
+      expect(Math.abs((ax ?? 0) - (bx ?? 0)) >= 26 || Math.abs((ay ?? 0) - (by ?? 0)) >= 26, `marks ${a} and ${b} overlap`).toBe(true);
+    }
   await axe(page);
 
   const count = Number((await card(page).locator('.guide-card__eyebrow').textContent())!.match(/of (\d+)/)![1]);
@@ -52,8 +59,10 @@ test('first visit: welcome → tour through every feature → done; then the ? b
   // the ? button shows them again; one mark opens its own card, Esc closes it
   const toggle = page.locator('.guide-toggle');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle).toHaveText(/Help/);
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toHaveText(/Hide help/);
   await page.locator('.v3-watch .v25-vars').scrollIntoViewIfNeeded();
   await page.getByRole('button', { name: 'About: Variables' }).click();
   await expect(card(page).getByRole('heading')).toHaveText('Variables');
@@ -113,4 +122,56 @@ test('the Guide page: every section, ? key from any page, phone without sideways
   await expect(card(page)).toHaveClass(/is-sheet/);
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   await axe(page);
+});
+
+test('a new student sees no ? marks until they press Help; Esc or Hide help takes them away', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => localStorage.setItem('dsa-onboarding-done', '1'));
+  await page.goto('/#/lesson/class-04/2');
+  await page.locator('#step-title').waitFor();
+  await page.waitForTimeout(800);
+  await expect(page.locator('.guide-mark')).toHaveCount(0);
+  const toggle = page.locator('.guide-toggle');
+  await toggle.click();
+  await expect(page.locator('.guide-mark').first()).toBeVisible();
+  // none on the Help button itself
+  const t = await toggle.boundingBox();
+  for (const m of await page.locator('.guide-mark').all()) {
+    const r = await m.boundingBox();
+    if (!r || !t) continue;
+    const overlap = r.x < t.x + t.width && r.x + r.width > t.x && r.y < t.y + t.height && r.y + r.height > t.y;
+    expect(overlap).toBe(false);
+  }
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.guide-mark')).toHaveCount(0);
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await toggle.click();
+  await expect(page.locator('.guide-mark')).toHaveCount(0);
+});
+
+test('a feature card never sits on the middle of a big notes box, and goes away when the student scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.addInitScript(() => localStorage.setItem('dsa-onboarding-done', '1'));
+  await page.goto('/#/lesson/class-02/2');
+  await page.locator('#step-title').waitFor();
+  await page.locator('.guide-toggle').click();
+  const marks = page.locator('.guide-mark');
+  await marks.first().waitFor();
+  // open the biggest feature's card (the notes box)
+  const sizes = await marks.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''));
+  const k = Math.max(0, sizes.findIndex((s) => /Read and understand/i.test(s)));
+  await marks.nth(k).click();
+  const card = page.locator('.guide-card');
+  await expect(card).toBeVisible();
+  const c = await card.boundingBox();
+  const spot = await page.locator('.guide-spot').boundingBox();
+  if (c && spot && spot.width + 432 > 1200) {
+    // no room beside it: the card waits in the bottom-right corner
+    expect(c.x + c.width).toBeGreaterThan(1200 - 20);
+    expect(c.y + c.height).toBeGreaterThan(800 - 20);
+  }
+  await page.mouse.move(300, 400);
+  await page.mouse.wheel(0, 300);
+  await expect(card).toHaveCount(0);
 });

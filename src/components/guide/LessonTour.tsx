@@ -2,7 +2,9 @@
 // feature of the lesson page; clicking one opens that feature's card: what it does and how to use
 // it, with the feature lit up and the rest of the page dimmed. "Take the tour" walks through all of
 // them in order. Features a step does not have (no code, no scene…) are skipped. The marks show
-// until the tour is finished or skipped, then only when the student turns them on (the ? button).
+// during the tour, or when the student presses "? Help" (then "✕ Hide help" or Esc takes them away).
+// A mark sits outside a big feature's right edge, or as a badge on a small one's corner, and never on
+// another mark or on the Help button.
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router';
@@ -29,7 +31,9 @@ function findStops(): Found[] {
 const CARD_W = 400;
 const PAD = 12;
 
-/** Where the card goes: beside the feature if there is room, else below or above, else on top. */
+/** Where the card goes: beside the feature if there is room, else below or above it. A big feature
+ * (a notes box taller than the screen) has no free side, so the card waits in the bottom-right
+ * corner instead of sitting on the words the student is reading. */
 function placeCard(b: Box, vw: number, vh: number, ch: number): { left: number; top: number } | 'sheet' {
   if (vw < 720) return 'sheet';
   const w = Math.min(CARD_W, vw - 2 * PAD);
@@ -39,7 +43,40 @@ function placeCard(b: Box, vw: number, vh: number, ch: number): { left: number; 
   if (b.x - 16 - w >= PAD) return { left: b.x - 16 - w, top: clampY(b.y) };
   if (b.y + b.h + 16 + ch <= vh - PAD) return { left: clampX(b.x), top: b.y + b.h + 16 };
   if (b.y - 16 - ch >= PAD) return { left: clampX(b.x), top: b.y - 16 - ch };
-  return { left: clampX(b.x + b.w / 2 - w / 2), top: clampY(b.y + b.h / 2 - ch / 2) };
+  return { left: vw - w - PAD, top: Math.max(PAD, vh - ch - PAD) };
+}
+
+const MARK = 26;
+
+/** Where each on-screen feature's ? goes, so it never covers a button or words of the feature:
+ * a big feature (a box) gets its ? just outside its right edge, in the page margin; a small one
+ * (a button, a bar) gets it as a badge on its top-right corner. A ? that would land on another ?
+ * or on the Help button moves on (down beside a box, left on a badge); if no place is free it is
+ * left out. */
+function placeMarks(found: Found[], view: { w: number; h: number }, toggle: DOMRect | null): { f: Found; x: number; y: number }[] {
+  const out: { f: Found; x: number; y: number }[] = [];
+  const taken: { x: number; y: number; w: number; h: number }[] = toggle ? [{ x: toggle.left - 4, y: toggle.top - 4, w: toggle.width + 8, h: toggle.height + 8 }] : [];
+  const hits = (x: number, y: number) => taken.some((t) => x < t.x + t.w && x + MARK > t.x && y < t.y + t.h && y + MARK > t.y);
+  const inView = (x: number, y: number) => x >= 4 && y >= 4 && x + MARK <= view.w - 4 && y + MARK <= view.h - 4;
+  for (const f of found) {
+    const b = f.box;
+    if (b.y + b.h < 40 || b.y > view.h - 20) continue;
+    const tries: [number, number][] = [];
+    if (b.h >= 60 && b.x + b.w + 8 + MARK <= view.w - 4) {
+      const top = Math.max(8, b.y + 6);
+      for (let k = 0; k < 6; k++) tries.push([b.x + b.w + 8, top + k * (MARK + 6)]);
+    } else {
+      const bx = b.x + b.w - MARK * 0.6;
+      const by = Math.max(4, b.y - MARK * 0.4);
+      for (let k = 0; k < 6; k++) tries.push([bx - k * (MARK + 6), by]);
+    }
+    const spot = tries.find(([x, y]) => inView(x, y) && !hits(x, y));
+    if (!spot) continue;
+    const [x, y] = spot;
+    taken.push({ x, y, w: MARK, h: MARK });
+    out.push({ f, x, y });
+  }
+  return out;
 }
 
 export function LessonTour({ stepKey }: { stepKey: string }) {
@@ -49,6 +86,9 @@ export function LessonTour({ stepKey }: { stepKey: string }) {
   const [found, setFound] = useState<Found[]>([]);
   const [open, setOpen] = useState<{ id: string; tour: boolean } | null>(null);
   const [view, setView] = useState({ w: window.innerWidth, h: window.innerHeight });
+  // where the Help button is (measured with the features): no mark may sit on it
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const [toggleBox, setToggleBox] = useState<DOMRect | null>(null);
   const [cardH, setCardH] = useState(260);
   const card = useRef<HTMLElement>(null);
   const titleId = useId();
@@ -85,6 +125,7 @@ export function LessonTour({ stepKey }: { stepKey: string }) {
       frame = requestAnimationFrame(() => {
         setFound(findStops());
         setView({ w: window.innerWidth, h: window.innerHeight });
+        setToggleBox(toggleRef.current?.getBoundingClientRect() ?? null);
       });
     };
     measure();
@@ -141,25 +182,56 @@ export function LessonTour({ stepKey }: { stepKey: string }) {
     return () => window.removeEventListener('keydown', onKey, true);
   }, [open, close]);
 
+  // a single feature's card closes when the student scrolls on (wheel, finger, keys): it was
+  // about the spot they were looking at. The tour keeps its card and follows the feature.
+  useEffect(() => {
+    if (!open || open.tour) return;
+    const leave = () => setOpen(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', ' ', 'Home', 'End'].includes(e.key) && !card.current?.contains(e.target as Node)) leave();
+    };
+    window.addEventListener('wheel', leave, { passive: true });
+    window.addEventListener('touchmove', leave, { passive: true });
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('wheel', leave);
+      window.removeEventListener('touchmove', leave);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
   const go = (k: number) => {
     const f = found[k];
     if (f) setOpen({ id: f.stop.id, tour: true });
   };
 
+  // Esc with the marks on (and no card open) hides them
+  useEffect(() => {
+    if (!marksOn || open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      setMarks(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [marksOn, open]);
+
   const showMarks = marksOn || open !== null;
+  const marks = showMarks ? placeMarks(found, view, toggleBox) : [];
   const place = current ? placeCard(current.box, view.w, view.h, cardH) : null;
 
   return (
     <>
       <button
+        ref={toggleRef}
         type="button"
         className={`guide-toggle${marksOn ? ' is-on' : ''}`}
         aria-pressed={marksOn}
-        title={marksOn ? 'Hide the ? marks' : 'Show a ? on each feature of this page'}
+        title={marksOn ? 'Hide the ? marks (Esc)' : 'Show a ? on each feature of this page'}
         onClick={() => setMarks(!marksOn)}
       >
-        <span aria-hidden="true">?</span>
-        <span className="sr-only">Help marks on each feature</span>
+        <span aria-hidden="true">{marksOn ? '✕' : '?'}</span>
+        <span>{marksOn ? 'Hide help' : 'Help'}</span>
       </button>
       {createPortal(
         <div className="guide-layer">
@@ -167,10 +239,7 @@ export function LessonTour({ stepKey }: { stepKey: string }) {
           {current && (
             <div className="guide-spot" aria-hidden="true" style={{ left: current.box.x - 4, top: current.box.y - 4, width: current.box.w + 8, height: current.box.h + 8 }} />
           )}
-          {showMarks && found.map((f) => {
-            const x = Math.min(view.w - 34, Math.max(4, f.box.x + f.box.w - 18));
-            const y = Math.max(4, f.box.y - 12);
-            if (f.box.y + f.box.h < 0 || f.box.y > view.h) return null;
+          {marks.map(({ f, x, y }) => {
             const on = current?.stop.id === f.stop.id;
             return (
               <button

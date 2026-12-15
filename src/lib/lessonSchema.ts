@@ -1170,6 +1170,8 @@ export const LessonSchema = z
     sections: z.array(SectionSchema).min(1),
     practice: PracticeSchema.optional(),
     datasets: z.record(z.string(), z.unknown()).optional(),
+    // the course roadmap from the notes, for the home page, when it is not a step of the lesson
+    roadmap: z.strictObject({ page: z.number().int().positive(), diagram: ModuleMapDiagramSchema }).optional(),
   })
   .superRefine((lesson, ctx) => {
     // Section ids are unique.

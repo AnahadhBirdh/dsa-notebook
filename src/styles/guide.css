@@ -84,10 +84,11 @@
 
 /* ---------- lesson: ? toggle, marks, spotlight, card ---------- */
 .guide-toggle {
-  flex: none; align-self: center; display: grid; place-items: center; width: 34px; height: 34px; margin-left: 8px;
-  border: 1px solid var(--line-2); border-radius: 50%; background: var(--panel); color: var(--ink-text);
-  font: 700 17px/1 var(--font-ui); cursor: pointer;
+  flex: none; align-self: center; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 10px; margin-left: 8px;
+  border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel); color: var(--ink-text);
+  font: 700 14px/1 var(--font-ui); cursor: pointer; white-space: nowrap;
 }
+.guide-toggle > span:first-child { font-size: 15px; }
 .guide-toggle:hover { border-color: var(--ink); }
 .guide-toggle.is-on { background: var(--hl); border-color: var(--hl-dim); color: var(--on-hl); }
 .guide-layer { position: fixed; inset: 0; z-index: 900; pointer-events: none; }

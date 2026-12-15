@@ -46,5 +46,5 @@ Playground (empty and after Run), practice (a code question, a choice question),
 
 On every beat of every step (1440 × 900): every drawn element inside the scene area and off the KEY strip.
 
-**214 steps, 2084 beats, 0 steps with a problem.**
+**210 steps, 2080 beats, 0 steps with a problem.**
 <!-- /scene-fit -->
