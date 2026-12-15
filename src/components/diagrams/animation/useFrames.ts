@@ -20,13 +20,16 @@
 //   - Narration needs reading time: the wait per frame is at least MIN_INTERVAL_MS (1800).
 //   - "Step by step" (on by default for steps that have code): no autoplay; the reader presses
 //     ▶| for each frame. Turning it on pauses playback.
+//   - UI v3: inside the lesson page (StartPausedContext) nothing autoplays: every step opens
+//     paused on frame 1 and waits for Play. Restart and Play still play.
 //   - `resetKey`: when it changes, start over (number-line keeps its component from one proof
 //     step to the next so the items do not jump, but each step's script starts from frame 1).
 //   - Leaving the step unmounts the diagram, which clears the timer (stops it). Coming back
 //     mounts it again, so it starts fresh (restarts it).
 
 import type { Transition } from 'motion/react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
+import { StartPausedContext } from '../../../lib/v25';
 import type { AnimationSettings } from '../../../types/lesson';
 import { usePredictGate } from '../../../user/predict';
 import { useDiagramContext } from '../diagramContext';
@@ -90,8 +93,9 @@ export function useFrames(frameCount: number, animation?: AnimationSettings, opt
   const reducedMotion = usePrefersReducedMotion();
   const context = useDiagramContext();
   const { locked } = usePredictGate();
+  const startPaused = useContext(StartPausedContext);
   const [stepByStep, setStepByStepState] = useState(() => initialStepByStep ?? context?.step.code !== undefined);
-  const autoplays = (animation?.autoplay ?? true) && !stepByStep && !reducedMotion && count > 1 && !locked;
+  const autoplays = !startPaused && (animation?.autoplay ?? true) && !stepByStep && !reducedMotion && count > 1 && !locked;
   const intervalMs = Math.max(animation?.intervalMs ?? DEFAULT_INTERVAL_MS, MIN_INTERVAL_MS);
 
   // Decided when the diagram appears (i.e. when the step opens), and again on a new resetKey.

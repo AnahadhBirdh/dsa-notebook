@@ -1,5 +1,8 @@
 # UI v2.5: the whole lesson on one screen
 
+> **Replaced by [UI_V3.md](UI_V3.md)** for the lesson page's layout (one column, Class page,
+> chapters, pop-out). Section 4 (fitting the scenes) still holds.
+
 This builds on UI_V2_4.md and UI_V2_4_ALL.md (the big scenes, MathText, overflow rules, the
 scene for each diagram type). Where they disagree, **this file wins**.
 

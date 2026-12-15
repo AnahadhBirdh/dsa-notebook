@@ -1,0 +1,1033 @@
+/* UI v3 (docs/UI_V3.md): a class reads top to bottom. The Class page (intro + chapters) and the
+   lesson page in one column: chapter bar, Read and understand, [Guess first], Watch it run and try
+   it (with the optional pop-out), Back / Next. Tokens only. */
+
+/* ================= the Class page ================= */
+
+.v3-class {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 22px 20px 64px;
+  box-sizing: border-box;
+}
+
+.v3-class__back {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-text);
+  text-decoration: none;
+}
+
+.v3-class__back:hover {
+  text-decoration: underline;
+}
+
+.v3-class__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  gap: 28px;
+  align-items: start;
+  margin: 18px 0 30px;
+}
+
+.v3-class__eyebrow {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-text);
+}
+
+.v3-class__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1.18;
+  color: var(--text-strong);
+}
+
+.v3-class__lead {
+  margin: 12px 0 0;
+  max-width: 60ch;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.v3-class__meta {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.v3-class__intro {
+  padding: 14px 16px 12px;
+  border: 1px solid var(--note-border);
+  border-radius: var(--radius-lg);
+  background: var(--note-paper);
+}
+
+.v3-class__intro-label {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--hl-text);
+}
+
+.v3-class__intro .notes2 .panel-label {
+  margin: 0 0 4px;
+}
+
+.v3-class__intro-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-text);
+}
+
+.v3-class__h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--text-strong);
+}
+
+.v3-chapters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.v3-chapter {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.v3-chapter:hover,
+.v3-chapter:focus-visible {
+  border-color: var(--ink);
+}
+
+.v3-chapter.is-current {
+  border: 2px solid var(--ink);
+  padding: 15px 17px;
+}
+
+.v3-chapter__n {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.v3-chapter.is-current .v3-chapter__n {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-accent);
+}
+
+.v3-chapter.is-done .v3-chapter__n {
+  border-color: var(--hl-border);
+  background: var(--hl-soft);
+  color: var(--hl-text);
+}
+
+.v3-chapter__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v3-chapter__title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.v3-chapter__line {
+  font-size: 14px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.v3-chapter__bar {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  max-width: 240px;
+}
+
+.v3-chapter__bar > span {
+  flex: 1 1 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-2);
+}
+
+.v3-chapter__bar > span.is-seen {
+  background: var(--ink);
+}
+
+.v3-chapter__count {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.v3-chapter__btn {
+  padding: 9px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-strong);
+  background: var(--panel);
+  white-space: nowrap;
+}
+
+.v3-chapter__btn.is-main {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-accent);
+}
+
+.v3-class__after {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.v3-after {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  color: var(--text-2);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.v3-after b {
+  color: var(--text-strong);
+  font-size: 15px;
+}
+
+.v3-after:hover,
+.v3-after:focus-visible {
+  border-color: var(--ink);
+}
+
+.v3-after.is-dark {
+  border: 1px solid var(--feature-dark);
+  background: var(--feature-dark);
+  color: var(--feature-dark-muted);
+}
+
+.v3-after.is-dark b {
+  color: var(--feature-dark-text);
+}
+
+@media (max-width: 759px) {
+  .v3-class {
+    padding: 14px 14px 48px;
+  }
+
+  .v3-class__top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .v3-class__title {
+    font-size: 30px;
+  }
+
+  .v3-chapter {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 10px 12px;
+    padding: 14px;
+  }
+
+  .v3-chapter.is-current {
+    padding: 13px;
+  }
+
+  .v3-chapter__n {
+    width: 38px;
+    height: 38px;
+  }
+
+  .v3-chapter__count {
+    grid-column: 2;
+  }
+
+  .v3-chapter__btn {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* ================= the lesson page: one column ================= */
+
+/* the v2.5 grid and its one-screen height are retired: the page scrolls. The scene rules
+   (.lesson-v25 .v24-…) still apply inside the Watch block, which keeps a fixed height like the
+   old stage, so every scene fits and animates exactly as before. */
+.lesson-v25.lesson-v3 {
+  display: block;
+  height: auto;
+  overflow: visible;
+  padding: 0 0 56px;
+  max-width: none;
+}
+
+@media (min-width: 1000px) {
+  body:has(.lesson-v25.lesson-v3) .app-footer {
+    display: revert;
+  }
+}
+
+/* ---- the chapter bar ---- */
+
+.v3-bar {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 20;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+@media (max-height: 700px) {
+  .v3-bar {
+    position: static;
+  }
+}
+
+.v3-bar__in {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+}
+
+.v3-bar__class {
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-text);
+  text-decoration: none;
+}
+
+.v3-bar__class:hover {
+  text-decoration: underline;
+}
+
+.v3-bar__chapter {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v3-bar__chapter b {
+  color: var(--text-strong);
+}
+
+.v3-dots {
+  flex: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+  max-width: 46%;
+}
+
+.v3-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.v3-dot:hover,
+.v3-dot:focus-visible {
+  border-color: var(--ink);
+}
+
+.v3-dot.is-done {
+  border-color: var(--hl-border);
+  background: var(--hl-soft);
+  color: var(--hl-text);
+}
+
+.v3-dot.is-current {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-accent);
+}
+
+.v3-dot__mark {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ink-text);
+}
+
+.v3-bar__count {
+  flex: none;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.v3-bar__line {
+  display: none;
+}
+
+/* ---- the column ---- */
+
+.v3-col {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 22px 20px 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.v3-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 44px;
+}
+
+.v3-head .guide-help,
+.v3-head > .lesson-tour,
+.v3-head > button:last-child {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.v3-eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.v3-eyebrow__link {
+  color: var(--ink-green);
+  text-decoration: none;
+}
+
+.v3-eyebrow__link:hover {
+  text-decoration: underline;
+}
+
+.v3-h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.2;
+  color: var(--text-strong);
+}
+
+.v3-head .v3-intro {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-2);
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.v3-intro.is-review {
+  outline: 2px dashed var(--review-outline);
+  outline-offset: 2px;
+}
+
+.v3-head .v3-goal {
+  margin: 0;
+  font-size: 14px;
+  white-space: normal;
+  overflow: visible;
+}
+
+/* ---- the blocks ---- */
+
+.v3-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin-top: calc(var(--header-height) + 64px);
+}
+
+.v3-block__title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  color: var(--text-strong);
+}
+
+.v3-block__n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.v3-block__n.is-read {
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  border: 1px solid var(--warn-border);
+}
+
+.v3-block__n.is-watch {
+  background: var(--ink);
+  color: var(--on-accent);
+}
+
+.v3-block__n.is-check {
+  background: var(--feature-dark);
+  color: var(--feature-dark-text);
+}
+
+/* Block 1: the notebook, open on the page */
+.notebook.is-inline {
+  overflow: visible;
+}
+
+.notebook.is-inline .notebook__body {
+  flex: none;
+  overflow: visible;
+  padding: 16px 18px 18px;
+}
+
+.notebook.is-inline .notebook__head {
+  padding: 10px 14px 10px 18px;
+}
+
+/* Guess first: the question card on the page */
+.qpop.is-inline {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  display: block;
+  padding: 0;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  cursor: auto;
+}
+
+.qpop.is-inline .qpop__card {
+  width: 100%;
+  margin: 0;
+  box-shadow: none;
+  max-height: none;
+}
+
+.qpop.is-inline .qpop__body {
+  overflow: visible;
+  max-height: none;
+}
+
+/* ---- Block 2: Watch it run and try it ---- */
+
+.v3-watch__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.v3-watch__head .v3-block__title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.v3-watch__where {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.v3-watch .stage-switch-slot:empty {
+  display: none;
+}
+
+.v3-pop-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text-strong);
+  font: 600 14px var(--font-ui);
+  cursor: pointer;
+}
+
+.v3-pop-btn:hover {
+  border-color: var(--ink);
+}
+
+.v3-pop-btn kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--kbd-line);
+  border-radius: 5px;
+  font: 11px var(--font-mono);
+  color: var(--muted);
+}
+
+.v3-watch__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Change the numbers sits on top of the scene card, joined to it: one control area with Play */
+.v3-watch.has-try .v3-watch__try {
+  margin-bottom: -13px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+.v3-watch.has-try .v25-cardwrap .v24-card {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.v3-watch__try .try {
+  border-top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 14px;
+}
+
+.v3-watch__try .try__title {
+  flex: none;
+}
+
+.v3-watch__try .try__title span {
+  display: none;
+}
+
+.v3-watch__try .try__knobs {
+  flex: 0 1 auto;
+}
+
+.v3-watch__try .try__result {
+  flex: 1 1 200px;
+}
+
+.v3-watch__try .try__note,
+.v3-watch__try .try__error,
+.v3-watch__try .try__log {
+  flex-basis: 100%;
+}
+
+/* the run log only in the big view */
+.v3-watch:not(.is-popped) .try__log {
+  display: none;
+}
+
+/* the scene: a fixed-height stage, as in the old layout (the scenes size themselves to it) */
+.lesson-v25.lesson-v3 .v25-cardwrap {
+  flex: none;
+  height: clamp(460px, calc(100vh - var(--header-height) - 180px), 680px);
+}
+
+/* Code | Variables under the scene */
+.v3-watch__side {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.v3-watch__side:empty {
+  display: none;
+}
+
+.v3-watch__side > .v25-live {
+  grid-column: 1 / -1;
+}
+
+.v3-watch__side .v25-card__body {
+  flex: 1 1 auto;
+  max-height: 340px;
+}
+
+.v3-watch__side .v25-code,
+.v3-watch__side .v25-vars {
+  flex: none;
+}
+
+/* ---- the big view (⤢ Pop out): the same block, shown over the page ---- */
+
+.v3-pop-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.v3-watch.is-popped {
+  position: fixed;
+  inset: 24px;
+  z-index: 41;
+  padding: 14px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg);
+  box-shadow: var(--shadow-md);
+  gap: 12px;
+}
+
+.v3-watch.is-popped .v3-watch__body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'try side'
+    'card side';
+  gap: 12px 16px;
+}
+
+.v3-watch.is-popped .v3-watch__body:not(:has(.v3-watch__side > *)) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'try'
+    'card';
+}
+
+.v3-watch.is-popped .v3-watch__try {
+  grid-area: try;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.v3-watch.is-popped.has-try .v25-cardwrap .v24-card {
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.lesson-v25.lesson-v3 .v3-watch.is-popped .v25-cardwrap {
+  grid-area: card;
+  height: auto;
+  min-height: 0;
+}
+
+.v3-watch.is-popped .v3-watch__side {
+  grid-area: side;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v3-watch.is-popped .v3-watch__side:empty {
+  display: none;
+}
+
+.v3-watch.is-popped .v3-watch__side .v25-code {
+  flex: 1.25 1 0;
+}
+
+.v3-watch.is-popped .v3-watch__side .v25-vars,
+.v3-watch.is-popped .v3-watch__side .v25-live {
+  flex: 1 1 0;
+}
+
+.v3-watch.is-popped .v3-watch__side .v25-card__body {
+  flex: 1 1 0;
+  max-height: none;
+}
+
+/* ---- Ask, and Back / Next ---- */
+
+.v3-ask {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.v3-ask__btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 14px var(--font-ui);
+  color: var(--ink-text);
+  cursor: pointer;
+}
+
+.v3-ask__btn:hover {
+  text-decoration: underline;
+}
+
+.v3-foot-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v3-foot__done {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--hl-border);
+  border-radius: 12px;
+  background: var(--hl-soft-2);
+  font-size: 14px;
+  color: var(--hl-text-2);
+}
+
+.v3-foot__done a {
+  color: var(--hl-text);
+  font-weight: 700;
+}
+
+.v3-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
+  gap: 12px;
+}
+
+.v3-foot__back,
+.v3-foot__next {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  text-align: left;
+  text-decoration: none;
+  font-family: var(--font-ui);
+}
+
+.v3-foot__back {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text-strong);
+}
+
+.v3-foot__back:hover {
+  border-color: var(--ink);
+}
+
+.v3-foot__next {
+  border: 0;
+  background: var(--feature-dark);
+  color: var(--feature-dark-text);
+  cursor: pointer;
+}
+
+.v3-foot__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.v3-foot__small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.v3-foot__next .v3-foot__small {
+  color: var(--feature-dark-eyebrow);
+}
+
+.v3-foot__title {
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v3-foot__arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--hl);
+  color: var(--on-hl);
+  font-weight: 800;
+}
+
+/* ================= tablets and phones ================= */
+
+@media (max-width: 999px) {
+  .v3-watch.is-popped .v3-watch__body {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+@media (max-width: 759px) {
+  .lesson-v25.lesson-v3 {
+    padding: 0 0 40px;
+  }
+
+  /* the phone header is two rows high: the bar scrolls with the page */
+  .v3-bar {
+    position: static;
+  }
+
+  .v3-bar__in {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 8px 14px 10px;
+    min-height: 0;
+  }
+
+  .v3-bar__chapter {
+    flex: 1 1 0;
+  }
+
+  .v3-dots {
+    display: none;
+  }
+
+  .v3-bar__line {
+    display: block;
+    flex-basis: 100%;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line-2);
+    overflow: hidden;
+  }
+
+  .v3-bar__line > span {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+  }
+
+  .v3-col {
+    padding: 16px 12px 0;
+    gap: 22px;
+  }
+
+  .v3-h1 {
+    font-size: 25px;
+  }
+
+  .lesson-v25.lesson-v3 .v25-cardwrap {
+    height: auto;
+  }
+
+  .v3-watch__side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v3-watch.is-popped {
+    inset: 0;
+    border-radius: 0;
+    overflow-y: auto;
+    padding: 12px;
+  }
+
+  .v3-watch.is-popped .v3-watch__body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .v3-foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v3-foot__next {
+    order: -1;
+  }
+}
+
+/* chips and links in the open notebook keep their own width */
+.notebook.is-inline .notebook__body > .pr-practise-chip,
+.notebook.is-inline .notebook__body > .theory-card,
+.notebook.is-inline .notebook__body > .source-badge {
+  align-self: flex-start;
+}

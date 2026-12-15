@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from './components/layout/AppShell';
 import { HomePage } from './pages/HomePage';
 import { LessonPage } from './pages/LessonPage';
+import { ClassPage } from './pages/ClassPage';
 import { NotFound } from './pages/NotFound';
 
 // Dev-only diagram gallery: import.meta.env.DEV is false in `npm run build`, so this page
@@ -58,6 +59,7 @@ export default function App() {
             <ProfilePage />
           </Suspense>
         } />
+        <Route path="class/:lessonId" element={<ClassPage />} />
         <Route path="lesson/:lessonId/:stepNumber" element={<LessonPage />} />
         <Route path="playground" element={playground} />
         <Route

@@ -9,9 +9,13 @@
 // 7. My Notes (docs/MY_NOTES.md): bookmark / review / notes buttons, ★ ⟳ ✎ markers in the step
 //    list, the notes drawer, "Add to my notes" on selected text; keys b (bookmark), Shift + N (my notes).
 //    The mentor's Review mode never shows a student's notes.
-// 8. UI v2.5 (docs/UI_V2_5.md): the whole step on one screen: rail | stage | side column | notebook
-//    tab. The stage: title row, scene card, footer nav. The side column: Code + Variables on a
-//    step with code; the notebook docked open on a step without. N (or the tab) opens the notebook.
+// 8. UI v3 (docs/UI_V3.md): one column, read top to bottom. The chapter bar (← Class N, Chapter k,
+//    the chapter's steps), the title, 1 Read and understand (the notebook, open), [Guess first]
+//    (the step's question), 2 Watch it run and try it (the scene, paused until Play; Change the
+//    numbers on top of it; Code | Variables under it; ⤢ Pop out: the same player, big), then
+//    Ask Satya Sir and Back / Next (Next chapter on a chapter's last step).
+//    The pop-out is only a CSS mode of the same block: nothing remounts, so the animation keeps
+//    its moment, its numbers and its play state both ways.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
@@ -24,20 +28,18 @@ import { useUser } from '../user/context';
 import { notesForStep, stepKey } from '../user/model';
 import { usePredict } from '../user/predict';
 import { DiagramPanel } from '../components/lesson/DiagramPanel';
-import { Notebook, NotebookTab } from '../components/lesson/Notebook';
+import { Notebook } from '../components/lesson/Notebook';
 import { SideColumn, SideLive } from '../components/lesson/SideColumn';
 import { useTryIt } from '../components/lesson/TryIt';
 import { useOwnNumbers, useSceneNumbers } from '../components/lesson/OwnNumbers';
 import { GlossaryContext } from '../lib/glossary';
 import { FinishCard } from '../components/lesson/FinishCard';
-import { StepFooter } from '../components/lesson/StepFooter';
+import { ChapterBar, ChapterFoot } from '../components/lesson/ChapterNav';
 import { MathText } from '../components/lesson/MathText';
-import { V25PageContext } from '../lib/v25';
+import { StartPausedContext, V25PageContext } from '../lib/v25';
 import { useProvideAskAbout, type AskPage } from '../lib/askAbout';
-import { useScreenTop } from '../lib/useScreenTop';
-import { useNotebookState } from '../lib/notebookState';
-import { QuestionChip, QuestionPopup } from '../components/lesson/QuestionPopup';
-import { CourseRail } from '../components/layout/CourseRail';
+import { QuestionPopup } from '../components/lesson/QuestionPopup';
+import { chapterOf, listChapters } from '../lib/chapters';
 import { playerAction, togglePlayer } from '../lib/playerBus';
 import { PracticeSection } from '../components/practice/PracticeSection';
 import { PracticeClassCard } from '../components/practice/PracticeClassCard';
@@ -55,6 +57,7 @@ import { learnStep } from '../lib/learn';
 import { followScene } from '../lib/sceneFollow';
 import { conceptPage } from '../lib/concepts';
 import { LessonTour } from '../components/guide/LessonTour';
+import '../styles/lesson-v3.css';
 
 export function LessonPage() {
   const { lessonId = '', stepNumber } = useParams();
@@ -137,10 +140,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
   }, [mentorReview, update]);
 
   const reachable = steps;
-  const prevStep = current === null ? undefined : reachable.filter((f) => f.number < current).at(-1);
   const nextStep = current === null ? undefined : reachable.find((f) => f.number > current);
-  const prevPath = prevStep ? stepPath(lesson.id, prevStep.number, search) : null;
-  const nextPath = nextStep ? stepPath(lesson.id, nextStep.number, search) : null;
   const isLast = current !== null && nextStep === undefined;
 
   // Code line + Variables panel driven by an animated diagram (factor-scan codeSync).
@@ -170,21 +170,80 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     [codeLine, codeVars, currentId, setLine, setVariables],
   );
 
-  // UI v2.5: the page is exactly one screen high under the header (and any banner above it)
-  const pageRef = useRef<HTMLDivElement>(null);
-  useScreenTop(pageRef);
   const progress = useLessonProgress(lesson.id);
   const seenIds = useMemo(() => new Set(progress.seen), [progress.seen]);
+  const chapters = useMemo(() => listChapters(lesson), [lesson]);
   const hasCode = Boolean(flat?.step.code);
-  const nb = useNotebookState(`${lesson.id}/${flat?.step.id ?? ''}`, !hasCode);
-  // the question pop-up: open when a step with an unanswered question opens; closed on a step
-  // change; an answered step does not pop up again (the chip reopens it)
-  const qKey = `${lesson.id}/${flat?.step.id ?? ''}`;
   const hasQuestion = predictState.predict !== null;
-  const [question, setQuestion] = useState<{ key: string; open: boolean }>({ key: qKey, open: hasQuestion && !predictState.answered });
-  if (question.key !== qKey) setQuestion({ key: qKey, open: hasQuestion && !predictState.answered });
-  const questionOpen = question.key === qKey && question.open && hasQuestion;
-  const closeQuestion = useCallback(() => setQuestion({ key: qKey, open: false }), [qKey]);
+  const qKey = `${lesson.id}/${flat?.step.id ?? ''}`;
+
+  // ⤢ Pop out (docs/UI_V3.md D): the Watch block shown big over the page. A new step closes it.
+  const [pop, setPop] = useState<{ key: string; open: boolean }>({ key: qKey, open: false });
+  if (pop.key !== qKey) setPop({ key: qKey, open: false });
+  const popped = pop.key === qKey && pop.open;
+  const watchRef = useRef<HTMLElement>(null);
+  const popBtn = useRef<HTMLButtonElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const closePop = useCallback(() => {
+    setPop({ key: qKey, open: false });
+    window.setTimeout(() => popBtn.current?.focus({ preventScroll: true }), 0);
+  }, [qKey]);
+  useEffect(() => {
+    if (!popped) return;
+    closeBtn.current?.focus({ preventScroll: true });
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        // a Learn checkpoint or a menu inside handles its own Esc first
+        if (e.defaultPrevented) return;
+        e.preventDefault();
+        closePop();
+        return;
+      }
+      const box = watchRef.current;
+      if (e.key !== 'Tab' || !box) return;
+      const items = [...box.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input, select, [tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
+      const first = items[0];
+      const last = items.at(-1);
+      if (!first || !last) return;
+      if (!box.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      root.style.overflow = before;
+    };
+  }, [popped, closePop]);
+
+  // opening or closing the big view resizes the scene a lot: once the layout has settled, ask every
+  // scene in the block to fit itself again (SceneFit re-measures on any attribute change inside it)
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      for (const el of watchRef.current?.querySelectorAll<HTMLElement>('.v25-fit__inner') ?? []) el.dataset.refit = popped ? 'pop' : 'page';
+    }, 150);
+    return () => window.clearTimeout(id);
+  }, [popped]);
+
+  // Guess first → "Watch it run ▶": bring the animation into view (it is played right after)
+  const toWatch = useCallback(() => {
+    watchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  // a new step starts at the top of the page (at once: the page's smooth scrolling is for in-page links)
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [qKey]);
 
   // Keys (docs/UI_V2_1.md section 6): Space play / pause · ← → previous / next beat · Shift + ← →
   // previous / next step (a step without an animation: ← → move steps too) · R restart. Ignored
@@ -199,7 +258,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [contenteditable="true"], .cm-editor, [role="tree"], [role="slider"], [role="dialog"]')) return;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], .cm-editor, [role="tree"], [role="slider"], [role="dialog"]:not(.v3-watch)')) return;
       // Space: play / pause (on a focused button or link, Space presses that control)
       if (event.key === ' ' && !event.shiftKey) {
         if (target?.closest('button, a, summary, [role="button"]')) return;
@@ -275,6 +334,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
     const page = conceptPage(id);
     return page ? [{ id, title: page.meta.title, minutes: page.minutes, path: `/concept/${id}?from=${lesson.id}/${current}` }] : [];
   });
+  const place = chapterOf(lesson, current);
   const notebook = (
     <Notebook
       step={flat.step}
@@ -285,91 +345,154 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
       predict={predictState}
       practiseThis={practiseCount > 0 ? { lessonId: lesson.id, stepId: flat.step.id, count: practiseCount } : null}
       theory={theory}
-      docked={!hasCode}
-      onClose={nb.close}
+      docked
+      inline
+      onClose={() => undefined}
       after={isLast ? (practiceFile ? <PracticeClassCard file={practiceFile} classNumber={lesson.classNumber} /> : lesson.practice && <PracticeSection practice={lesson.practice} />) : null}
     />
   );
-  // the title row: "CLASS 4 · TIME COMPLEXITY 2 · HOMEWORK 1"-style eyebrow, the step's short title
-  // (without a leading "Homework 1: " / "Formula 2: " label, which the eyebrow says) and the intro
-  const eyebrow = `Class ${lesson.classNumber} · ${lesson.title.split(':')[0]} · ${flat.step.tag}`.toUpperCase();
+  // the step's short title (without a leading "Homework 1: " / "Formula 2: " label: the chapter bar
+  // and the tag say where it is)
   const shortTitle = flat.step.title.replace(/^[A-Z][A-Za-z ]{0,20} \d+(?:\.\d+)?[a-z]?: (?=\S)/, '');
-
+  const stepLabel = place ? `${place.chapter.label} · step ${place.stepInChapter} of ${place.stepsInChapter}` : `step ${current} of ${steps.length}`;
+  const animated = !['agenda', 'io-box', 'module-map', 'poll', 'syllabus', 'timeline', 'algo-race'].includes(flat.step.diagram.type) || Boolean(learnStep(lesson.id, flat.step.id)?.scene);
+  const watchTitle = animated ? 'Watch it run and try it' : 'See it';
   return (
     <GlossaryContext.Provider value={flat.section.glossary ?? []}>
-    <div ref={pageRef} className={`lesson-page lesson-v25${hasCode ? ' has-code' : ' no-code'}${hasCode && nb.open ? ' nb-open' : ''}`}>
-      <CourseRail currentLessonId={lesson.id} currentStep={current} search={search} markers={mentorReview ? undefined : markers} />
-
-      <div className="v25-stage">
-        <header className="v25-title">
-          <div className="v25-title__text">
-            <p className="v25-eyebrow" data-overflow-ok="" title={eyebrow}>
-              <Link to={homePath} className="v25-eyebrow__link">
-                {eyebrow}
-              </Link>
-              <span className="sr-only"> · {lesson.title} · step {current} of {steps.length}</span>
-            </p>
-            <h1 id="step-title" className="v25-h1" data-overflow-ok="" title={shortTitle}>
-              <MathText text={shortTitle} />
-              {flat.step.intro && (
-                <span className={`v25-intro guide${mentorReview ? ' is-review' : ''}`} data-overflow-ok="" title={flat.step.intro}>
-                  <span aria-hidden="true"> · </span>
-                  <span className="sr-only">. </span>
-                  <MathText text={flat.step.intro} />
-                </span>
-              )}
-            </h1>
-            {flat.section.goal && flat.section.goal.kind !== 'about' && (
-              <p className="v25-goal" data-overflow-ok="" title={flat.section.goal.text}>
-                <b>{flat.section.goal.kind === 'problem' ? 'Goal' : 'Idea'}:</b> <MathText text={flat.section.goal.text} />
-              </p>
-            )}
-          </div>
-          <span id="stage-switch-slot" className="stage-switch-slot" />
-          {!mentorReview && <LessonTour stepKey={`${lesson.id}/${current}`} />}
-          {hasQuestion && <QuestionChip answered={predictState.choice !== null} onOpen={() => setQuestion({ key: qKey, open: true })} />}
-        </header>
-        <section className="v25-cardwrap" aria-labelledby="step-title">
-          <CodeHighlightContext.Provider value={codeHighlight}>
-            <V25PageContext.Provider value={true}>
-              <DiagramPanel key={tryIt.key} lesson={lesson} step={tryIt.step ?? flat.step} sceneOverride={sceneTry.panel && !codeTry.panel ? sceneTry.scene : followed} stepChanged={tryIt.step !== null} />
-            </V25PageContext.Provider>
-          </CodeHighlightContext.Provider>
-          <div id="v25-pop-slot" className="v25-pop-slot" />
-          {questionOpen && <QuestionPopup key={qKey} step={flat.step} state={predictState} onClose={closeQuestion} />}
-        </section>
-        <StepFooter
-          prevPath={prevPath}
-          nextPath={nextPath}
-          onFinish={() => setFinishOpen(true)}
-          nextTitle={nextStep?.step.title}
-          stepNumber={current}
-          stepCount={steps.length}
-          seen={(n) => seenIds.has(steps[n - 1]?.step.id ?? '')}
+    <div className={`lesson-page lesson-v25 lesson-v3${hasCode ? ' has-code' : ' no-code'}${popped ? ' is-popped' : ''}`}>
+      {place && (
+        <ChapterBar
+          lessonId={lesson.id}
           classNumber={lesson.classNumber}
+          place={place}
+          steps={steps}
+          current={current}
+          seen={(id) => seenIds.has(id)}
+          markers={mentorReview ? undefined : markers}
+          search={search}
         />
-        <FinishCard lessonId={lesson.id} classNumber={lesson.classNumber} search={search} homePath={homePath} open={finishOpen} onClose={() => setFinishOpen(false)} />
-      </div>
+      )}
 
-      <aside className="v25-side" aria-label={hasCode ? 'Code and variables' : 'Notebook'}>
-        {hasCode ? (
-          <CodeHighlightContext.Provider value={codeHighlight}>
-            <SideColumn step={tryIt.step ?? flat.step} tryPanel={tryIt.panel} classNumber={lesson.classNumber} playgroundPath={`/playground/${lesson.id}/${current}${search}`} />
-          </CodeHighlightContext.Provider>
-        ) : (
-          <>
-            {tryIt.panel && <section className="v25-card v25-try-card">{tryIt.panel}</section>}
-            <SideLive />
-            {notebook}
-          </>
+      <main className="v3-col">
+        <header className="v3-head">
+          <p className="v3-eyebrow">
+            <Link to={homePath} className="v3-eyebrow__link">
+              Class {lesson.classNumber} · {lesson.title.split(':')[0]}
+            </Link>
+            <span className="sr-only"> · {lesson.title} · {stepLabel}</span>
+          </p>
+          <h1 id="step-title" className="v3-h1">
+            <MathText text={shortTitle} />
+          </h1>
+          {flat.step.intro && (
+            <p className={`v3-intro guide${mentorReview ? ' is-review' : ''}`}>
+              <MathText text={flat.step.intro} />
+            </p>
+          )}
+          {flat.section.goal && flat.section.goal.kind !== 'about' && (
+            <p className="v25-goal v3-goal">
+              <b>{flat.section.goal.kind === 'problem' ? 'Goal' : 'Idea'}:</b> <MathText text={flat.section.goal.text} />
+            </p>
+          )}
+          {!mentorReview && <LessonTour stepKey={`${lesson.id}/${current}`} />}
+        </header>
+
+        <section className="v3-block v3-read" aria-labelledby="v3-read-title">
+          <h2 id="v3-read-title" className="v3-block__title">
+            <span className="v3-block__n is-read" aria-hidden="true">1</span> <span>Read and understand</span>
+          </h2>
+          {notebook}
+        </section>
+
+        {hasQuestion && (
+          <section className="v3-block v3-guess" aria-labelledby="v3-guess-title">
+            <h2 id="v3-guess-title" className="v3-block__title">
+              <span className="v3-block__n is-check" aria-hidden="true">?</span> <span>Guess first</span>
+            </h2>
+            <QuestionPopup key={qKey} step={flat.step} state={predictState} onClose={() => undefined} inline onWatch={toWatch} />
+          </section>
         )}
-        {hasCode && nb.open && notebook}
-      </aside>
-      <NotebookTab open={!hasCode || nb.open} docked={!hasCode} onToggle={nb.toggle} glow={nb.glow && hasCode} />
+
+        {popped && <div className="v3-pop-shade" aria-hidden="true" onClick={closePop} />}
+        <section
+          ref={watchRef}
+          id="watch"
+          className={`v3-block v3-watch${popped ? ' is-popped' : ''}${tryIt.panel ? ' has-try' : ''}`}
+          aria-labelledby="v3-watch-title"
+          {...(popped ? { role: 'dialog', 'aria-modal': true } : {})}
+        >
+          <header className="v3-watch__head">
+            <h2 id="v3-watch-title" className="v3-block__title">
+              <span className="v3-block__n is-watch" aria-hidden="true">2</span>
+              <span>
+                {watchTitle}
+                {popped && (
+                  <span className="v3-watch__where">
+                    <MathText text={shortTitle} /> · Class {lesson.classNumber} · {stepLabel}
+                  </span>
+                )}
+              </span>
+            </h2>
+            <span id="stage-switch-slot" className="stage-switch-slot" />
+            {popped ? (
+              <button ref={closeBtn} type="button" className="v3-pop-btn is-close" onClick={closePop}>
+                <span>Close · back to the page</span> <kbd aria-hidden="true">Esc</kbd>
+              </button>
+            ) : (
+              <button ref={popBtn} type="button" className="v3-pop-btn" onClick={() => setPop({ key: qKey, open: true })} aria-haspopup="dialog">
+                <span aria-hidden="true">⤢</span> <span>Pop out: big view</span>
+              </button>
+            )}
+          </header>
+          <div className="v3-watch__body">
+            {tryIt.panel && <div className="v3-watch__try">{tryIt.panel}</div>}
+            <section className="v25-cardwrap" aria-labelledby="step-title">
+              <CodeHighlightContext.Provider value={codeHighlight}>
+                <V25PageContext.Provider value={true}>
+                  <StartPausedContext.Provider value={true}>
+                    <DiagramPanel key={tryIt.key} lesson={lesson} step={tryIt.step ?? flat.step} sceneOverride={sceneTry.panel && !codeTry.panel ? sceneTry.scene : followed} stepChanged={tryIt.step !== null} />
+                  </StartPausedContext.Provider>
+                </V25PageContext.Provider>
+              </CodeHighlightContext.Provider>
+              <div id="v25-pop-slot" className="v25-pop-slot" />
+            </section>
+            <div className="v3-watch__side">
+              {hasCode ? (
+                <CodeHighlightContext.Provider value={codeHighlight}>
+                  <SideColumn step={tryIt.step ?? flat.step} classNumber={lesson.classNumber} playgroundPath={`/playground/${lesson.id}/${current}${search}`} />
+                </CodeHighlightContext.Provider>
+              ) : (
+                <SideLive />
+              )}
+            </div>
+          </div>
+        </section>
+
+        <p className="v3-ask">
+          Stuck on this step?{' '}
+          <button type="button" className="v3-ask__btn" onClick={() => document.querySelector<HTMLButtonElement>('.ask-fab')?.click()}>
+            Ask Satya Sir about it <span aria-hidden="true">→</span>
+          </button>
+        </p>
+
+        {place && (
+          <ChapterFoot
+            lessonId={lesson.id}
+            classNumber={lesson.classNumber}
+            place={place}
+            chapters={chapters}
+            steps={steps}
+            current={current}
+            search={search}
+            onFinish={() => setFinishOpen(true)}
+          />
+        )}
+        <FinishCard lessonId={lesson.id} classNumber={lesson.classNumber} search={search} homePath={homePath} open={finishOpen} onClose={() => setFinishOpen(false)} />
+      </main>
 
       {/* Screen readers announce this whenever the step changes. */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
-        Step {current} of {steps.length}: {flat.step.title}
+        {stepLabel}: {flat.step.title}
       </div>
 
       {/* Select lesson text → "Add to my notes" (and, in code, "Ask Satya about this") */}

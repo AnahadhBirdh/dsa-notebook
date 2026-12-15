@@ -120,6 +120,9 @@ interface NotebookProps {
   onClose: () => void;
   /** The last step of a class: the class's practice card. */
   after?: ReactNode;
+  /** UI v3: open on the page as Block 1 "Read and understand" (no step count, no ✕). The
+   *  question's Why shows in the Guess first card instead. */
+  inline?: boolean;
 }
 
 /**
@@ -128,27 +131,31 @@ interface NotebookProps {
  * (after the question is answered), the callouts by kind, the complexity chips, the links.
  * Review mode: the source badge on top and big, the review flag shown.
  */
-export function Notebook({ step, classNumber, stepNumber, stepCount, tools, predict, practiseThis = null, theory = [], docked, onClose, after }: NotebookProps) {
+export function Notebook({ step, classNumber, stepNumber, stepCount, tools, predict, practiseThis = null, theory = [], docked, onClose, after, inline = false }: NotebookProps) {
   const review = useReviewMode();
   const extraOnly = step.extraOnly === true;
   const callouts = calloutsFor(step.tag, step.extra as ExtraItem[] | undefined);
   const answered = predict.answered;
+  // inline (UI v3): a step with a Guess first question shows its Why in that card
+  const whyHere = !inline || predict.predict === null;
 
   return (
     <section
       id="notebook"
-      className={`notebook${docked ? ' is-docked' : ' is-over'}${extraOnly ? ' is-extra-only' : ''}${extraOnly && review ? ' is-review' : ''}`}
-      aria-label="Notebook: notes, why and tips"
-      {...(docked ? {} : { role: 'dialog', 'aria-modal': false })}
+      className={`notebook${inline ? ' is-inline' : docked ? ' is-docked' : ' is-over'}${extraOnly ? ' is-extra-only' : ''}${extraOnly && review ? ' is-review' : ''}`}
+      aria-label={inline ? 'Read and understand: the notes, explained' : 'Notebook: notes, why and tips'}
+      {...(docked || inline ? {} : { role: 'dialog', 'aria-modal': false })}
     >
       <header className="notebook__head">
-        <span className="notebook__count">
-          STEP {stepNumber} / {stepCount}
-        </span>
+        {!inline && (
+          <span className="notebook__count">
+            STEP {stepNumber} / {stepCount}
+          </span>
+        )}
         <TagChip tag={step.tag} />
         <span className="notebook__gap" />
         {tools}
-        {!docked && (
+        {!docked && !inline && (
           <button type="button" className="notebook__close" aria-label="Close the notebook" onClick={onClose}>
             ✕
           </button>
@@ -162,12 +169,12 @@ export function Notebook({ step, classNumber, stepNumber, stepCount, tools, pred
         <h2 className="panel-label">Explanation</h2>
         {step.notes.length > 0 && <NotesCard notes={step.notes} page={step.source.page} note={step.source.note} />}
 
-        {step.answer &&
+        {step.answer && whyHere &&
           (answered ? (
             <WhyBlock step={step} review={review} />
           ) : (
             <p className="why-hint">
-              Answer the question (the <strong>? Question</strong> chip above the scene) to see <strong>why</strong>, step by step.
+              Answer the question (<strong>Guess first</strong>, under the notes) to see <strong>why</strong>, step by step.
             </p>
           ))}
 
@@ -189,32 +196,3 @@ export function Notebook({ step, classNumber, stepNumber, stepCount, tools, pred
   );
 }
 
-/** The slim tab on the right edge: book icon, NOTEBOOK · NOTES · WHY · TIPS, the N key. */
-export function NotebookTab({ open, docked, onToggle, glow }: { open: boolean; docked: boolean; onToggle: () => void; glow: boolean }) {
-  return (
-    <div className={`nb-tab${open ? ' is-open' : ''}${docked ? ' is-docked' : ''}${glow ? ' is-glow' : ''}`}>
-      <button
-        type="button"
-        className="nb-tab__btn"
-        aria-expanded={open}
-        aria-controls="notebook"
-        onClick={onToggle}
-      >
-        <svg className="nb-tab__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
-          <path d="M9 8h6M9 12h6" />
-        </svg>
-        <span className="nb-tab__label">NOTEBOOK · NOTES · WHY · TIPS</span>
-        <span className="sr-only">{docked ? ' (open beside the scene)' : open ? ': close (N)' : ': open (N)'}</span>
-        <kbd className="nb-tab__key" aria-hidden="true">
-          N
-        </kbd>
-      </button>
-      {glow && (
-        <span className="nb-tab__tip" role="status">
-          The mentor&apos;s notes are here
-        </span>
-      )}
-    </div>
-  );
-}

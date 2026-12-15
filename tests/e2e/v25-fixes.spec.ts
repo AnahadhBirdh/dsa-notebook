@@ -1,7 +1,8 @@
 /// <reference lib="dom" />
 // PROMPTS-PART28.md (Phase 109) in a real browser:
-//   item 1  the question pop-up: for every step with a question, before and after answering, at
-//           1440 × 900 and 1280 × 720, the card and both buttons are fully inside the scene area
+//   item 1  (UI v3) the Guess first card: for every step with a question, before and after
+//           answering, at 1440 × 900 and 1280 × 720, it sits between the notes and the Watch block
+//           with its buttons inside it
 //   item 7  nested-rows: on every beat of every nested-rows step, every cube has its number, and
 //           (flat rows) every number is visible, not covered by a cube
 import { readdirSync, readFileSync } from 'node:fs';
@@ -28,17 +29,20 @@ const nested = all.filter(({ step }) => {
   return (d.type === 'loop-run' && d.loops?.length === 1 && Boolean(d.loops[0]?.body)) || (d.type === 'code-run' && (d.view ?? 'iterations') === 'iterations' && !d.infinite);
 });
 
-/** The card and its two buttons inside the scene area (problems listed). */
+/** UI v3: the Guess first card sits on the page between Read and understand and the Watch block,
+ * with its buttons inside it (problems listed). */
 async function popupInside(page: Page): Promise<string[]> {
   return page.evaluate(() => {
-    const scene = document.querySelector('.v25-cardwrap .v24-scene')?.getBoundingClientRect();
-    if (!scene) return ['no scene'];
+    const card = document.querySelector('.v3-guess .qpop__card')?.getBoundingClientRect();
+    const read = document.querySelector('.v3-read')?.getBoundingClientRect();
+    const watch = document.querySelector('.v3-watch')?.getBoundingClientRect();
+    if (!card || !read || !watch) return ['no Guess first card, Read block or Watch block'];
     const out: string[] = [];
-    for (const sel of ['.qpop__card', '.qpop__actions .qpop__link', '.qpop__watch']) {
-      const r = document.querySelector(sel)?.getBoundingClientRect();
-      if (!r) out.push(`${sel} missing`);
-      else if (r.top < scene.top - 1 || r.bottom > scene.bottom + 1 || r.left < scene.left - 1 || r.right > scene.right + 1)
-        out.push(`${sel} ${Math.round(r.top)}–${Math.round(r.bottom)} outside the scene ${Math.round(scene.top)}–${Math.round(scene.bottom)}`);
+    if (card.top < read.bottom - 1 || card.bottom > watch.top + 1) out.push(`the card ${Math.round(card.top)}–${Math.round(card.bottom)} is not between Read (ends ${Math.round(read.bottom)}) and Watch (starts ${Math.round(watch.top)})`);
+    for (const sel of ['.qpop__actions .qpop__link', '.qpop__watch']) {
+      const r = document.querySelector(`.v3-guess ${sel}`)?.getBoundingClientRect();
+      if (!r) continue; // after a pick the link is gone (no Close on the page)
+      if (r.top < card.top - 1 || r.bottom > card.bottom + 1 || r.left < card.left - 1 || r.right > card.right + 1) out.push(`${sel} outside the card`);
     }
     return out;
   });
@@ -48,7 +52,7 @@ for (const vp of [
   { width: 1440, height: 900 },
   { width: 1280, height: 720 },
 ])
-  test(`the question pop-up stays inside the scene area (${vp.width} × ${vp.height})`, async ({ page }) => {
+  test(`the Guess first card sits between the notes and the animation (${vp.width} × ${vp.height})`, async ({ page }) => {
     test.setTimeout(10 * 60_000);
     await page.setViewportSize(vp);
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -80,7 +84,8 @@ test('nested rows: every cube has its number on every beat (and flat rows show i
     const show = page.locator('.qpop').getByRole('button', { name: 'Show me the answer' });
     if (await show.count()) {
       await show.click();
-      await page.locator('.qpop').getByRole('button', { name: 'Close', exact: true }).click();
+      const close = page.locator('.qpop').getByRole('button', { name: 'Close', exact: true });
+      if (await close.count()) await close.click();
     }
     await page.locator('.nr-svg').waitFor({ timeout: 30_000 });
     await page.locator('#step-title').click();
@@ -88,6 +93,8 @@ test('nested rows: every cube has its number on every beat (and flat rows show i
     const pause = page.locator('.anim-play', { hasText: 'Pause' });
     if (await pause.count()) await pause.first().click();
     const beats = Number(/of (\d+)/.exec((await page.locator('.anim-counter').first().getAttribute('aria-label')) ?? '')?.[1] ?? '1');
+    // UI v3: the page scrolls; the hit test below only sees what is on screen
+    await page.evaluate(() => document.querySelector('.v25-cardwrap')?.scrollIntoView({ block: 'center' }));
     for (let b = 0; b < beats; b++) {
       const r = await page.evaluate(() => {
         const svg = document.querySelector('.nr-svg');

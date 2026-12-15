@@ -24,8 +24,9 @@ test('first visit: welcome → tour through every feature → done; then the ? b
   await expect(page).toHaveURL(/#\/lesson\/class-04\/2$/);
   await expect(card(page)).toBeVisible({ timeout: 15_000 });
   await expect(card(page).getByRole('heading')).toHaveText(TOUR[0]!.title);
-  // ? marks are on while the tour has not been done
-  expect(await page.locator('.guide-mark').count()).toBeGreaterThanOrEqual(10);
+  // ? marks are on while the tour has not been done (UI v3: the page scrolls; a mark shows on each
+  // feature that is on screen)
+  expect(await page.locator('.guide-mark').count()).toBeGreaterThanOrEqual(3);
   await axe(page);
 
   const count = Number((await card(page).locator('.guide-card__eyebrow').textContent())!.match(/of (\d+)/)![1]);
@@ -53,6 +54,7 @@ test('first visit: welcome → tour through every feature → done; then the ? b
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.v3-watch .v25-vars').scrollIntoViewIfNeeded();
   await page.getByRole('button', { name: 'About: Variables' }).click();
   await expect(card(page).getByRole('heading')).toHaveText('Variables');
   await expect(card(page)).toContainText('What it does:');

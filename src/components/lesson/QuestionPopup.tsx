@@ -3,8 +3,11 @@
 //   before a pick   the option cards, "Show me the answer" (counts as a guess), Watch it run ▶
 //   after a pick    the verdict ("Right! …" green, or "The answer is B: …" purple), the right option
 //                   "✓ Answer", the pick "✗ Your pick", the Why points (Extra), Close, Watch it run ▶
-// Esc or ✕ closes it; the Question chip in the title row opens it again. A step change closes it,
+// Esc or ✕ closes it. A step change closes it,
 // and an answered step does not pop up again. It is a dialog: focus moves into it and back.
+// UI v3 (docs/UI_V3.md): `inline` draws the same card on the page, between "Read and understand"
+// and "Watch it run" ("Guess first"): no pop-up, no ✕, no focus trap; Watch it run ▶ scrolls to the
+// animation and plays it.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { popupBox } from '../../lib/v25';
 import { playPlayer } from '../../lib/playerBus';
@@ -18,17 +21,22 @@ interface Props {
   step: Step;
   state: PredictState;
   onClose: () => void;
+  /** UI v3: a card on the page, not a pop-up. */
+  inline?: boolean;
+  /** UI v3: "Watch it run ▶" (inline): bring the animation into view; it is played after this. */
+  onWatch?: () => void;
 }
 
 const letter = (k: number) => String.fromCharCode(65 + k);
 
-export function QuestionPopup({ step, state, onClose }: Props) {
+export function QuestionPopup({ step, state, onClose, inline = false, onWatch }: Props) {
   const { predict, choice, choose } = state;
   const card = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
   // the pop-up covers the scene, never the bubble bar with its controls
   const [box, setBox] = useState({ top: 60, bottom: 0 });
   useLayoutEffect(() => {
+    if (inline) return;
     // again whenever the card changes (a code run draws its scene a moment after the step opens)
     const place = () => setBox((b) => {
       const n = popupBox();
@@ -59,19 +67,21 @@ export function QuestionPopup({ step, state, onClose }: Props) {
       mo.disconnect();
       window.removeEventListener('resize', place);
     };
-  }, []);
+  }, [inline]);
 
   // focus into the card, and back to where it was on close
   useEffect(() => {
+    if (inline) return;
     const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     card.current?.querySelector<HTMLElement>('.qpop__option:not(:disabled), .qpop__close')?.focus({ preventScroll: true });
     return () => {
       if (before?.isConnected) before.focus({ preventScroll: true });
     };
-  }, []);
+  }, [inline]);
 
   // Esc closes; Tab stays inside the card
   useEffect(() => {
+    if (inline) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -94,7 +104,7 @@ export function QuestionPopup({ step, state, onClose }: Props) {
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [onClose]);
+  }, [onClose, inline]);
 
   if (!predict) return null;
   const done = choice !== null;
@@ -102,23 +112,26 @@ export function QuestionPopup({ step, state, onClose }: Props) {
   const { points, check, note } = whyFromAnswer(step.answer ?? []);
   const watch = () => {
     if (!done) choose(SKIPPED);
-    onClose();
+    if (inline) onWatch?.();
+    else onClose();
     // the diagram unlocks (and may start by itself) on the next render: then play it
     window.setTimeout(() => playPlayer(), 150);
   };
 
   return (
     // data-overflow-ok: it lies over the scene on purpose (check:overflow's "text over text" rule)
-    <div className={`qpop${reduced ? ' is-still' : ''}`} style={box} data-overflow-ok="">
-      <div ref={card} className="qpop__card" role="dialog" aria-modal="true" aria-labelledby="qpop-q">
+    <div className={`qpop${inline ? ' is-inline' : ''}${reduced ? ' is-still' : ''}`} style={inline ? undefined : box} data-overflow-ok="">
+      <div ref={card} className="qpop__card" {...(inline ? { role: 'group' } : { role: 'dialog', 'aria-modal': true })} aria-labelledby="qpop-q">
         {/* the question, the options, the verdict and Why scroll inside the card; the buttons stay */}
         <div className="qpop__body">
           <div className="qpop__top">
             <span className="qpop__tag">GUESS FIRST</span>
             <span className="qpop__sub">before you watch it run</span>
-            <button type="button" className="qpop__close" aria-label="Close the question" onClick={onClose}>
-              ✕
-            </button>
+            {!inline && (
+              <button type="button" className="qpop__close" aria-label="Close the question" onClick={onClose}>
+                ✕
+              </button>
+            )}
           </div>
           <p id="qpop-q" className="qpop__q">
             <MathText text={predict.question} />
@@ -198,9 +211,11 @@ export function QuestionPopup({ step, state, onClose }: Props) {
         </div>
         <div className="qpop__actions">
           {done ? (
-            <button type="button" className="qpop__link" onClick={onClose}>
-              Close
-            </button>
+            !inline && (
+              <button type="button" className="qpop__link" onClick={onClose}>
+                Close
+              </button>
+            )
           ) : (
             <button type="button" className="qpop__link" onClick={() => choose(SKIPPED)}>
               Show me the answer
@@ -215,14 +230,5 @@ export function QuestionPopup({ step, state, onClose }: Props) {
         </div>
       </div>
     </div>
-  );
-}
-
-/** The chip in the title row: "? Question" (purple), then "✓ Question answered" (green). */
-export function QuestionChip({ answered, onOpen }: { answered: boolean; onOpen: () => void }) {
-  return (
-    <button type="button" className={`qchip${answered ? ' is-done' : ''}`} onClick={onOpen} aria-haspopup="dialog">
-      {answered ? '✓ Question answered' : '? Question'}
-    </button>
   );
 }

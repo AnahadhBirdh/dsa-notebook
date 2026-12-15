@@ -13,8 +13,8 @@
 //     window by design, with "Show full code": not checked there)
 // Failures save tests/e2e/screenshots/{lesson}-{step}-{width}[-s300].png; the run goes on, and
 // tests/e2e/summary.ts prints the summary after all workers finish.
-// Steps WITHOUT code have no code area (UI v2.5: the map rail marks the class, the notebook docked
-// open in the side column).
+// Steps WITHOUT code have no code area (UI v3: the chapter bar marks the step, the notebook is open
+// in the column).
 
 import { appendFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -290,7 +290,7 @@ for (const vp of VIEWPORTS) {
 
 for (const lesson of lessons) {
   const steps = lesson.sections.flatMap((s) => s.steps);
-  test(`${lesson.id} steps without code: no code area; the map rail marks the class`, async ({ page }) => {
+  test(`${lesson.id} steps without code: no code area; the chapter bar marks the step`, async ({ page }) => {
     for (const vp of [VIEWPORTS[1], VIEWPORTS[3]]) {
       if (!vp) continue;
       await page.setViewportSize(vp);
@@ -301,9 +301,9 @@ for (const lesson of lessons) {
         const shape = await page.evaluate(() => ({
           stage: document.querySelectorAll('.lane-code, .code-dock, .has-code, .v25-code').length,
           codeArea: document.querySelectorAll('.code-block, .code-with-vars').length,
-          tree: document.querySelector('.rail-tab.is-current') !== null || document.querySelector('.map-bar') !== null,
-          // UI v2.5: the notebook is docked open in the side column
-          stepCard: document.querySelector('.v25-side .notebook.is-docked') !== null,
+          // UI v3: the chapter bar marks the class and chapter; the notebook is open in the column
+          tree: document.querySelector('.v3-bar .v3-dot.is-current') !== null || document.querySelector('.v3-bar__line') !== null,
+          stepCard: document.querySelector('.v3-read .notebook.is-inline') !== null,
         }));
         expect(shape, `${lesson.id} step ${k + 1} at ${vp.width}`).toEqual({ stage: 0, codeArea: 0, tree: true, stepCard: true });
       }

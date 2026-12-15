@@ -75,7 +75,7 @@ for (const vp of [
       await expect(page.locator('.crun-stack')).toHaveCount(0);
       await expect(page.locator('.code-line.is-active')).toHaveCount(0);
       await page.locator('.qpop__option', { hasText: '300' }).first().click();
-      await page.locator('.qpop').getByRole('button', { name: 'Close', exact: true }).click();
+      // UI v3: the question is a card on the page (no Close)
       await expect(page.locator('.crun-locked')).toHaveCount(0);
       // after a guess the diagram shows the answer (its last frame): start the run from the top
       await restart(page);

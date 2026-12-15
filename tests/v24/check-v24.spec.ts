@@ -65,7 +65,9 @@ for (const lesson of lessons)
       const show = page.locator('.qpop').getByRole('button', { name: 'Show me the answer' });
       if (await show.count()) {
         await show.click();
-        await page.locator('.qpop').getByRole('button', { name: 'Close', exact: true }).click();
+        // UI v3: the question is a card on the page (no Close); a pop-up still has one
+        const close = page.locator('.qpop').getByRole('button', { name: 'Close', exact: true });
+        if (await close.count()) await close.click();
       }
       await page.waitForTimeout(400);
       await page.waitForFunction(() => !document.querySelector('.v24-loading, .narration')?.textContent?.includes('Running the code'), null, { timeout: 30_000 }).catch(() => undefined);

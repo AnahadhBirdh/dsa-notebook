@@ -132,10 +132,17 @@ export function SceneFit({ children, resetKey, hasKey }: { children: ReactNode; 
         if (kids.length !== 1 || !kids[0] || kids[0].offsetWidth === 0) break;
         core = kids[0];
       }
-      const w = core === i ? Math.max(i.scrollWidth, i.offsetWidth) : Math.max(core.offsetWidth, 1);
       const h = Math.max(i.scrollHeight, i.offsetHeight, core.offsetHeight);
+      // the box is scaled about its centre: every side of the content (overflow included) must stay
+      // inside. A narrow card in the middle may grow; one that sits to a side, or spills over its
+      // box, may not (in the wide pop-out view that pushed it out of the scene)
+      const ir = i.getBoundingClientRect();
+      const now = i.offsetWidth > 0 ? ir.width / i.offsetWidth : 1;
+      const left = core === i ? 0 : (core.getBoundingClientRect().left - ir.left) / (now || 1);
+      const right = left + (core === i ? Math.max(i.scrollWidth, i.offsetWidth) : Math.max(core.offsetWidth, core.scrollWidth, 1));
+      const reach = Math.max(W / 2 - left, right - W / 2, 1);
       // a small card (a poll) may grow a little (≤ 1.25×) so it is easy to read; bigger ones only shrink
-      const s = Math.min(1.25, W / Math.max(1, w), H / Math.max(1, h));
+      const s = Math.min(1.25, W / 2 / reach, H / Math.max(1, h));
       put(i, 'transform', Math.abs(s - 1) > 0.001 ? `translate(-50%, -50%) scale(${s.toFixed(3)})` : 'translate(-50%, -50%)');
     };
     const soon = () => {
@@ -144,6 +151,9 @@ export function SceneFit({ children, resetKey, hasKey }: { children: ReactNode; 
     fit();
     const ro = new ResizeObserver(soon);
     ro.observe(o);
+    // the content's own size can change with no change in the DOM (a drawing whose height follows
+    // its width, a font, a details panel): fit again then too (a transform never resizes it)
+    ro.observe(i);
     const mo = new MutationObserver(soon);
     mo.observe(i, { childList: true, subtree: true, attributes: true, characterData: true });
     void document.fonts?.ready.then(soon);

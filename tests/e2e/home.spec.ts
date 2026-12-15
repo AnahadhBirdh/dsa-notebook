@@ -33,7 +33,9 @@ test('with progress: Continue Class 6 · step 8 and the resume card', async ({ p
   await page.goto('/#/');
   await expect(page.getByRole('link', { name: /Continue Class 6 · step 8/ })).toBeVisible();
   const resume = page.locator('.home2-resume');
-  await expect(resume).toContainText('Step 8 of 18');
+  // UI v3: the resume card says the chapter and the step in it (step 8 = Chapter 2, its 5th of 5)
+  await expect(resume).toContainText('Chapter 2');
+  await expect(resume).toContainText('Step 5 of 5');
   await expect(resume).toContainText('next up:');
 });
 
@@ -58,10 +60,10 @@ test('the showcase tray: picking O(N²) at N = 10⁵ stops auto-play and says TL
   await expect(card.locator('.showcase__say')).toContainText('10⁵ iterations');
 });
 
-test('M on the home page opens the course map', async ({ page }) => {
+test('M on the home page opens the Class page (UI v3: the chapters of the current class)', async ({ page }) => {
   await page.goto('/#/');
   await page.locator('.home2-hero__title').click();
   await page.keyboard.press('m');
-  await expect(page).toHaveURL(/\/lesson\/class-00\/1$/);
-  await expect(page.locator('#map-card')).toBeVisible();
+  await expect(page).toHaveURL(/\/class\/class-00$/);
+  await expect(page.locator('.v3-chapter').first()).toBeVisible();
 });

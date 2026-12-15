@@ -1,9 +1,9 @@
 /// <reference lib="dom" />
 // UI v2.2 (docs/UI_V2_2.md, PROMPTS-PART23.md Phases 88–90):
-//   · Phase 88: on every step of every lesson at 1440 × 900 and 1280 × 720, the Next button is fully
-//     inside the window without scrolling
-//   · Phase 89 → UI v2.5: on Class 6 sum4, tle-try and sc-maxarr the live values are in the side
-//     column (Variables card, or the live card above the docked notebook), never in the scene card
+//   · Phase 88 → UI v3: on every step of every lesson at 1440 × 900 and 1280 × 720, the Next button
+//     ends the column (under the Watch block) and fits the window's width (the page scrolls now)
+//   · Phase 89 → UI v3: on Class 6 sum4, tle-try and sc-maxarr the live values are in the Watch
+//     block under the scene (Variables card, or the live card), never in the scene card
 //   · Phase 90: on every step at 1440 × 900, the empty space inside the stage's scene area is at most
 //     120 px above or below its content (the report is printed)
 
@@ -24,7 +24,9 @@ for (const vp of [
   { width: 1440, height: 900 },
   { width: 1280, height: 720 },
 ])
-  test(`Next is on screen without scrolling on every step at ${vp.width} × ${vp.height}`, async ({ page }) => {
+  // UI v3: the page scrolls; Next (or Finish) is at the end of the column, under the Watch block,
+  // inside the window's width, on every step
+  test(`Next ends the column on every step at ${vp.width} × ${vp.height}`, async ({ page }) => {
     test.setTimeout(15 * 60_000);
     await page.setViewportSize(vp);
     const problems: string[] = [];
@@ -33,13 +35,13 @@ for (const vp of [
       for (let k = 1; k <= n; k++) {
         await page.goto(`/#/lesson/${lesson.id}/${k}`);
         await page.locator('#step-title').waitFor();
-        await page.evaluate(() => window.scrollTo(0, 0));
         const r = await page.evaluate(() => {
-          const b = document.querySelector('.v25-next')?.getBoundingClientRect();
-          return b ? { top: b.top, bottom: b.bottom, left: b.left, right: b.right, vh: innerHeight, vw: innerWidth } : null;
+          const b = document.querySelector('.v3-foot__next')?.getBoundingClientRect();
+          const w = document.querySelector('.v3-watch')?.getBoundingClientRect();
+          return b && w ? { top: b.top, left: b.left, right: b.right, watchBottom: w.bottom, vw: innerWidth } : null;
         });
         if (!r) problems.push(`${lesson.id} step ${k}: no Next button`);
-        else if (r.top < 0 || r.bottom > r.vh || r.left < 0 || r.right > r.vw) problems.push(`${lesson.id} step ${k}: Next at ${Math.round(r.top)}–${Math.round(r.bottom)} (window ${r.vh})`);
+        else if (r.top < r.watchBottom || r.left < 0 || r.right > r.vw) problems.push(`${lesson.id} step ${k}: Next at ${Math.round(r.top)} (Watch ends at ${Math.round(r.watchBottom)})`);
       }
     }
     expect(problems).toEqual([]);
@@ -50,7 +52,7 @@ for (const [url, label, sel, title] of [
   ['/#/lesson/class-06/8', 'tle-try', '.v25-live', /Iteration budget/],
   ['/#/lesson/class-06/17', 'sc-maxarr', '.v25-vars', /Variables/],
 ] as const)
-  test(`the live values are in the side column (UI v2.5), never in the scene card: ${label}`, async ({ page }) => {
+  test(`the live values are under the scene (UI v3), never in the scene card: ${label}`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(url);
     await page.locator('#step-title').waitFor();
@@ -61,7 +63,7 @@ for (const [url, label, sel, title] of [
     await expect(page.locator('.v25-cardwrap .state-panel, .v25-cardwrap .vars, .v25-cardwrap .v24-under')).toHaveCount(0);
     const card = await page.locator('.v25-cardwrap .v24-card').first().boundingBox();
     const box = await panel.boundingBox();
-    expect((box?.x ?? 0) + 1).toBeGreaterThanOrEqual((card?.x ?? 0) + (card?.width ?? 0));
+    expect((box?.y ?? 0) + 1).toBeGreaterThanOrEqual((card?.y ?? 0) + (card?.height ?? 0));
   });
 
 test('the scene area has at most 120 px of empty space above or below its content (every step, 1440 × 900)', async ({ page }) => {

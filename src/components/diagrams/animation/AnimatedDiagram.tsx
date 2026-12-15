@@ -111,7 +111,7 @@ export function AnimatedDiagram({ frames, narration, children, who, anchorId, bu
           )}
         </div>
         <div ref={stage} className="anim__stage v24-scene">
-          {v25 && frames.locked && <p className="v25-lock" data-overflow-ok="">🔒 Answer the question first (the ? Question chip) to unlock Play.</p>}
+          {v25 && frames.locked && <p className="v25-lock" data-overflow-ok="">🔒 Answer the Guess first question above (or Show me the answer) to unlock Play.</p>}
           {v25 ? (
             <SceneFit resetKey={context?.step.id ?? ''} hasKey={keyLines.length > 0}>
               {children}

@@ -1,10 +1,10 @@
-// The home page (docs/HOME_V2_2.md, Phase 91): hero (pill, headline, sentence, Continue / Start,
+// The home page (docs/HOME_V2_2.md, Phase 91; UI v3 changed only the parts under the hero): hero (pill, headline, sentence, Continue / Start,
 // four numbers computed from the content) with the live tray demo; the resume card (only with
 // progress); how every step works; the journey along the Class 0 roadmap (two metro lines,
 // stations as buttons, the selected station's classes as cards); the Playground and Practice
 // cards; invalid lesson files are listed with their errors so they are never silently hidden.
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import { Showcase } from '../components/home/Showcase';
 import { CLASS_MODULE } from '../config';
 import { LANGS } from '../lang';
@@ -15,6 +15,7 @@ import { countSeen, getLessonProgress, useProgressVersion } from '../lib/progres
 import { resumePoint } from '../lib/resume';
 import { findRoadmap } from '../lib/roadmap';
 import { flattenSteps, stepPath } from '../lib/steps';
+import { chapterOf, classPath, listChapters } from '../lib/chapters';
 import type { Lesson } from '../types/lesson';
 import { MathText } from '../components/lesson/MathText';
 import { WelcomeDialog } from '../components/guide/WelcomeDialog';
@@ -56,6 +57,13 @@ export function HomePage() {
   const doneCount = first ? first.items.filter((_, k) => stationState(k + 1) === 'done').length : 0;
   const pickedClasses = classesIn(picked);
   const pickedName = first?.items[picked - 1] ?? '';
+  // "← All classes" on a Class page comes back to the journey
+  const { state } = useLocation();
+  const toJourney = (state as { scrollTo?: string } | null)?.scrollTo === 'journey';
+  useEffect(() => {
+    if (toJourney) document.getElementById('journey-heading')?.scrollIntoView({ block: 'start' });
+  }, [toJourney]);
+  const resumeAt = resume ? chapterOf(resume.lesson, resume.step.number) : null;
 
   return (
     <div className="home2">
@@ -117,10 +125,10 @@ export function HomePage() {
           <div className="home2-resume__text">
             <p className="home2-eyebrow is-muted">PICK UP WHERE YOU LEFT OFF</p>
             <h2 className="home2-resume__title">
-              Class {resume.lesson.classNumber} · <MathText text={resume.step.section.title} />
+              Class {resume.lesson.classNumber} · {resumeAt ? `${resumeAt.chapter.label} · ` : ''}<MathText text={resume.step.section.title} />
             </h2>
             <p className="home2-resume__line">
-              Step {resume.step.number} of {resume.steps.length} · <MathText text={resume.step.step.title} />
+              {resumeAt ? `Step ${resumeAt.stepInChapter} of ${resumeAt.stepsInChapter}` : `Step ${resume.step.number} of ${resume.steps.length}`}: <MathText text={resume.step.step.title} />
               {resume.next && (
                 <>
                   {' '}
@@ -139,7 +147,7 @@ export function HomePage() {
       <section className="home2-section" aria-labelledby="how-heading">
         <p className="home2-eyebrow">HOW EVERY STEP WORKS</p>
         <h2 id="how-heading" className="home2-h2">
-          Notes, then see it, then try it.
+          Read it, watch it, check it. Then Next.
         </h2>
         <div className="home2-how">
           {HOW.map((h) => (
@@ -224,9 +232,10 @@ export function HomePage() {
                     const done = getLessonProgress(l.id).completed;
                     const current = resume?.lesson.id === l.id;
                     const tag = current ? 'In progress' : done ? 'Done' : seen > 0 ? 'In progress' : 'Next';
+                    const chapterCount = listChapters(l).filter((c) => !c.isIntro).length;
                     return (
                       <li key={l.id}>
-                        <Link className={`home2-class lift${current ? ' is-current' : ''}`} to={stepPath(l.id, 1)}>
+                        <Link className={`home2-class lift${current ? ' is-current' : ''}`} to={classPath(l.id)}>
                           <span className="home2-class__top">
                             <span className="home2-class__n">CLASS {l.classNumber}</span>
                             <span className={`home2-class__tag is-${tag === 'Done' ? 'done' : tag === 'Next' ? 'next' : 'here'}`}>{tag}</span>
@@ -235,7 +244,7 @@ export function HomePage() {
                           <span className="home2-class__bar" aria-hidden="true">
                             <span style={{ width: `${done ? 100 : steps.length ? (seen / steps.length) * 100 : 0}%` }} className={done ? 'is-done' : ''} />
                           </span>
-                          <span className="home2-class__steps">{done ? 'all steps seen' : `${steps.length} steps${seen ? ` · ${seen} seen` : ''}`}</span>
+                          <span className="home2-class__steps">{chapterCount} {chapterCount === 1 ? 'chapter' : 'chapters'} · {done ? 'all steps seen' : `${steps.length} steps${seen ? ` · ${seen} seen` : ''}`}</span>
                         </Link>
                       </li>
                     );
@@ -304,11 +313,12 @@ function noteLines(): string[] {
   return step ? step.notes.slice(1, 4) : [];
 }
 
+// UI v3: a step reads top to bottom in three blocks, then one Next button (docs/UI_V3.md)
 const HOW = [
-  { n: '1', kind: 'notes', t: 'Read the notes', d: "The mentor's own lines, exactly as written in class, with page numbers, explained for beginners right next to them.", art: [] as string[] },
-  { n: '2', kind: 'beat', t: 'See it run', d: 'A 3D scene shows what the computer does, with a guide that talks you through every beat and quick checks on the way.', art: ['▶  beat 3 / 6', 'cubes drop into the tray'] },
-  { n: '3', kind: 'code', t: 'Change the numbers', d: 'Every code step lets you pick your own N or loop limits. The animation re-runs, so you see when the work grows and when it stays the same.', art: ['N =  −  5  +', '→ 30 iterations'] },
-  { n: '4', kind: 'track', t: 'Practise and track', d: "Solve the class's questions and its problem sheet. Your GeeksforGeeks and LeetCode solves show up in My Progress.", art: ['✓ 4 / 4 tests passed', '5-day streak · 42 solved'] },
+  { n: '1', kind: 'notes', t: 'Read and understand', d: "The mentor's own lines, exactly as written in class, with page numbers, then the same idea in simple words, with tips and common mistakes.", art: [] as string[] },
+  { n: '2', kind: 'beat', t: 'Watch it run and try it', d: 'Press Play: a scene shows what the computer does, beat by beat, with the code line and the variables. Change N and it runs again. ⤢ Pop out makes it big.', art: ['▶ Play  ·  ‹ 3 / 6 ›', 'N = 5 → 30 iterations'] },
+  { n: '3', kind: 'code', t: 'Check yourself', d: 'Some steps ask you to guess first: what will the code do? Then the animation shows if you were right, and why.', art: ['Guess: how many times?', '✓ Right! 10 + 10N'] },
+  { n: '4', kind: 'track', t: 'Next, chapter by chapter', d: "One Next button. A class is a few chapters; each chapter's last step leads to the next one. Then practise the class and solve its problem sheet.", art: ['Chapter 1  ✓ ✓ ✓ 4', 'Next chapter →'] },
 ] as const;
 
 function Ring({ value }: { value: number }) {

@@ -208,7 +208,7 @@ function NestedStageReady({ step, params: raw }: { step: Step; params: NestedRow
           <AnimationControls frames={frames} compact />
         </div>
         <div className="v24-scene" data-beat={beat?.do}>
-          {frames.locked && <p className="v25-lock" data-overflow-ok="">🔒 Answer the question first (the ? Question chip) to unlock Play.</p>}
+          {frames.locked && <p className="v25-lock" data-overflow-ok="">🔒 Answer the Guess first question above (or Show me the answer) to unlock Play.</p>}
           {v25 ? (
             <SceneFit resetKey={step.id} hasKey>
               <NestedRowsScene state={state} params={params as unknown as Record<string, unknown>} inlineKey={false} />

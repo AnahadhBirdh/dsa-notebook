@@ -11,7 +11,7 @@ export function Footer() {
           <a href="/terms.html">Terms</a>
         </span>
         <span className="app-footer__keys">
-          Press <kbd>M</kbd> anywhere for the course map
+          Press <kbd>M</kbd> anywhere for your class&apos;s chapters
         </span>
       </p>
     </footer>

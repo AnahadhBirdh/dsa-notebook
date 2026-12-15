@@ -31,6 +31,8 @@ for (const vp of [
       await page.evaluate(() => { localStorage.clear(); localStorage.setItem('dsa-onboarding-done', '1'); localStorage.setItem('dsa-guide', '{"tourDone":true}'); });
       await page.goto(`/#/lesson/class-06/${stepNumber('class-06', 'tle-assume')}`);
       await expect(scene(page)).toBeVisible();
+      // UI v3: nothing plays by itself: press Play
+      await page.locator('.v3-watch .anim-play').first().click();
       // it plays to the checkpoint (beat index 3 → frame 4) and stops with the question
       // UI v2.5: the question pops up over the scene
       const pop = page.locator('.qpop.is-check');

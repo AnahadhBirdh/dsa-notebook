@@ -9,6 +9,12 @@ export const SceneKeyExtraContext = createContext<string | null>(null);
 
 export const V25PageContext = createContext(false);
 
+/**
+ * UI v3 (docs/UI_V3.md): on the lesson page nothing plays by itself; the student presses Play.
+ * Only the lesson page sets it, so the home page's demo and the Playground keep their own rules.
+ */
+export const StartPausedContext = createContext(false);
+
 /** Is this diagram inside the v2.5 lesson page? */
 export function useV25Page(): boolean {
   return useContext(V25PageContext);

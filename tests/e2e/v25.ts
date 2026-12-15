@@ -1,12 +1,14 @@
 // UI v2.5 helpers for the browser tests (docs/UI_V2_5.md): the question pop-up and the controls.
 import type { Page } from '@playwright/test';
 
-/** A step's "Guess first" pop-up: "Show me the answer", then Close (the scene unlocks). */
+/** A step's "Guess first" card: "Show me the answer" (the scene unlocks). UI v3: the card is on
+ * the page (no Close); a pop-up (a Learn checkpoint) still has one. */
 export async function answerQuestion(page: Page): Promise<void> {
   const show = page.locator('.qpop').getByRole('button', { name: 'Show me the answer' });
   if (await show.count()) {
     await show.click();
-    await page.locator('.qpop').getByRole('button', { name: 'Close', exact: true }).click();
+    const close = page.locator('.qpop').getByRole('button', { name: 'Close', exact: true });
+    if (await close.count()) await close.click();
   }
 }
 

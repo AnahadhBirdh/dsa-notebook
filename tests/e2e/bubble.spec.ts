@@ -116,13 +116,17 @@ for (const width of [1440, 1280, 1024, 768, 375]) {
           const m = /M(-?[\d.]+) (-?[\d.]+)/.exec(panel?.querySelector('.bubble-pointer path')?.getAttribute('d') ?? '');
           const first = m && host ? [Number(m[1]) + host.left, Number(m[2]) + host.top] : null;
           const tail = bubble.querySelector('.bubble__tail')?.getBoundingClientRect();
+          // a pointer that is not drawn (display: none in the lesson page) is not checked: its path
+          // keeps old page coordinates, which only matter once the page scrolls (UI v3)
+          const ptr = panel?.querySelector('.bubble-pointer');
+          const drawn = ptr ? getComputedStyle(ptr).display !== 'none' && getComputedStyle(ptr).visibility !== 'hidden' : false;
           return {
-            start: first,
+            start: drawn ? first : null,
             tail: tail ? [(tail.left + tail.right) / 2, (tail.top + tail.bottom) / 2] : null,
             s: [s.left, s.top, s.right, s.bottom],
             b: [b.left, b.top, b.right, b.bottom],
             // UI v2.1: the pointer is drawn in stage-local coordinates (px from the stage body)
-            dot: dot && host ? [Number(dot.getAttribute('cx')) + host.left, Number(dot.getAttribute('cy')) + host.top] : null,
+            dot: drawn && dot && host ? [Number(dot.getAttribute('cx')) + host.left, Number(dot.getAttribute('cy')) + host.top] : null,
             anchor: anchor ? ((r: DOMRect) => [r.left, r.top, r.right, r.bottom])(anchor.getBoundingClientRect()) : null,
           };
         });

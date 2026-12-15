@@ -17,7 +17,7 @@ export function Header() {
   const { data } = useUser();
   const due = dueCount(data, today());
   const { pathname } = useLocation();
-  const onLesson = pathname.startsWith('/lesson/');
+  const onLesson = pathname.startsWith('/lesson/') || pathname.startsWith('/class/');
   const [first, ...rest] = APP_NAME.split(' ');
   const pill = ({ isActive }: { isActive: boolean }) => `nav-pill${isActive ? ' is-active' : ''}`;
 
