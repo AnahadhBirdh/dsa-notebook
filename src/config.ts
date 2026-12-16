@@ -6,11 +6,6 @@ export const APP_TAGLINE =
   'Data Structures & Algorithms, step by step, exactly as taught in class.';
 
 /**
- * Who the notes are by (the home page footer, docs/HOME_V2_2.md section 7). Change it here only.
- */
-export const MENTOR_NAME = 'N. Satya Sai Siva Rama Krishna';
-
-/**
  * The home page's journey (docs/HOME_V2_2.md section 5): which item of the Class 0 course roadmap
  * (the first module, numbered from 1) each class teaches. Classes 0–2 are "Intro", 3–6.5 are "TC",
  * 8 (Loops) is "Problem Solving" (as in design/home-v2-2.dc.html). Add a line here when a new class is
@@ -30,13 +25,13 @@ export const CLASS_MODULE: Record<string, number> = {
 };
 
 /** Footer line shown on every page. */
-export const FOOTER_TEXT = `Content from the class notes of our mentor, ${MENTOR_NAME}. Explanations are woven in for beginners.`;
+export const FOOTER_TEXT = 'Content from our mentor’s class notes. Explanations are woven in for beginners.';
 
 /**
- * The AI assistant's name (docs/AI_ASSISTANT.md). It matches the mentor's name: confirm with the
- * mentor that they are happy with it. Change it here only.
+ * The AI assistant's name (docs/AI_ASSISTANT.md). The mentor asked that his name is not used on the
+ * site, so the helper has a neutral name and the mentor is never named anywhere. Change it here only.
  */
-export const ASSISTANT_NAME = 'Satya Sir';
+export const ASSISTANT_NAME = 'Notebook AI';
 
 /** Shown after the assistant's name everywhere it appears: it is an AI, not the mentor. */
 export const ASSISTANT_TAGLINE = 'AI helper · not your mentor · can make mistakes';

@@ -7,7 +7,7 @@ the lesson steps that teach each pattern it found.
 
 The rule that makes it trustworthy: **every number and every frame comes from actually running the
 code** in our interpreter (docs/PLAYGROUND.md) and from the analyzer (docs/COMPLEXITY.md). The AI
-(Satya Sir) only writes an optional plain-words summary, clearly labelled, and is never the source
+(Notebook AI) only writes an optional plain-words summary, clearly labelled, and is never the source
 of a number.
 
 It is the student's own experiment, not the mentor's notes: always labelled
@@ -65,7 +65,7 @@ than N, show the playground's warning.
    from the run itself (overflow happened, index out of range happened, infinite loop detected,
    a variable read before it was set).
 7. **Practise this**: up to 3 practice questions whose `skills` match the patterns found.
-8. **In plain words (AI, optional)**: "Ask Satya Sir to explain in plain words". Sends the code,
+8. **In plain words (AI, optional)**: "Ask Notebook AI to explain in plain words". Sends the code,
    the code map, the patterns, the complexity verdict and any warnings to `/api/ask` with mode
    `explain`. System prompt additions: "Explain this student's code in 3-6 short sentences for a
    beginner, in the order the code runs. Use only the facts given (complexity, counts, warnings); do

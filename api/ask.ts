@@ -51,7 +51,7 @@ export function loadServerLessons(): Lesson[] {
 
 let practiceCache: FindPractice | undefined;
 
-/** The practice question bank (for "Ask Satya Sir for a hint"): read once per function instance. */
+/** The practice question bank (for "Ask Notebook AI for a hint"): read once per function instance. */
 export function loadServerPractice(lessons: Lesson[]): FindPractice {
   if (practiceCache) return practiceCache;
   const dir = join(process.cwd(), 'src', 'practice');

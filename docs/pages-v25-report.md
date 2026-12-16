@@ -6,7 +6,7 @@ next to its design picture in `design/compare-v2-5/phase115/vs-design/`.
 ## What changed, page by page
 
 ### Phase 110: one header, no Learn / Revise
-- The header is the same on every page: the five nav pills, the moon, and **Ask Satya Sir** with its
+- The header is the same on every page: the five nav pills, the moon, and **Ask Notebook AI** with its
   `/` hint (it stays visible, marked as open, while the panel is open).
 - **Removed:** the Learn / Revise switch (`ModeSwitch.tsx`), its global mode (`src/lib/learnMode.ts`),
   its stored setting (`dsa-notebook:mode:v1`, cleared once when the app starts), and the code that
@@ -41,7 +41,7 @@ next to its design picture in `design/compare-v2-5/phase115/vs-design/`.
   and an editor with the linked step, the quoted notes, Write / Preview, Review and ✦ Quiz me. Notes
   stay in this browser, and Export still works.
 
-### Phase 114: the AI helper (Ask Satya Sir)
+### Phase 114: the AI helper (Ask Notebook AI)
 - One panel slides in on every page: a 420px card under the header (full screen on phones).
 - **About chip** per page: "Class 4 · step 11 · …", "Practice · …", "Your code", "Theory · …", or
   "the course". ✕ asks without that context, and "sends: …" says what goes to the server.

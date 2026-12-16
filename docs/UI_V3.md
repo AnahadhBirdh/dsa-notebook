@@ -4,7 +4,7 @@ Replaces the lesson-page layout of UI_V2_5.md (the one-screen grid: rail | stage
 notebook tab). The scenes, their fit rules (UI_V2_5 section 4), the KEY strip, MathText and the
 overflow rules are unchanged. Where they disagree, **this file wins**.
 
-Why: Satya Sir's feedback. Too many things left and right; a new student could not tell which
+Why: Notebook AI's feedback. Too many things left and right; a new student could not tell which
 class, chapter or step they were on, or what to do next.
 
 ## The path
@@ -45,7 +45,7 @@ same global step numbers as before, so every old link, progress, note and practi
      new player: nothing remounts, so the beat, the numbers and the play state carry over both
      ways). Change the numbers on top, the scene left, Code and Variables right. `role="dialog"`,
      focus moves in and back to ⤢, Tab stays inside, Esc or Close closes. Phones: full screen.
-6. Stuck on this step? Ask Satya Sir about it →
+6. Stuck on this step? Ask Notebook AI about it →
 7. **Back / Next**: ← the previous step (or chapter); Next · Step k; on a chapter's last step a
    green "Last step of Chapter 1." line and **Next chapter**; Finish Class N on the last step.
 

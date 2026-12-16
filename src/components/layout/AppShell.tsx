@@ -71,7 +71,7 @@ export function AppShell() {
   );
 }
 
-/** Ask Satya Sir on every page (docs/PAGES_V2_5.md section 0): about what the page says, else the course. */
+/** Ask Notebook AI on every page (docs/PAGES_V2_5.md section 0): about what the page says, else the course. */
 function AskHost() {
   const page = useAskPage();
   const about = page?.about ?? GENERAL_ABOUT;

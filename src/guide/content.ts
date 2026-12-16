@@ -1,6 +1,8 @@
 // The words of the feature guide, in one place: the Guide page (/guide), the lesson tour and the
 // ? marks on lesson pages all read from here, so they never say different things.
 
+import { ASSISTANT_NAME } from '../config';
+
 export interface GuideCard {
   /** Where it is, e.g. "lesson · left column". */
   where: string;
@@ -65,7 +67,7 @@ export const SECTIONS: GuideSection[] = [
       { where: 'playground · under the code', title: 'Inputs and Run', text: 'Pick the function and its inputs (quick buttons for 10, 10³, 10⁵), then ▶ Run. Output, Errors and Warnings sit under the code.', chips: ['N = 10³', '▶ Run'] },
       { where: 'playground · middle', title: 'Watch your run', text: 'Your code drawn as a scene, beat by beat, with its Variables on the right, the same way the lessons do it.', chips: ['Variables'] },
       { where: 'playground · right', title: 'Complexity', text: 'Time and space as O(…), with the iterations it really ran at N = 10, 100, 1000. How we know shows the reasons.', chips: ['O(N²)', 'O(1)'] },
-      { where: 'playground · right', title: 'Explain, line by line, share', text: 'Explain my code asks Satya Sir about it; Line by line walks through each line; Share link sends your code to a friend.', chips: ['Explain my code', 'Share link'] },
+      { where: 'playground · right', title: 'Explain, line by line, share', text: `Explain my code asks ${ASSISTANT_NAME} about it; Line by line walks through each line; Share link sends your code to a friend.`, chips: ['Explain my code', 'Share link'] },
     ],
   },
   {
@@ -74,7 +76,7 @@ export const SECTIONS: GuideSection[] = [
     cards: [
       { where: 'theory', title: 'Theory', text: 'Short reads per topic, with small try-it widgets and links to the lesson steps that show the idea.', chips: ['6 min read', 'Try it'] },
       { where: 'my notes', title: 'My Notes', text: 'Your notes, bookmarked steps (★ on any step), a review queue and highlights. Kept on this device; export a backup.', chips: ['★', 'Review', 'Shift + N'] },
-      { where: 'top bar · /', title: 'Ask Satya Sir', text: 'Ask about the step you are on. It knows the step and its code. Uses free Gemini; your own key stays in your browser.', chips: ['/'] },
+      { where: 'top bar · /', title: `Ask ${ASSISTANT_NAME}`, text: 'Ask about the step you are on. It knows the step and its code. Uses free Gemini; your own key stays in your browser.', chips: ['/'] },
       { where: 'top bar · moon', title: 'Night mode', text: 'The moon button switches to the dark theme. Every page, animation and code view follows it.', chips: ['☾'] },
     ],
   },
@@ -98,7 +100,7 @@ export const KEYS = [
   { key: 'R', what: 'Restart the animation' },
   { key: 'M', what: "Your class's chapters" },
   { key: 'Shift N', what: 'My Notes' },
-  { key: '/', what: 'Ask Satya Sir' },
+  { key: '/', what: `Ask ${ASSISTANT_NAME}` },
   { key: '?', what: 'This guide' },
   { key: 'Esc', what: 'Close a pop-up or menu' },
 ];
@@ -163,7 +165,7 @@ export const TOUR: TourStop[] = [
   { id: 'foot', title: 'Back and Next', key: 'Shift →', target: '.v3-foot',
     does: "Moves to the previous or next step. On a chapter's last step Next goes to the next chapter; the last step of the class offers practice, the problem sheet and the next class.",
     use: 'Go on when the Goal makes sense.' },
-  { id: 'ask', title: 'Ask Satya Sir', key: '/', target: '.ask-fab',
+  { id: 'ask', title: `Ask ${ASSISTANT_NAME}`, key: '/', target: '.ask-fab',
     does: 'An AI helper that knows the step you are on and its code.',
     use: 'Press / and ask in your own words, for example "why is it 16 and not 12?".' },
 ];

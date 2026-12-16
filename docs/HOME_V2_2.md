@@ -36,7 +36,7 @@ From top to bottom:
    stations are buttons with `aria-pressed`.
 6. **Two feature cards**: Playground (dark card, green button) and Practice (purple-tint card,
    purple button) with the real number of practice questions.
-7. **Footer**: "Content from the class notes of our mentor, N. Satya Sai Siva Rama Krishna.
+7. **Footer**: "Content from our mentor’s class notes.
    Everything added is marked Extra." and "Press M anywhere for the course map".
 
 Motion: cubes drop (as in lessons), the pill dot pulses, cards and stations lift / scale slightly

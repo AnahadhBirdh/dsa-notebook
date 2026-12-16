@@ -57,7 +57,7 @@ Light theme: not now. The design is dark-first; add a light theme later only by 
 Header (one row, wraps on small screens): logo tile (purple square with a notebook icon) +
 "DSA **Notebook**" ("Notebook" in green), a spacer, the main nav (Lessons · Practice ·
 Playground · Theory · My Notes; active = filled purple pill with dark text), the Learn / Revise
-segmented switch, and "Ask Satya Sir · AI helper" as a green-outlined button.
+segmented switch, and "Ask Notebook AI · AI helper" as a green-outlined button.
 
 Below: three columns with 20px gaps and 24px page padding.
 1. **Course sidebar** (220–260px): "Course" + "n of 64 classes"; module label in small caps

@@ -3,7 +3,7 @@
 //              search, tag filter, sort; "+ New page"
 //   Bookmarks  bookmarked steps by lesson
 //   Review     due today, coming up, all: Open step / Reviewed ✓ / Still unclear (1 → 3 → 7 → 14 → 30
-//              days); "I have a doubt" also offers "Ask Satya AI"
+//              days); "I have a doubt" also offers "Ask Notebook AI"
 //   Export     Markdown download, print / PDF, JSON backup and import (merge)
 // "Your notes are saved only in this browser on this device." Nothing is sent anywhere.
 

@@ -20,7 +20,7 @@ import them).
 
 ## 0. The header (every page)
 - Logo, then nav on the right: **Lessons · Practice · Playground · Theory · My Notes** (the active
-  one gets an `--ink-soft` pill), a divider, the moon (Night theme), and the **Ask Satya Sir**
+  one gets an `--ink-soft` pill), a divider, the moon (Night theme), and the **Ask Notebook AI**
   button (green tint, ✦ icon, `/` key hint). It is **the same on every page**: today the AI
   button is missing on Practice, Theory and My Notes.
 - **Remove the Learn / Revise switch** and everything behind it: the global mode, its
@@ -105,12 +105,12 @@ Three columns, everything stays on this device (as now).
   (+ tag). Footer: **↻ Review** (adds to the review queue), **✦ Quiz me** (opens the AI helper in
   Quiz mode about the linked step), "Export: Markdown · PDF".
 
-## 5. Ask Satya Sir: the AI helper (`p29-ai.png`, `p29-pgai.png`)
+## 5. Ask Notebook AI: the AI helper (`p29-ai.png`, `p29-pgai.png`)
 One panel for the whole app: a card that slides in from the right (420px, under the header, over
 the page, with a soft shadow). It opens with the header button, the `/` key, or the page buttons
 (Explain my code, Ask for a hint, Quiz me). It closes with ✕ or Esc, and keeps the conversation
 for the session.
-- **Header:** ✦ icon, "Ask Satya Sir", "AI helper · not your mentor · can make mistakes", ✕.
+- **Header:** ✦ icon, "Ask Notebook AI", "AI helper · not your mentor · can make mistakes", ✕.
 - **About chip:** what the question is about ("Class 4 · Homework 1", "Your code · fun(int N)",
   "Practice · how many halvings?"), with ✕ to ask without context. On the right, what will be
   sent ("sends: step text + code").

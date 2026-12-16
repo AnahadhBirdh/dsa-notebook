@@ -1,6 +1,6 @@
 // The app header (docs/UI_V2.md section 2): logo tile + "DSA Notebook", the main nav (Lessons ·
 // Practice · Playground · Theory · My Notes; the active one is a soft pill), a divider, the moon,
-// and Ask Satya Sir (with the / hint), the same on every page (docs/PAGES_V2_5.md section 0; the
+// and Ask Notebook AI (with the / hint), the same on every page (docs/PAGES_V2_5.md section 0; the
 // helper is mounted once in AppShell). (Phones: the steps drawer opens from the "Steps" button on the stage, UI v2.1.)
 
 import { lazy, Suspense } from 'react';

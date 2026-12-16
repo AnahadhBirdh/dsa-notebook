@@ -1,6 +1,6 @@
-// Ask Satya Sir: the AI helper's panel (docs/PAGES_V2_5.md section 5). One panel for every page,
+// Ask Notebook AI: the AI helper's panel (docs/PAGES_V2_5.md section 5). One panel for every page,
 // sliding in from the right. Top to bottom:
-//   header       ✦ Ask Satya Sir · "AI helper · not your mentor · can make mistakes" · ✕
+//   header       ✦ Ask Notebook AI · "AI helper · not your mentor · can make mistakes" · ✕
 //   About chip   what a question is about (✕: ask without it) and what will be sent
 //   first use    "Stuck? Ask in your own words.", What is sent (✓ / ✗), the Gemini free-tier notice,
 //                OK, start asking · Use my own Gemini key instead (kept only in this browser)

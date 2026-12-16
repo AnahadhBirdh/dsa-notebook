@@ -23,7 +23,7 @@ ever shown as part of the lesson.
 - `Note`: `{ id, stepKey?: string (none = a free page), title?: string, body: string (Markdown subset),
   quotes: Quote[], tags: string[], createdAt, updatedAt }`
 - `Quote`: `{ text: string, from: "notes" | "code" | "guide" | "ai", stepKey: string }`: something the
-  student saved from the lesson or from Satya AI, kept with where it came from.
+  student saved from the lesson or from Notebook AI, kept with where it came from.
 - `Mark`: `{ bookmarked: boolean, review?: { reason: "revise" | "doubt" | "important", due: string
   (date), intervalDays: number, history: string[] (dates reviewed) } }`
 - Saving: auto-save 500 ms after typing stops; "Saved ✓" indicator; never lose text on navigation.
@@ -46,10 +46,10 @@ ever shown as part of the lesson.
   - tags (type and press Enter; suggestions from tags already used)
   - "Delete" asks to confirm and offers Undo for 5 seconds
 - **Save from the lesson:** select text in the mentor's notes, the guide narration or the code →
-  a floating chip **"Add to my notes"** (next to "Ask Satya AI about this") saves it as a Quote in this
+  a floating chip **"Add to my notes"** (next to "Ask Notebook AI about this") saves it as a Quote in this
   step's note (creating the note if needed). Quotes show their source ("From the notes · Class 1 ·
   step 20") and link back.
-- **Save from Satya AI:** each AI answer gets "Save to my notes", stored as a Quote with `from: "ai"`
+- **Save from Notebook AI:** each AI answer gets "Save to my notes", stored as a Quote with `from: "ai"`
   and labelled "AI answer: may contain mistakes".
 - The step list (timeline / dropdown) shows small markers: ★ bookmarked, ⟳ in review, ✎ has notes.
 
@@ -66,7 +66,7 @@ Tabs:
      buttons **"Open step"**, **"Reviewed ✓"**, **"Still unclear"**.
    - Spacing (simple and predictable): new review → due tomorrow. "Reviewed ✓" → next interval in the
      sequence 1 → 3 → 7 → 14 → 30 days (after 30 it stays 30). "Still unclear" → back to 1 day.
-   - Reason "I have a doubt" also offers "Ask Satya AI" with the step as context.
+   - Reason "I have a doubt" also offers "Ask Notebook AI" with the step as context.
 4. **Export**: "Download my notes as Markdown" (one file, grouped by class, with quotes and links),
    "Print / save as PDF" (a clean print stylesheet: notebook look, one class per page), and the JSON
    backup/import.

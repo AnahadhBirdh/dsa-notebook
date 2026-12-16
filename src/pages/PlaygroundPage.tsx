@@ -4,7 +4,7 @@
 // how many times each loop ran, its time & space complexity (docs/COMPLEXITY.md: with reasons, checked
 // by running, compared with the step's target after a correctness check), and a line-by-line trace.
 // Always labelled "Playground: your own experiments, not part of the notes".
-// "Ask Satya": select code → "Ask about this"; "Ask about my code"; "Ask about this error".
+// "Ask Notebook AI": select code → "Ask about this"; "Ask about my code"; "Ask about this error".
 
 import helpText from '../data/help-text.json';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';

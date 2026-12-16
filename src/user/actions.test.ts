@@ -12,8 +12,8 @@ describe('saving quotes and notes', () => {
     expect(second.data.notes[0]?.quotes.map((q) => q.from)).toEqual(['notes', 'code']);
   });
   it('an AI answer without a step goes to a free page', () => {
-    const r = addQuote(EMPTY, { text: 'answer', from: 'ai', stepKey: '' }, 'Saved from Satya Sir');
-    expect(r.data.notes[0]).toMatchObject({ title: 'Saved from Satya Sir' });
+    const r = addQuote(EMPTY, { text: 'answer', from: 'ai', stepKey: '' }, 'Saved from Notebook AI');
+    expect(r.data.notes[0]).toMatchObject({ title: 'Saved from Notebook AI' });
     expect(r.data.notes[0]?.stepKey).toBeUndefined();
   });
   it('updatedAt only moves when something changed', () => {

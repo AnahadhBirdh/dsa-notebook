@@ -14,9 +14,9 @@ describe('the AI helper modes', () => {
   });
 
   it('the system prompt has the mode rules', () => {
-    expect(systemPrompt('Satya Sir', undefined, 'hint')).toContain('HINT ONLY MODE');
-    expect(systemPrompt('Satya Sir', undefined, 'quiz')).toContain('QUIZ ME MODE');
-    expect(systemPrompt('Satya Sir')).not.toContain('HINT ONLY MODE');
+    expect(systemPrompt('Notebook AI', undefined, 'hint')).toContain('HINT ONLY MODE');
+    expect(systemPrompt('Notebook AI', undefined, 'quiz')).toContain('QUIZ ME MODE');
+    expect(systemPrompt('Notebook AI')).not.toContain('HINT ONLY MODE');
   });
 
   it('the request carries the style; an unknown style is refused', () => {

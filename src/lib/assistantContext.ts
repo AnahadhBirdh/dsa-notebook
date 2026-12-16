@@ -45,7 +45,7 @@ If the student shares their own code or an error, explain the problem in simple 
 line, and suggest the smallest fix. Don't rewrite their whole program unless they ask. Their code is
 not the mentor's code; never say the notes contain it.`;
 
-// "Ask Satya Sir for a hint" on a practice question (docs/PRACTICE.md "Satya Sir hints").
+// "Ask Notebook AI for a hint" on a practice question (docs/PRACTICE.md "Notebook AI hints").
 const HINT_RULES = `The student is working on a practice question (written for this app, not from the notes) and asks
 for a hint. Give one hint that moves the student one step forward. Never give the full solution or
 full code. Point to the lesson step that helps (by its title). Keep it under 80 words.`;
@@ -137,7 +137,7 @@ export interface AskSelection {
 
 /** The extra things a question can be about (all optional). */
 export interface AskExtras {
-  /** "Ask Satya Sir for a hint" on a practice question: resolved by the server from its id. */
+  /** "Ask Notebook AI for a hint" on a practice question: resolved by the server from its id. */
   practice?: PracticeHintSource & { id: string; verdict?: string };
   selection?: AskSelection;
   /** The student's playground code (written or edited by them: NOT from the notes). */

@@ -1,7 +1,7 @@
 // Floating chips next to selected lesson text (docs/MY_NOTES.md, docs/AI_ASSISTANT.md):
 //   "Add to my notes"          in the mentor's notes, the guide narration, and the code: saved as a
 //                              Quote with where it came from ("From the notes · Class 1 · step 20")
-//   "Ask Satya Sir about this" in the code panels only
+//   "Ask Notebook AI about this" in the code panels only
 // On phones a long-press selects text, so this works there too.
 
 import { useEffect, useState } from 'react';

@@ -1,4 +1,4 @@
-// "Ask Satya about this": a small floating chip next to selected code (docs/AI_ASSISTANT.md,
+// "Ask Notebook AI about this": a small floating chip next to selected code (docs/AI_ASSISTANT.md,
 // "Ask about a selection, my code, or an error").
 //   AskChip   the chip itself, at a screen position (the playground editor uses it). On lesson pages,
 //             src/components/user/SelectionTools.tsx shows it together with "Add to my notes".

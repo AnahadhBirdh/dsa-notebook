@@ -40,10 +40,10 @@ describe('explain mode', () => {
     expect(validateAskInput({ question: 'x', lessonId: 'playground', stepNumber: 0, history: [], mode: 'explain', facts }, lessons).ok).toBe(false);
   });
   it('the explain rules are in the system prompt only in explain mode', () => {
-    expect(systemPrompt('Satya Sir', 'explain')).toMatch(/Use only the facts given/);
-    expect(systemPrompt('Satya Sir', 'explain')).toMatch(/3-6 short sentences/);
-    expect(systemPrompt('Satya Sir')).not.toMatch(/Use only the facts given/);
-    expect(systemPrompt('Satya Sir', 'hint')).not.toMatch(/Use only the facts given/);
+    expect(systemPrompt('Notebook AI', 'explain')).toMatch(/Use only the facts given/);
+    expect(systemPrompt('Notebook AI', 'explain')).toMatch(/3-6 short sentences/);
+    expect(systemPrompt('Notebook AI')).not.toMatch(/Use only the facts given/);
+    expect(systemPrompt('Notebook AI', 'hint')).not.toMatch(/Use only the facts given/);
   });
   it('the browser sends only mode, facts and code (never a key) to /api/ask', async () => {
     let sent: unknown = null;

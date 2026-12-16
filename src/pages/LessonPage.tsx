@@ -13,7 +13,7 @@
 //    the chapter's steps), the title, 1 Read and understand (the notebook, open), [Guess first]
 //    (the step's question), 2 Watch it run and try it (the scene, paused until Play; Change the
 //    numbers on top of it; Code | Variables under it; ⤢ Pop out: the same player, big), then
-//    Ask Satya Sir and Back / Next (Next chapter on a chapter's last step).
+//    Ask Notebook AI and Back / Next (Next chapter on a chapter's last step).
 //    The pop-out is only a CSS mode of the same block: nothing remounts, so the animation keeps
 //    its moment, its numbers and its play state both ways.
 
@@ -44,7 +44,7 @@ import { playerAction, togglePlayer } from '../lib/playerBus';
 import { PracticeSection } from '../components/practice/PracticeSection';
 import { PracticeClassCard } from '../components/practice/PracticeClassCard';
 import { practiceFileFor, questionsForStep } from '../lib/practice/load';
-import { APP_NAME } from '../config';
+import { APP_NAME, ASSISTANT_NAME } from '../config';
 import { CodeHighlightContext, type CodeHighlight, type CodeLine } from '../lib/codeHighlight';
 import type { VariableRow } from '../lib/variables';
 import { loadLessons } from '../lib/loadLessons';
@@ -471,7 +471,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         <p className="v3-ask">
           Stuck on this step?{' '}
           <button type="button" className="v3-ask__btn" onClick={() => document.querySelector<HTMLButtonElement>('.ask-fab')?.click()}>
-            Ask Satya Sir about it <span aria-hidden="true">→</span>
+            Ask {ASSISTANT_NAME} about it <span aria-hidden="true">→</span>
           </button>
         </p>
 
@@ -495,7 +495,7 @@ function LessonView({ lesson, rawStepNumber }: LessonViewProps) {
         {stepLabel}: {flat.step.title}
       </div>
 
-      {/* Select lesson text → "Add to my notes" (and, in code, "Ask Satya about this") */}
+      {/* Select lesson text → "Add to my notes" (and, in code, "Ask Notebook AI about this") */}
       <SelectionTools stepKey={mentorReview ? null : key} />
       {notesOpen && !mentorReview && key && (
         <NotesDrawer

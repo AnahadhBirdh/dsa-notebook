@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-// Ask Satya Sir (docs/PAGES_V2_5.md sections 5 and 6), with /api/ask mocked:
+// Ask Notebook AI (docs/PAGES_V2_5.md sections 5 and 6), with /api/ask mocked:
 //   - "/" opens the one panel on every page, and the About chip says what that page is about
 //   - Hint only: a reply with a code block longer than 2 lines is replaced by the refusal
 //   - Save to My Notes makes a note linked to the step
@@ -51,7 +51,7 @@ for (const p of PAGES)
     await expect(page.locator('.app-header .ask-fab')).toBeVisible();
     await openPanel(page);
     await expect(page.locator('.ask2-about__chip')).toContainText(p.chip);
-    await expect(page.locator('.ask2-name')).toHaveText('Ask Satya Sir');
+    await expect(page.locator('.ask2-name')).toHaveText('Ask Notebook AI');
     await expect(page.locator('.ask2-tagline')).toContainText('not your mentor');
     const result = await new AxeBuilder({ page }).analyze();
     const bad = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);

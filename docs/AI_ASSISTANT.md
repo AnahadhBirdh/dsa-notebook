@@ -6,10 +6,10 @@ through a small Vercel serverless function, so the site stays free to run.
 
 ## Name
 
-`ASSISTANT_NAME` in `src/config.ts` (default `"Satya AI"`). Everywhere the name appears, it is
+`ASSISTANT_NAME` in `src/config.ts` (default `"Notebook AI"`). Everywhere the name appears, it is
 followed by the line **"AI helper · not your mentor · can make mistakes"**. The assistant never
-claims to be the mentor or a person. (The name matches the mentor's; confirm with the mentor that
-they are happy with it. It is one constant, so it is easy to change.)
+claims to be the mentor or a person. (The mentor asked that his name is not used anywhere on the site, so the
+helper has a neutral name. It is one constant, so it is easy to change.)
 
 ## Architecture
 

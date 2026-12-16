@@ -32,7 +32,7 @@ export function restoreNote(data: UserData, note: Note): UserData {
 }
 
 /**
- * Saves a quote (from the notes, the code, the guide or Satya AI) into the step's newest note, or a
+ * Saves a quote (from the notes, the code, the guide or Notebook AI) into the step's newest note, or a
  * new note if the step has none. A quote without a step goes to a free page.
  */
 export function addQuote(data: UserData, quote: Quote, freePageTitle = 'Saved answers'): { data: UserData; noteId: string } {

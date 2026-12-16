@@ -1,4 +1,4 @@
-// The "Ask Satya" assistant: the button (top-right of the header) + the panel (docs/AI_ASSISTANT.md).
+// The "Ask Notebook AI" assistant: the button (top-right of the header) + the panel (docs/AI_ASSISTANT.md).
 // It owns the conversation (per lesson / playground, in memory) and sends questions.
 //
 // How the panel knows what it is about: the page passes `about` on every render: on a lesson page
@@ -160,7 +160,7 @@ export function AskAssistant({ about, defaultAttachment }: AskAssistantProps) {
     [privacyAccepted, send],
   );
 
-  // Opened from a review item "Ask Satya AI" (…?ask=doubt): ready to type the doubt.
+  // Opened from a review item "Ask Notebook AI" (…?ask=doubt): ready to type the doubt.
   const askedFromLink = useRef(false);
   useEffect(() => {
     if (askedFromLink.current || new URLSearchParams(search).get('ask') !== 'doubt') return;

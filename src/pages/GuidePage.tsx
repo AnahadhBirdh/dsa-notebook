@@ -1,6 +1,7 @@
 // /guide: every feature of DSA Notebook in one place (words in src/guide/content.ts): the loop each
 // class follows, the features page by page, the keyboard shortcuts, and the lesson tour.
 import { Link } from 'react-router';
+import { ASSISTANT_NAME } from '../config';
 import { KEYS, LOOP, SECTIONS } from '../guide/content';
 import { stepPath } from '../lib/steps';
 import '../styles/guide.css';
@@ -77,7 +78,7 @@ export default function GuidePage() {
       </section>
 
       <section className="guide-stuck">
-        <p><b>Still stuck?</b> Ask Satya Sir about the step you are on (press <kbd>/</kbd> on a lesson), or take the tour again.</p>
+        <p><b>Still stuck?</b> Ask {ASSISTANT_NAME} about the step you are on (press <kbd>/</kbd> on a lesson), or take the tour again.</p>
         <Link to={TOUR_PATH} className="guide-btn is-primary">Replay the tour</Link>
       </section>
     </div>

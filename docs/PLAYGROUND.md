@@ -106,7 +106,7 @@ Errors, always with line and column and in plain words:
     inner loop's count per outer value (first 10 shown).
   - **Complexity**: see below.
   - **Trace**: see below.
-- "Ask Satya about my code" and, on errors, "Ask Satya about this error" (see AI_ASSISTANT.md).
+- "Ask Notebook AI about my code" and, on errors, "Ask Notebook AI about this error" (see AI_ASSISTANT.md).
 
 ## Time & space complexity
 

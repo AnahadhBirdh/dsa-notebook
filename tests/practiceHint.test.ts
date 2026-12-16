@@ -1,4 +1,4 @@
-// "Ask Satya Sir for a hint" (docs/PRACTICE.md): the server finds the question by its id and adds
+// "Ask Notebook AI for a hint" (docs/PRACTICE.md): the server finds the question by its id and adds
 // the hint rules; the solution and reference code never go to the AI.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,7 +29,7 @@ describe('hint mode', () => {
     expect(validateAskInput({ question: 'x', lessonId: 'class-01', stepNumber: 1, history: [], mode: 'solve', practiceId: 'c01-q6' }, lessons, find).ok).toBe(false);
   });
   it('the hint rules are in the system prompt only in hint mode', () => {
-    expect(systemPrompt('Satya Sir', 'hint')).toMatch(/Never give the full solution or\s+full code/);
-    expect(systemPrompt('Satya Sir')).not.toMatch(/Never give the full solution or\s+full code/);
+    expect(systemPrompt('Notebook AI', 'hint')).toMatch(/Never give the full solution or\s+full code/);
+    expect(systemPrompt('Notebook AI')).not.toMatch(/Never give the full solution or\s+full code/);
   });
 });

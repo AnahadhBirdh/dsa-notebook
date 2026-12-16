@@ -7,7 +7,7 @@ metro-line journey, two feature cards). The old page was crowded and it was uncl
 ## Parts, top to bottom
 
 1. **Hero**
-   - Pill: "Satya Sir's DSA class · N classes ready". N is counted from `src/lessons`.
+   - Pill: "DSA class notes · N classes ready". N is counted from `src/lessons`.
    - Headline "Your DSA class, one clear step at a time." ("at a time." in green highlighter), plus one sentence.
    - First visit: one dark button, **Start with Class 0**, and "See all classes ↓".
    - With progress: the **Continue** card instead: the class, its chapter and step, the step's title, and a progress bar.
@@ -18,7 +18,7 @@ metro-line journey, two feature cards). The old page was crowded and it was uncl
    - A topic with no classes yet is disabled (grey, dashed).
    - The picked topic's classes are cards. Each card shows the class number, title, a Done / In progress / Start here badge, a progress bar, chapters and steps, and Start / Continue / Review. A card opens the Class page.
    - The roadmap's later groups appear as one line ("After DSA 1 comes DSA 2: …").
-4. **When you want more**: Practice (the count of questions), Playground, and Ask Satya Sir.
+4. **When you want more**: Practice (the count of questions), Playground, and Ask Notebook AI.
    - The Ask card opens the assistant panel through `openAsk`.
    - It says the helper is not your mentor and can make mistakes.
 5. Invalid lesson files are listed with their errors, as before.

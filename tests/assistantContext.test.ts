@@ -59,8 +59,8 @@ describe('describeDiagram', () => {
 
 describe('systemPrompt', () => {
   it('fills in the name', () => {
-    const prompt = systemPrompt('Satya AI');
-    expect(prompt.startsWith('You are Satya AI, an AI study helper')).toBe(true);
+    const prompt = systemPrompt('Notebook AI');
+    expect(prompt.startsWith('You are Notebook AI, an AI study helper')).toBe(true);
     expect(prompt).not.toContain('{NAME}');
   });
 });
@@ -169,6 +169,6 @@ describe('ask about a selection, my code, or an error', () => {
   });
 
   it('the system prompt has the addition', () => {
-    expect(systemPrompt('Satya Sir')).toContain("Their code is\nnot the mentor's code; never say the notes contain it.");
+    expect(systemPrompt('Notebook AI')).toContain("Their code is\nnot the mentor's code; never say the notes contain it.");
   });
 });

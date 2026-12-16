@@ -1,13 +1,13 @@
 // The home page (docs/HOME_V3.md): the hero (pill, headline, one sentence, Start Class 0 or the
 // Continue card, the 3D lesson pages); how every step works (Read, Watch it run, Try it); the
 // course (the Class 0 roadmap's DSA 1 topics as buttons, the picked topic's classes as cards, DSA 2
-// in one line); Practice, Playground and Ask Satya Sir; invalid lesson files are listed with their
+// in one line); Practice, Playground and Ask Notebook AI; invalid lesson files are listed with their
 // errors so they are never silently hidden.
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { HeroPages } from '../components/home/HeroPages';
 import { openAsk } from '../components/assistant/assistantBus';
-import { CLASS_MODULE } from '../config';
+import { ASSISTANT_NAME, CLASS_MODULE } from '../config';
 import { loadLessons } from '../lib/loadLessons';
 import { loadPractice } from '../lib/practice/load';
 import { countSeen, getLessonProgress, useProgressVersion } from '../lib/progress';
@@ -56,7 +56,7 @@ export function HomePage() {
           <div className="home3-hero__text">
             <p className="home3-pill">
               <span className="home3-pill__dot" aria-hidden="true" />
-              Satya Sir&apos;s DSA class · {lessons.length} {lessons.length === 1 ? 'class' : 'classes'} ready
+              DSA class notes · {lessons.length} {lessons.length === 1 ? 'class' : 'classes'} ready
             </p>
             <h1 className="home3-title">
               Your DSA class, one clear step <mark className="home3-mark">at a time.</mark>
@@ -235,7 +235,7 @@ export function HomePage() {
             <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 7h18v11H12l-5 4v-4H5z" />
             </svg>
-            <b>Ask Satya Sir</b>
+            <b>Ask {ASSISTANT_NAME}</b>
             <span>Stuck on a step? Ask the AI helper (press / on any page). It is not your mentor and can make mistakes.</span>
           </button>
         </div>

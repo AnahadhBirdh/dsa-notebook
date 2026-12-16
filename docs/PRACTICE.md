@@ -52,7 +52,7 @@ Layout like a lesson step: question on the left, answer area on the right (one c
   "Show solution" (a confirm step: "Try a hint first?"). For code questions it shows the explanation
   and the reference code (read-only, with "Open in Playground").
 - Buttons: Bookmark ⭐, My notes ✎ (notes saved under `practice/{id}`, same store as lesson notes),
-  "Ask Satya Sir for a hint" (see AI), Previous / Next question in the current list.
+  "Ask Notebook AI for a hint" (see AI), Previous / Next question in the current list.
 
 ### `#/practice/problems` (the batch's problem sheet)
 - Every class of both semesters with its **classwork / homework problem names**, from
@@ -309,9 +309,9 @@ review?: { due, interval } } , streak: { days: string[] } }`.
   and in its export/import. Export also includes practice progress.
 - Nothing is sent to a server.
 
-## Satya Sir hints (optional AI)
+## Notebook AI hints (optional AI)
 
-"Ask Satya Sir for a hint" sends the question (prompt, topics' step titles) and, for code questions,
+"Ask Notebook AI for a hint" sends the question (prompt, topics' step titles) and, for code questions,
 the student's code and last verdict to `/api/ask` with mode `hint`. The server's system prompt adds:
 "Give one hint that moves the student one step forward. Never give the full solution or full code.
 Point to the lesson step that helps (by its title)." Limited to 3 AI hints per question per day
